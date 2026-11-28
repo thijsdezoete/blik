@@ -138,7 +138,9 @@ def review_setup(reviewee, source=None, with_previous=False):
     if source is None and saved is not None:
         setup.source = 'saved'
         by_email = _active_people_by_email(reviewee)
-        for row in saved.reviewers.exclude(_email_of_deactivated('setup__reviewee__organization')).select_related(
+        # A saved reviewer of a group the organization does not have (any more) is left out.
+        for row in saved.reviewers.filter(category__in=list(setup.people)).exclude(
+                _email_of_deactivated('setup__reviewee__organization')).select_related(
                 'person').order_by('person__name', 'pk'):
             if row.person is None:
                 _place_email(setup, row.category, row.email, by_email)
@@ -217,6 +219,7 @@ def saved_reviewer_counts(saved_lists):
     ).exclude(_email_of_deactivated('setup__reviewee__organization')).values_list(
         'setup__reviewee_id', 'category').annotate(n=Count('id'))
     for reviewee_id, category, n in rows:
+        # Only the groups of the list: a saved reviewer of an unknown group is not counted.
         if category in counts[reviewee_id]:
             counts[reviewee_id][category] = n
     return counts

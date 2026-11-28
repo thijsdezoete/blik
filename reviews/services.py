@@ -16,6 +16,7 @@ from datetime import timedelta
 from django.db.models import F, Q
 from questionnaires.models import Question
 from .groups import PEER, SELF, by_code, groups_for
+from .groups import others
 from .models import ReviewCycle, ReviewerToken
 
 
@@ -544,10 +545,13 @@ def send_links_email(cycle, categories, connection=None):
             'reviewee': cycle.reviewee,
             'cycle': cycle,
             'questionnaire_name': questionnaire.name,
+            # One link per group without self, in group order
+            'links': [
+                {'code': g.code, 'title': g.text('links_title'), 'help': g.text('links_help'),
+                 'url': get_absolute_url('reviews:claim_token', invitation_token=cycle.get_invitation_token(g.code))}
+                for g in others(groups_for(cycle)) if g.code in categories
+            ],
         }
-        for category in categories:
-            token = cycle.get_invitation_token(category)
-            context[f'{category}_url'] = get_absolute_url('reviews:claim_token', invitation_token=token)
 
         send_email(
             subject=_('Your links to share with reviewers: %(questionnaire)s') % {'questionnaire': questionnaire.name},

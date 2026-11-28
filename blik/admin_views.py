@@ -2766,7 +2766,9 @@ def review_cycle_detail(request, cycle_uuid):
     queued_invites = unsent.filter(invitation_queued_at__isnull=False, email_error='').count()
     pending_invites = unsent.count() - queued_invites
     pending_reminders = tokens.filter(invitation_sent_at__isnull=False, completed_at__isnull=True).count()
-    email_invited_count = tokens.filter(reviewer_email__isnull=False).exclude(category='self').count()
+    groups = collected(cycle)
+    email_invited_count = tokens.filter(reviewer_email__isnull=False).exclude(
+        category__in=[g.code for g in groups if g.is_self]).count()
     completion_rate = (completed_tokens / total_tokens * 100) if total_tokens > 0 else 0
     claimed_completion_rate = (completed_tokens / claimed_tokens * 100) if claimed_tokens > 0 else 0
 
@@ -2782,6 +2784,13 @@ def review_cycle_detail(request, cycle_uuid):
         'cycle': cycle,
         'report': report,
         'tokens_by_category': tokens_by_category,
+        # The invitation links, one per collected group
+        'invitation_links': [
+            {'code': g.code, 'label': g.text('review'), 'token': getattr(cycle, f'invitation_token_{g.code}'),
+             'is_self': g.is_self}
+            for g in groups
+        ],
+        'shares_links': bool(others(groups)),
         'total_tokens': total_tokens,
         'completed_tokens': completed_tokens,
         'pending_tokens': total_tokens - completed_tokens,
@@ -2969,16 +2978,28 @@ def manage_invitations(request, cycle_uuid):
     sent_tokens = cycle.tokens.filter(invitation_sent_at__isnull=False).count()
     completed_tokens = cycle.tokens.filter(completed_at__isnull=False).count()
 
+    groups = collected(cycle)
+    # The last field of the advanced section has no space under it.
+    last_field = form_order(groups_for(cycle))[-1:]
     context = {
         'cycle': cycle,
         'tokens_by_category': tokens_by_category,
+        # The pickers and the email fields of the groups other than self, in the order of the forms
+        'invite_groups': [
+            {'code': g.code, 'picker': g.text('picker'), 'placeholder': g.text('placeholder'),
+             'help': g.text('picker_help'), 'email_placeholder': g.text('email_placeholder'),
+             # A group that is not exempt has several people: a field of two rows for their addresses
+             'rows': 1 if g.exempt else 2, 'last': g in last_field}
+            for g in form_order(groups)
+        ],
         'total_tokens': total_tokens,
         'assigned_tokens': assigned_tokens,
         'sent_tokens': sent_tokens,
         'unsent_tokens': assigned_tokens - sent_tokens,
         'completed_tokens': completed_tokens,
         'default_language_name': language_name(cycle.organization.default_language),
-        'self_token': cycle.tokens.filter(category='self', reviewer_email__isnull=False).first(),
+        'self_token': cycle.tokens.filter(
+            category__in=[g.code for g in groups if g.is_self], reviewer_email__isnull=False).first(),
         'shows_reviewer_status': sees_reviewer_status(request.user),
     }
 
@@ -2991,11 +3012,13 @@ def assign_invitations(request, cycle_uuid):
     cycle = get_cycle_or_404(request, cycle_uuid)
 
     if request.method == 'POST':
-        categories = cycle.active_categories
-        if cycle.tokens.filter(category='self', reviewer_email__isnull=False).exists():
+        groups = collected(cycle)
+        if cycle.tokens.filter(category__in=[g.code for g in groups if g.is_self],
+                               reviewer_email__isnull=False).exists():
             # The reviewee already has their self-assessment token; another
             # address would start a second one.
-            categories = [c for c in categories if c != 'self']
+            groups = others(groups)
+        categories = [g.code for g in groups]
         email_assignments, warnings = collect_reviewer_emails(request, request.organization, categories)
         for w in warnings:
             messages.warning(request, w)
@@ -3095,7 +3118,7 @@ def send_invitations(request, cycle_uuid):
 def send_reviewee_links(request, cycle_uuid):
     """Send the reviewee the links to share once more"""
     cycle = get_cycle_or_404(request, cycle_uuid)
-    categories = [category for category in cycle.active_categories if category != 'self']
+    categories = [g.code for g in others(collected(cycle))]
 
     # The links only open feedback forms while the cycle is active
     if cycle.status != 'active' or not categories:

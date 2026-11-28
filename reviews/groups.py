@@ -28,6 +28,7 @@ SLOTS = (
     'links_title',        # the title of the link in the email with the links to the reviewee
     'links_help',         # the help under that link
     'column',             # the column of the page that sends the invitations of a bulk run: 'Peers'
+    'picker_help',        # the help under the reviewer picker of the invitation page
 )
 TRANSLATED_SLOTS = tuple(slot for slot in SLOTS if slot != 'email_placeholder')
 
@@ -97,6 +98,7 @@ BUILT_IN = (
         'links_title': gettext_lazy('Peer Reviews'),
         'links_help': gettext_lazy('For your colleagues. Each person who opens it gets their own review.'),
         'column': gettext_lazy('Peers'),
+        'picker_help': gettext_lazy('Colleagues at the same level'),
     }, ngettext_lazy('%(count)s peer', '%(count)s peers', 'count')),
     Group(MANAGER, MANAGER, {
         'review': gettext_lazy('Manager Review'),
@@ -126,6 +128,7 @@ BUILT_IN = (
         'links_help': gettext_lazy(
             'For the people who report to you. Each person who opens it gets their own review.'),
         'column': gettext_lazy('Direct reports'),
+        'picker_help': gettext_lazy('People who report to this reviewee'),
     }, ngettext_lazy('%(count)s direct report', '%(count)s direct reports', 'count')),
 )
 CATEGORY_ORDER = tuple(g.code for g in BUILT_IN)

@@ -97,6 +97,8 @@ from reports.finalize import finalize_cycle
 from reports.services import generate_report, self_vs_others_gap
 from reports.summary import reviewee_summary
 from reviews.models import CATEGORY_ORDER, ReviewCycle, ReviewerToken
+from reviews.groups import collected, form_order, groups_for, label_of
+from reviews.groups import MANAGER, by_code
 from reviews.outbox import addressed, queue_invitations, queue_reminders, queue_reviewee_notifications
 from blik import dashboard as dashboard_state
 from reviews.services import (
@@ -461,21 +463,21 @@ def start_categories(saved_list, source_cycle):
     it copies, else all. So that a start with the dialog as it opens invites who the list says.
     """
     source = saved_list or source_cycle
-    return [c for c in CATEGORY_ORDER if source is None or getattr(source, f'include_{c}')]
+    return [g.code for g in (groups_for() if source is None else collected(source))]
 
 
-def reviewer_state(person, counts_by_source):
+def reviewer_state(person, counts_by_source, groups):
     """
     Where a review of this person would get its reviewers, and how many per category.
     `counts_by_source` is in the order of `review_setup`: the saved list, the org chart, the
     previous review; the first source that knows the person is the answer. A saved list is the
     answer also when it is empty: then nobody is invited.
     """
-    labels = {code: label for code, _l, _d, _p, label in REVIEWER_CARD_CATEGORIES}
     for source, counts_by_person in counts_by_source:
         counts = counts_by_person.get(person.id)
         if counts is not None and any(counts.values()):
-            return {'source': source, 'counts': [(labels[code], n) for code, n in counts.items()]}
+            return {'source': source,
+                    'counts': [(label_of(groups, code, 'plural'), n) for code, n in counts.items()]}
         if counts is not None:
             break
     return {'source': 'none'}
@@ -590,6 +592,7 @@ def reviewee_list(request):
     # Where a review of the person would get its reviewers, with the number per category.
     # For users who can start a review from this list. Four queries for the page.
     shows_reviewers = request.user.has_perm('accounts.can_manage_organization')
+    groups = groups_for(org)
     counts_by_source, saved_lists = (), {}
     if shows_reviewers:
         ids = [person.id for person in reviewees]
@@ -605,7 +608,7 @@ def reviewee_list(request):
         latest_cycle = cycles_by_id.get(person.latest_cycle_id)
         latest_questionnaire = latest_cycle.questionnaire if latest_cycle else None
         report, gap = reports_by_id.get(person.latest_report_id, (None, None))
-        reviewers = reviewer_state(person, counts_by_source) if shows_reviewers else None
+        reviewers = reviewer_state(person, counts_by_source, groups) if shows_reviewers else None
         reviewees_with_latest.append({
             'reviewee': person,
             'source_cycle': latest_cycle,
@@ -625,6 +628,8 @@ def reviewee_list(request):
     return render(request, 'admin_dashboard/reviewee_list.html', {
         'reviewees_with_latest': reviewees_with_latest,
         'shows_reviewers': shows_reviewers,
+        # For the names behind the numbers of the Reviewers column (reviewees.js): data-label-<code> per group
+        'reviewer_labels': [(g.code.replace('_', '-'), g.text('plural')) for g in form_order(groups)],
         'reviewees': reviewees,
         'questionnaires': questionnaires,
         'subscription_status': get_subscription_status(org) if org else None,
@@ -784,32 +789,26 @@ def reviewee_delete(request, reviewee_uuid):
     return render(request, 'admin_dashboard/reviewee_confirm_delete.html', context)
 
 
-# The rows of the reviewers card: label, description, picker placeholder and email field label (cycle form texts).
-REVIEWER_CARD_CATEGORIES = (
-    ('self', gettext_lazy('Self assessment'), gettext_lazy('The reviewee rates themselves'), '', ''),
-    ('manager', gettext_lazy('Manager review'), gettext_lazy('Direct manager or supervisor'),
-     gettext_lazy('Search for a manager…'), gettext_lazy('Manager')),
-    ('peer', gettext_lazy('Peer review'), gettext_lazy('Colleagues at the same level'),
-     gettext_lazy('Search for a peer…'), gettext_lazy('Peers')),
-    ('direct_report', gettext_lazy('Direct report review'), gettext_lazy('People who report to this reviewee'),
-     gettext_lazy('Search for a direct report…'), gettext_lazy('Direct Reports')),
-)
-
-
 CHART_CHOICES_FOR_STATE = {'missing': ('place',), 'conflict': ('move', 'both')}
 
 
-def chart_pair(reviewee, picked, category):
-    """(manager, person) in the org chart for `picked` on the reviewee's list as a manager or a direct report."""
-    return (picked, reviewee) if category == 'manager' else (reviewee, picked)
+def chart_pair(reviewee, picked, kind):
+    """
+    (manager, person) in the org chart for `picked` on the reviewee's list in a group of this kind:
+    `picked` leads in the chart for the group of kind MANAGER, the reviewee for the other one
+    (DIRECT_REPORT). `manager` and `person` are the roles in the chart.
+    """
+    return (picked, reviewee) if kind == MANAGER else (reviewee, picked)
 
 
 def chart_choice(request, reviewee, picked, category):
     """
     (chart_relation, the question of the card) for `picked` on the reviewee's list as a manager
     or a direct report. The question is empty when the chart has the relation.
+    `category` is the code of a group with `offers_chart_place`.
     """
-    manager, person = chart_pair(reviewee, picked, category)
+    group = by_code(groups_for(request.organization))[category]
+    manager, person = chart_pair(reviewee, picked, group.kind)
     relation = chart_relation(manager, person)
     if relation['state'] == 'has':
         return relation, ''
@@ -819,7 +818,8 @@ def chart_choice(request, reviewee, picked, category):
     last_join = pgettext('joins the last two names of a list', 'and')
     return relation, render_to_string(
         'admin_dashboard/partials/reviewee_chart_choice.html', {
-            'category': category, 'picked': picked, 'manager': manager, 'person': person,
+            'in_manager_group': group.kind == MANAGER,
+            'picked': picked, 'manager': manager, 'person': person,
             'relation': relation, 'field': f'chart_{category}_{picked.uuid}',
             'seen_field': f'chart_seen_{category}_{picked.uuid}', 'seen': chart_shown(relation),
             'managers_names': get_text_list(managers, last_join), 'managers_count': len(managers),
@@ -839,12 +839,15 @@ def apply_posted_chart_choices(request, reviewee):
     # `place` on a person who has a manager by then adds a membership, as `both` does.
     fitting = []
     refused = {}
-    for category in ('manager', 'direct_report'):
+    for group in groups_for(request.organization):
+        if not group.offers_chart_place:
+            continue
+        category = group.code
         for picked in saved.people[category]:
             action = request.POST.get(f'chart_{category}_{picked.uuid}')
             if action not in ('place', 'move', 'both'):
                 continue
-            manager, person = chart_pair(reviewee, picked, category)
+            manager, person = chart_pair(reviewee, picked, group.kind)
             relation = chart_relation(manager, person)
             if request.POST.get(f'chart_seen_{category}_{picked.uuid}') != chart_shown(relation):
                 refused.setdefault(category, []).append(str(picked.uuid))
@@ -883,7 +886,8 @@ def save_posted_reviewers(request, reviewee, chart=False):
         messages.error(request, _('Questionnaire is required.'))
         return
 
-    listed = ('manager', 'peer', 'direct_report')
+    groups = groups_for(org)
+    listed = [g.code for g in form_order(groups)]
     flags = selected_category_flags(request)
     # A category that is switched off keeps its people in the list, for a later review.
     people, emails, warnings = posted_setup(request, org, listed)
@@ -898,7 +902,7 @@ def save_posted_reviewers(request, reviewee, chart=False):
         messages.success(request, _('Reviewers saved.'))
         return
 
-    active = [c for c in CATEGORY_ORDER if flags.get(f'include_{c}', True)]
+    active = [g.code for g in groups if flags.get(f'include_{g.code}', True)]
     if not active:
         messages.error(request, _('Select at least one feedback category.'))
         return
@@ -962,20 +966,25 @@ def reviewee_detail(request, reviewee_uuid):
     # Org chart choices of the last save that were refused because the chart had changed.
     ask_again = request.session.pop(f'chart_ask_{reviewee.uuid}', {}) if access['chart'] else {}
     categories = []
-    for code, label, description, placeholder, email_label in REVIEWER_CARD_CATEGORIES:
-        people = [reviewee] if code == 'self' else setup.people[code]
-        emails = [] if code == 'self' else setup.emails[code]
+    # The rows of the reviewers card: the self-assessment, then the others in the order of the forms.
+    groups = groups_for(org)
+    for group in [g for g in groups if g.is_self] + list(form_order(groups)):
+        code = group.code
+        people = [reviewee] if group.is_self else setup.people[code]
+        emails = [] if group.is_self else setup.emails[code]
         chart_questions = [chart_choice(request, reviewee, person, code)[1] for person in people
                            if str(person.uuid) in ask_again.get(code, ())]
         categories.append({
-            'code': code, 'label': label, 'description': description,
-            'placeholder': placeholder, 'email_label': email_label,
+            'code': code, 'label': group.text('card'), 'description': group.text('description'),
+            'placeholder': group.text('placeholder'), 'email_label': group.text('plural'),
+            'is_self': group.is_self, 'shows_threshold': not group.exempt,
+            'offers_chart_place': group.offers_chart_place,
             'checked': setup.flags.get(f'include_{code}', True),
             'people': people, 'emails': emails,
             'initial': json.dumps([{'uuid': str(p.uuid), 'name': p.name, 'email': p.email} for p in people]),
             # Without the picker, the people of the list are edited as email addresses.
             'email_text': ', '.join(emails if access['manage'] else [p.email for p in people] + emails),
-            'under_threshold': code in ('peer', 'direct_report') and len(people) + len(emails) < threshold,
+            'under_threshold': not group.exempt and len(people) + len(emails) < threshold,
             'chart_questions': [question for question in chart_questions if question],
         })
 
@@ -998,7 +1007,7 @@ def reviewee_detail(request, reviewee_uuid):
         'has_emails': any(setup.emails.values()),
         'threshold': threshold,
         'invited_count': sum(len(c['people']) + len(c['emails']) for c in categories
-                             if c['code'] != 'self' and c['checked']),
+                             if not c['is_self'] and c['checked']),
         'has_previous_review': access['setup'] and sees_status and has_previous_review(reviewee),
         'questionnaires': Questionnaire.objects.for_organization(org).filter(
             is_active=True).order_by('-is_default', 'name'),
@@ -1022,8 +1031,9 @@ def reviewee_chart_relation(request, reviewee_uuid):
     org = request.organization
     reviewee = get_object_or_404(Reviewee.objects.for_organization(org), uuid=reviewee_uuid)
     category = request.GET.get('category')
-    if category not in ('manager', 'direct_report'):
-        return JsonResponse({'error': 'category must be manager or direct_report.'}, status=400)
+    chart_codes = [g.code for g in groups_for(org) if g.offers_chart_place]
+    if category not in chart_codes:
+        return JsonResponse({'error': f"category must be {' or '.join(chart_codes)}."}, status=400)
     try:
         picked = Reviewee.objects.for_organization(org).get(uuid=request.GET.get('person'))
     except (Reviewee.DoesNotExist, ValidationError, ValueError):
@@ -2806,8 +2816,8 @@ def cycle_progress(cycle):
 
 def labelled_progress(cycle):
     """cycle_progress with the label of each category, for the progress table."""
-    labels = {code: label for code, label, *_rest in REVIEWER_CARD_CATEGORIES}
-    return [{**row, 'label': labels[row['category']]} for row in cycle_progress(cycle)]
+    groups = groups_for(cycle)
+    return [{**row, 'label': label_of(groups, row['category'], 'card')} for row in cycle_progress(cycle)]
 
 
 @login_required
@@ -4840,9 +4850,11 @@ def derive_reviewers_for_cycle(request):
     except Reviewee.DoesNotExist:
         return JsonResponse({'error': 'Reviewee not found.'}, status=404)
 
-    shown = {c: [] for c in ('manager', 'peer', 'direct_report')}
+    groups = groups_for(org)
+    selves = [g.code for g in groups if g.is_self]
+    shown = {g.code: [] for g in form_order(groups)}
     emails = {c: [] for c in shown}
-    flags = {f'include_{c}': True for c in CATEGORY_ORDER}
+    flags = {f'include_{g.code}': True for g in groups}
     source, questionnaire = 'chart', None
     # The saved list and the previous review hold more than the chart (emails
     # someone typed): only a user who may start a cycle for the person gets them.
@@ -4852,10 +4864,10 @@ def derive_reviewers_for_cycle(request):
         shown, emails, flags, source = setup.people, setup.emails, setup.flags, setup.source
         questionnaire = setup.questionnaire.id if setup.questionnaire else None
     else:
-        shown = {c: people for c, people in derive_reviewers(reviewee).items() if c != 'self'}
+        shown = {c: people for c, people in derive_reviewers(reviewee).items() if c not in selves}
 
     return JsonResponse({
-        'self': [{'uuid': str(reviewee.uuid), 'name': reviewee.name, 'email': reviewee.email}],
+        **{c: [{'uuid': str(reviewee.uuid), 'name': reviewee.name, 'email': reviewee.email}] for c in selves},
         **{
             cat: [{'uuid': str(r.uuid), 'name': r.name, 'email': r.email} for r in people]
             for cat, people in shown.items()

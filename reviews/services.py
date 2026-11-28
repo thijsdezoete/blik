@@ -16,6 +16,7 @@ from datetime import timedelta
 from django.db.models import F, Q
 from questionnaires.models import Question
 from .groups import PEER, SELF, by_code, groups_for
+from .groups import CHART_KINDS, DIRECT_REPORT, MANAGER, chart_group
 from .models import ReviewCycle, ReviewerToken
 
 
@@ -66,37 +67,31 @@ def self_assessment_token(cycle):
     return token
 
 
-def derive_reviewers(reviewee):
+def chart_people(reviewee):
     """
-    Compute the four reviewer buckets (self/managers/peers/direct_reports) for
-    a given Reviewee based on the current org-chart state.
+    The people the current org-chart state gives a Reviewee, per kind of reviewer group
+    (MANAGER, PEER, DIRECT_REPORT of reviews/groups.py).
 
-    Rules (see plan: section 2):
+    Rules (see plan: section 2), for the roles in the chart (OrgUnitMembership.MANAGER / MEMBER):
 
-        self            = {P}
-        managers        = ⋃ over T where P is MEMBER  → managers(T)
-        peers           = (⋃ over T where P is MEMBER  → members(T) \\ {P})
+        MANAGER         = ⋃ over T where P is MEMBER  → managers(T)
+        PEER            = (⋃ over T where P is MEMBER  → members(T) \\ {P})
                         ∪ (⋃ over T where P is MANAGER → managers(T) \\ {P})
-        direct_reports  = ⋃ over T where P is MANAGER → members(T)
+        DIRECT_REPORT   = ⋃ over T where P is MANAGER → members(T)
 
-    The organization can extend direct_reports further down the chart
+    The organization can extend DIRECT_REPORT further down the chart
     (`chart_depth` levels, None = all the way down). The first level is always
     the full team; with `chart_managers_only` the deeper levels give only the
     people who manage a unit themselves.
 
-    Dedup priority when the same person lands in multiple buckets:
-        self > manager > direct_report > peer.
+    Dedup priority when the same person lands in multiple kinds:
+        self > MANAGER > DIRECT_REPORT > PEER.
 
-    Deactivated people are in no bucket.
+    Deactivated people are in no kind.
 
     Returns:
-        dict: {
-            'self': [Reviewee],
-            'manager': [Reviewee],
-            'peer': [Reviewee],
-            'direct_report': [Reviewee],
-        }
-        Order within each bucket is by reviewee name for stable display.
+        dict: {MANAGER: [Reviewee], PEER: [Reviewee], DIRECT_REPORT: [Reviewee]}
+        Order within each list is by reviewee name for stable display.
     """
     # Local import — avoids circular imports at module load time and keeps the
     # dependency arrow from reviews → accounts.
@@ -213,18 +208,36 @@ def derive_reviewers(reviewee):
         return sorted(seq, key=lambda r: (r.name or '').lower())
 
     return {
-        'self': [reviewee],
-        'manager': _by_name(managers),
-        'peer': _by_name(peers),
-        'direct_report': _by_name(direct_reports),
+        MANAGER: _by_name(managers),
+        PEER: _by_name(peers),
+        DIRECT_REPORT: _by_name(direct_reports),
     }
+
+
+def derive_reviewers(reviewee):
+    """
+    The reviewers the current org-chart state gives a Reviewee, per reviewer group:
+    {code of the self group: [reviewee], code of the group the chart fills per kind: [Reviewee], ...},
+    for the built-in groups {'self': ..., 'manager': ..., 'peer': ..., 'direct_report': ...}.
+    The people of a kind that has no group are left out. See `chart_people` for the rules.
+    """
+    groups = groups_for(reviewee.organization)
+    reviewers = {}
+    self_group = chart_group(groups, SELF)
+    if self_group:
+        reviewers[self_group.code] = [reviewee]
+    for kind, people in chart_people(reviewee).items():
+        group = chart_group(groups, kind)
+        if group:
+            reviewers[group.code] = people
+    return reviewers
 
 
 def chart_reviewer_counts(organization, reviewee_ids):
     """
-    How many reviewers `derive_reviewers` gives each of these people, per category, as
-    {reviewee id: {'manager': n, 'peer': n, 'direct_report': n}}. A person the chart gives nobody
-    is left out. For lists: one query for the whole chart, whatever the number of people.
+    How many reviewers `derive_reviewers` gives each of these people, per group, as
+    {reviewee id: {'manager': n, 'peer': n, 'direct_report': n}}, keyed by the codes of the groups
+    the chart fills. A person the chart gives nobody is left out. For lists: one query for the whole chart, whatever the number of people.
 
     ponytail: a second reading of the rules of `derive_reviewers`, for numbers only. The test
     `ChartReviewerCountsTests` holds the two together; change them together.
@@ -246,6 +259,9 @@ def chart_reviewer_counts(organization, reviewee_ids):
             member_units[person].append(unit)
 
     depth, managers_only = organization.chart_depth, organization.chart_managers_only
+    # The code of the group the chart fills, per kind; a kind without a group is left out.
+    groups = groups_for(organization)
+    chart_codes = {kind: chart_group(groups, kind).code for kind in CHART_KINDS if chart_group(groups, kind)}
     counts = {}
     for me in reviewee_ids:
         above = {p for unit in member_units[me] for p in managers[unit]}
@@ -264,7 +280,8 @@ def chart_reviewer_counts(organization, reviewee_ids):
         below = {p for p in below if active[p]} - above - {me}
         beside = {p for p in beside if active[p]} - above - below - {me}
         if above or below or beside:
-            counts[me] = {'manager': len(above), 'peer': len(beside), 'direct_report': len(below)}
+            counts[me] = {chart_codes[kind]: len(found) for kind, found in
+                          ((MANAGER, above), (PEER, beside), (DIRECT_REPORT, below)) if kind in chart_codes}
     return counts
 
 

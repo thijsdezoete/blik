@@ -1,17 +1,19 @@
 """Who reviews a person: the one answer for the detail page, the cycle form, the list dialog and bulk runs."""
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 from django.db import transaction
 from django.db.models import Count, Exists, F, OuterRef, Q
 
 from accounts.models import ReviewSetup, Reviewee, SetupReviewer
 from questionnaires.models import Questionnaire
-from reviews.models import CATEGORY_ORDER, ReviewerToken
+from reviews.groups import by_code, collected, form_order, groups_for, keeper
+from reviews.models import ReviewerToken
 from reviews.services import derive_reviewers
 
-LISTED = ('manager', 'peer', 'direct_report')
-# When one person lands in two categories, the first one here keeps them.
-SAVE_PRIORITY = ('manager', 'direct_report', 'peer')
+
+def _listed(groups):
+    """The codes a list holds people for, in the order of the forms."""
+    return [g.code for g in form_order(groups)]
 
 
 @dataclass
@@ -20,14 +22,24 @@ class Setup:
     source: str  # 'saved' | 'chart' | 'previous' | 'empty'
     questionnaire: Questionnaire | None
     flags: dict
-    people: dict = field(default_factory=lambda: {c: [] for c in LISTED})
-    emails: dict = field(default_factory=lambda: {c: [] for c in LISTED})
+    people: dict = None
+    emails: dict = None
+    groups: tuple = None
+
+    def __post_init__(self):
+        if self.groups is None:
+            self.groups = groups_for(self.reviewee.organization)
+        if self.people is None:
+            self.people = {c: [] for c in _listed(self.groups)}
+        if self.emails is None:
+            self.emails = {c: [] for c in _listed(self.groups)}
 
     def email_assignments(self, categories):
         assignments = {}
+        groups = by_code(self.groups)
         for category in categories:
-            if category == 'self':
-                assignments['self'] = [self.reviewee.email.lower()]
+            if category in groups and groups[category].is_self:
+                assignments[category] = [self.reviewee.email.lower()]
             else:
                 assignments[category] = [p.email.lower() for p in self.people[category]] + [
                     e.lower() for e in self.emails[category]]
@@ -45,6 +57,7 @@ def previous_cycle_reviewers(reviewee):
     if previous is None:
         return None
     email_assignments = {code: [] for code in previous.active_categories}
+    selves = {g.code for g in groups_for(previous) if g.is_self}
     # A colleague deactivated since then is not invited again.
     deactivated = Reviewee.objects.filter(
         organization=reviewee.organization_id, is_active=False, email__iexact=OuterRef('reviewer_email'))
@@ -54,9 +67,10 @@ def previous_cycle_reviewers(reviewee):
         email_assignments[category].append(email.lower())
     # The self-assessment goes to the person's address of today,
     # not to the one the previous cycle used.
-    if 'self' in email_assignments and reviewee.email:
-        email_assignments['self'] = [reviewee.email.lower()]
-    if not any(emails for code, emails in email_assignments.items() if code != 'self'):
+    for code in selves & email_assignments.keys():
+        if reviewee.email:
+            email_assignments[code] = [reviewee.email.lower()]
+    if not any(emails for code, emails in email_assignments.items() if code not in selves):
         return None
     return previous, email_assignments
 
@@ -95,10 +109,10 @@ def _place_email(setup, category, email, by_email):
         setup.people[category].append(person)
 
 
-def _chart(reviewee):
+def _chart(reviewee, listed):
     """The org chart buckets, or None when the chart knows nobody besides the person."""
     buckets = derive_reviewers(reviewee)
-    return buckets if any(buckets[c] for c in LISTED) else None
+    return buckets if any(buckets.get(c) for c in listed) else None
 
 
 def review_setup(reviewee, source=None, with_previous=False):
@@ -112,34 +126,37 @@ def review_setup(reviewee, source=None, with_previous=False):
     if source == 'previous' and not with_previous:
         source = None
     saved = ReviewSetup.objects.filter(reviewee=reviewee).select_related('questionnaire').first()
-    flags = {f'include_{c}': True for c in CATEGORY_ORDER}
+    groups = groups_for(reviewee.organization)
+    flags = {f'include_{g.code}': True for g in groups}
     questionnaire = None
     if saved is not None:
-        flags = {f'include_{c}': getattr(saved, f'include_{c}') for c in CATEGORY_ORDER}
+        flags = {f'include_{g.code}': getattr(saved, f'include_{g.code}') for g in groups}
         if saved.questionnaire is not None and saved.questionnaire.is_active:
             questionnaire = saved.questionnaire
-    setup = Setup(reviewee, 'empty', questionnaire, flags)
+    setup = Setup(reviewee, 'empty', questionnaire, flags, groups=groups)
 
     if source is None and saved is not None:
         setup.source = 'saved'
         by_email = _active_people_by_email(reviewee)
-        for row in saved.reviewers.exclude(_email_of_deactivated('setup__reviewee__organization')).select_related(
+        # A saved reviewer of a group the organization does not have (any more) is left out.
+        for row in saved.reviewers.filter(category__in=list(setup.people)).exclude(
+                _email_of_deactivated('setup__reviewee__organization')).select_related(
                 'person').order_by('person__name', 'pk'):
             if row.person is None:
                 _place_email(setup, row.category, row.email, by_email)
             elif row.person.is_active:
                 setup.people[row.category].append(row.person)
-    elif source in (None, 'chart') and (buckets := _chart(reviewee)):
+    elif source in (None, 'chart') and (buckets := _chart(reviewee, setup.people)):
         setup.source = 'chart'
-        for category in LISTED:
-            setup.people[category] = [p for p in buckets[category] if p.pk != reviewee.pk]
+        for category in setup.people:
+            setup.people[category] = [p for p in buckets.get(category, []) if p.pk != reviewee.pk]
     elif with_previous and source in (None, 'previous') and (previous := previous_cycle_reviewers(reviewee)):
         cycle, assignments = previous
         setup.source = 'previous'
-        setup.flags = {f'include_{c}': getattr(cycle, f'include_{c}') for c in CATEGORY_ORDER}
+        setup.flags = {f'include_{g.code}': getattr(cycle, f'include_{g.code}') for g in groups_for(cycle)}
         setup.questionnaire = cycle.questionnaire if cycle.questionnaire.is_active else None
         by_email = _active_people_by_email(reviewee)
-        for category in LISTED:
+        for category in setup.people:
             for email in assignments.get(category, []):
                 _place_email(setup, category, email, by_email)
 
@@ -157,7 +174,13 @@ def save_review_setup(reviewee, questionnaire, flags, people, emails):
     seen_people = {reviewee.pk}
     seen_emails = {own}
     rows = []
-    for category in SAVE_PRIORITY:
+    # When one person lands in two categories, the one `keeper` names keeps them: go through them in that order.
+    groups = groups_for(reviewee.organization)
+    remaining, priority = _listed(groups), []
+    while remaining:
+        priority.append(keeper(groups, remaining))
+        remaining.remove(priority[-1])
+    for category in priority:
         chosen = [p for p in people.get(category, []) if p.pk in in_org]
         chosen_emails = []
         for email in emails.get(category, []):
@@ -190,12 +213,13 @@ def saved_reviewer_counts(saved_lists):
     as {reviewee id: {category: count}}. Only the categories that the list includes;
     deactivated people are not counted. One query, whatever the number of lists.
     """
-    counts = {saved.reviewee_id: {c: 0 for c in LISTED if getattr(saved, f'include_{c}')} for saved in saved_lists}
+    counts = {saved.reviewee_id: {c: 0 for c in _listed(collected(saved))} for saved in saved_lists}
     rows = SetupReviewer.objects.filter(setup__reviewee__in=list(counts)).filter(
         Q(person__isnull=True) | Q(person__is_active=True),
     ).exclude(_email_of_deactivated('setup__reviewee__organization')).values_list(
         'setup__reviewee_id', 'category').annotate(n=Count('id'))
     for reviewee_id, category, n in rows:
+        # Only the groups of the list: a saved reviewer of an unknown group is not counted.
         if category in counts[reviewee_id]:
             counts[reviewee_id][category] = n
     return counts
@@ -212,13 +236,14 @@ def previous_reviewer_counts(cycles):
     deactivated = Reviewee.objects.filter(
         organization=OuterRef('cycle__reviewee__organization'), is_active=False,
         email__iexact=OuterRef('reviewer_email'))
+    selves = {g.code for cycle in cycles.values() for g in groups_for(cycle) if g.is_self}
     rows = ReviewerToken.objects.filter(cycle__in=list(cycles), reviewer_email__isnull=False).exclude(
-        category='self').exclude(Exists(deactivated)).exclude(
+        category__in=selves).exclude(Exists(deactivated)).exclude(
         reviewer_email__iexact=F('cycle__reviewee__email'),
     ).values_list('cycle_id', 'category').annotate(n=Count('id'))
     found = {}
     for cycle_id, category, n in rows:
         cycle = cycles[cycle_id]
         if cycle.collects(category):
-            found.setdefault(cycle.reviewee_id, {c: 0 for c in LISTED if cycle.collects(c)})[category] = n
+            found.setdefault(cycle.reviewee_id, {c: 0 for c in _listed(collected(cycle))})[category] = n
     return found

@@ -17,6 +17,7 @@ from django.db.models import F, Q
 from questionnaires.models import Question
 from .groups import PEER, SELF, by_code, groups_for
 from .groups import CHART_KINDS, DIRECT_REPORT, MANAGER, chart_group
+from .groups import others
 from .models import ReviewCycle, ReviewerToken
 
 
@@ -553,6 +554,12 @@ def send_bundle_email(email, tokens, reminder=False, connection=None):
         )
 
 
+def share_links(groups, url_for):
+    """The links the reviewee shares: one per group without self, in group order. url_for(code) makes the URL."""
+    return [{'code': g.code, 'title': g.text('links_title'), 'help': g.text('links_help'), 'url': url_for(g.code)}
+            for g in others(groups)]
+
+
 def send_links_email(cycle, categories, connection=None):
     """Send the reviewee the links to share, one per category."""
     with translation.override(reviewee_language(cycle.reviewee)):
@@ -561,10 +568,10 @@ def send_links_email(cycle, categories, connection=None):
             'reviewee': cycle.reviewee,
             'cycle': cycle,
             'questionnaire_name': questionnaire.name,
+            'links': share_links(
+                [g for g in groups_for(cycle) if g.code in categories],
+                lambda code: get_absolute_url('reviews:claim_token', invitation_token=cycle.get_invitation_token(code))),
         }
-        for category in categories:
-            token = cycle.get_invitation_token(category)
-            context[f'{category}_url'] = get_absolute_url('reviews:claim_token', invitation_token=token)
 
         send_email(
             subject=_('Your links to share with reviewers: %(questionnaire)s') % {'questionnaire': questionnaire.name},

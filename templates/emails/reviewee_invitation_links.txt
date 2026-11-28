@@ -3,19 +3,11 @@
 {% trans 'Your 360 feedback cycle has started. Share these links with the people you want feedback from.' %}
 
 {% trans 'It helps to ask a few colleagues personally before you share the link.' %}
-{% if peer_url %}
-{% trans 'Peer Reviews' %}
-{{ peer_url }}
-{% trans 'For your colleagues. Each person who opens it gets their own review.' %}
-{% endif %}{% if manager_url %}
-{% trans 'Manager Review' %}
-{{ manager_url }}
-{% trans 'For your manager.' %}
-{% endif %}{% if direct_report_url %}
-{% trans 'Direct Report Reviews' %}
-{{ direct_report_url }}
-{% trans 'For the people who report to you. Each person who opens it gets their own review.' %}
-{% endif %}
+{% for link in links %}
+{{ link.title|safe }}
+{{ link.url }}
+{{ link.help|safe }}
+{% endfor %}
 {% trans 'You can share each link with more than one person. Reviewers stay anonymous. They can stop and continue later.' %}
 
 {% trans 'Questionnaire:' %} {{ questionnaire_name }}

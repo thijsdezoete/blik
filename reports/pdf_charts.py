@@ -1,7 +1,7 @@
 """Geometry for the report PDF charts. Templates only draw what is computed here."""
 import math
 
-from reviews.models import CATEGORY_ORDER
+from reviews.groups import groups_for
 
 MAX_LABEL = 22
 RADAR_PAD_X = 90
@@ -27,11 +27,12 @@ def _wrap(title, width=RADAR_LINE):
     return [first, rest if len(rest) <= width else rest[:width - 1] + '…']
 
 
-def radar_chart(section_scores, size=240):
+def radar_chart(section_scores, size=240, groups=None):
     """Polygons for a radar of section scores, centred at (size/2, size/2).
 
     Score 5 sits at radius size*0.38, first axis straight up, clockwise.
     The viewBox extends beyond 0..size so axis labels fit.
+    groups: the reviewer groups of the report's cycle; groups_for() without them.
     """
     c = size / 2
     r5 = size * 0.38
@@ -68,14 +69,14 @@ def radar_chart(section_scores, size=240):
 
     return {
         'size': size, 'center': c, 'rings': rings, 'axes': axes,
-        'groups': _group_polygons(section_scores, polygon, dots),
+        'groups': _group_polygons(section_scores, polygon, dots, groups or groups_for()),
         'view_box': '%d %d %d %d' % (-RADAR_PAD_X, -RADAR_PAD_Y,
                                      size + 2 * RADAR_PAD_X, size + 2 * RADAR_PAD_Y),
         'width': size + 2 * RADAR_PAD_X, 'height': size + 2 * RADAR_PAD_Y,
     }
 
 
-def _group_polygons(section_scores, polygon, dots):
+def _group_polygons(section_scores, polygon, dots, groups):
     """One polygon per reviewer group with a score, self included, in the usual group order.
 
     A section without a score of the group is left out of its polygon, not drawn at 0 (the centre). Each scored axis
@@ -83,11 +84,11 @@ def _group_polygons(section_scores, polygon, dots):
 
     A group hidden for anonymity has no scores here, or an 'insufficient' marker instead of a number: it gets none.
     """
-    groups = []
-    for category in CATEGORY_ORDER:
+    polygons = []
+    for category in [group.code for group in groups]:
         scores = [cats.get(category) for cats in section_scores.values()]
         scores = [score if isinstance(score, (int, float)) else None for score in scores]
         if any(score is not None for score in scores):
-            groups.append({'category': category, 'points': polygon(scores),
-                           'dots': [{'x': round(x, 1), 'y': round(y, 1)} for x, y in dots(scores)]})
-    return groups
+            polygons.append({'category': category, 'points': polygon(scores),
+                             'dots': [{'x': round(x, 1), 'y': round(y, 1)} for x, y in dots(scores)]})
+    return polygons

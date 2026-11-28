@@ -24,6 +24,7 @@ from reports.dreyfus_service import (
 from reports.scoring import rating_option_count, score_range
 from reports.services import radar_axes
 from reviews.models import Response
+from reviews.groups import groups_for
 
 from .action_items import add_action_item_keys
 from .answer_options import DEFAULT_LIKERT_SCALE, DEFAULT_RATING_LABELS, OPTION_TYPES, save_options
@@ -59,6 +60,7 @@ MODEL_TEXTS = {
 }
 
 # The example scores of the reviewer groups in the report preview, as shifts of a topic's example score
+# (example numbers per built-in group; a group without one gets the topic's score)
 EXAMPLE_GROUP_SHIFTS = {'self': -0.2, 'peer': 0, 'manager': 0.2, 'direct_report': 0.1}
 EXAMPLE_CASES = {0: 'none', 1: 'bars', 2: 'overall'}
 # Per model: the function that builds the report's profile, and the stage name and description in that profile
@@ -863,7 +865,8 @@ def report_preview(questionnaire, shown):
         if radar_scores:
             mean = sum(radar_scores) / len(radar_scores)
             section_scores[section.title] = {
-                group: round(min(5, max(1, mean + shift)), 2) for group, shift in EXAMPLE_GROUP_SHIFTS.items()
+                group.code: round(min(5, max(1, mean + EXAMPLE_GROUP_SHIFTS.get(group.code, 0))), 2)
+                for group in groups_for()
             }
 
     axes = radar_axes(section_scores)

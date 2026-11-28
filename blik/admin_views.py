@@ -96,6 +96,8 @@ from reports.models import Report
 from reports.finalize import finalize_cycle
 from reports.services import generate_report, self_vs_others_gap
 from reports.summary import reviewee_summary
+from reviews.groups import exempt_codes, form_order, groups_for
+from reviews.groups import others
 from reviews.models import CATEGORY_ORDER, ReviewCycle, ReviewerToken
 from reviews.groups import collected, form_order, groups_for, label_of
 from reviews.groups import MANAGER, by_code
@@ -1392,6 +1394,8 @@ def questionnaire_sample_report(request, questionnaire_uuid):
     ).translated()
 
     rng = random.Random(questionnaire.id)
+    # No cycle exists for a sample: the groups without a source
+    groups = groups_for()
 
     def score(center, spread=0.35):
         value = rng.uniform(center - spread, center + spread)
@@ -1403,25 +1407,16 @@ def questionnaire_sample_report(request, questionnaire_uuid):
     overall_totals = []
     for section in questionnaire.sections.all():
         base = rng.uniform(3.4, 4.4)
-        cats = {
-            'self': score(base - 0.2),
-            'peer': score(base + 0.05),
-            'manager': score(base + 0.15),
-            'direct_report': score(base),
-        }
-        cats['others_avg'] = round(
-            (cats['peer'] + cats['manager'] + cats['direct_report']) / 3, 1
-        )
+        # Example shifts of the section's score per built-in group; a group without one gets the score itself
+        shifts = {'self': -0.2, 'peer': 0.05, 'manager': 0.15, 'direct_report': 0}
+        cats = {group.code: score(base + shifts.get(group.code, 0)) for group in groups}
+        other_scores = [cats[group.code] for group in others(groups)]
+        cats['others_avg'] = round(sum(other_scores) / len(other_scores), 1)
         section_scores[section.title] = cats
         sections_data.append({
             'title': section.title,
             'overall_score': cats['others_avg'],
-            'category_scores': [
-                ('self', cats['self']),
-                ('peer', cats['peer']),
-                ('manager', cats['manager']),
-                ('direct_report', cats['direct_report']),
-            ],
+            'category_scores': [(group.code, cats[group.code]) for group in groups],
             'question_count': section.questions.count(),
         })
         overall_totals.append(cats['others_avg'])
@@ -1475,6 +1470,7 @@ def questionnaire_sample_report(request, questionnaire_uuid):
         'insights': insights,
         'chart_data': {'section_scores': section_scores},
         'editor_url': editor_url_for(request, questionnaire),
+        'report_groups_list': groups,
     }
 
     return render(request, 'admin_dashboard/questionnaire_sample_report.html', context)
@@ -2796,12 +2792,14 @@ def cycle_progress(cycle):
             invited=Count('id'), answered=Count('id', filter=Q(completed_at__isnull=False)))
     }
     progress = []
+    groups = groups_for(cycle)
     # The order of the reviewers card, not the report order
-    for category in sorted(cycle.active_categories, key=('self', 'manager', 'peer', 'direct_report').index):
+    card_order = [group.code for group in groups if group.is_self] + [group.code for group in form_order(groups)]
+    for category in sorted(cycle.active_categories, key=card_order.index):
         invited = counts.get(category, {}).get('invited', 0)
         answered = counts.get(category, {}).get('answered', 0)
         needed = 0
-        if category in ('self', 'manager'):
+        if category in exempt_codes(groups):
             shows = 'yes'
         elif invited < threshold:
             shows = 'no'

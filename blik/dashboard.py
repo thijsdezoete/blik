@@ -18,6 +18,7 @@ from accounts.models import OrgUnit, Reviewee
 from accounts.permissions import direct_report_emails, managers_without_account
 from reports.models import Report
 from reports.services import _hidden_groups, reviewer_counts
+from reviews.groups import exempt_codes, groups_for, others
 from reviews.models import ReviewCycle, ReviewerToken
 from reviews.groups import SELF, groups_for, others
 
@@ -56,7 +57,8 @@ def enough_for_report(threshold):
     threshold = max(threshold, 1)
     condition = Q(status='active')
     any_group = Q()
-    for group in GROUPS:
+    # Unlike the report, the manager is not exempt here (see the spec, "Found on the way").
+    for group in (g.code for g in others(groups_for())):
         reached = Q(**{f'{group}_done__gte': threshold})
         condition &= Q(**{f'include_{group}': False}) | Q(**{f'{group}_total': 0}) | reached
         any_group |= Q(**{f'include_{group}': True}) & reached
@@ -142,14 +144,17 @@ def latest_reports(cycles, threshold, limit=5):
         .select_related('cycle__reviewee', 'cycle__questionnaire')
         .order_by('-cycle__updated_at', '-pk')[:limit]
     )
-    labels = dict(ReviewerToken.CATEGORY_CHOICES)
-    return [{
-        'cycle': report.cycle,
-        'answers': sum(reviewer_counts(report.report_data).values()),
+    latest = []
+    for report in reports:
+        groups = groups_for(report.cycle)
         # The same exemptions as the report itself: self and manager are never hidden.
-        'hidden': [labels[group] for group in GROUPS
-                   if group in _hidden_groups(report.report_data, threshold, ['self', 'manager'])],
-    } for report in reports]
+        hidden = _hidden_groups(report.report_data, threshold, exempt_codes(groups))
+        latest.append({
+            'cycle': report.cycle,
+            'answers': sum(reviewer_counts(report.report_data).values()),
+            'hidden': [group.text('review') for group in others(groups) if group.code in hidden],
+        })
+    return latest
 
 
 def getting_started(org):

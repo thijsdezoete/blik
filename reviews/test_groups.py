@@ -6,6 +6,7 @@ from django.test import SimpleTestCase, TestCase
 from django.utils import translation
 
 from reviews.factories import ReviewCycleFactory
+from reviews.templatetags.feedback_tags import category_label, sort_categories
 from reviews.groups import (
     CATEGORY_ORDER, MANAGER, OTHER, TRANSLATED_SLOTS, Group, by_code, chart_group, collected, exempt_codes,
     form_order, groups_for, keeper, label_of, min_valid_for, others, sorted_codes,
@@ -76,3 +77,13 @@ class CollectedTests(TestCase):
     def test_a_cycle_collects_the_groups_that_are_included(self):
         cycle = ReviewCycleFactory(include_peer=False)
         self.assertEqual([g.code for g in collected(cycle)], ['self', 'manager', 'direct_report'])
+
+
+class DisplayTagTests(SimpleTestCase):
+    def test_an_old_report_without_an_order_shows_the_groups_in_report_order(self):
+        scores = {'manager': 4, 'direct_report': 3, 'self': 5, 'peer': 2}
+        self.assertEqual([code for code, _ in sort_categories(scores)], ['self', 'peer', 'manager', 'direct_report'])
+
+    def test_an_unknown_group_keeps_its_code_and_comes_last(self):
+        self.assertEqual([code for code, _ in sort_categories({'customer': 1, 'self': 5})], ['self', 'customer'])
+        self.assertEqual(category_label('customer'), 'customer')

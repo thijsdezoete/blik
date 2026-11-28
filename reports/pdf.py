@@ -8,11 +8,12 @@ from django.http import HttpResponse
 from django.template.loader import render_to_string
 from django.utils import timezone, translation
 from django.utils.text import slugify
-from django.utils.translation import gettext, gettext_lazy as _, ngettext
+from django.utils.translation import gettext, gettext_lazy as _
 from weasyprint.urls import URLFetcher
 
 from core.languages import recipient_language
-from reviews.models import CATEGORY_ORDER
+from reviews.groups import exempt_codes, groups_for
+from reviews.groups import others
 from reviews.templatetags.feedback_tags import distribution_key, likert_positive_count, others_average, percentage, \
     rating_values, report_options
 
@@ -27,6 +28,7 @@ from .pdf_summary import executive_summary
 
 FONT_DIR = settings.BASE_DIR / 'static' / 'fonts' / 'roboto'
 # One colour per reviewer group in the radars; self is a dashed dark outline
+# Stage 3: the palette
 GROUP_COLOURS = {'self': '#111827', 'peer': '#4f46e5', 'manager': '#0891b2', 'direct_report': '#db2777'}
 
 # What it takes to reach an agency level: the same texts as the web report (_dreyfus_profile.html)
@@ -152,9 +154,10 @@ def _pdf_context(report):
     insights = data.get('insights') or {}
     comparison = data.get('comparison') or {}
 
+    groups = context['report_groups_list']
     figures = executive_summary(context)
     # One section gets no radar: the section table shows its scores
-    radar = radar_chart(context['radar_axes']) if context['radar_axes'] else None
+    radar = radar_chart(context['radar_axes'], groups=groups) if context['radar_axes'] else None
     if figures['overall'] and figures['overall']['trend']:
         figures['overall']['trend_class'] = _trend_class(figures['overall']['trend'])
 
@@ -162,34 +165,41 @@ def _pdf_context(report):
         'reviewee_name': context['cycle'].reviewee.name,
         'summary_figures': figures,
         'feedback_groups': _feedback_groups(
-            context['summary'], _hidden_groups(report.report_data, threshold, ['self', 'manager']),
+            context['summary'],
+            _hidden_groups(report.report_data, threshold, exempt_codes(groups)),
             gettext('Insufficient responses (minimum %(count)s required)') % {'count': threshold},
+            groups,
         ),
         'show_trends': bool(comparison.get('show_trends')),
         'previous_date': _iso_date(comparison.get('previous_cycle_date')) if comparison.get('has_previous') else None,
         'radar': radar,
-        'radar_groups': _radar_groups(radar),
-        'sections': _section_table(data, insights, comparison),
+        'radar_groups': _radar_groups(radar, groups),
+        'sections': _section_table(data, insights, comparison, groups),
         'rating_ranges': list(RATING_RANGES.items()),
         'agency': _agency(insights.get('agency_profile')),
         'matrix': _matrix(insights.get('dreyfus_quadrant')),
-        'detail_sections': _detail_sections(data),
+        'detail_sections': _detail_sections(data, groups),
         'font_dir': FONT_DIR.as_uri(),
     })
     return context
 
 
-def _radar_groups(radar):
+def _self_codes(groups):
+    return {group.code for group in groups if group.is_self}
+
+
+def _radar_groups(radar, groups=None):
     """The radar's group polygons with their colours, each also alone for its own small radar."""
     if not radar:
         return []
-    groups = [
-        dict(group, colour=GROUP_COLOURS.get(group['category'], '#6b7280'), dashed=group['category'] == 'self')
+    own = _self_codes(groups or groups_for())
+    polygons = [
+        dict(group, colour=GROUP_COLOURS.get(group['category'], '#6b7280'), dashed=group['category'] in own)
         for group in radar['groups']
     ]
-    for group in groups:
+    for group in polygons:
         group['alone'] = [group]
-    return groups
+    return polygons
 
 
 def _iso_date(value):
@@ -199,25 +209,21 @@ def _iso_date(value):
         return value
 
 
-def _feedback_groups(summary, hidden, message):
-    """Who gave feedback, for the cover: a hidden group shows the insufficient message, never its count."""
+def _feedback_groups(summary, hidden, message, groups=None):
+    """Who gave feedback, for the cover: a hidden group shows the insufficient message, never its count.
+
+    The others first, the self-assessment last."""
     counts = summary.get('by_category') or {}
-    groups = {
-        'peer': lambda n: ngettext('%(count)s peer', '%(count)s peers', n),
-        'manager': lambda n: ngettext('%(count)s manager', '%(count)s managers', n),
-        'direct_report': lambda n: ngettext('%(count)s direct report', '%(count)s direct reports', n),
-    }
+    groups = groups or groups_for()
     lines = []
-    for category in [c for c in CATEGORY_ORDER if c != 'self'] + ['self']:
+    for group in [*others(groups), *(group for group in groups if group.is_self)]:
+        category = group.code
         if not counts.get(category):
             continue
         if category in hidden:
             lines.append({'category': category, 'hidden': True, 'text': message})
-        elif category == 'self':
-            lines.append({'category': category, 'text': gettext('Self-assessment')})
         else:
-            text = groups[category](counts[category]) % {'count': counts[category]}
-            lines.append({'category': category, 'text': text})
+            lines.append({'category': category, 'text': group.count_text(counts[category])})
     return lines
 
 
@@ -226,22 +232,24 @@ def _trend_class(trend):
     return 'up' if direction.endswith('up') else 'down' if direction.endswith('down') else 'muted'
 
 
-def _section_table(data, insights, comparison):
+def _section_table(data, insights, comparison, groups=None):
     """One row per section: the others' score, your own, and the score of each reviewer group."""
     summary = data.get('section_summary') or {}
     trends = (comparison.get('section_trends') or {}) if comparison.get('show_trends') else {}
     benchmarks = data.get('peer_benchmarks') or {}
     strengths = {item['area'] for item in insights.get('strengths') or []}
     growth = {item['area']: item for item in insights.get('development_areas') or []}
-    groups = [c for c in CATEGORY_ORDER if c != 'self' and any(c in cats for cats in summary.values())]
+    groups = groups or groups_for()
+    own_code = next((group.code for group in groups if group.is_self), None)
+    columns = [g.code for g in others(groups) if any(g.code in cats for cats in summary.values())]
     hidden = {}
     rows = []
     for name, categories in summary.items():
         score = others_average(categories) or None
-        own = categories.get('self')
+        own = categories.get(own_code)
         own = own if isinstance(own, (int, float)) else None
         cells = []
-        for category in groups:
+        for category in columns:
             value = categories.get(category)
             hidden_group = isinstance(value, dict)
             if hidden_group:
@@ -268,7 +276,7 @@ def _section_table(data, insights, comparison):
     if not rows:
         return None
     return {
-        'groups': groups,
+        'groups': columns,
         'has_self': any(row['self'] is not None for row in rows),
         'rows': rows,
         'hidden': list(hidden.items()),
@@ -334,15 +342,15 @@ def _two_lines(name):
     return [name[:split], name[split + 1:]]
 
 
-def _detail_sections(data):
+def _detail_sections(data, groups=None):
     sections = []
     for section in (data.get('by_section') or {}).values():
-        questions = [_detail_question(question) for question in (section.get('questions') or {}).values()]
+        questions = [_detail_question(question, groups) for question in (section.get('questions') or {}).values()]
         sections.append({'title': section.get('title'), 'questions': questions})
     return sections
 
 
-def _detail_question(question):
+def _detail_question(question, groups=None):
     """A question with one row per reviewer group; a column per answer holds how many gave it."""
     by_category = question.get('by_category') or {}
     order = [c for c in (question.get('category_order') or list(by_category)) if c in by_category]
@@ -376,24 +384,26 @@ def _detail_question(question):
         rows.append(row)
 
     # As on the web, the self-assessment is compared with the others: it is not one more reviewer group
-    own = next((row for row in rows if row['category'] == 'self'), None)
-    others = [row for row in rows if row['category'] != 'self']
-    others_avg = _others_avg(others) if has_avg else None
+    own_codes = _self_codes(groups or groups_for())
+    own = next((row for row in rows if row['category'] in own_codes), None)
+    other_rows = [row for row in rows if row['category'] not in own_codes]
+    others_avg = _others_avg(other_rows, groups) if has_avg else None
     if own and own['avg'] is not None and others_avg is not None:
         own['gap'] = round(own['avg'] - others_avg, 2)
     return {
         'data': question, 'type': qtype, 'columns': [label for _key, label in columns],
-        'has_avg': has_avg, 'has_positive': qtype == 'likert', 'rows': others, 'self': own,
+        'has_avg': has_avg, 'has_positive': qtype == 'likert', 'rows': other_rows, 'self': own,
         'others_avg': others_avg, 'span': len(columns) + bool(has_avg) + (qtype == 'likert'),
         'answer_span': len(columns) + (qtype == 'likert'),
     }
 
 
-def _others_avg(rows):
+def _others_avg(rows, groups=None):
     """The mean of the shown reviewer groups' averages, as the section scores; never the self-assessment."""
+    own_codes = _self_codes(groups or groups_for())
     scores = [
         row['avg'] for row in rows
-        if row['category'] != 'self' and not row['group'].get('insufficient') and row['avg'] is not None
+        if row['category'] not in own_codes and not row['group'].get('insufficient') and row['avg'] is not None
     ]
     return round(sum(scores) / len(scores), 2) if scores else None
 

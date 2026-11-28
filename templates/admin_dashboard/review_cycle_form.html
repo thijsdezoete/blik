@@ -254,49 +254,18 @@
 
                 <input type="hidden" name="categories_submitted" value="1">
 
+                {% for group in form_groups %}
                 <div class="form-check">
-                    <input type="checkbox" id="includeSelf" name="include_self"
-                           class="form-check-input category-toggle" data-category="self" checked>
-                    <label for="includeSelf" style="display: inline; font-weight: normal;">
-                        {% trans 'Self assessment' %}
+                    <input type="checkbox" id="{{ group.checkbox_id }}" name="include_{{ group.code }}"
+                           class="form-check-input category-toggle" data-category="{{ group.code }}" checked>
+                    <label for="{{ group.checkbox_id }}" style="display: inline; font-weight: normal;">
+                        {{ group.card }}
                         <small style="display: block; color: var(--text-secondary);">
-                            {% trans 'The reviewee rates themselves' %}
+                            {{ group.description }}
                         </small>
                     </label>
                 </div>
-
-                <div class="form-check">
-                    <input type="checkbox" id="includeManager" name="include_manager"
-                           class="form-check-input category-toggle" data-category="manager" checked>
-                    <label for="includeManager" style="display: inline; font-weight: normal;">
-                        {% trans 'Manager review' %}
-                        <small style="display: block; color: var(--text-secondary);">
-                            {% trans 'Direct manager or supervisor' %}
-                        </small>
-                    </label>
-                </div>
-
-                <div class="form-check">
-                    <input type="checkbox" id="includePeer" name="include_peer"
-                           class="form-check-input category-toggle" data-category="peer" checked>
-                    <label for="includePeer" style="display: inline; font-weight: normal;">
-                        {% trans 'Peer review' %}
-                        <small style="display: block; color: var(--text-secondary);">
-                            {% trans 'Colleagues at the same level' %}
-                        </small>
-                    </label>
-                </div>
-
-                <div class="form-check">
-                    <input type="checkbox" id="includeDirectReport" name="include_direct_report"
-                           class="form-check-input category-toggle" data-category="direct_report" checked>
-                    <label for="includeDirectReport" style="display: inline; font-weight: normal;">
-                        {% trans 'Direct report review' %}
-                        <small style="display: block; color: var(--text-secondary);">
-                            {% trans 'People who report to this reviewee' %}
-                        </small>
-                    </label>
-                </div>
+                {% endfor %}
 
                 <div id="noCategoryWarning" style="display: none; margin-top: 1rem; padding: 0.75rem; background: #fef3c7; border-radius: 6px; color: #92400e; font-size: 0.875rem;">
                     {% trans 'Select at least one category.' %}
@@ -333,43 +302,23 @@
                     {% endblocktrans %}
                 </div>
 
-                <div class="form-group category-emails" data-category="self" style="margin-bottom: 1.5rem;">
-                    <label class="form-label">{% trans 'Self Assessment' %}</label>
-                    <div id="selfPicker"
-                         data-reviewee-picker
-                         data-field-name="self_reviewees"
-                         data-placeholder="{% trans 'Usually the reviewee themselves' %}"></div>
+                {% for group in form_groups %}
+                <div class="form-group category-emails" data-category="{{ group.code }}" style="margin-bottom: 1.5rem;">
+                    <label class="form-label">{{ group.picker }}</label>
+                    <div id="{{ group.picker_id }}" data-reviewee-picker
+                         data-field-name="{{ group.code }}_reviewees"
+                         data-placeholder="{{ group.placeholder }}"></div>
+                    {% if group.is_self %}
                     <div style="font-size: 0.875rem; color: var(--text-secondary); margin-top: 0.5rem;">
                         {% trans 'Auto-filled with the reviewee when you pick one above' %}
                     </div>
-                </div>
-
-                <div class="form-group category-emails" data-category="manager" style="margin-bottom: 1.5rem;">
-                    <label class="form-label">{% trans 'Manager/Supervisor' %}</label>
-                    <div id="managerPicker" data-reviewee-picker
-                         data-field-name="manager_reviewees"
-                         data-placeholder="{% trans 'Search for a manager…' %}"></div>
-                </div>
-
-                <div class="form-group category-emails" data-category="peer" style="margin-bottom: 1.5rem;">
-                    <label class="form-label">{% trans 'Peers' %}</label>
-                    <div id="peerPicker" data-reviewee-picker
-                         data-field-name="peer_reviewees"
-                         data-placeholder="{% trans 'Search for a peer…' %}"></div>
+                    {% elif group.picker_help %}
                     <div style="font-size: 0.875rem; color: var(--text-secondary); margin-top: 0.5rem;">
-                        {% trans 'Colleagues at the same level' %}
+                        {{ group.picker_help }}
                     </div>
+                    {% endif %}
                 </div>
-
-                <div class="form-group category-emails" data-category="direct_report" style="margin-bottom: 1.5rem;">
-                    <label class="form-label">{% trans 'Direct Reports' %}</label>
-                    <div id="directReportPicker" data-reviewee-picker
-                         data-field-name="direct_report_reviewees"
-                         data-placeholder="{% trans 'Search for a direct report…' %}"></div>
-                    <div style="font-size: 0.875rem; color: var(--text-secondary); margin-top: 0.5rem;">
-                        {% trans 'People who report to this reviewee' %}
-                    </div>
-                </div>
+                {% endfor %}
 
                 <details style="margin-bottom: 1.5rem; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-light);">
                     <summary style="padding: 0.75rem 1rem; cursor: pointer; font-size: 0.875rem; font-weight: 500; color: var(--text-secondary);">
@@ -382,22 +331,12 @@
                                 profile for. Separate multiple emails with commas or newlines.
                             {% endblocktrans %}
                         </p>
-                        <div class="form-group" style="margin-bottom: 1rem;">
-                            <label class="form-label">{% trans 'Self' %}</label>
-                            <textarea name="self_emails" id="selfEmails" class="form-control" rows="1" placeholder="reviewee@example.com"></textarea>
+                        {% for group in form_groups %}
+                        <div class="form-group" style="margin-bottom: {% if forloop.last %}0{% else %}1rem{% endif %};">
+                            <label class="form-label">{{ group.plural }}</label>
+                            <textarea name="{{ group.code }}_emails"{% if group.is_self %} id="{{ group.emails_id }}"{% endif %} class="form-control" rows="{{ group.email_rows }}" placeholder="{{ group.email_placeholder }}"></textarea>
                         </div>
-                        <div class="form-group" style="margin-bottom: 1rem;">
-                            <label class="form-label">{% trans 'Manager' %}</label>
-                            <textarea name="manager_emails" class="form-control" rows="1" placeholder="manager@example.com"></textarea>
-                        </div>
-                        <div class="form-group" style="margin-bottom: 1rem;">
-                            <label class="form-label">{% trans 'Peers' %}</label>
-                            <textarea name="peer_emails" class="form-control" rows="2" placeholder="peer1@example.com, peer2@example.com"></textarea>
-                        </div>
-                        <div class="form-group" style="margin-bottom: 0;">
-                            <label class="form-label">{% trans 'Direct Reports' %}</label>
-                            <textarea name="direct_report_emails" class="form-control" rows="2" placeholder="report1@example.com"></textarea>
-                        </div>
+                        {% endfor %}
                     </div>
                 </details>
 
@@ -499,11 +438,8 @@ function toggleInviteForm() {
 }
 
 const CATEGORY_PICKERS = {
-    self: 'selfPicker',
-    manager: 'managerPicker',
-    peer: 'peerPicker',
-    direct_report: 'directReportPicker',
-};
+{% for group in form_groups %}    {{ group.code }}: '{{ group.picker_id|escapejs }}',
+{% endfor %}};
 
 function _pickerForCategory(cat) {
     const el = document.getElementById(CATEGORY_PICKERS[cat]);
@@ -527,12 +463,12 @@ async function updateChipsFromReviewee() {
     if (notice) notice.style.display = 'none';
 
     // Self picker — immediate
-    const selfPicker = _pickerForCategory('self');
+    const selfPicker = _pickerForCategory({% for group in form_groups %}{% if group.is_self %}'{{ group.code|escapejs }}'{% endif %}{% endfor %});
     if (selfPicker) _clearPicker(selfPicker);
 
     // Clear the derived-from-chart pickers too (before fetch). We leave them
     // empty if the admin hadn't selected a reviewee yet.
-    ['manager', 'peer', 'direct_report'].forEach(cat => {
+    [{% for group in form_groups %}{% if not group.is_self %}'{{ group.code|escapejs }}'{% if not forloop.last %}, {% endif %}{% endif %}{% endfor %}].forEach(cat => {
         const p = _pickerForCategory(cat);
         if (p) _clearPicker(p);
         const field = document.querySelector(`textarea[name="${cat}_emails"]`);
@@ -558,7 +494,7 @@ async function updateChipsFromReviewee() {
         const data = await resp.json();
 
         let nonSelfTotal = 0;
-        ['manager', 'peer', 'direct_report'].forEach(cat => {
+        [{% for group in form_groups %}{% if not group.is_self %}'{{ group.code|escapejs }}'{% if not forloop.last %}, {% endif %}{% endif %}{% endfor %}].forEach(cat => {
             const picker = _pickerForCategory(cat);
             if (!picker) return;
             (data[cat] || []).forEach(p => {
@@ -568,7 +504,7 @@ async function updateChipsFromReviewee() {
         });
 
         // Emails of the saved list or the previous review go in the advanced block.
-        ['manager', 'peer', 'direct_report'].forEach(cat => {
+        [{% for group in form_groups %}{% if not group.is_self %}'{{ group.code|escapejs }}'{% if not forloop.last %}, {% endif %}{% endif %}{% endfor %}].forEach(cat => {
             const field = document.querySelector(`textarea[name="${cat}_emails"]`);
             const emails = (data.emails && data.emails[cat]) || [];
             if (!field || !emails.length) return;

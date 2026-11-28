@@ -16,7 +16,7 @@ def send_feedback_invitation(token, reviewer_email=None):
     with translation.override(token_language(token)):
         context = {
             'reviewee_name': token.cycle.reviewee.name,
-            'category': token.get_category_display(),
+            'category': token.category_label,
             'feedback_url': full_url,
             'token': token,
         }

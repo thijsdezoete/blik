@@ -6,11 +6,9 @@ from core.models import TimeStampedModel
 from core.managers import ReviewCycleManager, ReviewerTokenManager, ResponseManager
 from accounts.models import Reviewee
 from questionnaires.models import Questionnaire, Question
-
-
-# The order feedback categories are collected, displayed and reported in.
-# Single source for the places that used to spell the list out themselves.
-CATEGORY_ORDER = ('self', 'peer', 'manager', 'direct_report')
+from reviews.groups import BUILT_IN, SELF, by_code, collected, groups_for, label_of
+# Imported from here by older code and the tests: the order feedback categories are collected, shown and reported in.
+from reviews.groups import CATEGORY_ORDER  # noqa: F401
 
 
 class ReviewCycle(TimeStampedModel):
@@ -129,14 +127,10 @@ class ReviewCycle(TimeStampedModel):
             super().save(*args, **kwargs)
             return
 
-        if not self.invitation_token_self:
-            self.invitation_token_self = uuid.uuid4()
-        if not self.invitation_token_peer:
-            self.invitation_token_peer = uuid.uuid4()
-        if not self.invitation_token_manager:
-            self.invitation_token_manager = uuid.uuid4()
-        if not self.invitation_token_direct_report:
-            self.invitation_token_direct_report = uuid.uuid4()
+        for group in groups_for(self):
+            field = f'invitation_token_{group.code}'
+            if not getattr(self, field):
+                setattr(self, field, uuid.uuid4())
 
         if self.send_links_email is None:
             self.send_links_email = self.reviewee.organization.send_reviewee_links_email
@@ -152,7 +146,7 @@ class ReviewCycle(TimeStampedModel):
     @property
     def active_categories(self):
         """The categories this cycle collects, in report order."""
-        return [c for c in CATEGORY_ORDER if getattr(self, f'include_{c}')]
+        return [group.code for group in collected(self)]
 
     def collects(self, category):
         """Whether this cycle collects feedback for a category."""
@@ -160,13 +154,9 @@ class ReviewCycle(TimeStampedModel):
 
     def get_invitation_token(self, category):
         """Get the invitation token for a specific category"""
-        token_map = {
-            'self': self.invitation_token_self,
-            'peer': self.invitation_token_peer,
-            'manager': self.invitation_token_manager,
-            'direct_report': self.invitation_token_direct_report,
-        }
-        return token_map.get(category)
+        if category not in by_code(groups_for(self)):
+            return None
+        return getattr(self, f'invitation_token_{category}')
 
 
 # After this many failed attempts the outbox cron gives up on a queued email; an admin sends it again.
@@ -176,12 +166,7 @@ MAX_EMAIL_ATTEMPTS = 5
 class ReviewerToken(TimeStampedModel):
     """Anonymous token for reviewer access"""
 
-    CATEGORY_CHOICES = [
-        ('self', _('Self Assessment')),
-        ('peer', _('Peer Review')),
-        ('manager', _('Manager Review')),
-        ('direct_report', _('Direct Report Review')),
-    ]
+    CATEGORY_CHOICES = [(group.code, group.text('review')) for group in BUILT_IN]
 
     cycle = models.ForeignKey(
         ReviewCycle,
@@ -254,7 +239,17 @@ class ReviewerToken(TimeStampedModel):
         ordering = ['cycle', 'category']
 
     def __str__(self):
-        return f"{self.cycle} - {self.get_category_display()}"
+        return f"{self.cycle} - {self.category_label}"
+
+    @property
+    def group(self):
+        """The reviewer group of this token; None for a code the definition does not know."""
+        return by_code(groups_for(self.cycle)).get(self.category)
+
+    @property
+    def category_label(self):
+        """'Peer Review'; the code itself for a code the definition does not know."""
+        return label_of(groups_for(self.cycle), self.category, 'review')
 
     def save(self, *args, **kwargs):
         """On creation of a reviewer token: keep a free organization's cycle within its reviewer cap."""
@@ -271,8 +266,8 @@ class ReviewerToken(TimeStampedModel):
             list(ReviewCycle._base_manager.select_for_update().filter(pk=self.cycle_id).values_list('pk'))
             if is_free_tier(self.cycle.reviewee.organization):
                 tokens = ReviewerToken._base_manager.filter(cycle_id=self.cycle_id)
-                has_self = tokens.filter(category='self').exists()
-                is_first_self = self.category == 'self' and not has_self
+                has_self = tokens.filter(category=SELF).exists()
+                is_first_self = bool(self.group and self.group.is_self) and not has_self
                 reviewers = tokens.count() - (1 if has_self else 0)
                 if not is_first_self and reviewers >= FREE_REVIEWERS_PER_CYCLE:
                     raise ReviewerLimit()

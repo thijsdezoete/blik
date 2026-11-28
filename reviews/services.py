@@ -7,7 +7,7 @@ from django.core import signing
 from django.utils import timezone
 from django.template.loader import render_to_string
 from django.utils import translation
-from django.utils.translation import gettext as _, gettext_lazy
+from django.utils.translation import gettext as _
 from core.email import send_email
 from core.languages import recipient_language
 from core.url import get_absolute_url
@@ -15,7 +15,13 @@ from notifications.log import send_logged
 from datetime import timedelta
 from django.db.models import F, Q
 from questionnaires.models import Question
+from .groups import PEER, SELF, by_code, groups_for
 from .models import ReviewCycle, ReviewerToken
+
+
+def is_self_token(token):
+    """Whether the token is the self-assessment; False for a code the definition does not know."""
+    return bool(token.group and token.group.is_self)
 
 
 def token_language(token):
@@ -23,7 +29,7 @@ def token_language(token):
     reviewee = token.cycle.reviewee
     return recipient_language(
         token.language,
-        reviewee.language if token.category == 'self' else '',
+        reviewee.language if is_self_token(token) else '',
         organization=reviewee.organization,
     )
 
@@ -41,7 +47,7 @@ def self_assessment_token(cycle):
     """
 
     token = (
-        cycle.tokens.filter(category='self')
+        cycle.tokens.filter(category=SELF)
         .order_by(F('completed_at').asc(nulls_last=True), F('claimed_at').asc(nulls_last=True), 'pk')
         .first()
     )
@@ -49,7 +55,7 @@ def self_assessment_token(cycle):
     if token is None:
         return ReviewerToken.objects.create(
             cycle=cycle,
-            category='self',
+            category=SELF,
             reviewer_email=cycle.reviewee.email.lower(),
         )
 
@@ -354,7 +360,7 @@ def responded_count(token):
     """
 
     others = (
-        token.cycle.tokens.exclude(category='self').exclude(pk=token.pk)
+        token.cycle.tokens.exclude(category=SELF).exclude(pk=token.pk)
         .filter(Q(reviewer_email__isnull=False) | Q(claimed_at__isnull=False) | Q(completed_at__isnull=False))
     )
     responded = others.filter(completed_at__isnull=False).count()
@@ -381,14 +387,14 @@ def send_token_email(token, reminder=False, connection=None):
         questionnaire = cycle.questionnaire.translated()
         context = {
             'reviewee_name': cycle.reviewee.name,
-            'category': token.get_category_display(),
+            'category': token.category_label,
             'feedback_url': feedback_url,
             'questionnaire_name': questionnaire.name,
             'organization_name': cycle.organization.name,
             'estimated_minutes': estimated_minutes(cycle.questionnaire),
         }
 
-        if token.category == 'self':
+        if is_self_token(token):
             context |= {
                 'reviewee': cycle.reviewee,
                 'cycle': cycle,
@@ -434,7 +440,7 @@ def reviewer_invitation_example(organization, user):
         is_active=True).order_by('-is_default', 'name', 'pk').first()
     context = {
         'reviewee_name': name,
-        'category': dict(ReviewerToken.CATEGORY_CHOICES)['peer'],
+        'category': by_code(groups_for(organization))[PEER].text('review'),
         'feedback_url': '#',
         'questionnaire_name': questionnaire.translated().name if questionnaire else '',
         'organization_name': organization.name,
@@ -442,18 +448,14 @@ def reviewer_invitation_example(organization, user):
     return _('Your feedback for %(name)s') % {'name': name}, render_to_string('emails/reviewer_invitation.html', context)
 
 
-# What the reviewee is to the reviewer. The token category names the reviewer's role
-# ("direct report review" = a direct report reviews), which reads backwards to the reviewer.
-REVIEWER_RELATION = {
-    'peer': gettext_lazy('your colleague'),
-    'manager': gettext_lazy('your direct report'),
-    'direct_report': gettext_lazy('your manager'),
-}
-
-
 def reviewer_relation(category):
-    """'your manager', 'your colleague' or 'your direct report'; empty for the self-assessment."""
-    return REVIEWER_RELATION.get(category, '')
+    """What the reviewee is to the reviewer: 'your manager', 'your colleague' or 'your direct report'.
+
+    The token category names the reviewer's role ("direct report review" = a direct report reviews),
+    which reads backwards to the reviewer. Empty for the self-assessment and for an unknown code.
+    """
+    group = by_code(groups_for()).get(category)
+    return group.text('relation') if group else ''
 
 
 # How long the signed overview link opens the overview. After that the page offers a new link.
@@ -496,7 +498,7 @@ def send_bundle_email(email, tokens, reminder=False, connection=None):
 
     organization = tokens[0].cycle.organization
     # Per questionnaire, the person's own self-assessment first, then the colleagues by name.
-    tokens = sorted(tokens, key=lambda t: (t.cycle.questionnaire.name, t.category != 'self', t.cycle.reviewee.name))
+    tokens = sorted(tokens, key=lambda t: (t.cycle.questionnaire.name, not is_self_token(t), t.cycle.reviewee.name))
 
     with translation.override(token_language(tokens[0])):
         items = []
@@ -505,7 +507,7 @@ def send_bundle_email(email, tokens, reminder=False, connection=None):
             items.append({
                 'reviewee_name': cycle.reviewee.name,
                 'relation': reviewer_relation(token.category),
-                'is_self': token.category == 'self',
+                'is_self': is_self_token(token),
                 'questionnaire_name': cycle.questionnaire.translated().name,
                 'feedback_url': get_absolute_url('reviews:feedback_form', token.token),
                 'estimated_minutes': estimated_minutes(cycle.questionnaire),

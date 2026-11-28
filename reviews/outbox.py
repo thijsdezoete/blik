@@ -19,6 +19,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from core.email import get_email_backend
+from .groups import collected, others
 from .models import MAX_EMAIL_ATTEMPTS, ReviewCycle, ReviewerToken
 from .services import self_assessment_token, send_bundle_email, send_links_email, send_token_email
 
@@ -71,10 +72,10 @@ def queue_reviewee_notifications(cycle):
         return 0
 
     queued = 0
-    if cycle.collects('self'):
+    if any(group.is_self for group in collected(cycle)):
         queued += queue_invitations(ReviewerToken.objects.filter(pk=self_assessment_token(cycle).pk))
 
-    if cycle.send_links_email and any(category != 'self' for category in cycle.active_categories):
+    if cycle.send_links_email and others(collected(cycle)):
         cycle.links_email_queued_at = timezone.now()
         cycle.links_email_error = ''
         cycle.links_email_attempts = 0
@@ -294,7 +295,7 @@ def send_queued_links_email(cycle_id, connection, stats):
         if cycle is None:
             return
 
-        categories = [category for category in cycle.active_categories if category != 'self']
+        categories = [group.code for group in others(collected(cycle))]
         try:
             send_links_email(cycle, categories, connection=connection)
         except Exception as e:

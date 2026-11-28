@@ -2716,7 +2716,7 @@ def review_cycle_detail(request, cycle_uuid):
     # Group tokens by category
     tokens_by_category = {}
     for token in tokens:
-        category = token.get_category_display()
+        category = token.category_label
         if category not in tokens_by_category:
             tokens_by_category[category] = []
         tokens_by_category[category].append(token)
@@ -2922,7 +2922,7 @@ def manage_invitations(request, cycle_uuid):
     # Group tokens by category
     tokens_by_category = {}
     for token in cycle.tokens.all().order_by('category', 'created_at'):
-        category = token.get_category_display()
+        category = token.category_label
         if category not in tokens_by_category:
             tokens_by_category[category] = []
         tokens_by_category[category].append(token)
@@ -3157,7 +3157,7 @@ def remove_reviewer_token(request, cycle_uuid, token_id):
             return redirect('review_cycle_detail', cycle_uuid=cycle.uuid)
 
         # Store info for success message
-        category = token.get_category_display()
+        category = token.category_label
         email = token.reviewer_email if token.reviewer_email else _('unclaimed token')
 
         # Delete the token

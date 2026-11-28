@@ -5,6 +5,7 @@ from django.utils.translation import gettext, gettext_lazy as _
 from django.utils.crypto import get_random_string
 from core.models import TimeStampedModel, Organization
 from core.managers import OrganizationManager
+from reviews.groups import BUILT_IN, form_order
 
 
 class UserProfile(TimeStampedModel):
@@ -297,11 +298,8 @@ class ReviewSetup(TimeStampedModel):
 
 class SetupReviewer(TimeStampedModel):
     """One reviewer in a saved list: a person of the organization or a bare email."""
-    CATEGORY_CHOICES = [
-        ('manager', 'Manager'),
-        ('peer', 'Peer'),
-        ('direct_report', 'Direct report'),
-    ]
+    # The labels are not translated: 'Manager', 'Peer', 'Direct report'.
+    CATEGORY_CHOICES = [(group.code, group.code.replace('_', ' ').capitalize()) for group in form_order(BUILT_IN)]
 
     setup = models.ForeignKey(
         ReviewSetup,

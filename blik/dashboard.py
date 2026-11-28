@@ -19,9 +19,10 @@ from accounts.permissions import direct_report_emails, managers_without_account
 from reports.models import Report
 from reports.services import _hidden_groups, reviewer_counts
 from reviews.models import ReviewCycle, ReviewerToken
+from reviews.groups import SELF, groups_for, others
 
 # The groups of reviewers a report hides below the threshold.
-GROUPS = ('peer', 'manager', 'direct_report')
+GROUPS = tuple(group.code for group in others(groups_for()))
 
 # A cycle with no new answer for this long is worth a reminder.
 STALE_AFTER = timedelta(days=7)
@@ -38,10 +39,11 @@ def with_progress(cycles):
         'completed_count': Count('tokens', filter=answered),
         'last_answer_at': Max('tokens__completed_at'),
     }
-    for group in GROUPS:
-        in_group = Q(tokens__category=group)
-        counts[f'{group}_total'] = Count('tokens', filter=in_group)
-        counts[f'{group}_done'] = Count('tokens', filter=in_group & answered)
+    # A queryset can hold the cycles of several organizations: the groups of every source.
+    for group in others(groups_for()):
+        in_group = Q(tokens__category=group.code)
+        counts[f'{group.code}_total'] = Count('tokens', filter=in_group)
+        counts[f'{group.code}_done'] = Count('tokens', filter=in_group & answered)
     return cycles.annotate(**counts)
 
 
@@ -79,7 +81,7 @@ def cycle_needs(threshold, now=None):
     have `failed_emails`.
     """
     week_ago = (now or timezone.now()) - STALE_AFTER
-    no_reviewers = Q(status='active', **{f'{group}_total': 0 for group in GROUPS})
+    no_reviewers = Q(status='active', **{f'{group.code}_total': 0 for group in others(groups_for())})
     return {
         'failed_emails': (gettext_lazy('Emails could not be sent'), Q(status='active', failed_emails__gt=0)),
         'stale': (
@@ -190,11 +192,12 @@ def suggestions(org, user, started):
 def _progress(cycle, threshold):
     """How far one cycle is, for a row: what is known for invited reviewers, and a count for shared links."""
     tokens = list(cycle.tokens.all())
-    by_email = [t for t in tokens if t.reviewer_email and t.category != 'self']
-    by_link = [t for t in tokens if not t.reviewer_email and t.category != 'self']
-    done = {group: sum(1 for t in tokens if t.category == group and t.completed_at) for group in GROUPS}
-    total = {group: sum(1 for t in tokens if t.category == group) for group in GROUPS}
-    collected = [group for group in GROUPS if getattr(cycle, f'include_{group}')]
+    groups = [group.code for group in others(groups_for(cycle))]
+    by_email = [t for t in tokens if t.reviewer_email and t.category != SELF]
+    by_link = [t for t in tokens if not t.reviewer_email and t.category != SELF]
+    done = {group: sum(1 for t in tokens if t.category == group and t.completed_at) for group in groups}
+    total = {group: sum(1 for t in tokens if t.category == group) for group in groups}
+    collected = [group for group in groups if getattr(cycle, f'include_{group}')]
     return {
         'invited': len(by_email),
         'invited_answered': sum(1 for t in by_email if t.completed_at),
@@ -222,8 +225,10 @@ def personal_state(user, org, threshold, runs_team):
         tokens = list(cycle.tokens.all())
         own.append({
             'cycle': cycle,
-            'answers': sum(1 for t in tokens if t.completed_at and t.category != 'self'),
-            'self_open': cycle.include_self and not any(t.category == 'self' and t.completed_at for t in tokens),
+            'answers': sum(1 for t in tokens if t.completed_at and t.category != SELF),
+            'self_open': (getattr(cycle, f'include_{SELF}')
+                          and not any(t.category == SELF and t.completed_at for t in tokens)),
+            'self_token': getattr(cycle, f'invitation_token_{SELF}'),
         })
 
     # This shows a person the same links their invitation emails hold, and
@@ -231,7 +236,7 @@ def personal_state(user, org, threshold, runs_team):
     to_review = list(
         ReviewerToken.objects.filter(
             cycle__in=in_org.filter(status='active'), reviewer_email__iexact=email, completed_at__isnull=True)
-        .exclude(category='self').select_related('cycle__reviewee').order_by('cycle__reviewee__name'))
+        .exclude(category=SELF).select_related('cycle__reviewee').order_by('cycle__reviewee__name'))
 
     below = direct_report_emails(user, org)
     team, team_reports = [], []

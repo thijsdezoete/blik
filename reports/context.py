@@ -16,7 +16,9 @@ def display_report_data(report):
     """
     cycle = report.cycle
     threshold = cycle.organization.min_responses_for_anonymity
-    anonymized = apply_display_anonymization(report.report_data, min_threshold=threshold)
+    groups = groups_for(cycle)
+    anonymized = apply_display_anonymization(
+        report.report_data, min_threshold=threshold, exempt_categories=exempt_codes(groups), groups=groups)
     _leave_out_trends_from_hidden_previous(anonymized, cycle, threshold)
     return with_texts(anonymized, cycle.questionnaire, cycle.reviewee.name)
 
@@ -37,7 +39,7 @@ def build_report_context(report, *, is_admin_view):
 
     # From the data the reader may see, so the axis added for two sections holds no hidden group
     section_scores = (display_data.get('charts') or {}).get('section_scores') or {}
-    axes = radar_axes(section_scores)
+    axes = radar_axes(section_scores, groups_for(cycle))
 
     return {
         'radar_axes': axes,

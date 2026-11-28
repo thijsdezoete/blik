@@ -246,7 +246,7 @@ def _calculate_peer_benchmarks(cycle, section_summary):
     return benchmarks if benchmarks else None
 
 
-def apply_display_anonymization(report_data, min_threshold, exempt_categories=None):
+def apply_display_anonymization(report_data, min_threshold, exempt_categories=None, groups=None):
     """
     Apply anonymization filtering to report data for display purposes.
 
@@ -264,6 +264,7 @@ def apply_display_anonymization(report_data, min_threshold, exempt_categories=No
         report_data: The raw report data structure
         min_threshold: Minimum number of responses required for display
         exempt_categories: List of categories exempt from threshold (default: the exempt groups, self and manager)
+        groups: The reviewer groups of the report's cycle (default: groups_for())
 
     Returns:
         Copy of report_data (which stays unchanged) where:
@@ -273,8 +274,10 @@ def apply_display_anonymization(report_data, min_threshold, exempt_categories=No
           and 'peer_benchmarks' and the comparison trends are left out. A combined value without any visible
           group is absent.
     """
+    if groups is None:
+        groups = groups_for()
     if exempt_categories is None:
-        exempt_categories = exempt_codes(groups_for())
+        exempt_categories = exempt_codes(groups)
 
     # Deep copy to avoid modifying original data
     filtered_data = copy.deepcopy(report_data)
@@ -301,7 +304,7 @@ def apply_display_anonymization(report_data, min_threshold, exempt_categories=No
     hidden = _hidden_groups(report_data, min_threshold, exempt_categories)
 
     if hidden:
-        _leave_out_hidden_groups(filtered_data, report_data, hidden, message)
+        _leave_out_hidden_groups(filtered_data, report_data, hidden, message, groups)
 
     return filtered_data
 
@@ -325,7 +328,7 @@ def _without_groups(report_data, groups):
     return visible_data
 
 
-def _leave_out_hidden_groups(filtered_data, report_data, hidden, message):
+def _leave_out_hidden_groups(filtered_data, report_data, hidden, message, groups=None):
     """Mark the hidden groups' section scores and calculate the combined values again from the visible groups."""
 
     # A group's section score is the mean of its own answers, so the visible ones stay as they are
@@ -335,7 +338,7 @@ def _leave_out_hidden_groups(filtered_data, report_data, hidden, message):
 
     visible_data = _without_groups(report_data, hidden)
 
-    insights, _section_summary = _calculate_insights(visible_data)
+    insights, _section_summary = _calculate_insights(visible_data, groups)
     if report_data.get('schema') == REPORT_SCHEMA:
         filtered_data['insights'] = insights
     else:
@@ -347,7 +350,7 @@ def _leave_out_hidden_groups(filtered_data, report_data, hidden, message):
             'skill_profile': None, 'agency_profile': None, 'dreyfus_quadrant': None, 'development_plan': None,
         }
     # Uses the current question config (chart weights, exclusions), which may differ from when the report was made
-    filtered_data['charts'] = _calculate_chart_data(visible_data)
+    filtered_data['charts'] = _calculate_chart_data(visible_data, groups)
 
     # Benchmarks and trends compare combined values of this report with other reports, so they are left out
     filtered_data.pop('peer_benchmarks', None)
@@ -366,8 +369,10 @@ def reviewer_counts(report_data):
     return dict(counts)
 
 
-def _numeric_category_averages(report_data):
+def _numeric_category_averages(report_data, groups=None):
     """Yield (section title, category, average on the 1 to 5 scale) for each average that is valid in scores."""
+    if groups is None:
+        groups = groups_for()
     for section_data in report_data.get('by_section', {}).values():
         section_title = section_data.get('title', '')
 
@@ -388,7 +393,7 @@ def _numeric_category_averages(report_data):
             for category, cat_data in question_data.get('by_category', {}).items():
                 # Statistical validity check: need 2+ responses for meaningful average
                 # Exception: self and manager categories can use 1+ (single assessor)
-                min_valid = min_valid_for(groups_for(), category)
+                min_valid = min_valid_for(groups, category)
                 if cat_data.get('count', 0) < min_valid:
                     continue
 
@@ -397,8 +402,10 @@ def _numeric_category_averages(report_data):
                     yield section_title, category, score_on_five(question_data, avg)
 
 
-def _calculate_insights(report_data):
+def _calculate_insights(report_data, groups=None):
     """Generate actionable insights from report data"""
+    if groups is None:
+        groups = groups_for()
     insights = {
         'perception_gaps': [],
         'strengths': [],
@@ -414,10 +421,9 @@ def _calculate_insights(report_data):
     section_averages = defaultdict(lambda: defaultdict(list))
     all_self_ratings = []
     others_ratings = []
-    groups = groups_for()
     others_codes = [group.code for group in others(groups)]
 
-    for section_title, category, avg in _numeric_category_averages(report_data):
+    for section_title, category, avg in _numeric_category_averages(report_data, groups):
         section_averages[section_title][category].append(avg)
 
         if category == SELF:
@@ -524,7 +530,7 @@ def _calculate_insights(report_data):
     return insights, section_summary
 
 
-def _calculate_chart_data(report_data):
+def _calculate_chart_data(report_data, groups=None):
     """
     Calculate weighted section averages and prepare chart-ready data
 
@@ -535,6 +541,9 @@ def _calculate_chart_data(report_data):
     }
     """
     from questionnaires.models import Question
+
+    if groups is None:
+        groups = groups_for()
 
     chart_data = {
         'section_scores': {},
@@ -580,7 +589,7 @@ def _calculate_chart_data(report_data):
                 # Statistical validity check: need 2+ responses for meaningful average
                 # Exception: self and manager categories can use 1+ (single assessor)
                 count = cat_data.get('count', 0)
-                min_valid = min_valid_for(groups_for(), category)
+                min_valid = min_valid_for(groups, category)
                 if count < min_valid:
                     continue
 
@@ -651,7 +660,7 @@ def likert_score(options, answer, reverse_scored=False):
     return 1 + position / (len(ids) - 1) * 4
 
 
-def radar_axes(section_scores):
+def radar_axes(section_scores, groups=None):
     """The axes of the overview radar, {title: {category: score}}, or None when the report gets no radar.
 
     Three or more scored sections are the axes as they are. Two get a third axis, "Overall": per reviewer group the
@@ -669,14 +678,19 @@ def radar_axes(section_scores):
     if len(section_scores) < 2 or overall in section_scores:
         return None
 
-    groups = defaultdict(list)
+    if groups is None:
+        groups = groups_for()
+    scores_by_group = defaultdict(list)
 
     for categories in section_scores.values():
-        for category in (group.code for group in groups_for()):
+        for category in (group.code for group in groups):
             if isinstance(categories.get(category), (int, float)):
-                groups[category].append(categories[category])
+                scores_by_group[category].append(categories[category])
 
-    return {**section_scores, overall: {category: round(mean(scores), 2) for category, scores in groups.items()}}
+    return {
+        **section_scores,
+        overall: {category: round(mean(scores), 2) for category, scores in scores_by_group.items()},
+    }
 
 
 # Set while generate_report saves a report that must not fire the report.generated webhook
@@ -867,12 +881,12 @@ def generate_report(cycle, notify=True):
         report_data['by_section'][str(section_id)] = report_section
 
     # Generate insights and analytics
-    insights, section_summary = _calculate_insights(report_data)
+    insights, section_summary = _calculate_insights(report_data, groups_for(cycle))
     report_data['insights'] = insights
     report_data['section_summary'] = section_summary
 
     # Generate chart data
-    chart_data = _calculate_chart_data(report_data)
+    chart_data = _calculate_chart_data(report_data, groups_for(cycle))
     report_data['charts'] = chart_data
 
     # Add cycle-over-cycle comparison if previous cycle exists
@@ -986,7 +1000,7 @@ def get_report_summary(report):
     return summary
 
 
-def self_vs_others_gap(report_data, min_threshold):
+def self_vs_others_gap(report_data, min_threshold, groups=None):
     """
     Self-assessment minus the others' average, from the stored report data.
 
@@ -997,7 +1011,8 @@ def self_vs_others_gap(report_data, min_threshold):
     or fewer other reviewers (all groups but self, hidden or not) than
     the organization's anonymity threshold.
     """
-    groups = groups_for()
+    if groups is None:
+        groups = groups_for()
     others_codes = [group.code for group in others(groups)]
     reviewers = reviewer_counts(report_data)
     if sum(reviewers.get(c, 0) for c in others_codes) < min_threshold:
@@ -1005,7 +1020,7 @@ def self_vs_others_gap(report_data, min_threshold):
 
     hidden = _hidden_groups(report_data, min_threshold, exempt_codes(groups))
     ratings = defaultdict(list)
-    for _title, category, avg in _numeric_category_averages(_without_groups(report_data, hidden)):
+    for _title, category, avg in _numeric_category_averages(_without_groups(report_data, hidden), groups):
         ratings[category].append(avg)
 
     others_avgs = [avg for category in others_codes for avg in ratings[category]]

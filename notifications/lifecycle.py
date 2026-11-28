@@ -252,9 +252,9 @@ def has_perception_gap(report):
     data = report.report_data or {}
     threshold = report.cycle.reviewee.organization.min_responses_for_anonymity
     # The stored gaps include hidden groups; the anonymized insights don't
-    exempt = exempt_codes(groups_for(report.cycle))
-    insights = apply_display_anonymization(data, threshold, exempt).get('insights') or {}
-    return bool(insights.get('perception_gaps')) and self_vs_others_gap(data, threshold) is not None
+    groups = groups_for(report.cycle)
+    insights = apply_display_anonymization(data, threshold, exempt_codes(groups), groups).get('insights') or {}
+    return bool(insights.get('perception_gaps')) and self_vs_others_gap(data, threshold, groups) is not None
 
 
 def send_report_follow_up(report):

@@ -1,0 +1,78 @@
+"""The reviewer groups and their rules (reviews/groups.py)."""
+import gettext
+
+from django.conf import settings
+from django.test import SimpleTestCase, TestCase
+from django.utils import translation
+
+from reviews.factories import ReviewCycleFactory
+from reviews.groups import (
+    CATEGORY_ORDER, MANAGER, OTHER, TRANSLATED_SLOTS, Group, by_code, chart_group, collected, exempt_codes,
+    form_order, groups_for, keeper, label_of, min_valid_for, others, sorted_codes,
+)
+
+
+class DefinitionTests(SimpleTestCase):
+    def test_the_built_in_groups_in_the_order_of_the_reports(self):
+        self.assertEqual([g.code for g in groups_for()], ['self', 'peer', 'manager', 'direct_report'])
+        self.assertEqual(CATEGORY_ORDER, ('self', 'peer', 'manager', 'direct_report'))
+
+    def test_self_and_manager_are_exempt_and_need_one_answer(self):
+        self.assertEqual(exempt_codes(groups_for()), ['self', 'manager'])
+        self.assertEqual({g.code: g.min_valid for g in groups_for()},
+                         {'self': 1, 'peer': 2, 'manager': 1, 'direct_report': 2})
+
+    def test_the_others_are_all_groups_but_self(self):
+        self.assertEqual([g.code for g in others(groups_for())], ['peer', 'manager', 'direct_report'])
+
+    def test_the_forms_keep_their_order_of_today(self):
+        self.assertEqual([g.code for g in form_order(groups_for())], ['manager', 'peer', 'direct_report'])
+
+    def test_the_chart_fills_the_first_group_of_a_kind(self):
+        extra = Group('leads', MANAGER)
+        self.assertEqual(chart_group(groups_for() + (extra,), MANAGER).code, 'manager')
+        self.assertIsNone(chart_group(groups_for(), OTHER))
+
+    def test_manager_keeps_a_person_before_direct_report_before_peer(self):
+        self.assertEqual(keeper(groups_for(), ['peer', 'direct_report', 'manager']), 'manager')
+        self.assertEqual(keeper(groups_for(), ['peer', 'direct_report']), 'direct_report')
+
+    def test_only_manager_and_direct_report_offer_a_place_in_the_chart(self):
+        self.assertEqual([g.code for g in groups_for() if g.offers_chart_place], ['manager', 'direct_report'])
+
+
+class UnknownCodeTests(SimpleTestCase):
+    def test_an_unknown_code_is_its_own_label_sorts_last_and_is_not_exempt(self):
+        groups = groups_for()
+        self.assertEqual(label_of(groups, 'customer', 'short'), 'customer')
+        self.assertEqual(sorted_codes(groups, ['customer', 'manager', 'self']), ['self', 'manager', 'customer'])
+        self.assertEqual(min_valid_for(groups, 'customer'), 2)
+        self.assertNotIn('customer', exempt_codes(groups))
+
+
+class WordingTests(SimpleTestCase):
+    def test_the_wordings_of_today(self):
+        peer = by_code(groups_for())['peer']
+        self.assertEqual(str(peer.text('review')), 'Peer Review')
+        self.assertEqual(str(peer.text('relation')), 'your colleague')
+        self.assertEqual(peer.count_text(1), '1 peer')
+        self.assertEqual(peer.count_text(3), '3 peers')
+        self.assertEqual(str(by_code(groups_for())['manager'].text('picker')), 'Manager/Supervisor')
+
+    def test_an_unknown_slot_is_an_error(self):
+        with self.assertRaises(KeyError):
+            groups_for()[0].text('nonsense')
+
+    def test_every_translated_wording_is_a_msgid_of_the_german_catalogue(self):
+        with open(settings.LOCALE_PATHS[0] / 'de' / 'LC_MESSAGES' / 'django.mo', 'rb') as file:
+            catalogue = gettext.GNUTranslations(file)._catalog   # as core/test_languages.py does
+        with translation.override(None):
+            missing = [(g.code, slot) for g in groups_for() for slot in TRANSLATED_SLOTS
+                       if g.text(slot) and str(g.text(slot)) not in catalogue]
+        self.assertEqual(missing, [])
+
+
+class CollectedTests(TestCase):
+    def test_a_cycle_collects_the_groups_that_are_included(self):
+        cycle = ReviewCycleFactory(include_peer=False)
+        self.assertEqual([g.code for g in collected(cycle)], ['self', 'manager', 'direct_report'])

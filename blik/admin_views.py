@@ -98,6 +98,7 @@ from reports.services import generate_report, self_vs_others_gap
 from reports.summary import reviewee_summary
 from reviews.models import CATEGORY_ORDER, ReviewCycle, ReviewerToken
 from reviews.groups import collected, form_order, groups_for, label_of
+from reviews.groups import MANAGER, by_code
 from reviews.outbox import addressed, queue_invitations, queue_reminders, queue_reviewee_notifications
 from blik import dashboard as dashboard_state
 from reviews.services import (
@@ -791,17 +792,23 @@ def reviewee_delete(request, reviewee_uuid):
 CHART_CHOICES_FOR_STATE = {'missing': ('place',), 'conflict': ('move', 'both')}
 
 
-def chart_pair(reviewee, picked, category):
-    """(manager, person) in the org chart for `picked` on the reviewee's list as a manager or a direct report."""
-    return (picked, reviewee) if category == 'manager' else (reviewee, picked)
+def chart_pair(reviewee, picked, kind):
+    """
+    (manager, person) in the org chart for `picked` on the reviewee's list in a group of this kind:
+    `picked` leads in the chart for the group of kind MANAGER, the reviewee for the other one
+    (DIRECT_REPORT). `manager` and `person` are the roles in the chart.
+    """
+    return (picked, reviewee) if kind == MANAGER else (reviewee, picked)
 
 
 def chart_choice(request, reviewee, picked, category):
     """
     (chart_relation, the question of the card) for `picked` on the reviewee's list as a manager
     or a direct report. The question is empty when the chart has the relation.
+    `category` is the code of a group with `offers_chart_place`.
     """
-    manager, person = chart_pair(reviewee, picked, category)
+    group = by_code(groups_for(request.organization))[category]
+    manager, person = chart_pair(reviewee, picked, group.kind)
     relation = chart_relation(manager, person)
     if relation['state'] == 'has':
         return relation, ''
@@ -811,7 +818,8 @@ def chart_choice(request, reviewee, picked, category):
     last_join = pgettext('joins the last two names of a list', 'and')
     return relation, render_to_string(
         'admin_dashboard/partials/reviewee_chart_choice.html', {
-            'category': category, 'picked': picked, 'manager': manager, 'person': person,
+            'in_manager_group': group.kind == MANAGER,
+            'picked': picked, 'manager': manager, 'person': person,
             'relation': relation, 'field': f'chart_{category}_{picked.uuid}',
             'seen_field': f'chart_seen_{category}_{picked.uuid}', 'seen': chart_shown(relation),
             'managers_names': get_text_list(managers, last_join), 'managers_count': len(managers),
@@ -831,12 +839,15 @@ def apply_posted_chart_choices(request, reviewee):
     # `place` on a person who has a manager by then adds a membership, as `both` does.
     fitting = []
     refused = {}
-    for category in ('manager', 'direct_report'):
+    for group in groups_for(request.organization):
+        if not group.offers_chart_place:
+            continue
+        category = group.code
         for picked in saved.people[category]:
             action = request.POST.get(f'chart_{category}_{picked.uuid}')
             if action not in ('place', 'move', 'both'):
                 continue
-            manager, person = chart_pair(reviewee, picked, category)
+            manager, person = chart_pair(reviewee, picked, group.kind)
             relation = chart_relation(manager, person)
             if request.POST.get(f'chart_seen_{category}_{picked.uuid}') != chart_shown(relation):
                 refused.setdefault(category, []).append(str(picked.uuid))
@@ -1020,8 +1031,9 @@ def reviewee_chart_relation(request, reviewee_uuid):
     org = request.organization
     reviewee = get_object_or_404(Reviewee.objects.for_organization(org), uuid=reviewee_uuid)
     category = request.GET.get('category')
-    if category not in ('manager', 'direct_report'):
-        return JsonResponse({'error': 'category must be manager or direct_report.'}, status=400)
+    chart_codes = [g.code for g in groups_for(org) if g.offers_chart_place]
+    if category not in chart_codes:
+        return JsonResponse({'error': f"category must be {' or '.join(chart_codes)}."}, status=400)
     try:
         picked = Reviewee.objects.for_organization(org).get(uuid=request.GET.get('person'))
     except (Reviewee.DoesNotExist, ValidationError, ValueError):

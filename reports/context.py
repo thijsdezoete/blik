@@ -6,6 +6,7 @@ from .services import (
     get_report_summary,
     radar_axes,
 )
+from reviews.groups import exempt_codes, groups_for
 
 
 def display_report_data(report):
@@ -60,6 +61,6 @@ def _leave_out_trends_from_hidden_previous(display_data, cycle, threshold):
     if 'overall_trend' not in comparison and 'section_trends' not in comparison:
         return
     previous = _get_previous_cycle_report(cycle)
-    if previous and _hidden_groups(previous.report_data, threshold, ['self', 'manager']):
+    if previous and _hidden_groups(previous.report_data, threshold, exempt_codes(groups_for(previous.cycle))):
         comparison.pop('overall_trend', None)
         comparison.pop('section_trends', None)

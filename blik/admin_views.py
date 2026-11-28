@@ -96,6 +96,7 @@ from reports.models import Report
 from reports.finalize import finalize_cycle
 from reports.services import generate_report, self_vs_others_gap
 from reports.summary import reviewee_summary
+from reviews.groups import exempt_codes, form_order, groups_for
 from reviews.models import CATEGORY_ORDER, ReviewCycle, ReviewerToken
 from reviews.outbox import addressed, queue_invitations, queue_reminders, queue_reviewee_notifications
 from blik import dashboard as dashboard_state
@@ -2786,12 +2787,14 @@ def cycle_progress(cycle):
             invited=Count('id'), answered=Count('id', filter=Q(completed_at__isnull=False)))
     }
     progress = []
+    groups = groups_for(cycle)
     # The order of the reviewers card, not the report order
-    for category in sorted(cycle.active_categories, key=('self', 'manager', 'peer', 'direct_report').index):
+    card_order = [group.code for group in groups if group.is_self] + [group.code for group in form_order(groups)]
+    for category in sorted(cycle.active_categories, key=card_order.index):
         invited = counts.get(category, {}).get('invited', 0)
         answered = counts.get(category, {}).get('answered', 0)
         needed = 0
-        if category in ('self', 'manager'):
+        if category in exempt_codes(groups):
             shows = 'yes'
         elif invited < threshold:
             shows = 'no'

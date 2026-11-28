@@ -13,6 +13,7 @@ from weasyprint.urls import URLFetcher
 
 from core.languages import recipient_language
 from reviews.models import CATEGORY_ORDER
+from reviews.groups import exempt_codes, groups_for
 from reviews.templatetags.feedback_tags import distribution_key, likert_positive_count, others_average, percentage, \
     rating_values, report_options
 
@@ -162,7 +163,8 @@ def _pdf_context(report):
         'reviewee_name': context['cycle'].reviewee.name,
         'summary_figures': figures,
         'feedback_groups': _feedback_groups(
-            context['summary'], _hidden_groups(report.report_data, threshold, ['self', 'manager']),
+            context['summary'],
+            _hidden_groups(report.report_data, threshold, exempt_codes(groups_for(report.cycle))),
             gettext('Insufficient responses (minimum %(count)s required)') % {'count': threshold},
         ),
         'show_trends': bool(comparison.get('show_trends')),

@@ -30,7 +30,7 @@
                 <tbody>
                 {% for row in question.rows %}
                 <tr>
-                    <td class="who">{{ row.category|category_label }}</td>
+                    <td class="who">{{ row.category|category_label:report_groups_list }}</td>
                     <td class="n muted">{{ row.count }}</td>
                     {% if row.group.insufficient %}
                     <td class="insufficient" colspan="{{ question.span }}">{{ row.group.message }}</td>
@@ -64,7 +64,7 @@
                 {% endwith %}{% endif %}
             </table>
             {% for row in question.rows %}{% if row.group.unmapped and not row.group.insufficient %}
-            <div class="note">{{ row.category|category_label }}: {% blocktrans trimmed count counter=row.group.unmapped %}
+            <div class="note">{{ row.category|category_label:report_groups_list }}: {% blocktrans trimmed count counter=row.group.unmapped %}
                     {{ counter }} answer could not be matched to an option, because the question changed
                     after it was given.
                 {% plural %}

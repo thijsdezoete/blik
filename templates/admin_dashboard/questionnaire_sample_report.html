@@ -105,7 +105,7 @@
             <div class="section-performance-categories">
                 {% for category, value in section.category_scores %}
                 <div class="category-score-item">
-                    <span class="badge badge-{{ category }}">{{ category|category_label }}</span>
+                    <span class="badge badge-{{ category }}">{{ category|category_label:report_groups_list }}</span>
                     <span class="category-score-value">{{ value|floatformat:1 }}</span>
                 </div>
                 {% endfor %}

@@ -1,21 +1,13 @@
 from django import template
-from django.utils.translation import gettext_lazy as _
 
 from questionnaires.models import Question
 from questionnaires.placeholders import NAME_PLACEHOLDER, personalize as personalize_text
 from reports.report_texts import RATING_RANGES
 from reports.scoring import rating_option_count, score_on_five
 from reports.services import RATING_EXCELLENT, RATING_OUTSTANDING, RATING_STRONG, get_rating_key
-from reviews.models import CATEGORY_ORDER
+from reviews.groups import groups_for, label_of, sorted_codes
 
 register = template.Library()
-
-CATEGORY_LABELS = {
-    'self': _('Self'),
-    'peer': _('Peer'),
-    'manager': _('Manager'),
-    'direct_report': _('Direct Report'),
-}
 
 
 @register.filter
@@ -46,9 +38,10 @@ def others_average(categories):
     try:
         if not categories:
             return 0
+        self_codes = {g.code for g in groups_for() if g.is_self}
         others_scores = [
             float(v) for k, v in categories.items()
-            if k != 'self' and v is not None and not isinstance(v, dict)
+            if k not in self_codes and v is not None and not isinstance(v, dict)
         ]
         if others_scores:
             return sum(others_scores) / len(others_scores)
@@ -255,9 +248,9 @@ def name_parts(text):
 
 
 @register.filter
-def category_label(category):
-    """Short label for a feedback category code"""
-    return CATEGORY_LABELS.get(category, category)
+def category_label(category, groups=None):
+    """Short label for a feedback category code; the code itself for a group the definition does not know"""
+    return label_of(groups or groups_for(), category, 'short')
 
 
 @register.filter
@@ -267,22 +260,8 @@ def question_type_label(question_type):
 
 
 @register.filter
-def sort_categories(categories):
-    """Sort categories dict with self first, then standard order"""
+def sort_categories(categories, groups=None):
+    """Sort categories dict in group order (self first), groups the definition does not know last"""
     if not categories:
         return []
-
-    category_order = CATEGORY_ORDER
-    result = []
-
-    # Add categories in standard order
-    for cat in category_order:
-        if cat in categories:
-            result.append((cat, categories[cat]))
-
-    # Add any remaining categories
-    for cat, score in categories.items():
-        if cat not in category_order:
-            result.append((cat, score))
-
-    return result
+    return [(cat, categories[cat]) for cat in sorted_codes(groups or groups_for(), list(categories))]

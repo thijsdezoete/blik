@@ -240,9 +240,11 @@
             {% endif %}
 
             <div class="section-performance-categories">
-                {% for category, score in categories|sort_categories %}
+                {# The template is also rendered without the report context #}
+                {% with groups=report_groups_list|default:None %}
+                {% for category, score in categories|sort_categories:groups %}
                 <div class="category-score-item">
-                    <span class="badge badge-{{ category }}">{{ category|category_label }}</span>
+                    <span class="badge badge-{{ category }}">{{ category|category_label:groups }}</span>
                     {% if score.insufficient %}
                     <span class="insufficient-data insufficient-data-inline">{{ score.message }}</span>
                     {% else %}
@@ -250,6 +252,7 @@
                     {% endif %}
                 </div>
                 {% endfor %}
+                {% endwith %}
             </div>
         </div>
         {% endfor %}

@@ -39,7 +39,8 @@ def build_report_context(report, *, is_admin_view):
 
     # From the data the reader may see, so the axis added for two sections holds no hidden group
     section_scores = (display_data.get('charts') or {}).get('section_scores') or {}
-    axes = radar_axes(section_scores, groups_for(cycle))
+    groups = groups_for(cycle)
+    axes = radar_axes(section_scores, groups)
 
     return {
         'radar_axes': axes,
@@ -51,6 +52,7 @@ def build_report_context(report, *, is_admin_view):
         'summary': get_report_summary(report),
         'questionnaire': cycle.questionnaire.translated(),
         'is_admin_view': is_admin_view,
+        'report_groups_list': groups,
     }
 
 

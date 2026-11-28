@@ -4,9 +4,9 @@
 
 {% trans 'It helps to ask a few colleagues personally before you share the link.' %}
 {% for link in links %}
-{{ link.title }}
+{{ link.title|safe }}
 {{ link.url }}
-{{ link.help }}
+{{ link.help|safe }}
 {% endfor %}
 {% trans 'You can share each link with more than one person. Reviewers stay anonymous. They can stop and continue later.' %}
 

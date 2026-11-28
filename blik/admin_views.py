@@ -2767,8 +2767,9 @@ def review_cycle_detail(request, cycle_uuid):
     pending_invites = unsent.count() - queued_invites
     pending_reminders = tokens.filter(invitation_sent_at__isnull=False, completed_at__isnull=True).count()
     groups = collected(cycle)
+    # The self-assessment is never counted, also in a cycle that no longer collects it
     email_invited_count = tokens.filter(reviewer_email__isnull=False).exclude(
-        category__in=[g.code for g in groups if g.is_self]).count()
+        category__in=[g.code for g in groups_for(cycle) if g.is_self]).count()
     completion_rate = (completed_tokens / total_tokens * 100) if total_tokens > 0 else 0
     claimed_completion_rate = (completed_tokens / claimed_tokens * 100) if claimed_tokens > 0 else 0
 
@@ -2999,7 +3000,7 @@ def manage_invitations(request, cycle_uuid):
         'completed_tokens': completed_tokens,
         'default_language_name': language_name(cycle.organization.default_language),
         'self_token': cycle.tokens.filter(
-            category__in=[g.code for g in groups if g.is_self], reviewer_email__isnull=False).first(),
+            category__in=[g.code for g in groups_for(cycle) if g.is_self], reviewer_email__isnull=False).first(),
         'shows_reviewer_status': sees_reviewer_status(request.user),
     }
 
@@ -3013,7 +3014,7 @@ def assign_invitations(request, cycle_uuid):
 
     if request.method == 'POST':
         groups = collected(cycle)
-        if cycle.tokens.filter(category__in=[g.code for g in groups if g.is_self],
+        if cycle.tokens.filter(category__in=[g.code for g in groups_for(cycle) if g.is_self],
                                reviewer_email__isnull=False).exists():
             # The reviewee already has their self-assessment token; another
             # address would start a second one.

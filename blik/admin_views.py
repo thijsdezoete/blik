@@ -96,13 +96,10 @@ from reports.models import Report
 from reports.finalize import finalize_cycle
 from reports.services import generate_report, self_vs_others_gap
 from reports.summary import reviewee_summary
-from reviews.groups import exempt_codes, form_order, groups_for
-from reviews.groups import others
+from reviews.groups import (
+    MANAGER, PEER, by_code, chart_group, collected, exempt_codes, form_order, groups_for, label_of, others)
 from reviews.models import CATEGORY_ORDER, ReviewCycle, ReviewerToken
-from reviews.groups import collected, form_order, groups_for, label_of
-from reviews.groups import MANAGER, by_code
 from reviews.outbox import addressed, queue_invitations, queue_reminders, queue_reviewee_notifications
-from reviews.groups import MANAGER, PEER, chart_group, collected, form_order, groups_for, others
 from blik import dashboard as dashboard_state
 from reviews.services import (
     assign_tokens_to_emails, chart_reviewer_counts, derive_reviewers, free_places, send_links_email)
@@ -569,7 +566,7 @@ def reviewee_list(request):
     def load_reports(rows):
         ids = [person.latest_report_id for person in rows if person.latest_report_id]
         return {
-            report.id: (report, self_vs_others_gap(report.report_data, min_threshold))
+            report.id: (report, self_vs_others_gap(report.report_data, min_threshold, groups_for(report.cycle)))
             for report in Report.objects.filter(id__in=ids).select_related('cycle')
         }
 
@@ -3007,6 +3004,7 @@ def manage_invitations(request, cycle_uuid):
         'unsent_tokens': assigned_tokens - sent_tokens,
         'completed_tokens': completed_tokens,
         'default_language_name': language_name(cycle.organization.default_language),
+        'collects_self': any(g.is_self for g in groups),
         'self_token': cycle.tokens.filter(
             category__in=[g.code for g in groups_for(cycle) if g.is_self], reviewer_email__isnull=False).first(),
         'shows_reviewer_status': sees_reviewer_status(request.user),

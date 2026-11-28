@@ -18,12 +18,8 @@ from accounts.models import OrgUnit, Reviewee
 from accounts.permissions import direct_report_emails, managers_without_account
 from reports.models import Report
 from reports.services import _hidden_groups, reviewer_counts
-from reviews.groups import exempt_codes, groups_for, others
+from reviews.groups import SELF, exempt_codes, groups_for, others
 from reviews.models import ReviewCycle, ReviewerToken
-from reviews.groups import SELF, groups_for, others
-
-# The groups of reviewers a report hides below the threshold.
-GROUPS = tuple(group.code for group in others(groups_for()))
 
 # A cycle with no new answer for this long is worth a reminder.
 STALE_AFTER = timedelta(days=7)

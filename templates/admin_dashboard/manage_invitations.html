@@ -48,7 +48,7 @@
         <form method="post" action="{% url 'assign_invitations' cycle.uuid %}" id="inviteForm">
             {% csrf_token %}
 
-            {% if cycle.include_self %}
+            {% if collects_self %}
             <div class="form-group" style="margin-bottom: 1.5rem;">
                 <label class="form-label">{% trans 'Self Assessment' %}</label>
                 {% if self_token %}
@@ -120,7 +120,7 @@
                     <p style="color: var(--text-secondary); font-size: 0.875rem; margin: 0 0 1rem;">
                         {% trans 'For reviewers who are not in Blik yet. Separate multiple emails with commas or newlines.' %}
                     </p>
-                    {% if cycle.include_self and not self_token and user.profile.can_create_cycles_for_others %}
+                    {% if collects_self and not self_token and user.profile.can_create_cycles_for_others %}
                     <div class="form-group" style="margin-bottom: 1rem;">
                         <label class="form-label">{% trans 'Self Assessment' %}</label>
                         <textarea name="self_emails" class="form-control" rows="1" placeholder="{{ cycle.reviewee.email }}"></textarea>

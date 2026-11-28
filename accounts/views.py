@@ -298,7 +298,7 @@ def profile_view(request):
     from django.contrib.auth import update_session_auth_hash
     from accounts.forms import ProfileEditForm, ProfilePasswordForm
     from reviews.models import ReviewCycle, ReviewerToken
-    from reviews.groups import SELF
+    from reviews.groups import SELF, groups_for
     from reports.models import Report
     from reports.services import get_report_summary
 
@@ -351,11 +351,15 @@ def profile_view(request):
     # Attach report data to each cycle
     cycles_with_reports = []
     for cycle in user_cycles:
+        self_token = getattr(cycle, f'invitation_token_{SELF}')
         cycle_data = {
             'cycle': cycle,
+            'groups': groups_for(cycle),
             'report': None,
             'summary': None,
-            'has_report': False
+            'has_report': False,
+            'self_open': bool(getattr(cycle, f'include_{SELF}') and self_token and not cycle.self_done),
+            'self_token': self_token,
         }
 
         try:

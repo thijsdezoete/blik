@@ -15,9 +15,7 @@ from notifications.log import send_logged
 from datetime import timedelta
 from django.db.models import F, Q
 from questionnaires.models import Question
-from .groups import PEER, SELF, by_code, groups_for
-from .groups import CHART_KINDS, DIRECT_REPORT, MANAGER, chart_group
-from .groups import others
+from .groups import CHART_KINDS, DIRECT_REPORT, MANAGER, PEER, SELF, by_code, chart_group, groups_for, others
 from .models import ReviewCycle, ReviewerToken
 
 

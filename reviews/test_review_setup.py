@@ -8,7 +8,13 @@ from reviews.factories import ReviewCycleFactory, ReviewerTokenFactory
 from reviews.setup import (
     has_previous_review, previous_reviewer_counts, review_setup, save_review_setup, saved_reviewer_counts)
 
-ALL_FLAGS = {'include_self': True, 'include_manager': True, 'include_peer': True, 'include_direct_report': True}
+ALL_FLAGS = {
+    'include_self': True,
+    'include_manager': True,
+    'include_peer': True,
+    'include_direct_report': True,
+    'include_other': False,
+}
 
 
 class SetupTestCase(TestCase):

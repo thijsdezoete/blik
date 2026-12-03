@@ -3,9 +3,14 @@
 Every place that needs a group reads it from here. Models are imported inside functions: the models import it.
 """
 from dataclasses import dataclass, field, replace
+import secrets
 from typing import Any, Mapping
 
 from django.utils.translation import gettext_lazy, ngettext_lazy
+
+from reviews.palette import PALETTE
+
+RESERVED_CODES = frozenset({'self', 'others', 'others_avg', 'emails', 'source', 'flags', 'questionnaire', 'groups'})
 
 # The kinds of group. The kind sets the rules; the code names the group.
 SELF, MANAGER, PEER, DIRECT_REPORT, OTHER = 'self', 'manager', 'peer', 'direct_report', 'other'
@@ -60,11 +65,31 @@ class Group:
     def offers_chart_place(self):
         return self.kind in (MANAGER, DIRECT_REPORT)
 
+    @property
+    def label(self):
+        return self.name or self.text('plural')
+
+    @property
+    def colour_class(self):
+        if self.is_self:
+            return 'group-self'
+        return f'group-{self.colour}' if self.colour in PALETTE else 'group-none'
+
     def text(self, slot):
         """The lazy translated wording of the slot; empty where the group has none. KeyError for an unknown slot."""
         if slot not in SLOTS:
             raise KeyError(slot)
         if self.name:
+            if slot in ('description', 'picker_help'):
+                return ''
+            if slot == 'placeholder':
+                return gettext_lazy('Search for a person…')
+            if slot == 'email_placeholder':
+                return 'name@example.com'
+            if slot == 'relation':
+                return gettext_lazy('group: %(name)s') % {'name': self.name}
+            if slot == 'links_help':
+                return gettext_lazy('For the people of this group. Each person who opens it gets their own review.')
             return self.name
         return self.wordings.get(slot, '')
 
@@ -213,6 +238,30 @@ def others(groups):
     return tuple(g for g in groups if not g.is_self)
 
 
+def is_default(groups) -> bool:
+    rest = others(groups)
+    return (len(rest) == 3 and {g.code for g in rest} == {PEER, MANAGER, DIRECT_REPORT}
+            and not any(g.name for g in rest))
+
+
+def group_names(groups) -> str:
+    return ', '.join(str(g.label) for g in others(groups))
+
+
+def anonymity_text(group) -> str:
+    if group is None or group.kind != MANAGER:
+        return ''
+    return gettext_lazy('Your answers are shown as the answers of the group %(group)s, '
+                        'also when you are the only one in it.') % {'group': group.label}
+
+
+def new_code(taken) -> str:
+    while True:
+        code = 'g' + secrets.token_hex(3)
+        if code not in taken and code not in RESERVED_CODES:
+            return code
+
+
 def exempt_codes(groups):
     return [g.code for g in groups if g.exempt]
 
@@ -224,6 +273,10 @@ def by_code(groups):
 def chart_group(groups, kind):
     """The first group of this kind: the one the org chart fills."""
     return next((g for g in groups if g.kind == kind), None)
+
+
+def chart_places(groups) -> tuple:
+    return tuple(g for g in (chart_group(groups, MANAGER), chart_group(groups, DIRECT_REPORT)) if g is not None)
 
 
 # Stage 3 removes this: then the forms follow the order of the organization.

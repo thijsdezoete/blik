@@ -1,6 +1,9 @@
 from unittest.mock import patch
 
+from django.conf import settings
+from django.db import connection
 from django.test import TestCase
+from django.test.utils import CaptureQueriesContext
 from django.utils.translation import override
 
 from accounts.factories import RevieweeFactory
@@ -9,7 +12,7 @@ from core.factories import OrganizationFactory
 from core.models import Organization
 from reviews.factories import ReviewCycleFactory
 from reviews.group_settings import GroupError, add_group, change_group, delete_group, free_colours, reorder_groups
-from reviews.groups import DIRECT_REPORT, MANAGER, OTHER, PEER, by_code, groups_for
+from reviews.groups import BUILT_IN, DIRECT_REPORT, MANAGER, OTHER, PEER, by_code, groups_for
 from reviews.models import CycleGroup, ReviewCycle, ReviewerGroup
 
 
@@ -142,7 +145,7 @@ class GroupSettingsTests(TestCase):
             with self.subTest(codes=codes):
                 self.assert_refused(reorder_groups, self.org, codes)
 
-    def test_every_function_refreshes_groups_on_the_same_prefetched_organization(self):
+    def test_every_write_refreshes_groups_on_the_same_prefetched_organization(self):
         self.org = Organization.objects.prefetch_related('reviewer_groups').get(pk=self.org.pk)
         groups_for(self.org)
         row = add_group(self.org, 'Customers', OTHER, 'berry')
@@ -153,9 +156,6 @@ class GroupSettingsTests(TestCase):
         self.assertEqual(groups_for(self.org)[1].code, row.code)
         delete_group(self.org, row.code)
         self.assertNotIn(row.code, by_code(groups_for(self.org)))
-        self.org.reviewer_groups.filter(code='peer').update(name='Colleagues')
-        free_colours(self.org)
-        self.assertEqual(by_code(groups_for(self.org))['peer'].name, 'Colleagues')
 
     def test_free_colours_excludes_only_enabled_groups_and_can_leave_out_a_code(self):
         self.assertEqual(free_colours(self.org), ['berry', 'olive', 'purple', 'brown', 'sky'])
@@ -163,12 +163,17 @@ class GroupSettingsTests(TestCase):
         change_group(self.org, 'manager', is_on=False)
         self.assertEqual(free_colours(self.org), ['amber', 'berry', 'olive', 'purple', 'brown', 'sky'])
 
-    def test_built_in_labels_are_compared_in_the_request_language(self):
+    def test_built_in_labels_are_compared_in_every_language(self):
+        labels = {'peers', 'kolleg:innen'}
+        for language, language_name in settings.LANGUAGES:
+            with override(language):
+                labels.update(str(group.label).casefold() for group in BUILT_IN if not group.is_self)
         groups_for(self.org)
         with override('de'):
-            self.assert_refused(add_group, self.org, 'kolleg:innen', OTHER, 'berry')
-            row = self.add('peers')
-            self.assertEqual(row.name, 'peers')
+            for label in sorted(labels):
+                with self.subTest(label=label):
+                    org = OrganizationFactory()
+                    self.assert_refused(add_group, org, label, OTHER, 'berry')
 
     def test_change_refuses_invalid_names_kinds_and_colours_without_partial_changes(self):
         row = self.add()
@@ -250,3 +255,99 @@ class GroupSettingsTests(TestCase):
     def test_add_uses_the_highest_position_even_when_that_group_is_off(self):
         self.org.reviewer_groups.filter(code='peer').update(position=10, is_on=False)
         self.assertEqual(self.add().position, 11)
+
+    def test_add_initializes_missing_built_in_rows(self):
+        self.org.reviewer_groups.all().delete()
+        groups_for(self.org)
+        row = add_group(self.org, 'Customers', OTHER, 'berry')
+        self.assertEqual(row.position, 4)
+        self.assertEqual([group.code for group in groups_for(self.org)],
+                         ['self', 'peer', 'manager', 'direct_report', row.code])
+        self.assertEqual(list(self.org.reviewer_groups.exclude(pk=row.pk)
+                              .values_list('code', 'kind', 'name', 'colour', 'position', 'is_on')),
+                         [('peer', PEER, '', 'green', 1, True),
+                          ('manager', MANAGER, '', 'amber', 2, True),
+                          ('direct_report', DIRECT_REPORT, '', 'blue', 3, True)])
+
+    def test_change_initializes_missing_built_in_rows(self):
+        self.org.reviewer_groups.all().delete()
+        groups_for(self.org)
+        row = change_group(self.org, 'manager', name='Line manager')
+        self.assertEqual((row.name, row.kind, row.position), ('Line manager', MANAGER, 2))
+        self.assertEqual(by_code(groups_for(self.org))['manager'].name, 'Line manager')
+        self.assertEqual(self.org.reviewer_groups.count(), 3)
+
+    def test_reorder_initializes_missing_built_in_rows(self):
+        self.org.reviewer_groups.all().delete()
+        groups_for(self.org)
+        reorder_groups(self.org, ['direct_report', 'peer', 'manager'])
+        self.assertEqual([group.code for group in groups_for(self.org)],
+                         ['self', 'direct_report', 'peer', 'manager'])
+        self.assertEqual(list(self.org.reviewer_groups.values_list('code', 'position')),
+                         [('direct_report', 1), ('peer', 2), ('manager', 3)])
+
+    def test_delete_still_protects_built_ins_when_their_rows_are_missing(self):
+        self.org.reviewer_groups.all().delete()
+        self.assert_refused(delete_group, self.org, 'peer')
+
+    def test_free_colours_uses_built_ins_without_creating_missing_rows(self):
+        self.org.reviewer_groups.all().delete()
+        self.assertEqual(free_colours(self.org), ['berry', 'olive', 'purple', 'brown', 'sky'])
+        self.assertEqual(free_colours(self.org, but='peer'), ['green', 'berry', 'olive', 'purple', 'brown', 'sky'])
+        self.assertFalse(self.org.reviewer_groups.exists())
+
+    def test_change_checks_other_languages_when_renaming_enabling_and_resetting(self):
+        row = self.add()
+        with override('de'):
+            self.assert_refused(change_group, self.org, row.code, name='peers')
+            change_group(self.org, row.code, is_on=False, name='peers')
+            self.assert_refused(change_group, self.org, row.code, is_on=True)
+            change_group(self.org, 'manager', name='Line manager')
+            self.add('Manager')
+            self.assert_refused(change_group, self.org, 'manager', name='')
+
+    def test_add_reserves_codes_left_out_of_its_organizations_saved_lists(self):
+        row = self.add()
+        setup = ReviewSetup.objects.create(
+            reviewee=RevieweeFactory(organization=self.org), left_out=[row.code])
+        ReviewSetup.objects.create(reviewee=RevieweeFactory(), left_out=['g123456'])
+        delete_group(self.org, row.code)
+        self.assertFalse(CycleGroup.objects.filter(code=row.code).exists())
+
+        def choose_code(taken):
+            self.assertEqual(set(taken), {'peer', 'manager', 'direct_report', row.code})
+            return 'gabcdef'
+
+        with patch('reviews.group_settings.new_code', side_effect=choose_code):
+            added = self.add('Project leads')
+        setup.refresh_from_db()
+        self.assertEqual(setup.left_out, [row.code])
+        self.assertTrue(setup.collects(added.code))
+
+    def test_free_colours_only_reads_without_a_lock_or_transaction(self):
+        with CaptureQueriesContext(connection) as queries:
+            self.assertEqual(free_colours(self.org), ['berry', 'olive', 'purple', 'brown', 'sky'])
+        self.assertEqual(len(queries), 1)
+        self.assertTrue(queries[0]['sql'].startswith('SELECT'))
+        self.assertNotIn('FOR UPDATE', queries[0]['sql'])
+
+    def test_free_colours_preserves_group_caches(self):
+        self.org = Organization.objects.prefetch_related('reviewer_groups').get(pk=self.org.pk)
+        cached_groups = groups_for(self.org)
+        free_colours(self.org)
+        with self.assertNumQueries(0):
+            self.assertIs(groups_for(self.org), cached_groups)
+            self.assertEqual(len(self.org.reviewer_groups.all()), 3)
+
+    def test_all_name_length_errors_use_the_same_message(self):
+        row = self.add()
+        message = 'A group name must have 1 to 40 characters.'
+        with override('en'):
+            for name in ('', 'C' * 41):
+                with self.subTest(name=name):
+                    with self.assertRaisesMessage(GroupError, message):
+                        add_group(self.org, name, OTHER, 'olive')
+                    with self.assertRaisesMessage(GroupError, message):
+                        change_group(self.org, row.code, name=name)
+            with self.assertRaisesMessage(GroupError, message):
+                change_group(self.org, 'manager', name='C' * 41)

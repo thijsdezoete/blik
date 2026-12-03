@@ -910,53 +910,27 @@ body {
     color: var(--secondary);
 }
 
-.badge-self {
-    background: linear-gradient(135deg, rgba(59, 130, 246, 0.08) 0%, rgba(37, 99, 235, 0.06) 100%);
-    color: #2563eb;
-    border: 1.5px solid rgba(59, 130, 246, 0.2);
+.badge-group {
+    background: linear-gradient(135deg, color-mix(in srgb, var(--g) 8%, transparent) 0%, color-mix(in srgb, var(--g) 6%, transparent) 100%);
+    color: var(--g-ink);
+    border: 1.5px solid color-mix(in srgb, var(--g) 20%, transparent);
 }
 
-.badge-peer {
-    background: linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, rgba(5, 150, 105, 0.06) 100%);
-    color: #059669;
-    border: 1.5px solid rgba(16, 185, 129, 0.2);
+.group-self {
+    --g: var(--primary);
+    --g-ink: var(--primary);
 }
 
-.badge-manager {
-    background: linear-gradient(135deg, rgba(245, 158, 11, 0.08) 0%, rgba(217, 119, 6, 0.06) 100%);
-    color: #d97706;
-    border: 1.5px solid rgba(245, 158, 11, 0.2);
-}
-
-.badge-direct_report {
-    background: linear-gradient(135deg, rgba(139, 92, 246, 0.08) 0%, rgba(124, 58, 237, 0.06) 100%);
-    color: #7c3aed;
-    border: 1.5px solid rgba(139, 92, 246, 0.2);
+.group-none {
+    --g: var(--secondary);
+    --g-ink: var(--secondary);
 }
 
 /* Dark theme adjustments */
-[data-theme="dark"] .badge-self {
-    background: linear-gradient(135deg, rgba(59, 130, 246, 0.15) 0%, rgba(37, 99, 235, 0.12) 100%);
-    color: #60a5fa;
-    border-color: rgba(59, 130, 246, 0.3);
-}
-
-[data-theme="dark"] .badge-peer {
-    background: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(5, 150, 105, 0.12) 100%);
-    color: #34d399;
-    border-color: rgba(16, 185, 129, 0.3);
-}
-
-[data-theme="dark"] .badge-manager {
-    background: linear-gradient(135deg, rgba(245, 158, 11, 0.15) 0%, rgba(217, 119, 6, 0.12) 100%);
-    color: #fbbf24;
-    border-color: rgba(245, 158, 11, 0.3);
-}
-
-[data-theme="dark"] .badge-direct_report {
-    background: linear-gradient(135deg, rgba(139, 92, 246, 0.15) 0%, rgba(124, 58, 237, 0.12) 100%);
-    color: #a78bfa;
-    border-color: rgba(139, 92, 246, 0.3);
+[data-theme="dark"] .badge-group {
+    background: linear-gradient(135deg, color-mix(in srgb, var(--g) 15%, transparent) 0%, color-mix(in srgb, var(--g) 12%, transparent) 100%);
+    color: color-mix(in srgb, var(--g-ink) 55%, white);
+    border-color: color-mix(in srgb, var(--g) 30%, transparent);
 }
 
 /* ==================== Progress Bars ==================== */

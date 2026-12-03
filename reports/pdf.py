@@ -12,8 +12,9 @@ from django.utils.translation import gettext, gettext_lazy as _
 from weasyprint.urls import URLFetcher
 
 from core.languages import recipient_language
-from reviews.groups import exempt_codes, groups_for
+from reviews.groups import by_code, exempt_codes, groups_for
 from reviews.groups import others
+from reviews.palette import NEUTRAL_INK, SELF_INK, light
 from reviews.templatetags.feedback_tags import distribution_key, likert_positive_count, others_average, percentage, \
     rating_values, report_options
 
@@ -27,9 +28,6 @@ from .pdf_charts import radar_chart
 from .pdf_summary import executive_summary
 
 FONT_DIR = settings.BASE_DIR / 'static' / 'fonts' / 'roboto'
-# One colour per reviewer group in the radars; self is a dashed dark outline
-# Stage 3: the palette
-GROUP_COLOURS = {'self': '#111827', 'peer': '#4f46e5', 'manager': '#0891b2', 'direct_report': '#db2777'}
 
 # What it takes to reach an agency level: the same texts as the web report (_dreyfus_profile.html)
 AGENCY_NEXT_STEPS = {
@@ -192,11 +190,13 @@ def _radar_groups(radar, groups=None):
     """The radar's group polygons with their colours, each also alone for its own small radar."""
     if not radar:
         return []
-    own = _self_codes(groups or groups_for())
-    polygons = [
-        dict(group, colour=GROUP_COLOURS.get(group['category'], '#6b7280'), dashed=group['category'] in own)
-        for group in radar['groups']
-    ]
+    known = by_code(groups or groups_for())
+    polygons = []
+    for polygon in radar['groups']:
+        group = known.get(polygon['category'])
+        dashed = bool(group and group.is_self)
+        colour = SELF_INK if dashed else light(group.colour) if group else NEUTRAL_INK
+        polygons.append(dict(polygon, colour=colour, dashed=dashed))
     for group in polygons:
         group['alone'] = [group]
     return polygons

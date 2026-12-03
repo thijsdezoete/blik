@@ -18,7 +18,7 @@ def reviewee_summary(reviewee, reader):
     """
     threshold = reviewee.organization.min_responses_for_anonymity
     cycles = reviewee.review_cycles.select_related('questionnaire', 'reviewee__organization').annotate(
-        places=Count('tokens'),
+        invited=Count('tokens'),
         answered=Count('tokens', filter=Q(tokens__completed_at__isnull=False)),
     ).prefetch_related('groups').order_by('-created_at', '-pk')
     # The rule of the reviewee list: a report shows once its cycle is completed
@@ -41,7 +41,7 @@ def reviewee_summary(reviewee, reader):
             'cycle': cycle,
             'report': report,
             'answered': cycle.answered,
-            'invited': cycle.places,
+            'invited': cycle.invited,
             'score': _score(display_data),
         })
 

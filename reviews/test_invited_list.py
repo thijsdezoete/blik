@@ -16,12 +16,12 @@ class RememberInvitedTests(TestCase):
     def remembered(self):
         self.cycle.remember_invited()
         self.cycle.refresh_from_db()
-        return self.cycle.invited
+        return self.cycle.invited_addresses
 
     def test_an_open_review_has_no_list(self):
         ReviewerTokenFactory(cycle=self.cycle, category='peer', reviewer_email='dana@acme.example')
         self.cycle.refresh_from_db()
-        self.assertIsNone(self.cycle.invited)
+        self.assertIsNone(self.cycle.invited_addresses)
 
     def test_keeps_each_address_once_per_group_in_lower_case(self):
         ReviewerTokenFactory(cycle=self.cycle, category='peer', reviewer_email='Dana@acme.example')
@@ -58,7 +58,7 @@ class RememberInvitedTests(TestCase):
         gone.delete()
         stale.remember_invited()
         self.cycle.refresh_from_db()
-        self.assertEqual(self.cycle.invited, {'peer': ['casey@acme.example', 'dana@acme.example']})
+        self.assertEqual(self.cycle.invited_addresses, {'peer': ['casey@acme.example', 'dana@acme.example']})
 
     def test_leaves_out_an_address_that_the_deletion_of_a_person_replaced(self):
         from core.gdpr import GDPRDeletionService
@@ -78,7 +78,7 @@ class ListAtClosingTests(TestCase):
 
     def invited(self):
         self.cycle.refresh_from_db()
-        return self.cycle.invited
+        return self.cycle.invited_addresses
 
     def test_closing_by_hand_keeps_the_reviewer_who_never_opened_the_form(self):
         ReviewerTokenFactory(cycle=self.cycle, category='peer', reviewer_email='dana@acme.example',
@@ -130,7 +130,7 @@ class ListAndGdprTests(TestCase):
         GDPRDeletionService.delete_reviewee_and_anonymize_reviewer_emails(cycle.reviewee_id)
 
         cycle.refresh_from_db()
-        self.assertIsNone(cycle.invited)
+        self.assertIsNone(cycle.invited_addresses)
         self.assertNotIn('dana@acme.example', list(cycle.tokens.values_list('reviewer_email', flat=True)))
 
     def test_the_deletion_of_a_person_takes_their_address_out_of_the_lists_of_other_reviews(self):
@@ -148,4 +148,4 @@ class ListAndGdprTests(TestCase):
                 GDPRDeletionService.delete_reviewee(casey.id, hard_delete=hard_delete)
 
                 cycle.refresh_from_db()
-                self.assertEqual(cycle.invited, {'peer': ['dana@acme.example']})
+                self.assertEqual(cycle.invited_addresses, {'peer': ['dana@acme.example']})

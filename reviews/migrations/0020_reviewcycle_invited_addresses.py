@@ -12,7 +12,7 @@ class Migration(migrations.Migration):
     operations = [
         migrations.AddField(
             model_name="reviewcycle",
-            name="invited",
+            name="invited_addresses",
             field=models.JSONField(default=None, editable=False, null=True),
         ),
     ]

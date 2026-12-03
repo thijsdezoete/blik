@@ -500,9 +500,9 @@ class ReviewCycleViewSetTest(TestCase):
         response = self.client.post(f'/api/v1/cycles/{cycle.uuid}/complete/')
 
         cycle.refresh_from_db()
-        self.assertEqual(cycle.invited, {'peer': ['dana@acme.example']})
-        self.assertNotIn('invited', response.data)
-        self.assertNotIn('invited', self.client.get(f'/api/v1/cycles/{cycle.uuid}/').data)
+        self.assertEqual(cycle.invited_addresses, {'peer': ['dana@acme.example']})
+        self.assertNotIn('invited_addresses', response.data)
+        self.assertNotIn('invited_addresses', self.client.get(f'/api/v1/cycles/{cycle.uuid}/').data)
 
     def test_closing_by_status_change_writes_the_invited_list(self):
         cycle = ReviewCycle.objects.create(
@@ -514,8 +514,8 @@ class ReviewCycleViewSetTest(TestCase):
 
         self.assertEqual(response.status_code, 200)
         cycle.refresh_from_db()
-        self.assertEqual(cycle.invited, {'peer': ['dana@acme.example']})
-        self.assertNotIn('invited', response.data)
+        self.assertEqual(cycle.invited_addresses, {'peer': ['dana@acme.example']})
+        self.assertNotIn('invited_addresses', response.data)
 
 
 class QuestionnaireViewSetTest(TestCase):

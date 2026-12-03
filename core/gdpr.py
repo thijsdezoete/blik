@@ -278,17 +278,17 @@ class GDPRDeletionService:
             return
         address = reviewee.email.lower()
         cycles = ReviewCycle.objects.filter(
-            reviewee__organization=reviewee.organization_id, invited__isnull=False
+            reviewee__organization=reviewee.organization_id, invited_addresses__isnull=False
         )
         for cycle in cycles:
             kept = {
                 code: [email for email in emails if email.lower() != address]
-                for code, emails in cycle.invited.items()
+                for code, emails in cycle.invited_addresses.items()
             }
             kept = {code: emails for code, emails in kept.items() if emails}
-            if kept != cycle.invited:
-                cycle.invited = kept
-                cycle.save(update_fields=['invited'])
+            if kept != cycle.invited_addresses:
+                cycle.invited_addresses = kept
+                cycle.save(update_fields=['invited_addresses'])
 
     @staticmethod
     @transaction.atomic
@@ -395,7 +395,7 @@ class GDPRDeletionService:
                 token.save()
 
         # The invited lists hold the same addresses: clear them too
-        ReviewCycle.objects.filter(reviewee=reviewee).update(invited=None)
+        ReviewCycle.objects.filter(reviewee=reviewee).update(invited_addresses=None)
 
         # Then anonymize the reviewee
         result = GDPRDeletionService.delete_reviewee(

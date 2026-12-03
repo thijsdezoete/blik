@@ -23,7 +23,7 @@ class GroupError(ValueError):
     """A translated message that the settings page can show as it is."""
 
 
-def _clean_names(names):
+def clean_names(names):
     cleaned = {}
     for language, name in names.items():
         if language not in dict(settings.LANGUAGES):
@@ -36,7 +36,7 @@ def _clean_names(names):
     return cleaned
 
 
-def _lock_and_ensure_groups(organization):
+def lock_and_ensure_groups(organization):
     locked = Organization.objects.select_for_update().get(pk=organization.pk)
     if not ReviewerGroup.objects.filter(organization=organization).exists():
         ReviewerGroup.objects.bulk_create([
@@ -45,15 +45,14 @@ def _lock_and_ensure_groups(organization):
     return locked
 
 
-@transaction.atomic
-def add_group(organization, name, kind, colour, names=None) -> ReviewerGroup:
-    locked = _lock_and_ensure_groups(organization)
-    groups = [group for group in groups_for(locked) if not group.is_self]
+def clean_name(name, *, built_in=False):
     name = name.strip()
-    names = _clean_names(names) if names is not None else {}
-    if not name or len(name) > MAX_NAME:
+    if (not name and not built_in) or len(name) > MAX_NAME:
         raise GroupError(_('A group name must have 1 to 40 characters.'))
-    candidate = Group('', kind, name=name, names=names)
+    return name
+
+
+def check_name_available(candidate, groups):
     for language in dict(settings.LANGUAGES):
         with translation.override(language):
             label = str(candidate.label).casefold()
@@ -62,6 +61,16 @@ def add_group(organization, name, kind, colour, names=None) -> ReviewerGroup:
             name_taken = any(str(other_label).casefold() == label for other_label in labels)
         if name_taken:
             raise GroupError(_('A group with this name exists already.'))
+
+
+@transaction.atomic
+def add_group(organization, name, kind, colour, names=None) -> ReviewerGroup:
+    locked = lock_and_ensure_groups(organization)
+    groups = [group for group in groups_for(locked) if not group.is_self]
+    names = clean_names(names) if names is not None else {}
+    name = clean_name(name)
+    candidate = Group('', kind, name=name, names=names)
+    check_name_available(candidate, groups)
     if kind not in (MANAGER, PEER, DIRECT_REPORT, OTHER):
         raise GroupError(_('Choose a valid group kind.'))
     if len(groups) >= MAX_GROUPS_ON:
@@ -87,18 +96,16 @@ def add_group(organization, name, kind, colour, names=None) -> ReviewerGroup:
 
 @transaction.atomic
 def change_group(organization, code, *, name=None, kind=None, colour=None, is_on=None, names=None) -> ReviewerGroup:
-    locked = _lock_and_ensure_groups(organization)
+    locked = lock_and_ensure_groups(organization)
     row = ReviewerGroup.objects.get(organization=organization, code=code)
     built_in = code in by_code(BUILT_IN)
     groups = [group for group in groups_for(locked) if not group.is_self and group.code != code]
     enabling = not row.is_on and is_on is True
 
     if names is not None:
-        row.names = _clean_names(names)
+        row.names = clean_names(names)
     if name is not None:
-        row.name = name.strip()
-        if (not row.name and not built_in) or len(row.name) > MAX_NAME:
-            raise GroupError(_('A group name must have 1 to 40 characters.'))
+        row.name = clean_name(name, built_in=built_in)
     if kind is not None:
         if built_in:
             raise GroupError(_('The kind of a built-in group cannot change.'))
@@ -117,14 +124,7 @@ def change_group(organization, code, *, name=None, kind=None, colour=None, is_on
     if row.is_on:
         if len(groups) >= MAX_GROUPS_ON:
             raise GroupError(_('At most 8 groups can be on.'))
-        for language in dict(settings.LANGUAGES):
-            with translation.override(language):
-                label = str(group_from_row(row).label).casefold()
-                labels = [group.label for group in groups]
-                labels.extend((BUILT_IN[0].label, BUILT_IN[0].text('short'), BUILT_IN[0].text('review')))
-                name_taken = any(str(other_label).casefold() == label for other_label in labels)
-            if name_taken:
-                raise GroupError(_('A group with this name exists already.'))
+        check_name_available(group_from_row(row), groups)
     available = [key for key in PALETTE if key not in {group.colour for group in groups}]
     if enabling and row.colour not in available:
         row.colour = available[0]
@@ -138,7 +138,7 @@ def change_group(organization, code, *, name=None, kind=None, colour=None, is_on
 
 @transaction.atomic
 def delete_group(organization, code) -> None:
-    _lock_and_ensure_groups(organization)
+    lock_and_ensure_groups(organization)
     row = ReviewerGroup.objects.get(organization=organization, code=code)
     if code in by_code(BUILT_IN):
         raise GroupError(_('A built-in group cannot be deleted.'))
@@ -151,7 +151,7 @@ def delete_group(organization, code) -> None:
 
 @transaction.atomic
 def reorder_groups(organization, codes) -> None:
-    _lock_and_ensure_groups(organization)
+    lock_and_ensure_groups(organization)
     rows = {row.code: row for row in ReviewerGroup.objects.filter(organization=organization)}
     codes = list(codes)
     if len(codes) != len(rows) or set(codes) != set(rows):

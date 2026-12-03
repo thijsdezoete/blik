@@ -1,15 +1,18 @@
 import json
 
 from django.contrib.messages import get_messages
+from django.db import connection
 from django.template import Context
 from django.template.loader import render_to_string
 from django.test import TestCase
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils.translation import override
 
 from accounts.factories import UserProfileFactory
 from accounts.permissions import assign_organization_admin
 from core.factories import OrganizationFactory
+from core.models import Organization
 from reviews.group_settings import add_group, change_group
 from reviews.groups import OTHER
 from reviews.models import ReviewerGroup
@@ -149,6 +152,36 @@ class GroupViewTests(TestCase):
         html = render_to_string('admin_dashboard/partials/_reviewer_groups.html', context)
         self.assertIn('&lt;b&gt;R&amp;D&lt;/b&gt;', html)
         self.assertNotIn('<b>R&D</b>', html)
+        self.assertIn('data-delete-question="Delete the group &quot;%(name)s&quot;? '
+                      'The reviews that exist keep it."', html)
+        self.assertRegex(html, r'<input type="checkbox"[^>]*data-group-toggle[^>]*'
+                               r'aria-label="&lt;b&gt;R&amp;D&lt;/b&gt;"')
+
+    def test_section_query_count_does_not_grow_with_rows(self):
+        from reviews.templatetags.group_settings_tags import reviewer_groups_section
+
+        counts = []
+        for extra in (False, True):
+            if extra:
+                for index, colour in enumerate(('olive', 'purple', 'brown', 'sky')):
+                    add_group(self.org, f'Project leads {index}', OTHER, colour)
+            organization = Organization.objects.get(pk=self.org.pk)
+            with CaptureQueriesContext(connection) as queries:
+                context = reviewer_groups_section(Context(), organization)
+            self.assertEqual(len(context['rows']), 8 if extra else 4)
+            counts.append(len(queries))
+        self.assertEqual(counts[1], counts[0])
+
+    def test_section_keeps_reused_colour_unavailable_to_off_group(self):
+        from reviews.templatetags.group_settings_tags import reviewer_groups_section
+
+        change_group(self.org, self.group.code, is_on=False)
+        replacement = add_group(self.org, 'Project leads', OTHER, self.group.colour)
+        context = reviewer_groups_section(Context(), self.org)
+        rows = {item['row'].code: item for item in context['rows']}
+        self.assertNotIn(self.group.colour, rows[self.group.code]['free_colours'])
+        self.assertIn(self.group.colour, rows[replacement.code]['free_colours'])
+        self.assertNotIn(self.group.colour, context['free_colours'])
 
     def test_section_includes_off_rows_and_uses_services_for_colours_and_chart(self):
         from reviews.templatetags.group_settings_tags import reviewer_groups_section

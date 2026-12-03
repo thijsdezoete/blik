@@ -27,7 +27,7 @@
 {% blocktrans trimmed asvar delete_question with name='%(name)s' %}Delete the group "{{ name }}"? The reviews that exist keep it.{% endblocktrans %}
 <section class="card reviewer-groups" id="reviewerGroups" aria-labelledby="reviewerGroupsTitle"
          data-add-url="{% url 'reviewer_group_add' %}" data-reorder-url="{% url 'reviewer_groups_reorder' %}"
-         data-free-colours="{{ free_colours|join:',' }}" data-delete-question="{{ delete_question }}"
+         data-free-colours="{{ free_colours|join:',' }}" data-delete-question="{{ delete_question|force_escape }}"
          data-order-error="{% trans 'The order was not saved. Try again.' %}">
     <div class="card-header">
         <h2 class="card-title" id="reviewerGroupsTitle">{% trans 'Reviewer groups' %}</h2>
@@ -66,7 +66,7 @@
                         {% csrf_token %}<input type="hidden" name="is_on" value="{{ item.row.is_on|yesno:'1,0' }}">
                     </form>
                     {% endif %}
-                    <label><input type="checkbox" data-group-toggle {% if item.row.is_on %}checked{% endif %} {% if not perms.accounts.can_manage_organization %}disabled{% endif %}> {% trans 'On' %}</label>
+                    <label><input type="checkbox" data-group-toggle aria-label="{{ item.group.label }}" {% if item.row.is_on %}checked{% endif %} {% if not perms.accounts.can_manage_organization %}disabled{% endif %}> {% trans 'On' %}</label>
                     {% if perms.accounts.can_manage_organization and not item.built_in %}
                     <form method="post" action="{% url 'reviewer_group_delete' item.row.code %}" data-group-delete>
                         {% csrf_token %}<button type="submit" class="btn btn-danger btn-sm">{% trans 'Delete' %}</button>
@@ -88,7 +88,7 @@
                     <input type="text" class="form-control" id="reviewerGroupName" name="name" maxlength="40" required>
                 </div>
                 <fieldset data-group-kinds>
-                    <legend class="form-label">{% trans 'behaves as' %}</legend>
+                    <legend class="form-label">{% trans 'Behaves as' %}</legend>
                     {% for code, label, description in kinds %}
                     <label class="reviewer-group-kind">
                         <input type="radio" name="kind" value="{{ code }}" required> {{ label }}
@@ -97,7 +97,8 @@
                     {% endfor %}
                 </fieldset>
                 <div data-group-fixed-kind hidden>
-                    <p class="form-label">{% trans 'behaves as' %}: <span data-kind-label></span></p>
+                    <p class="form-label">{% trans 'Behaves as' %}</p>
+                    <p data-kind-label></p>
                     <p class="help-text" data-kind-help></p>
                 </div>
                 <fieldset>

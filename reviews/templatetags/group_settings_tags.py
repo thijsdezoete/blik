@@ -26,6 +26,7 @@ COLOUR_LABELS = {
 
 @register.inclusion_tag('admin_dashboard/partials/_reviewer_groups.html', takes_context=True)
 def reviewer_groups_section(context, organization):
+    available_colours = free_colours(organization)
     groups = groups_for(organization)
     chart_codes = {group.code for kind in CHART_KINDS if (group := chart_group(groups, kind))}
     kind_labels = {kind: label for kind, label, description in KINDS}
@@ -36,13 +37,14 @@ def reviewer_groups_section(context, organization):
             'built_in': row.code in by_code(BUILT_IN),
             'kind_label': kind_labels[row.kind],
             'fills_chart': row.code in chart_codes,
-            'free_colours': free_colours(organization, but=row.code),
+            'free_colours': [key for key in PALETTE
+                             if key in available_colours or (row.is_on and key == row.colour)],
         }
         for row in organization_group_rows(organization)
     ]
     return {
         'organization': organization, 'groups': groups, 'rows': rows,
-        'free_colours': free_colours(organization), 'palette': PALETTE,
+        'free_colours': available_colours, 'palette': PALETTE,
         'colours': [(key, COLOUR_LABELS[key]) for key in PALETTE], 'kinds': KINDS,
         'perms': context.get('perms'), 'csrf_token': context.get('csrf_token'),
     }

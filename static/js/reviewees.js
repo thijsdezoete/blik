@@ -40,9 +40,6 @@
     });
     // The Reviewers column: hover or focus shows the names behind the numbers. Loaded once per row,
     // on demand, so that the list itself costs no query per person.
-    // One data-label-<code> attribute per group, in the order of the groups: [code, dataset key].
-    const reviewerLabels = Object.keys(overview?.dataset || {}).filter(key => /^label[A-Z]/.test(key)).map(key => [
-        key.slice('label'.length).replace(/[A-Z]/g, (letter, at) => (at ? '_' : '') + letter.toLowerCase()), key]);
     const showReviewers = async event => {
         const source = event.target.closest?.('[data-reviewers-url]');
         if (!source) return;
@@ -53,13 +50,13 @@
                 const response = await fetch(source.dataset.reviewersUrl,
                     {headers: {Accept: 'application/json'}, credentials: 'same-origin'});
                 const data = await response.json();
-                reviewerLabels.forEach(([code, label]) => {
+                data.groups.forEach(({code, label}) => {
                     // People of the organization by name, other reviewers by their email address
                     const names = (data[code] || []).map(person => person.name).concat(data.emails?.[code] || []);
                     if (!names.length) return;
                     const line = document.createElement('p');
                     const head = document.createElement('strong');
-                    head.textContent = overview.dataset[label];
+                    head.textContent = label;
                     line.append(head, ': ' + names.join(', '));
                     tip.append(line);
                 });

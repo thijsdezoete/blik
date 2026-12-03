@@ -286,10 +286,14 @@
         <p style="margin: 1.5rem 0 0; font-size: 0.875rem; color: var(--text-secondary);">
             {% blocktrans trimmed with email=cycle.reviewee.email %}The email with these links to {{ email }} is queued and goes out within about five minutes.{% endblocktrans %}
         </p>
+        {% elif not cycle.send_links_email %}
+        <p style="margin: 1.5rem 0 0; font-size: 0.875rem; color: var(--text-secondary);">
+            {% trans 'The reviewee did not get an email with these links.' %}
+        </p>
         {% endif %}
         <form method="post" action="{% url 'send_reviewee_links' cycle.uuid %}" style="margin: 1.5rem 0 0;">
             {% csrf_token %}
-            <button type="submit" class="btn btn-secondary">{% trans 'Resend the links to the reviewee' %}</button>
+            <button type="submit" class="btn btn-secondary">{% if cycle.send_links_email %}{% trans 'Resend the links to the reviewee' %}{% else %}{% trans 'Send the links to the reviewee' %}{% endif %}</button>
         </form>
         {% endif %}
     </div>

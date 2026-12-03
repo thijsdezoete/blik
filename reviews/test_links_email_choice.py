@@ -1,4 +1,6 @@
 """The switch for the reviewee's "links to share" email: a default per organization, a choice per review."""
+from unittest.mock import patch
+
 from django.test import RequestFactory, SimpleTestCase
 from django.urls import reverse
 
@@ -114,6 +116,17 @@ class StartFormTests(CycleCategoryTestCase):
         self.assertIs(cycle.send_links_email, False)
         self.assertIsNone(cycle.links_email_queued_at)
         self.assertTrue(cycle.tokens.filter(category='self', invitation_queued_at__isnull=False).exists())
+
+
+class ResendTests(CycleCategoryTestCase):
+    def test_the_button_sends_the_links_with_the_switch_off(self):
+        cycle = ReviewCycle.objects.create(
+            reviewee=self.reviewee, questionnaire=self.questionnaire, send_links_email=False)
+
+        with patch('reviews.services.send_email') as send:
+            self.client.post(reverse('send_reviewee_links', args=[cycle.uuid]))
+
+        self.assertEqual(send.call_args.kwargs['recipient_list'], ['dana@acme.example'])
 
 
 class SettingsTests(CycleCategoryTestCase):

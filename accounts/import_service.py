@@ -442,15 +442,23 @@ def _read_group_rows(rows, warnings, *, flag):
     """Keep file codes, but leave out rows that cannot be stored safely."""
     valid = []
     if not isinstance(rows, list):
-        warnings.append(_('Review groups must be an array.'))
+        warnings.append(_("'%(key)s' must be an array") % {
+            'key': 'groups' if flag == 'collected' else 'reviewer_groups',
+        })
         return valid
-    for row in rows:
-        code = row.get('code', '') if isinstance(row, dict) else ''
+    for index, row in enumerate(rows):
+        if not isinstance(row, dict):
+            warnings.append(_('Reviewer group at index %(index)s must be an object') % {'index': index})
+            continue
+        code = row.get('code', '')
+        valid_code = isinstance(code, str) and re.fullmatch(r'[a-z0-9_]{1,20}', code)
         try:
-            if not isinstance(code, str) or not re.fullmatch(r'[a-z0-9_]{1,20}', code):
+            if not valid_code:
                 raise ValueError
-            is_self = flag == 'collected' and code == SELF and row.get('kind') == SELF
-            if not is_self and (code in RESERVED_CODES or row.get('kind') not in (*CHART_KINDS, OTHER)):
+            built_in = by_code(BUILT_IN).get(code)
+            kind = built_in.kind if flag == 'collected' and built_in else row.get('kind')
+            is_self = flag == 'collected' and code == SELF and kind == SELF
+            if not is_self and (code in RESERVED_CODES or kind not in (*CHART_KINDS, OTHER)):
                 raise ValueError
             enabled = row.get(flag, True)
             if not isinstance(enabled, bool):
@@ -465,7 +473,7 @@ def _read_group_rows(rows, warnings, *, flag):
                         or type(position) is not int or not 1 <= position <= 32767):
                     raise ValueError
                 cleaned = {
-                    'code': code, 'kind': row['kind'],
+                    'code': code, 'kind': kind,
                     'name': clean_name(name, built_in=code in by_code(BUILT_IN)),
                     'names': clean_names(names), 'position': position,
                     'colour': row.get('colour') if isinstance(row.get('colour'), str) else '',
@@ -473,7 +481,9 @@ def _read_group_rows(rows, warnings, *, flag):
                 }
             valid.append(cleaned)
         except ValueError:
-            warnings.append(_('Skipped reviewer group %(code)s: invalid group data.') % {'code': code})
+            warnings.append(_('Skipped reviewer group %(code)s: invalid group data.') % {
+                'code': code if valid_code else index,
+            })
     ordered = {}
     for row in sorted(valid, key=lambda row: row.get('position', 0)):
         if row['code'] in ordered:
@@ -532,10 +542,12 @@ def import_reviewer_groups(organization, rows) -> dict:
 
 
 def _import_cycle_groups(cycle, rows, warnings):
-    rows = _read_group_rows(rows, warnings, flag='collected')
+    valid_rows = _read_group_rows(rows, warnings, flag='collected')
+    if not isinstance(rows, list):
+        return
     cycle.groups.exclude(code=SELF).delete()
     used = set()
-    for data in rows:
+    for data in valid_rows:
         if data['code'] == SELF:
             cycle.groups.filter(code=SELF).update(collected=data['collected'])
             continue
@@ -619,12 +631,11 @@ def import_review_cycles(organization, cycles_data, questionnaire_map, conflict_
 
                 if 'groups' in cycle_data:
                     _import_cycle_groups(cycle, cycle_data['groups'], result['warnings'])
-                else:
-                    token_codes = {token.get('category') for token in cycle_data.get('tokens', [])}
-                    for row in built_in_rows():
-                        if row['code'] in token_codes and not cycle.groups.filter(code=row['code']).exists():
-                            CycleGroup.objects.create(cycle=cycle, collected=True, **row)
-                    forget_groups(cycle)
+                token_codes = {token.get('category') for token in cycle_data.get('tokens', [])}
+                for row in built_in_rows():
+                    if row['code'] in token_codes and not cycle.groups.filter(code=row['code']).exists():
+                        CycleGroup.objects.create(cycle=cycle, collected=True, **row)
+                forget_groups(cycle)
 
                 # Import tokens
                 for token_data in cycle_data.get('tokens', []):

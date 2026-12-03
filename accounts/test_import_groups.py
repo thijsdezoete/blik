@@ -238,3 +238,55 @@ class CycleGroupImportTests(TestCase):
         self.assertEqual(result['warnings'], [])
         self.assertEqual(cycle.groups.count(), 1)
         self.assertFalse(cycle.include_self)
+
+    def test_built_in_cycle_codes_keep_their_kinds(self):
+        result, cycle = self.import_cycle(groups=[
+            group_row('peer', name='', kind='manager', colour='green', position=1),
+            group_row('manager', name='', kind='other', colour='amber', position=2),
+        ])
+        self.assertEqual(result['warnings'], [])
+        self.assertEqual(list(cycle.groups.values_list('code', 'kind')),
+                         [('self', 'self'), ('peer', 'peer'), ('manager', 'manager')])
+
+    def test_non_list_cycle_groups_keep_the_organization_copy(self):
+        customers = add_group(self.org, 'Customers', 'other', 'berry')
+        for rows in (None, 5, {}):
+            with self.subTest(rows=rows):
+                result, cycle = self.import_cycle(groups=rows)
+                self.assertEqual(len(result['warnings']), 1)
+                self.assertEqual([group.code for group in groups_for(cycle)],
+                                 ['self', 'peer', 'manager', 'direct_report', customers.code])
+
+    def test_peer_tokens_restore_rows_after_invalid_or_empty_cycle_groups(self):
+        change_group(self.org, 'peer', is_on=False)
+        for rows in (None, []):
+            with self.subTest(rows=rows):
+                result, cycle = self.import_cycle(groups=rows, tokens=[{'category': 'peer'}])
+                self.assertTrue(cycle.groups.filter(code='peer', kind='peer', collected=True).exists())
+                with translation.override('en'):
+                    self.assertEqual(str(cycle.tokens.get(category='peer').category_label), 'Peer Review')
+                self.assertEqual(len(result['warnings']), 1 if rows is None else 0)
+                self.assertNotIn('peer', [group.code for group in groups_for(self.org)])
+
+    def test_invalid_cycle_group_warnings_identify_the_input_rows(self):
+        with translation.override('en'):
+            result, cycle = self.import_cycle(groups=[
+                [], 5, None, {}, {'code': ''}, {'code': None}, {'code': []}, {'code': 'Has Space'},
+                group_row(),
+            ])
+        self.assertEqual(result['warnings'], [
+            'Reviewer group at index 0 must be an object',
+            'Reviewer group at index 1 must be an object',
+            'Reviewer group at index 2 must be an object',
+            'Skipped reviewer group 3: invalid group data.',
+            'Skipped reviewer group 4: invalid group data.',
+            'Skipped reviewer group 5: invalid group data.',
+            'Skipped reviewer group 6: invalid group data.',
+            'Skipped reviewer group 7: invalid group data.',
+        ])
+        self.assertEqual(list(cycle.groups.values_list('code', flat=True)), ['self', 'customers'])
+
+    def test_non_list_cycle_groups_use_the_existing_array_warning(self):
+        with translation.override('en'):
+            result, cycle = self.import_cycle(groups=None)
+        self.assertEqual(result['warnings'], ["'groups' must be an array"])

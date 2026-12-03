@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 21:42+0000\n"
+"POT-Creation-Date: 2026-12-03 22:32+0000\n"
 "Language: de\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -230,6 +230,10 @@ msgid "Questionnaire %(index)s section %(section)s '%(field)s' must be an array"
 msgstr "Fragebogen %(index)s, Abschnitt %(section)s: '%(field)s' muss ein Array sein"
 
 #, python-format
+msgid "Reviewer group at index %(index)s must be an object"
+msgstr "Gruppe der Feedbackgebenden an Index %(index)s muss ein Objekt sein"
+
+#, python-format
 msgid "Review cycle at index %(index)s must be an object"
 msgstr "Feedbackrunde an Index %(index)s muss ein Objekt sein"
 
@@ -280,6 +284,24 @@ msgstr "Fragebogen als Duplikat angelegt: %(name)s (Original: %(original)s)"
 #, python-format
 msgid "Failed to import questionnaire %(questionnaire)s: %(error)s"
 msgstr "Fragebogen %(questionnaire)s konnte nicht importiert werden: %(error)s"
+
+#, python-format
+msgid "Skipped reviewer group %(code)s: invalid group data."
+msgstr "Gruppe der Feedbackgebenden %(code)s übersprungen: ungültige Gruppendaten."
+
+#, python-format
+msgid "Skipped reviewer group %(code)s: duplicate code."
+msgstr "Gruppe der Feedbackgebenden %(code)s übersprungen: doppelter Code."
+
+msgid "At most 8 groups can be on."
+msgstr "Höchstens 8 Gruppen können aktiv sein."
+
+#, python-format
+msgid "Reviewer group %(code)s was imported as off: %(reason)s"
+msgstr "Gruppe der Feedbackgebenden %(code)s wurde als inaktiv importiert: %(reason)s"
+
+msgid "Kept the existing reviewer groups on: at least one group must stay on."
+msgstr "Die bestehenden Gruppen der Feedbackgebenden bleiben aktiv: Mindestens eine Gruppe muss aktiv bleiben."
 
 #, python-format
 msgid "Reviewee '%(name)s' not found - skipping cycle"
@@ -834,6 +856,14 @@ msgstr "Feedback der Führungskraft"
 
 msgid "Direct report review"
 msgstr "Feedback von direkten Mitarbeitenden"
+
+#, python-format
+msgid "Invalid category '%(code)s'. Must be one of: %(codes)s"
+msgstr "Ungültige Kategorie „%(code)s“. Erlaubt sind: %(codes)s"
+
+#, python-format
+msgid "\"include\" and \"include_%(code)s\" disagree."
+msgstr "„include“ und „include_%(code)s“ widersprechen sich."
 
 msgid "List every section and question of the questionnaire once, by UUID."
 msgstr "Jeden Abschnitt und jede Frage des Fragebogens genau einmal per UUID aufführen."
@@ -3149,6 +3179,9 @@ msgstr "Bericht"
 msgid "Reviews"
 msgstr "Feedbacks"
 
+msgid "Choose a valid language."
+msgstr "Eine gültige Sprache auswählen."
+
 msgid "A group name must have 1 to 40 characters."
 msgstr "Der Name einer Gruppe muss 1 bis 40 Zeichen lang sein."
 
@@ -3157,9 +3190,6 @@ msgstr "Eine Gruppe mit diesem Namen gibt es bereits."
 
 msgid "Choose a valid group kind."
 msgstr "Eine gültige Art der Gruppe auswählen."
-
-msgid "At most 8 groups can be on."
-msgstr "Höchstens 8 Gruppen können aktiv sein."
 
 msgid "Choose a valid colour."
 msgstr "Eine gültige Farbe auswählen."
@@ -6503,6 +6533,12 @@ msgstr "Löschen"
 
 msgid "Edit group"
 msgstr "Gruppe bearbeiten"
+
+msgid "Names in other languages"
+msgstr "Namen in anderen Sprachen"
+
+msgid "Without a name for a language, the group shows the name above."
+msgstr "Ohne Namen für eine Sprache zeigt die Gruppe den Namen oben."
 
 msgid "Behaves as"
 msgstr "Verhält sich wie"

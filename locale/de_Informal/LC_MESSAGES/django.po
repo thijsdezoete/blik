@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 21:42+0000\n"
+"POT-Creation-Date: 2026-12-03 22:32+0000\n"
 "Language: de_Informal\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -230,6 +230,10 @@ msgid "Questionnaire %(index)s section %(section)s '%(field)s' must be an array"
 msgstr ""
 
 #, python-format
+msgid "Reviewer group at index %(index)s must be an object"
+msgstr ""
+
+#, python-format
 msgid "Review cycle at index %(index)s must be an object"
 msgstr ""
 
@@ -279,6 +283,24 @@ msgstr ""
 
 #, python-format
 msgid "Failed to import questionnaire %(questionnaire)s: %(error)s"
+msgstr ""
+
+#, python-format
+msgid "Skipped reviewer group %(code)s: invalid group data."
+msgstr ""
+
+#, python-format
+msgid "Skipped reviewer group %(code)s: duplicate code."
+msgstr ""
+
+msgid "At most 8 groups can be on."
+msgstr ""
+
+#, python-format
+msgid "Reviewer group %(code)s was imported as off: %(reason)s"
+msgstr ""
+
+msgid "Kept the existing reviewer groups on: at least one group must stay on."
 msgstr ""
 
 #, python-format
@@ -833,6 +855,14 @@ msgid "Manager review"
 msgstr ""
 
 msgid "Direct report review"
+msgstr ""
+
+#, python-format
+msgid "Invalid category '%(code)s'. Must be one of: %(codes)s"
+msgstr ""
+
+#, python-format
+msgid "\"include\" and \"include_%(code)s\" disagree."
 msgstr ""
 
 msgid "List every section and question of the questionnaire once, by UUID."
@@ -3149,6 +3179,9 @@ msgstr ""
 msgid "Reviews"
 msgstr ""
 
+msgid "Choose a valid language."
+msgstr ""
+
 msgid "A group name must have 1 to 40 characters."
 msgstr ""
 
@@ -3156,9 +3189,6 @@ msgid "A group with this name exists already."
 msgstr ""
 
 msgid "Choose a valid group kind."
-msgstr ""
-
-msgid "At most 8 groups can be on."
 msgstr ""
 
 msgid "Choose a valid colour."
@@ -6503,6 +6533,12 @@ msgid "Delete"
 msgstr ""
 
 msgid "Edit group"
+msgstr ""
+
+msgid "Names in other languages"
+msgstr ""
+
+msgid "Without a name for a language, the group shows the name above."
 msgstr ""
 
 msgid "Behaves as"

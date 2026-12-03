@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 21:42+0000\n"
+"POT-Creation-Date: 2026-12-03 22:32+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -241,6 +241,10 @@ msgid "Questionnaire %(index)s section %(section)s '%(field)s' must be an array"
 msgstr "Vragenlijst %(index)s, sectie %(section)s: '%(field)s' moet een array zijn"
 
 #, python-format
+msgid "Reviewer group at index %(index)s must be an object"
+msgstr "Groep feedbackgevers op index %(index)s moet een object zijn"
+
+#, python-format
 msgid "Review cycle at index %(index)s must be an object"
 msgstr "Feedbackronde op index %(index)s moet een object zijn"
 
@@ -291,6 +295,24 @@ msgstr "Vragenlijst als duplicaat aangemaakt: %(name)s (origineel: %(original)s)
 #, python-format
 msgid "Failed to import questionnaire %(questionnaire)s: %(error)s"
 msgstr "Vragenlijst %(questionnaire)s kon niet worden geïmporteerd: %(error)s"
+
+#, python-format
+msgid "Skipped reviewer group %(code)s: invalid group data."
+msgstr "Groep feedbackgevers %(code)s overgeslagen: ongeldige groepsgegevens."
+
+#, python-format
+msgid "Skipped reviewer group %(code)s: duplicate code."
+msgstr "Groep feedbackgevers %(code)s overgeslagen: dubbele code."
+
+msgid "At most 8 groups can be on."
+msgstr "Er kunnen hoogstens 8 groepen aan staan."
+
+#, python-format
+msgid "Reviewer group %(code)s was imported as off: %(reason)s"
+msgstr "Groep feedbackgevers %(code)s is geïmporteerd als uit: %(reason)s"
+
+msgid "Kept the existing reviewer groups on: at least one group must stay on."
+msgstr "De bestaande groepen feedbackgevers blijven aan: er moet minstens één groep aan blijven staan."
 
 #, python-format
 msgid "Reviewee '%(name)s' not found - skipping cycle"
@@ -845,6 +867,14 @@ msgstr "Feedback van leidinggevende"
 
 msgid "Direct report review"
 msgstr "Feedback van medewerker"
+
+#, python-format
+msgid "Invalid category '%(code)s'. Must be one of: %(codes)s"
+msgstr "Ongeldige categorie '%(code)s'. Moet een van deze zijn: %(codes)s"
+
+#, python-format
+msgid "\"include\" and \"include_%(code)s\" disagree."
+msgstr "\"include\" en \"include_%(code)s\" spreken elkaar tegen."
 
 msgid "List every section and question of the questionnaire once, by UUID."
 msgstr "Vermeld elke sectie en elke vraag van de vragenlijst precies één keer, met de UUID."
@@ -3160,6 +3190,9 @@ msgstr "Rapport"
 msgid "Reviews"
 msgstr "Feedback"
 
+msgid "Choose a valid language."
+msgstr "Kies een geldige taal."
+
 msgid "A group name must have 1 to 40 characters."
 msgstr "Een groepsnaam moet 1 tot 40 tekens hebben."
 
@@ -3168,9 +3201,6 @@ msgstr "Er bestaat al een groep met deze naam."
 
 msgid "Choose a valid group kind."
 msgstr "Kies een geldig soort groep."
-
-msgid "At most 8 groups can be on."
-msgstr "Er kunnen hoogstens 8 groepen aan staan."
 
 msgid "Choose a valid colour."
 msgstr "Kies een geldige kleur."
@@ -6512,6 +6542,12 @@ msgstr "Verwijderen"
 
 msgid "Edit group"
 msgstr "Groep bewerken"
+
+msgid "Names in other languages"
+msgstr "Namen in andere talen"
+
+msgid "Without a name for a language, the group shows the name above."
+msgstr "Zonder naam voor een taal toont de groep de naam hierboven."
 
 msgid "Behaves as"
 msgstr "Gedraagt zich als"

@@ -193,7 +193,7 @@ def _progress(cycle, threshold):
     by_link = [t for t in tokens if not t.reviewer_email and t.category != SELF]
     done = {group: sum(1 for t in tokens if t.category == group and t.completed_at) for group in groups}
     total = {group: sum(1 for t in tokens if t.category == group) for group in groups}
-    collected = [group for group in groups if getattr(cycle, f'include_{group}')]
+    collected = [group for group in groups if cycle.collects(group)]
     return {
         'invited': len(by_email),
         'invited_answered': sum(1 for t in by_email if t.completed_at),
@@ -222,9 +222,9 @@ def personal_state(user, org, threshold, runs_team):
         own.append({
             'cycle': cycle,
             'answers': sum(1 for t in tokens if t.completed_at and t.category != SELF),
-            'self_open': (getattr(cycle, f'include_{SELF}')
+            'self_open': (cycle.collects(SELF)
                           and not any(t.category == SELF and t.completed_at for t in tokens)),
-            'self_token': getattr(cycle, f'invitation_token_{SELF}'),
+            'self_token': cycle.get_invitation_token(SELF),
         })
 
     # This shows a person the same links their invitation emails hold, and

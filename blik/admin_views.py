@@ -97,7 +97,8 @@ from reports.finalize import finalize_cycle
 from reports.services import generate_report, self_vs_others_gap
 from reports.summary import reviewee_summary
 from reviews.groups import (
-    MANAGER, PEER, by_code, chart_group, collected, exempt_codes, form_order, groups_for, label_of, others)
+    MANAGER, PEER, by_code, chart_group, collected, collected_codes, exempt_codes, form_order, groups_for,
+    label_of, others)
 from reviews.models import CATEGORY_ORDER, ReviewCycle, ReviewerToken
 from reviews.outbox import addressed, queue_invitations, queue_reminders, queue_reviewee_notifications
 from blik import dashboard as dashboard_state
@@ -1188,14 +1189,15 @@ def quick_cycle_create(request, reviewee_uuid):
     # Create the cycle and its tokens together: a refused token leaves no cycle behind.
     try:
         with transaction.atomic():
-            cycle = ReviewCycle.objects.create(
+            cycle = ReviewCycle(
                 reviewee=reviewee,
                 questionnaire=questionnaire,
                 created_by=request.user,
                 status='active',
                 send_links_email=links_email_choice(request),
-                **category_flags
             )
+            cycle.collect(category_flags)
+            cycle.save()
             total_tokens = 0
             email_invited_count = 0
 
@@ -2282,17 +2284,18 @@ def plan_bulk_cycles(reviewees, bulk_source, questionnaire, category_flags):
     category flags, email assignments or None); skipped counts the people who
     get no cycle.
     """
-    # The categories this run collects, read off an unsaved cycle
-    # so the defaults match what the created cycles will have.
-    run = ReviewCycle(**category_flags)
-    active_categories = run.active_categories
+    if not reviewees:
+        return [], 0
+    organization = reviewees[0].organization
+    groups = groups_for(organization)
+    active_categories = collected_codes(groups, category_flags)
     unplaced_count = 0
     planned = []
     has_saved_list = set(ReviewSetup.objects.filter(reviewee__in=reviewees).values_list('reviewee_id', flat=True))
     for reviewee in reviewees:
         email_assignments = None
         cycle_questionnaire, cycle_flags = questionnaire, category_flags
-        groups = groups_for(run)
+        cycle_groups = groups
         if bulk_source == 'previous':
             previous = previous_cycle_reviewers(reviewee)
             # Archived questionnaires do not come back this way.
@@ -2301,14 +2304,14 @@ def plan_bulk_cycles(reviewees, bulk_source, questionnaire, category_flags):
                 continue
             cycle, email_assignments = previous
             cycle_questionnaire = cycle.questionnaire
-            groups = groups_for(cycle)
-            cycle_flags = {f'include_{g.code}': getattr(cycle, f'include_{g.code}') for g in groups}
+            cycle_groups = groups_for(cycle)
+            cycle_flags = {f'include_{g.code}': cycle.collects(g.code) for g in groups_for(cycle)}
         if bulk_source in ('chart', 'previous') and reviewee.pk in has_saved_list:
             # The saved list of a person wins over the chart and the previous cycle,
             # an empty one too: then nobody but the person is left, and the person is skipped.
             email_assignments = review_setup(reviewee).email_assignments(
-                ReviewCycle(**cycle_flags).active_categories)
-            if not any(email_assignments.get(g.code) for g in others(groups)):
+                collected_codes(cycle_groups, cycle_flags))
+            if not any(email_assignments.get(g.code) for g in others(cycle_groups)):
                 unplaced_count += 1
                 continue
         elif bulk_source == 'chart':
@@ -2322,7 +2325,7 @@ def plan_bulk_cycles(reviewees, bulk_source, questionnaire, category_flags):
             # Nobody but the reviewee: a worker in an upward run,
             # the person at the top in a peer run. No cycle, no lone
             # self-assessment, no credit spent.
-            if not any(email_assignments.get(g.code) for g in others(groups)):
+            if not any(email_assignments.get(g.code) for g in others(cycle_groups)):
                 unplaced_count += 1
                 continue
 
@@ -2379,14 +2382,15 @@ def create_single_cycle(request, reviewee, questionnaire, category_flags, email_
     Raises NoCycleCredits and ReviewerLimit; a refused token leaves no cycle behind.
     """
     with transaction.atomic():
-        cycle = ReviewCycle.objects.create(
+        cycle = ReviewCycle(
             reviewee=reviewee,
             questionnaire=questionnaire,
             created_by=request.user,
             status='active',
             send_links_email=links_email_choice(request),
-            **category_flags
         )
+        cycle.collect(category_flags)
+        cycle.save()
 
         # Create tokens dynamically based on email count, then assign them
         # to the emails with randomization.
@@ -2499,14 +2503,15 @@ def review_cycle_create(request):
 
                 with transaction.atomic():
                     for reviewee, cycle_questionnaire, cycle_flags, email_assignments in planned:
-                        cycle = ReviewCycle.objects.create(
+                        cycle = ReviewCycle(
                             reviewee=reviewee,
                             questionnaire=cycle_questionnaire,
                             created_by=request.user,
                             status='active',
                             send_links_email=links_email_choice(request),
-                            **cycle_flags
                         )
+                        cycle.collect(cycle_flags)
+                        cycle.save()
                         created_cycles.append(cycle)
 
                         if email_assignments:
@@ -2578,7 +2583,7 @@ def review_cycle_create(request):
                 if request.POST.get('save_reviewer_list') == '1' and any(people[c] or emails[c] for c in listed):
                     save_review_setup(
                         reviewee, questionnaire,
-                        {f'include_{g.code}': getattr(cycle, f'include_{g.code}') for g in groups},
+                        {f'include_{g.code}': cycle.collects(g.code) for g in groups},
                         {c: people[c] for c in listed}, {c: emails[c] for c in listed})
 
                 if any(email_assignments.values()):
@@ -2791,7 +2796,7 @@ def review_cycle_detail(request, cycle_uuid):
         'tokens_by_category': tokens_by_category,
         # The invitation links, one per collected group
         'invitation_links': [
-            {'code': g.code, 'label': g.text('review'), 'token': getattr(cycle, f'invitation_token_{g.code}'),
+            {'code': g.code, 'label': g.text('review'), 'token': cycle.get_invitation_token(g.code),
              'is_self': g.is_self}
             for g in groups
         ],

@@ -351,14 +351,14 @@ def profile_view(request):
     # Attach report data to each cycle
     cycles_with_reports = []
     for cycle in user_cycles:
-        self_token = getattr(cycle, f'invitation_token_{SELF}')
+        self_token = cycle.get_invitation_token(SELF)
         cycle_data = {
             'cycle': cycle,
             'groups': groups_for(cycle),
             'report': None,
             'summary': None,
             'has_report': False,
-            'self_open': bool(getattr(cycle, f'include_{SELF}') and self_token and not cycle.self_done),
+            'self_open': bool(cycle.collects(SELF) and self_token and not cycle.self_done),
             'self_token': self_token,
         }
 

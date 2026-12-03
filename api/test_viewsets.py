@@ -4,12 +4,15 @@ Tests for API viewsets.
 import tempfile
 from unittest import mock
 
+from django.db import connection
 from django.test import TestCase, override_settings
+from django.test.utils import CaptureQueriesContext
 from rest_framework.test import APIClient
 from accounts.models import Organization, User, Reviewee, UserProfile
 from accounts.permissions import assign_organization_admin
 from api.models import APIToken
 from reviews.models import ReviewCycle, ReviewerToken
+from reviews.factories import ReviewCycleFactory
 from questionnaires.models import Questionnaire, QuestionSection, Question
 from reports.models import Report
 
@@ -363,6 +366,23 @@ class ReviewCycleViewSetTest(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(len(response.data['results']), 1)
+
+    def test_the_cycle_list_does_not_query_per_cycle(self):
+        for _ in range(2):
+            ReviewCycleFactory(
+                reviewee__organization=self.org,
+                reviewee__name='Acme colleague', reviewee__email=f'initial{_}@acme.example',
+            )
+        with CaptureQueriesContext(connection) as few:
+            self.client.get('/api/v1/cycles/')
+        for _ in range(4):
+            ReviewCycleFactory(
+                reviewee__organization=self.org,
+                reviewee__name='Acme colleague', reviewee__email=f'additional{_}@acme.example',
+            )
+        with CaptureQueriesContext(connection) as many:
+            self.client.get('/api/v1/cycles/')
+        self.assertEqual(len(many), len(few))
 
     def test_retrieve_cycle(self):
         """GET /cycles/{id}/ returns cycle details."""

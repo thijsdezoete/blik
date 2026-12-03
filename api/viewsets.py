@@ -350,7 +350,7 @@ class ReviewCycleViewSet(TokenScopeMixin, viewsets.ModelViewSet):
             self.request.user,
             ReviewCycle.objects.for_organization(org)
             .select_related("reviewee", "questionnaire", "created_by", "report")
-            .prefetch_related("tokens"),
+            .prefetch_related("tokens", "groups"),
         )
 
     def get_permissions(self):

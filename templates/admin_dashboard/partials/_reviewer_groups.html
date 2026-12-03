@@ -1,0 +1,125 @@
+{% load i18n static %}
+<style>
+    .reviewer-groups [hidden] { display: none; }
+    .reviewer-groups .card-header, .reviewer-group-row, .reviewer-group-actions { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+    .reviewer-groups .card-header { justify-content: space-between; }
+    .reviewer-groups-list { list-style: none; padding: 0; margin: 0; }
+    .reviewer-group-row { padding: .75rem 0; border-top: 1px solid var(--border); }
+    .reviewer-group-label { flex: 1; min-width: 8rem; overflow-wrap: anywhere; }
+    .reviewer-group-label small { display: block; }
+    .reviewer-group-dot, .reviewer-group-swatch { display: inline-block; background: var(--g); border-radius: 50%; width: .75rem; height: .75rem; flex-shrink: 0; }
+    .reviewer-group-actions form { margin: 0; }
+    .reviewer-groups .move-controls { display: flex; flex-direction: column; align-items: center; }
+    .reviewer-groups .move-button { background: transparent; border: 0; color: var(--text-secondary); cursor: pointer; padding: .15rem .4rem; opacity: 1; }
+    .reviewer-groups .move-button:disabled { opacity: .35; cursor: default; }
+    .reviewer-groups .drag-handle { cursor: grab; }
+    .reviewer-group-dialog { width: min(36rem, 90vw); max-height: 90vh; padding: 0; overflow-y: auto; color: var(--text-primary); background: var(--bg-card); border: 1px solid var(--border); border-radius: .75rem; }
+    .reviewer-group-dialog::backdrop { background: rgba(0, 0, 0, .5); }
+    .reviewer-group-dialog fieldset { border: 0; padding: 0; margin: 0 0 1rem; min-width: 0; }
+    .reviewer-group-kind { display: block; margin: .75rem 0; }
+    .reviewer-group-kind .help-text { display: block; margin-left: 1.5rem; }
+    .reviewer-group-colours { display: flex; flex-wrap: wrap; gap: .75rem; }
+    .reviewer-group-colour { display: inline-flex; align-items: center; gap: .3rem; }
+    .reviewer-group-colour:has(input:disabled) { opacity: .4; }
+    .reviewer-group-swatch { width: 1.25rem; height: 1.25rem; }
+    .reviewer-group-dialog .card-footer { display: flex; justify-content: flex-end; gap: .75rem; }
+</style>
+{% blocktrans trimmed asvar delete_question with name='%(name)s' %}Delete the group "{{ name }}"? The reviews that exist keep it.{% endblocktrans %}
+<section class="card reviewer-groups" id="reviewerGroups" aria-labelledby="reviewerGroupsTitle"
+         data-add-url="{% url 'reviewer_group_add' %}" data-reorder-url="{% url 'reviewer_groups_reorder' %}"
+         data-free-colours="{{ free_colours|join:',' }}" data-delete-question="{{ delete_question|force_escape }}"
+         data-order-error="{% trans 'The order was not saved. Try again.' %}">
+    <div class="card-header">
+        <h2 class="card-title" id="reviewerGroupsTitle">{% trans 'Reviewer groups' %}</h2>
+        {% if perms.accounts.can_manage_organization %}<button type="button" class="btn btn-primary btn-sm" data-group-add>{% trans 'Add group' %}</button>{% endif %}
+    </div>
+    <div class="card-body">
+        <p class="help-text">{% trans 'Keep the groups few and broad. A group of one person has no anonymity.' %}</p>
+        <p class="help-text" data-order-error hidden role="alert"></p>
+        <div class="reviewer-group-row">
+            <span class="reviewer-group-label">{% trans 'Self-assessment' %}</span>
+            <small class="help-text">{% trans 'always there' %}</small>
+        </div>
+        <ul class="reviewer-groups-list" data-group-list>
+            {% for item in rows %}
+            <li class="reviewer-group-row" data-code="{{ item.row.code }}" data-name="{{ item.row.name }}"
+                data-label="{{ item.group.label }}" data-kind="{{ item.row.kind }}" data-kind-label="{{ item.kind_label }}"
+                data-colour="{{ item.row.colour }}" data-built-in="{{ item.built_in|yesno:'1,0' }}"
+                data-change-url="{% url 'reviewer_group_change' item.row.code %}" data-free-colours="{{ item.free_colours|join:',' }}">
+                {% if perms.accounts.can_manage_organization %}
+                <div class="move-controls">
+                    <button type="button" class="move-button" data-move="up" aria-label="{% trans 'Move group up' %}" {% if forloop.first %}disabled{% endif %}>↑</button>
+                    <span class="drag-handle" aria-hidden="true" title="{% trans 'Drag to move' %}">⠿</span>
+                    <button type="button" class="move-button" data-move="down" aria-label="{% trans 'Move group down' %}" {% if forloop.last %}disabled{% endif %}>↓</button>
+                </div>
+                {% endif %}
+                <span class="reviewer-group-dot {{ item.group.colour_class }}" aria-hidden="true"></span>
+                <div class="reviewer-group-label">
+                    <span>{{ item.group.label }}</span>
+                    <small class="help-text">{% blocktrans trimmed with kind=item.kind_label %}behaves as: {{ kind }}{% endblocktrans %}</small>
+                    {% if item.fills_chart %}<small class="help-text">{% trans 'filled from the org chart' %}</small>{% endif %}
+                </div>
+                <div class="reviewer-group-actions">
+                    {% if perms.accounts.can_manage_organization %}
+                    <button type="button" class="btn btn-secondary btn-sm" data-group-edit>{% trans 'Edit' %}</button>
+                    <form method="post" action="{% url 'reviewer_group_change' item.row.code %}" data-group-toggle-form hidden>
+                        {% csrf_token %}<input type="hidden" name="is_on" value="{{ item.row.is_on|yesno:'1,0' }}">
+                    </form>
+                    {% endif %}
+                    <label><input type="checkbox" data-group-toggle aria-label="{{ item.group.label }}" {% if item.row.is_on %}checked{% endif %} {% if not perms.accounts.can_manage_organization %}disabled{% endif %}> {% trans 'On' %}</label>
+                    {% if perms.accounts.can_manage_organization and not item.built_in %}
+                    <form method="post" action="{% url 'reviewer_group_delete' item.row.code %}" data-group-delete>
+                        {% csrf_token %}<button type="submit" class="btn btn-danger btn-sm">{% trans 'Delete' %}</button>
+                    </form>
+                    {% endif %}
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% if perms.accounts.can_manage_organization %}
+    <dialog id="reviewerGroupDialog" class="reviewer-group-dialog" aria-labelledby="reviewerGroupDialogTitle">
+        <div class="card-header"><h2 class="card-title" id="reviewerGroupDialogTitle" data-add-title="{% trans 'Add group' %}" data-edit-title="{% trans 'Edit group' %}"></h2></div>
+        <form method="post" data-group-form>
+            {% csrf_token %}
+            <div class="card-body">
+                <div class="form-group">
+                    <label class="form-label" for="reviewerGroupName">{% trans 'Name' %}</label>
+                    <input type="text" class="form-control" id="reviewerGroupName" name="name" maxlength="40" required>
+                </div>
+                <fieldset data-group-kinds>
+                    <legend class="form-label">{% trans 'Behaves as' %}</legend>
+                    {% for code, label, description in kinds %}
+                    <label class="reviewer-group-kind">
+                        <input type="radio" name="kind" value="{{ code }}" required> {{ label }}
+                        <span class="help-text" data-kind-description>{{ description }}</span>
+                    </label>
+                    {% endfor %}
+                </fieldset>
+                <div data-group-fixed-kind hidden>
+                    <p class="form-label">{% trans 'Behaves as' %}</p>
+                    <p data-kind-label></p>
+                    <p class="help-text" data-kind-help></p>
+                </div>
+                <fieldset>
+                    <legend class="form-label">{% trans 'Colour' %}</legend>
+                    <div class="reviewer-group-colours">
+                        {% for key, label in colours %}
+                        <label class="reviewer-group-colour">
+                            <input type="radio" name="colour" value="{{ key }}" required {% if key not in free_colours %}disabled{% endif %}>
+                            <span class="reviewer-group-swatch group-{{ key }}" aria-hidden="true"></span>{{ label }}
+                        </label>
+                        {% endfor %}
+                    </div>
+                </fieldset>
+            </div>
+            <div class="card-footer">
+                <button type="button" class="btn btn-secondary" data-group-cancel>{% trans 'Cancel' %}</button>
+                <button type="submit" class="btn btn-primary">{% trans 'Save Changes' %}</button>
+            </div>
+        </form>
+    </dialog>
+    <script src="{% static 'js/sortable.min.js' %}" defer></script>
+    <script src="{% static 'js/reviewer_groups.js' %}" defer></script>
+    {% endif %}
+</section>

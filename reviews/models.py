@@ -68,6 +68,14 @@ class ReviewCycle(TimeStampedModel):
     # The outbox for the reviewee's "links to share" email, sent by the send_queued_invitations
     # cron like the reviewer invitations. It is the one email that belongs to the cycle, not to
     # a token: a cycle without a self-assessment has no token addressed to the reviewee.
+    # Whether this cycle sends that email at all. The form that starts the cycle decides; without
+    # a choice, save() copies the organization's default. None only before the first save.
+    send_links_email = models.BooleanField(
+        null=True,
+        blank=True,
+        help_text=_('Whether the reviewee gets the links-to-share email when the cycle starts'),
+        verbose_name=_('send links email')
+    )
     links_email_queued_at = models.DateTimeField(
         null=True,
         blank=True,
@@ -129,6 +137,9 @@ class ReviewCycle(TimeStampedModel):
             self.invitation_token_manager = uuid.uuid4()
         if not self.invitation_token_direct_report:
             self.invitation_token_direct_report = uuid.uuid4()
+
+        if self.send_links_email is None:
+            self.send_links_email = self.reviewee.organization.send_reviewee_links_email
 
         # Every creation path goes through here, so this is the only place the
         # single-round credit is charged. One transaction: a failed insert

@@ -125,3 +125,20 @@ class ListAndGdprTests(TestCase):
         cycle.refresh_from_db()
         self.assertIsNone(cycle.invited)
         self.assertNotIn('dana@acme.example', list(cycle.tokens.values_list('reviewer_email', flat=True)))
+
+    def test_the_deletion_of_a_person_takes_their_address_out_of_the_lists_of_other_reviews(self):
+        from accounts.models import Reviewee
+        from core.gdpr import GDPRDeletionService
+        for hard_delete in (False, True):
+            with self.subTest(hard_delete=hard_delete):
+                cycle = ReviewCycleFactory(status='completed')
+                casey = Reviewee.objects.create(
+                    organization=cycle.reviewee.organization, name='Casey', email='casey@acme.example')
+                ReviewerTokenFactory(cycle=cycle, category='peer', reviewer_email='Casey@acme.example')
+                ReviewerTokenFactory(cycle=cycle, category='peer', reviewer_email='dana@acme.example')
+                cycle.remember_invited()
+
+                GDPRDeletionService.delete_reviewee(casey.id, hard_delete=hard_delete)
+
+                cycle.refresh_from_db()
+                self.assertEqual(cycle.invited, {'peer': ['dana@acme.example']})

@@ -6,6 +6,7 @@ enabling backup restoration, data migration, and organization cloning.
 """
 
 import json
+import re
 from datetime import datetime
 from django.conf import settings
 from django.db import transaction
@@ -20,6 +21,14 @@ from questionnaires.answer_options import save_options
 from questionnaires.legacy_config import move_texts_out_of_config
 from questionnaires.shipped import TEMPLATE_NAMES
 from questionnaires.translations import import_translations
+from reviews.group_settings import (
+    GroupError, MAX_GROUPS_ON, check_name_available, clean_name, clean_names, lock_and_ensure_groups,
+)
+from reviews.groups import (
+    BUILT_IN, CHART_KINDS, OTHER, RESERVED_CODES, SELF, built_in_rows, by_code, forget_groups, group_from_row,
+)
+from reviews.models import CycleGroup, ReviewerGroup
+from reviews.palette import PALETTE
 from subscriptions.utils import NoCycleCredits
 
 
@@ -123,6 +132,14 @@ def validate_import_data(data):
                             errors.append(_("Questionnaire %(index)s section %(section)s missing '%(field)s'") % {'index': idx, 'section': s_idx, 'field': 'title'})
                         if 'questions' in section and not isinstance(section['questions'], list):
                             errors.append(_("Questionnaire %(index)s section %(section)s '%(field)s' must be an array") % {'index': idx, 'section': s_idx, 'field': 'questions'})
+
+    if 'reviewer_groups' in data:
+        if not isinstance(data['reviewer_groups'], list):
+            errors.append(_("'%(key)s' must be an array") % {'key': 'reviewer_groups'})
+        else:
+            for idx, row in enumerate(data['reviewer_groups']):
+                if not isinstance(row, dict):
+                    errors.append(_('Reviewer group at index %(index)s must be an object') % {'index': idx})
 
     # Validate review_cycles structure
     if 'review_cycles' in data:
@@ -421,6 +438,127 @@ def import_questionnaires(organization, questionnaires_data, conflict_resolution
     return result
 
 
+def _read_group_rows(rows, warnings, *, flag):
+    """Keep file codes, but leave out rows that cannot be stored safely."""
+    valid = []
+    if not isinstance(rows, list):
+        warnings.append(_("'%(key)s' must be an array") % {
+            'key': 'groups' if flag == 'collected' else 'reviewer_groups',
+        })
+        return valid
+    for index, row in enumerate(rows):
+        if not isinstance(row, dict):
+            warnings.append(_('Reviewer group at index %(index)s must be an object') % {'index': index})
+            continue
+        code = row.get('code', '')
+        valid_code = isinstance(code, str) and re.fullmatch(r'[a-z0-9_]{1,20}', code)
+        try:
+            if not valid_code:
+                raise ValueError
+            built_in = by_code(BUILT_IN).get(code)
+            kind = built_in.kind if flag == 'collected' and built_in else row.get('kind')
+            is_self = flag == 'collected' and code == SELF and kind == SELF
+            if not is_self and (code in RESERVED_CODES or kind not in (*CHART_KINDS, OTHER)):
+                raise ValueError
+            enabled = row.get(flag, True)
+            if not isinstance(enabled, bool):
+                raise ValueError
+            if is_self:
+                cleaned = {'code': SELF, 'kind': SELF, 'collected': enabled}
+            else:
+                name, names = row.get('name', ''), row.get('names', {})
+                position = row.get('position', 1)
+                if (not isinstance(name, str) or not isinstance(names, dict)
+                        or any(not isinstance(value, str) for value in names.values())
+                        or type(position) is not int or not 1 <= position <= 32767):
+                    raise ValueError
+                cleaned = {
+                    'code': code, 'kind': kind,
+                    'name': clean_name(name, built_in=code in by_code(BUILT_IN)),
+                    'names': clean_names(names), 'position': position,
+                    'colour': row.get('colour') if isinstance(row.get('colour'), str) else '',
+                    flag: enabled,
+                }
+            valid.append(cleaned)
+        except ValueError:
+            warnings.append(_('Skipped reviewer group %(code)s: invalid group data.') % {
+                'code': code if valid_code else index,
+            })
+    ordered = {}
+    for row in sorted(valid, key=lambda row: row.get('position', 0)):
+        if row['code'] in ordered:
+            warnings.append(_('Skipped reviewer group %(code)s: duplicate code.') % {'code': row['code']})
+        else:
+            ordered[row['code']] = row
+    return list(ordered.values())
+
+
+@transaction.atomic
+def import_reviewer_groups(organization, rows) -> dict:
+    locked = lock_and_ensure_groups(organization)
+    result = {'imported': 0, 'warnings': []}
+    rows = _read_group_rows(rows, result['warnings'], flag='is_on')
+    existing = {row.code: row for row in locked.reviewer_groups.all()}
+    incoming = {row['code'] for row in rows}
+    active = [row for code, row in existing.items() if row.is_on and code not in incoming]
+    changed = []
+    for data in rows:
+        code = data['code']
+        row = ReviewerGroup(organization=organization, **data)
+        if code in existing:
+            row.pk = existing[code].pk
+            row.created_at = existing[code].created_at
+            if code in by_code(BUILT_IN):
+                row.kind = existing[code].kind
+        if row.is_on:
+            try:
+                if len(active) >= MAX_GROUPS_ON:
+                    raise GroupError(_('At most 8 groups can be on.'))
+                check_name_available(group_from_row(row), [group_from_row(other) for other in active])
+            except GroupError as error:
+                row.is_on = False
+                result['warnings'].append(_('Reviewer group %(code)s was imported as off: %(reason)s') % {
+                    'code': code, 'reason': str(error),
+                })
+        available = [colour for colour in PALETTE if colour not in {other.colour for other in active}]
+        if row.colour not in PALETTE or row.colour not in available:
+            row.colour = next(iter(available or PALETTE))
+        changed.append(row)
+        if row.is_on:
+            active.append(row)
+
+    if rows and not active:
+        # Preserve the built-ins as they were, including their names and colours.
+        restored = {code for code in existing if code in by_code(BUILT_IN)}
+        if not any(existing[code].is_on for code in restored):
+            restored.update(code for code, row in existing.items() if row.is_on)
+        changed = [existing[row.code] if row.code in restored else row for row in changed]
+        result['warnings'].append(_('Kept the existing reviewer groups on: at least one group must stay on.'))
+    for row in changed:
+        row.save()
+    result['imported'] = len(changed)
+    forget_groups(organization)
+    return result
+
+
+def _import_cycle_groups(cycle, rows, warnings):
+    valid_rows = _read_group_rows(rows, warnings, flag='collected')
+    if not isinstance(rows, list):
+        return
+    cycle.groups.exclude(code=SELF).delete()
+    used = set()
+    for data in valid_rows:
+        if data['code'] == SELF:
+            cycle.groups.filter(code=SELF).update(collected=data['collected'])
+            continue
+        available = [colour for colour in PALETTE if colour not in used]
+        if data['colour'] not in PALETTE:
+            data['colour'] = next(iter(available or PALETTE))
+        used.add(data['colour'])
+        CycleGroup.objects.create(cycle=cycle, **data)
+    forget_groups(cycle)
+
+
 def import_review_cycles(organization, cycles_data, questionnaire_map, conflict_resolution='skip'):
     """
     Import review cycles with tokens and responses.
@@ -490,6 +628,14 @@ def import_review_cycles(organization, cycles_data, questionnaire_map, conflict_
                     # History: the finalize_reports cron must not email about it
                     report_finalized_at=timezone.now() if status == 'completed' else None,
                 )
+
+                if 'groups' in cycle_data:
+                    _import_cycle_groups(cycle, cycle_data['groups'], result['warnings'])
+                token_codes = {token.get('category') for token in cycle_data.get('tokens', [])}
+                for row in built_in_rows():
+                    if row['code'] in token_codes and not cycle.groups.filter(code=row['code']).exists():
+                        CycleGroup.objects.create(cycle=cycle, collected=True, **row)
+                forget_groups(cycle)
 
                 # Import tokens
                 for token_data in cycle_data.get('tokens', []):
@@ -863,6 +1009,11 @@ def import_organization_data(
 
             # Track imported entities for relationship building
             questionnaire_map = {}
+
+            if 'reviewer_groups' in data and (import_options.get('cycles') or import_options.get('questionnaires')):
+                group_result = import_reviewer_groups(organization, data['reviewer_groups'])
+                result['details']['reviewer_groups'] = group_result
+                result['warnings'].extend(group_result['warnings'])
 
             # 2.1 Import Reviewees
             if import_options.get('reviewees'):

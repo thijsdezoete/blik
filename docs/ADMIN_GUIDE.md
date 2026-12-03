@@ -35,7 +35,7 @@ After setup, access the admin dashboard at `/dashboard/`
 
 ## Organization Settings
 
-Navigate to **Dashboard → Settings** to configure:
+Navigate to **Organization > Settings** to configure:
 
 ### Organization Details
 - **Organization Name** - Displayed in emails and reports
@@ -80,10 +80,53 @@ registration options) are always editable in the UI.
   - Set to `1` for small teams where anonymity is less critical
   - Set to `3+` for larger teams to protect reviewer anonymity
   - Groups with fewer responses than the threshold are hidden in reports. A department with two staff members needs a threshold of 2, or the direct-report group is hidden for its head.
-  - Self-assessments are always shown regardless of this setting. The manager group is also exempt from the threshold: the report shows it with one response.
+  - Self-assessments are always shown regardless of this setting. Every group that behaves as manager is also exempt from the threshold. The report shows each of these groups with one response.
 - **Automatically send report email when generated** - Send the reviewee the report-ready email when the cycle completes
 - **Attach the report as a PDF to the email** - Add the report PDF to the report-ready email. On by default.
 - **Report PDF Retention (days)** - How long Blik keeps a stored report PDF. Leave it empty to use the default from `REPORT_PDF_RETENTION_DAYS` (30 days). After this period the PDF is deleted. The report page then shows **Regenerate PDF** instead of **Download PDF**. See [Report PDFs](#report-pdfs).
+
+### Reviewer groups
+
+A reviewer group holds people who give feedback from the same perspective. The default groups are peers, manager and direct reports. Your organization can add its own groups, such as "Customers" or "Project leads".
+
+Open **Reviewer groups** under **Organization > Settings**.
+
+- **Add a group:** Click **Add group**. Enter a **Name**. Choose **Behaves as**. Choose a **Colour**. Click **Save Changes**.
+- **Rename a group:** Click **Edit**. Change **Name**. Click **Save Changes**. You can also change **Colour** in this dialog.
+- **Reorder groups:** Use **Move group up** or **Move group down**. You can also use the **Drag to move** handle. Lists, forms, reports and charts follow this order.
+- **Switch a group off:** Clear **On**. New reviews do not offer the group. Select **On** to use it again.
+- **Delete a group:** Click **Delete**. Confirm the deletion. You can delete only a group that your organization added.
+
+**Behaves as** sets the rules of the group. The name does not set these rules.
+
+| Rule | Manager | Peers | Direct reports | Other |
+|---|---|---|---|---|
+| Exempt from the anonymity threshold | Yes | No | No | No |
+| Answers needed for an average | 1 | 2 | 2 | 2 |
+| The org chart fills it | With the managers | With the peers | With the direct reports | No |
+| Offer to add the person to the chart on the reviewee page | Yes | No | Yes | No |
+
+The org chart fills the first group that is on for each kind: manager, peers and direct reports. The settings page marks it **filled from the org chart**. Fill the other groups by hand. Only the groups marked **filled from the org chart** that behave as manager or direct reports offer to add a person to the chart.
+
+**Limits:**
+
+- At least one reviewer group must stay on. At most eight can be on. These limits do not count the self-assessment.
+- A group name has 1 to 40 characters. Groups that are on must have different names. Uppercase and lowercase letters count as the same.
+- Groups that are on must have different colours. The eight colours are green, amber, blue, berry, olive, purple, brown and sky.
+- When you switch a group on, Blik chooses a free colour if another group uses its colour.
+- You can rename, recolour, reorder or switch off the built-in groups. You cannot delete them or change **Behaves as** for them.
+
+The self-assessment is fixed. The page marks it **always there**. It comes first. You cannot rename, recolour, reorder or delete it. A review can leave it out.
+
+A review keeps the groups it started with, including their names, colours, order and rules. Changes apply only to new reviews. Existing reviews keep a group even after you switch it off or delete it.
+
+Keep the groups few and broad. A group of one person has no anonymity.
+
+#### Names in other languages
+
+The group dialog has a **Names in other languages** part with one field per language. Enter a name for each language you need. Each name has at most 40 characters. Click **Save Changes**.
+
+Without a name for the reader's language, the group shows the name above as you typed it. A reader in German (informal) sees the German name. A built-in group that you have not renamed keeps its translated name.
 
 ---
 
@@ -209,7 +252,9 @@ When Blik derives the reviewers of a person from the chart:
 - **Direct reports** are the members of every unit where the person is a manager.
 - **Peers** are the other members of every unit where the person is a member, and the other managers of every unit where the person is a manager.
 
-When one person lands in more than one group, the first group in this order keeps them: self, manager, direct report, peer. Within a group the names are sorted alphabetically.
+The chart fills the first group that is on for each kind: manager, peers and direct reports. Fill the other groups by hand.
+
+The reviewee stays in the self-assessment. When another person fits more than one group, the kind decides which group keeps them: manager, direct reports, peers, then other. Within one kind, the first group in the order keeps them. Within a group the names are sorted alphabetically.
 
 In single cycle creation, Blik fills the reviewer pickers from the chart when you select a reviewee who is in a unit. Blik shows a notice when the reviewee is not in the chart. You can change the lists before you create the cycle.
 
@@ -217,7 +262,7 @@ In single cycle creation, Blik fills the reviewer pickers from the chart when yo
 
 ## Saved Reviewer Lists
 
-Every reviewee can have a saved reviewer list: the managers, peers and direct reports who get an invitation in the next review, and the questionnaire and categories for it. The list is on the page of the reviewee (click the name in **Reviewees**). It holds people of the organization, and email addresses of reviewers who are not in Blik. A person is in one category only: manager comes first, then direct report, then peer. Deactivated people drop out of the list.
+Every reviewee can have a saved reviewer list: the people who get an invitation in the next review, and the questionnaire and groups for it. The list uses the organization's groups. The default groups are peers, manager and direct reports. The list is on the page of the reviewee (click the name in **Reviewees**). It holds people of the organization, and email addresses of reviewers who are not in Blik. A person is in one group only. The kind decides which group keeps them: manager, direct reports, peers, then other. Within one kind, the first group in the order keeps them. Deactivated people drop out of the list.
 
 ### Where the list comes from and where it is used
 
@@ -227,7 +272,7 @@ Blik uses the saved list in these places:
 
 - **Start review** on the page of the reviewee creates the cycle from the list.
 - **Start review** in the reviewee list and **New Cycle** in the cycle list: the cycle gets its reviewers from the saved list. Without a saved list it takes them from the org chart, and without a place in the org chart it copies the previous cycle of the person. The dialog says which of these it uses. For a person with a saved list, the dialog ticks the categories that the list has switched on.
-- The **Reviewers** column of the reviewee list (for organization admins) shows for each person how many managers, peers and direct reports a review would invite, and below the numbers where they come from: "From the saved list", "From the org chart" or "From the previous review". Move the pointer over the numbers (or move to them with the Tab key) to see the names. A person with "No reviewers yet" needs reviewers before a review can start with invitations.
+- The **Reviewers** column of the reviewee list (for organization admins) shows how many people a review invites per group. Below the numbers it shows where they come from: "From the saved list", "From the org chart" or "From the previous review". Move the pointer over the numbers (or move to them with the Tab key) to see the names. A person with "No reviewers yet" needs reviewers before a review can start with invitations.
 - **Single cycle creation**: the reviewer pickers are filled from the list.
 - **Bulk cycle creation** with **Derive from org chart** or **Reuse previous settings per cycle**: a person's saved list is used instead of the chart or the previous cycle. A person whose saved list has no reviewers for the categories of the cycle is skipped.
 
@@ -280,7 +325,7 @@ A review cycle is a 360-degree feedback collection period for a reviewee.
 3. Choose:
    - **Reviewee** - Person being reviewed
    - **Questionnaire** - Feedback questionnaire to use
-4. Configure token counts (can be set to 0 for dynamic creation):
+4. Configure token counts for the groups of your organization (can be set to 0 for dynamic creation). The defaults are:
    - **Self Assessment** - Usually 1
    - **Peer Reviews** - Number of colleague reviewers
    - **Manager Reviews** - Usually 1
@@ -294,7 +339,7 @@ Bulk creation makes one review cycle for every active reviewee. No email is sent
 1. Select **Bulk Create** mode
 2. Choose the questionnaire and the feedback categories
 3. Under **Reviewers per cycle**, choose where the reviewers come from:
-   - **Derive from org chart** - Blik fills the manager, peer and direct report reviewers of each reviewee from the [org chart](#org-chart), and adds the reviewee's own self-assessment. This option is available when the chart has at least one unit.
+   - **Derive from org chart** - Blik fills the first group that is on for each kind from the [org chart](#org-chart): manager, peers and direct reports. It adds the reviewee's own self-assessment. Fill the other groups by hand. This option is available when the chart has at least one unit.
    - **Leave empty** - Blik creates the cycles without reviewers. You assign reviewers per cycle afterwards.
 4. Click **Create Cycles (no emails yet)**
 
@@ -304,13 +349,13 @@ Blik refuses the whole batch when your plan has fewer cycle credits than active 
 
 ### Sending the Bulk Invitations
 
-After creation, Blik opens the **Send invitations** page. It lists the new cycles. In chart mode it shows per cycle how many self, manager, peer and direct report reviewers were found. Check the list. Edit a cycle afterwards if something is not correct.
+After creation, Blik opens the **Send invitations** page. It lists the new cycles. In chart mode it shows the reviewer count per group for each cycle. Check the list. Edit a cycle afterwards if something is not correct.
 
 Click **Send all invitations** to queue the emails, or **Skip — I'll send later** to send per cycle from the cycle pages later. The emails go out within about five minutes; see [How Emails Go Out](#how-emails-go-out).
 
 What is sent depends on where the reviewers came from:
 
-- **Derive from org chart** - Every person gets **one email** with all the forms they have to fill in across all the new cycles, their own self-assessment included. The email lists each form with the name of the person it is about, the relation (manager, peer, direct report), the questionnaire and the estimated minutes, with a **Start the review** button per form. It also links to the [personal overview page](#the-personal-overview-page). No separate self-assessment email and no invitation links email are sent. A person with a single form gets the normal single invitation email instead (for a self-assessment, the self-assessment email).
+- **Derive from org chart** - Every person gets **one email** with all the forms they have to fill in across all the new cycles, their own self-assessment included. The email lists each form with the name of the person it is about, the relation for that reviewer group, the questionnaire and the estimated minutes, with a **Start the review** button per form. It also links to the [personal overview page](#the-personal-overview-page). No separate self-assessment email and no invitation links email are sent. A person with a single form gets the normal single invitation email instead (for a self-assessment, the self-assessment email).
 - **Leave empty** - Every reviewee gets the two usual emails: the self-assessment email and the invitation links email with the category links to share. See [What Happens After Creation](#what-happens-after-creation).
 
 The success message says how many review cycles the invitations cover, and in chart mode how many reviewer invitations go out in how many emails. Nothing has left yet at that point: the emails are in the outbox.
@@ -319,7 +364,7 @@ The success message says how many review cycles the invitations cover, and in ch
 
 In single cycle creation, and in bulk creation with **Leave empty**, the reviewee receives two emails within about five minutes (see [How Emails Go Out](#how-emails-go-out)):
 1. **Self-Assessment Email** - Personal link to complete their self-assessment
-2. **Invitation Links Email** - Category links (peer/manager/direct report) to share with others
+2. **Invitation Links Email** - One link per reviewer group of the review to share with others
 
 In bulk creation with **Derive from org chart**, these two emails are not sent. Every person gets one bundled email instead. See [Sending the Bulk Invitations](#sending-the-bulk-invitations).
 
@@ -338,7 +383,7 @@ In bulk creation with **Derive from org chart**, these two emails are not sent. 
 ### Invitation Links (Recommended Approach)
 
 1. Navigate to **Dashboard → Review Cycles → [Cycle Name]**
-2. In the **Invitation Links** section, copy the relevant links:
+2. In the **Invitation Links** section, copy the relevant links. There is one link per group of the review. The default groups are:
    - **Self Assessment** - For the reviewee
    - **Peer Review** - Share with colleagues
    - **Manager Review** - Share with manager(s)
@@ -476,8 +521,7 @@ Custom questionnaires must be created via Django Admin:
 
 - **Start with 0 tokens** - Let the invitation link dynamically create tokens as needed
 - **Self-assessment**: Always create at least 1 token upfront
-- **Peer reviews**: Use dynamic creation (set to 0 and share link)
-- **Manager/Direct Reports**: Set exact count if known, or use dynamic creation
+- **Reviewer groups**: Set the count if known, or use dynamic creation. The default groups are peers, manager and direct reports. Your organization can use its own groups.
 
 ### Email Notifications
 
@@ -489,7 +533,7 @@ Custom questionnaires must be created via Django Admin:
 
 - **Never check individual token responses** unless investigating issues
 - **Set appropriate minimum response threshold** in settings
-- **Remind reviewers** their individual responses are not shown to the reviewee
+- **Remind reviewers** their individual responses are not shown to the reviewee, except when their group behaves as manager. Blik tells reviewers in such a group that the report shows their answers as the answers of the group. This also applies when the reviewer is the only person in it.
 - **Self-assessments are always visible** in the report (clearly labeled)
 
 ### Timing

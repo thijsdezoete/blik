@@ -71,3 +71,22 @@ class CycleGroupMigrationTests(TransactionTestCase):
         restored = apps.get_model('reviews', 'ReviewCycle').objects.get(pk=cycles[1].pk)
         self.assertEqual(restored.invitation_token_peer, links[1]['peer'])
         self.assertFalse(restored.include_peer)
+
+    def test_saved_list_switches_survive_the_copy_and_its_reverse(self):
+        before = [('accounts', '0014_review_setup')]
+        apps = self.migrate(before)
+        Organization = apps.get_model('core', 'Organization')
+        Reviewee = apps.get_model('accounts', 'Reviewee')
+        ReviewSetup = apps.get_model('accounts', 'ReviewSetup')
+        org = Organization.objects.create(name='Acme', email='admin@acme.example')
+        reviewee = Reviewee.objects.create(organization=org, name='Acme reviewee', email='reviewee@acme.example')
+        saved = ReviewSetup.objects.create(reviewee=reviewee, include_peer=False, include_direct_report=False)
+
+        apps = self.migrate([target for target in self.latest_targets if target[0] == 'accounts'])
+        copied = apps.get_model('accounts', 'ReviewSetup').objects.get(pk=saved.pk)
+        self.assertEqual(copied.left_out, ['peer', 'direct_report'])
+
+        apps = self.migrate(before)
+        restored = apps.get_model('accounts', 'ReviewSetup').objects.get(pk=saved.pk)
+        self.assertEqual((restored.include_peer, restored.include_direct_report), (False, False))
+        self.assertEqual((restored.include_self, restored.include_manager), (True, True))

@@ -130,7 +130,7 @@ def review_setup(reviewee, source=None, with_previous=False):
     flags = {f'include_{g.code}': True for g in groups}
     questionnaire = None
     if saved is not None:
-        flags = {f'include_{g.code}': getattr(saved, f'include_{g.code}') for g in groups}
+        flags = {f'include_{g.code}': saved.collects(g.code) for g in groups}
         if saved.questionnaire is not None and saved.questionnaire.is_active:
             questionnaire = saved.questionnaire
     setup = Setup(reviewee, 'empty', questionnaire, flags, groups=groups)
@@ -153,7 +153,7 @@ def review_setup(reviewee, source=None, with_previous=False):
     elif with_previous and source in (None, 'previous') and (previous := previous_cycle_reviewers(reviewee)):
         cycle, assignments = previous
         setup.source = 'previous'
-        setup.flags = {f'include_{g.code}': getattr(cycle, f'include_{g.code}') for g in groups_for(cycle)}
+        setup.flags = {f'include_{g.code}': cycle.collects(g.code) for g in groups_for(cycle)}
         setup.questionnaire = cycle.questionnaire if cycle.questionnaire.is_active else None
         by_email = _active_people_by_email(reviewee)
         for category in setup.people:
@@ -198,8 +198,11 @@ def save_review_setup(reviewee, questionnaire, flags, people, emails):
                 seen_emails.add(email)
                 rows.append(SetupReviewer(category=category, email=email))
 
-    setup, _created = ReviewSetup.objects.update_or_create(
-        reviewee=reviewee, defaults={'questionnaire': questionnaire, **flags})
+    setup, _created = ReviewSetup.objects.select_for_update().get_or_create(reviewee=reviewee)
+    setup.reviewee = reviewee
+    setup.questionnaire = questionnaire
+    setup.collect(flags)
+    setup.save()
     setup.reviewers.all().delete()
     for row in rows:
         row.setup = setup

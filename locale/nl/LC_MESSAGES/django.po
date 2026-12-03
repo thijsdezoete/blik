@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 22:53+0000\n"
+"POT-Creation-Date: 2026-12-03 23:00+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3416,6 +3416,10 @@ msgstr "groep: %(name)s"
 
 msgid "For the people of this group. Each person who opens it gets their own review."
 msgstr "Voor de mensen van deze groep. Iedereen die de link opent, krijgt een eigen feedbackformulier."
+
+#, python-format
+msgid "%(name)s review"
+msgstr "Feedback van de groep %(name)s"
 
 msgid "Self Assessment"
 msgstr "Zelfevaluatie"

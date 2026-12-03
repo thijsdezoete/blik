@@ -109,6 +109,10 @@ class NamedGroupTests(SimpleTestCase):
         with self.assertRaises(KeyError):
             self.customers.text('nonsense')
 
+    def test_the_review_of_a_group_as_a_part_of_a_sentence(self):
+        self.assertEqual(str(self.customers.review_phrase), 'Customers review')
+        self.assertEqual(str(by_code(BUILT_IN)['peer'].review_phrase), 'Peer Review')
+
     def test_a_built_in_group_without_a_name_keeps_its_wordings(self):
         peer = by_code(BUILT_IN)['peer']
         self.assertEqual((peer.label, str(peer.text('relation'))), ('Peers', 'your colleague'))

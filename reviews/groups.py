@@ -105,6 +105,13 @@ class Group:
             return lazy(self._name, str)()
         return self.wordings.get(slot, '')
 
+    @property
+    def review_phrase(self):
+        """The review of this group as a part of a sentence: 'Peer Review', 'Customers review'."""
+        if self.name:
+            return lazy(lambda: gettext_lazy('%(name)s review') % {'name': self._name()}, str)()
+        return self.text('review')
+
     def count_text(self, n):
         """'3 peers'; for the self-assessment 'Self-assessment'."""
         if self.name:

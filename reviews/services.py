@@ -395,7 +395,7 @@ def send_token_email(token, reminder=False, connection=None):
         if is_self_token(token):
             email, group = 'self_assessment_reminder' if reminder else 'self_assessment', ''
         else:
-            email, group = 'reminder' if reminder else 'invitation', token.category_label
+            email, group = 'reminder' if reminder else 'invitation', token.review_phrase
             if reminder:
                 context['responded_count'] = responded_count(token)
 
@@ -469,7 +469,7 @@ def email_example(email, organization, language, texts):
 
     return review_email(
         email, language, texts,
-        reviewee_values(organization, EXAMPLE_NAME, questionnaire_name, groups[0].text('review')), context)
+        reviewee_values(organization, EXAMPLE_NAME, questionnaire_name, groups[0].review_phrase), context)
 
 
 def reviewer_invitation_example(organization, user):
@@ -487,7 +487,7 @@ def reviewer_invitation_example(organization, user):
     group = by_code(groups).get(PEER) or next(iter(others(groups)), by_code(groups_for())[PEER])
     subject, _text, html = review_email(
         'invitation', language, email_texts(organization, 'invitation', language),
-        reviewee_values(organization, name, questionnaire_name, group.text('review')),
+        reviewee_values(organization, name, questionnaire_name, group.review_phrase),
         {
             'reviewee_name': name,
             'feedback_url': '#',

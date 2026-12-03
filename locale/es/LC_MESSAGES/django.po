@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 22:53+0000\n"
+"POT-Creation-Date: 2026-12-03 23:00+0000\n"
 "PO-Revision-Date: 2026-11-14 12:08+0000\n"
 "Last-Translator: Chris Maugino <maugino@gmail.com>\n"
 "Language-Team: Spanish\n"
@@ -3477,6 +3477,10 @@ msgstr "grupo: %(name)s"
 
 msgid "For the people of this group. Each person who opens it gets their own review."
 msgstr "Para las personas de este grupo. Cada persona que abre el enlace recibe su propia evaluación."
+
+#, python-format
+msgid "%(name)s review"
+msgstr "Revisión del grupo %(name)s"
 
 msgid "Self Assessment"
 msgstr "Autoevaluación"

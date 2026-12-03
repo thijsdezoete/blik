@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 22:53+0000\n"
+"POT-Creation-Date: 2026-12-03 23:00+0000\n"
 "Language: de\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -3405,6 +3405,10 @@ msgstr "Gruppe: %(name)s"
 
 msgid "For the people of this group. Each person who opens it gets their own review."
 msgstr "Für die Personen dieser Gruppe. Jede Person, die den Link öffnet, erhält einen eigenen Feedbacklink."
+
+#, python-format
+msgid "%(name)s review"
+msgstr "Feedback der Gruppe %(name)s"
 
 msgid "Self Assessment"
 msgstr "Selbsteinschätzung"

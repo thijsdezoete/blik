@@ -331,6 +331,11 @@ class ReviewerToken(TimeStampedModel):
         """'Peer Review'; the code itself for a code the definition does not know."""
         return label_of(groups_for(self.cycle), self.category, 'review')
 
+    @property
+    def review_phrase(self):
+        """The review as a part of a sentence in an email: 'Peer Review', 'Customers review'."""
+        return self.group.review_phrase if self.group else self.category
+
     def save(self, *args, **kwargs):
         """On creation of a reviewer token: keep a free organization's cycle within its reviewer cap."""
         if not self._state.adding:

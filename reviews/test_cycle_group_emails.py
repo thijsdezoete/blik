@@ -9,7 +9,11 @@ from notifications.utils import send_feedback_invitation
 from reviews.factories import ReviewCycleFactory, ReviewerTokenFactory
 from reviews.groups import forget_groups, groups_for
 from reviews.models import ReviewerGroup
-from reviews.services import feedback_overview_url, reviewer_relation, send_bundle_email, send_token_email
+from reviews.email_texts import blik_texts
+from reviews.services import (
+    email_example, feedback_overview_url, reviewer_invitation_example, reviewer_relation, send_bundle_email,
+    send_token_email,
+)
 
 
 class CycleGroupEmailTests(TestCase):
@@ -51,6 +55,23 @@ class CycleGroupEmailTests(TestCase):
         for part in self.parts():
             self.assertIn('Projektleitung', part)
             self.assertNotIn('Project leads', part)
+
+    def test_the_emails_name_a_group_with_a_name_as_a_review(self):
+        token = self.token('leads')
+        for reminder in (False, True):
+            with self.subTest(reminder=reminder):
+                send_token_email(token, reminder=reminder)
+                self.assertIn('Project leads review', self.parts()[0])
+
+    def test_the_previews_name_a_group_with_a_name_as_a_review(self):
+        self.org.reviewer_groups.filter(code='peer').update(is_on=False)
+        self.org.reviewer_groups.filter(code='customers').update(position=0)
+        forget_groups(self.org)
+        with translation.override('en'):
+            text = email_example('invitation', self.org, 'en', blik_texts('invitation', 'en'))[1]
+            html = reviewer_invitation_example(self.org, self.cycle.created_by)[1]
+        self.assertIn('Customers review', text)
+        self.assertIn('Customers review', html)
 
     def test_relations_use_cycle_groups_in_bundle_and_overview(self):
         token = self.token('leads')

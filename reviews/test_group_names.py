@@ -101,7 +101,9 @@ class GroupNameTextTests(SimpleTestCase):
         with translation.override('en'):
             count = self.group.count_text(3)
             relation = self.group.text('relation')
+            phrase = self.group.review_phrase
         with translation.override('de'):
+            self.assertIn('Projektleitung', str(phrase))
             self.assertEqual(str(count), 'Projektleitung: 3')
             self.assertIn('Projektleitung', str(relation))
 

@@ -330,3 +330,23 @@ class Response(TimeStampedModel):
 
     def __str__(self):
         return f'{self.cycle} - {self.question.short_text}'
+
+
+class EmailText(TimeStampedModel):
+    """
+    A text of a review email that an organization wrote itself, for one language.
+
+    A passage without a row uses Blik's text: reviews/email_texts.py.
+    """
+    organization = models.ForeignKey('core.Organization', on_delete=models.CASCADE, related_name='email_texts')
+    email = models.CharField(_('email'), max_length=40)
+    passage = models.CharField(_('passage'), max_length=20)
+    language = models.CharField(_('language'), max_length=20)
+    text = models.TextField(_('text'), blank=True)
+
+    class Meta:
+        db_table = 'email_texts'
+        unique_together = ['organization', 'email', 'passage', 'language']
+
+    def __str__(self):
+        return f'{self.organization} - {self.email} - {self.passage} ({self.language})'

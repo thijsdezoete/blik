@@ -14,7 +14,7 @@ from questionnaires.factories import QuestionnaireFactory
 from reviews.models import ReviewCycle
 from subscriptions.fulfilment import fulfil_checkout
 from subscriptions.models import CheckoutFulfilment, RoundPurchase
-from subscriptions.testing import checkout_session, grant
+from subscriptions.testing import checkout_session, grant, patch_line_items
 from subscriptions.utils import NoCycleCredits, cycle_credits
 
 
@@ -63,6 +63,9 @@ class LastCreditRaceTests(TransactionTestCase):
 @skipUnless(connection.vendor == 'postgresql', 'row locks need PostgreSQL')
 class ConcurrentFulfilmentTests(TransactionTestCase):
     serialized_rollback = True
+
+    def setUp(self):
+        patch_line_items(self)
 
     def test_webhook_and_success_page_at_once_fulfil_once(self):
         with patch('core.email.send_email'):

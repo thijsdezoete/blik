@@ -9,8 +9,7 @@ from django.utils.translation import gettext as _
 from django_ratelimit.decorators import ratelimit
 from core.languages import is_language, request_language
 from core.models import Organization
-from .groups import groups_for
-from .models import ReviewerToken, Response, ReviewCycle
+from .models import ReviewerToken, Response
 from .services import (
     OVERVIEW_LINK_MAX_AGE, self_assessment_token, reviewer_relation, estimated_minutes, send_overview_link_email,
     cycle_by_link, is_self_token,
@@ -397,6 +396,7 @@ def feedback_overview(request, signed):
         ReviewerToken.objects
         .filter(reviewer_email__iexact=data['e'], cycle__reviewee__organization=organization)
         .select_related('cycle__reviewee', 'cycle__questionnaire')
+        .prefetch_related('cycle__groups')
         .order_by('cycle__reviewee__name', 'cycle__questionnaire__name')
     )
 

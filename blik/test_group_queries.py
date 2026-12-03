@@ -1,5 +1,6 @@
 import uuid
 
+from django.core import signing
 from django.db import connection
 from django.test import TestCase
 from django.test.utils import CaptureQueriesContext
@@ -69,6 +70,20 @@ class GroupQueryTests(TestCase):
 
     def test_cycle_list_queries_do_not_grow_with_groups(self):
         self.assertEqual(self.grows(reverse('review_cycle_list'), self.add_cycles), 0)
+
+    def test_feedback_overview_group_queries_do_not_grow_with_tokens(self):
+        self.client.logout()
+        signed = signing.dumps({'e': 'peer@acme.example', 'o': self.org.pk}, salt='feedback-overview')
+        url = reverse('reviews:feedback_overview', kwargs={'signed': signed})
+        counts = []
+        for size, extra in ((2, 0), (6, 4)):
+            self.add_cycles(extra)
+            with CaptureQueriesContext(connection) as captured:
+                response = self.client.get(url)
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(len(response.context['items']), size)
+            counts.append(sum('cycle_groups' in query['sql'] for query in captured))
+        self.assertEqual(counts[1], counts[0])
 
     def test_profile_queries_do_not_grow_with_groups(self):
         ReviewCycle.objects.filter(reviewee__organization=self.org).update(reviewee=self.own)

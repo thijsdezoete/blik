@@ -2306,7 +2306,7 @@ def plan_bulk_cycles(reviewees, bulk_source, questionnaire, category_flags):
             cycle, email_assignments = previous
             cycle_questionnaire = cycle.questionnaire
             cycle_groups = groups_for(cycle)
-            cycle_flags = {f'include_{g.code}': cycle.collects(g.code) for g in groups_for(cycle)}
+            cycle_flags = {f'include_{g.code}': cycle.collects(g.code) for g in cycle_groups}
         if bulk_source in ('chart', 'previous') and reviewee.pk in has_saved_list:
             # The saved list of a person wins over the chart and the previous cycle,
             # an empty one too: then nobody but the person is left, and the person is skipped.

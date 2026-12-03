@@ -6,7 +6,9 @@ from core.models import TimeStampedModel
 from core.managers import ReviewCycleManager, ReviewerTokenManager, ResponseManager
 from accounts.models import Reviewee
 from questionnaires.models import Questionnaire, Question
-from reviews.groups import BUILT_IN, SELF, built_in_rows, by_code, collected, forget_groups, groups_for, label_of
+from reviews.groups import (
+    BUILT_IN, SELF, built_in_rows, by_code, collected, forget_groups, groups_for, label_of, organization_group_rows,
+)
 # Imported from here by older code and the tests: the order feedback categories are collected, shown and reported in.
 from reviews.groups import CATEGORY_ORDER  # noqa: F401
 
@@ -157,7 +159,7 @@ class ReviewCycle(TimeStampedModel):
 
         organization = self.reviewee.organization
         groups = groups_for(organization)
-        organization_rows = organization._reviewer_group_rows or [ReviewerGroup(**row) for row in built_in_rows()]
+        organization_rows = organization_group_rows(organization) or [ReviewerGroup(**row) for row in built_in_rows()]
         positions = {row.code: row.position for row in organization_rows}
         colours = {row.code: row.colour for row in organization_rows}
         if self.send_links_email is None:

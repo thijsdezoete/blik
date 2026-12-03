@@ -368,20 +368,20 @@ class ReviewCycleViewSetTest(TestCase):
         self.assertEqual(len(response.data['results']), 1)
 
     def test_the_cycle_list_does_not_query_per_cycle(self):
-        for _ in range(2):
+        for i in range(2):
             ReviewCycleFactory(
                 reviewee__organization=self.org,
-                reviewee__name='Acme colleague', reviewee__email=f'initial{_}@acme.example',
+                reviewee__name='Acme colleague', reviewee__email=f'initial{i}@acme.example',
             )
         with CaptureQueriesContext(connection) as few:
-            self.client.get('/api/v1/cycles/')
-        for _ in range(4):
+            self.assertEqual(self.client.get('/api/v1/cycles/').status_code, 200)
+        for i in range(4):
             ReviewCycleFactory(
                 reviewee__organization=self.org,
-                reviewee__name='Acme colleague', reviewee__email=f'additional{_}@acme.example',
+                reviewee__name='Acme colleague', reviewee__email=f'additional{i}@acme.example',
             )
         with CaptureQueriesContext(connection) as many:
-            self.client.get('/api/v1/cycles/')
+            self.assertEqual(self.client.get('/api/v1/cycles/').status_code, 200)
         self.assertEqual(len(many), len(few))
 
     def test_retrieve_cycle(self):

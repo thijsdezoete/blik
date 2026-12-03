@@ -8,7 +8,7 @@ from reviews.models import ReviewerGroup
 
 @receiver(post_save, sender=Organization)
 def create_default_reviewer_groups_for_organization(sender, instance, created, **kwargs):
-    if not created:
+    if not created or kwargs.get('raw', False):
         return
 
     instance.reviewer_groups.bulk_create([

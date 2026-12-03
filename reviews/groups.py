@@ -155,6 +155,12 @@ def group_from_row(row) -> Group:
     return Group(row.code, row.kind, name=row.name, colour=row.colour)
 
 
+def organization_group_rows(organization):
+    if not hasattr(organization, '_reviewer_group_rows'):
+        organization._reviewer_group_rows = list(organization.reviewer_groups.all())
+    return organization._reviewer_group_rows
+
+
 def groups_for(source=None):
     """All groups, self first.
 
@@ -168,7 +174,7 @@ def groups_for(source=None):
         return BUILT_IN
     if isinstance(source, Organization):
         if not hasattr(source, '_reviewer_groups'):
-            rows = source._reviewer_group_rows = list(source.reviewer_groups.all())
+            rows = organization_group_rows(source)
             # No rows means built-ins; rows that are all off mean only self.
             source._reviewer_groups = (
                 (BUILT_IN[0],) + tuple(group_from_row(row) for row in rows if row.is_on)
@@ -178,6 +184,7 @@ def groups_for(source=None):
     if isinstance(source, ReviewCycle):
         if source._state.adding:
             return BUILT_IN
+        # A saved cycle without rows shows the built-in groups but collects nothing.
         return tuple(group_from_row(row) for row in source._group_rows) or BUILT_IN
     if isinstance(source, ReviewSetup):
         return groups_for(source.reviewee.organization)

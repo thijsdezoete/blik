@@ -193,6 +193,7 @@ See the [Issues](https://github.com/thijsdezoete/blik/issues) page for current d
 - **[Report Guide](docs/REPORT_GUIDE.md)** - Understanding feedback reports
 - **[Requirements](docs/REQUIREMENTS.md)** - MVP requirements and roadmap
 - **[Translation Guide](docs/TRANSLATIONS.md)** - Updating the catalogues, marking texts, German terms
+- **[Components](docs/COMPONENTS.md)** - The building blocks of the dashboard pages
 
 ## Technology Stack
 

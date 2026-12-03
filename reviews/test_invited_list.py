@@ -101,3 +101,17 @@ class ListAtClosingTests(TestCase):
         self.client.post(reverse('close_cycle', args=[self.cycle.uuid]))
 
         self.assertIsNone(self.invited())
+
+
+class ListAndGdprTests(TestCase):
+    def test_the_full_deletion_of_a_person_clears_the_lists_of_their_reviews(self):
+        from core.gdpr import GDPRDeletionService
+        cycle = ReviewCycleFactory(status='completed')
+        ReviewerTokenFactory(cycle=cycle, category='peer', reviewer_email='dana@acme.example')
+        cycle.remember_invited()
+
+        GDPRDeletionService.delete_reviewee_and_anonymize_reviewer_emails(cycle.reviewee_id)
+
+        cycle.refresh_from_db()
+        self.assertIsNone(cycle.invited)
+        self.assertNotIn('dana@acme.example', list(cycle.tokens.values_list('reviewer_email', flat=True)))

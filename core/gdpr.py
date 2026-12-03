@@ -368,6 +368,9 @@ class GDPRDeletionService:
                 token.reviewer_email = GDPRDeletionService._generate_anonymized_email()
                 token.save()
 
+        # The invited lists hold the same addresses: clear them too
+        ReviewCycle.objects.filter(reviewee=reviewee).update(invited=None)
+
         # Then anonymize the reviewee
         result = GDPRDeletionService.delete_reviewee(
             reviewee_id,

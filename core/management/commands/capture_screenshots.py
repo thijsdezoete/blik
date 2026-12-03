@@ -43,6 +43,12 @@ LINKS_SUBJECT, LINKS_CONTEXT = sample_email('links', {'links': share_links(group
     'direct_report': f'{SAMPLE_URL}/feedback/invite/e4a19c7b-2f60-4d8e-b3a5-07c6d9f12e84/',
 }.get)})
 
+REVIEWER_CONTEXT = {
+    'reviewee_name': SAMPLE_REVIEWEE.name, 'feedback_url': SAMPLE_FEEDBACK, 'organization_name': 'Acme',
+    'estimated_minutes': 15}
+INVITATION = sample_email('invitation', REVIEWER_CONTEXT)
+REMINDER = sample_email('reminder', REVIEWER_CONTEXT)
+
 # (name, template, subject, recipient, context). Subjects match the senders in
 # reviews/services.py, reports/services.py and core/email.py.
 EMAIL_PREVIEWS = [
@@ -56,16 +62,10 @@ EMAIL_PREVIEWS = [
      {'reviewee': SAMPLE_REVIEWEE, 'cycle': SAMPLE_CYCLE, 'self_assessment_url': SAMPLE_INVITE}),
     ('email_reviewee_invitation_links', 'emails/reviewee_invitation_links',
      LINKS_SUBJECT, SAMPLE_REVIEWEE.email, LINKS_CONTEXT),
-    ('email_reviewer_invitation', 'emails/reviewer_invitation',
-     'Your feedback for Emma Davis', 'michael.chen@acme.example.com',
-     {'reviewee_name': SAMPLE_REVIEWEE.name, 'category': 'Peer Review', 'feedback_url': SAMPLE_FEEDBACK,
-      'questionnaire_name': SAMPLE_CYCLE.questionnaire.name, 'organization_name': 'Acme',
-      'estimated_minutes': 15}),
-    ('email_reviewer_reminder', 'emails/reviewer_reminder',
-     'Your feedback for Emma Davis is still open', 'michael.chen@acme.example.com',
-     {'reviewee_name': SAMPLE_REVIEWEE.name, 'category': 'Peer Review', 'feedback_url': SAMPLE_FEEDBACK,
-      'questionnaire_name': SAMPLE_CYCLE.questionnaire.name, 'organization_name': 'Acme',
-      'estimated_minutes': 15}),
+    ('email_reviewer_invitation', 'emails/reviewer_invitation', *INVITATION[:1], 'michael.chen@acme.example.com',
+     INVITATION[1]),
+    ('email_reviewer_reminder', 'emails/reviewer_reminder', *REMINDER[:1], 'michael.chen@acme.example.com',
+     REMINDER[1]),
     ('email_report_ready', 'emails/report_ready',
      'Your 360 feedback report is ready', SAMPLE_REVIEWEE.email,
      {'reviewee': SAMPLE_REVIEWEE, 'cycle': SAMPLE_CYCLE, 'response_count': 9,

@@ -4,7 +4,7 @@ from html import unescape
 from django.template.loader import render_to_string
 from django.test import SimpleTestCase
 
-from core.management.commands.capture_screenshots import EMAIL_PREVIEWS, render_email_preview
+from core.management.commands.capture_screenshots import EMAIL_PREVIEWS, INVITATION, render_email_preview
 from reviews.email_texts import blik_texts
 
 
@@ -25,9 +25,8 @@ class RenderEmailPreviewTests(SimpleTestCase):
             'emails/reviewer_invitation',
             'Feedback for <Emma> & co',
             'peer@example.com',
-            {'reviewee_name': 'Emma Davis', 'category': 'Peer',
-             'feedback_url': 'https://example.com/feedback/abc/',
-             'questionnaire_name': 'Software Engineering 360 Review'},
+            # The context of the command's own entry, with a link to look for
+            {**INVITATION[1], 'feedback_url': 'https://example.com/feedback/abc/'},
             'dark',
         )
 

@@ -1,9 +1,9 @@
-{% load i18n %}{% blocktrans trimmed %}Your feedback for {{ reviewee_name }}{% endblocktrans %}
+{% load i18n %}{% autoescape off %}{{ heading }}
 
-{% trans 'Hello,' %}
-
-{% blocktrans trimmed %}{{ organization_name }} asks for your honest feedback about {{ reviewee_name }}. This is a {{ category }}.{% endblocktrans %}{% if estimated_minutes %} {% blocktrans trimmed count minutes=estimated_minutes %}It takes about {{ minutes }} minute.{% plural %}It takes about {{ minutes }} minutes.{% endblocktrans %}{% endif %}
-
+{{ opening }}
+{% if estimated_minutes %}
+{% blocktrans trimmed count minutes=estimated_minutes %}It takes about {{ minutes }} minute.{% plural %}It takes about {{ minutes }} minutes.{% endblocktrans %}
+{% endif %}
 {% blocktrans trimmed %}Your answers are anonymous. {{ reviewee_name }} never sees your name with them. So you can be honest.{% endblocktrans %}
 
 {% trans 'Start the review:' %}
@@ -12,8 +12,8 @@
 {% trans 'You can stop and continue later in the same browser. Your answers stay there until you submit them.' %}
 
 {% trans 'Questionnaire:' %} {{ questionnaire_name }}
-
-{% trans 'Thank you.' %}
-
+{% if closing %}
+{{ closing }}
+{% endif %}
 ---
-{% trans 'This is an automated message from Blik.' %}
+{% trans 'This is an automated message from Blik.' %}{% endautoescape %}

@@ -9,11 +9,11 @@ from accounts.models import UserProfile
 from core.models import Organization
 from core.url import get_absolute_url
 from reviews.email_texts import (
-    PASSAGES, blik_texts, clean, custom_emails, custom_languages, email_texts, fill, fill_html, problems, reset_texts,
+    EMAILS, PASSAGES, blik_texts, clean, custom_emails, custom_languages, email_texts, fill, fill_html, problems, reset_texts,
     save_texts,
 )
-from reviews.models import EmailText, ReviewCycle
-from reviews.services import send_links_email
+from reviews.models import EmailText, ReviewCycle, ReviewerToken
+from reviews.services import email_example, send_links_email, send_token_email
 from reviews.test_cycle_categories import CycleCategoryTestCase
 
 
@@ -221,6 +221,72 @@ class LinksEmailTests(CycleCategoryTestCase):
         self.reviewee.save()
 
         self.assertIn('Vraag om feedback', self.sent()['html_message'])
+
+
+class ReviewerEmailTests(CycleCategoryTestCase):
+    """The reviewer invitation and the reviewer reminder go out with Blik's texts, or with the organization's."""
+
+    def setUp(self):
+        super().setUp()
+        self.cycle = ReviewCycle.objects.create(reviewee=self.reviewee, questionnaire=self.questionnaire)
+        self.token = ReviewerToken.objects.create(
+            cycle=self.cycle, category='peer', reviewer_email='pat@acme.example')
+        self.url = get_absolute_url('reviews:feedback_form', self.token.token)
+
+    def sent(self, reminder=False):
+        with patch('reviews.services.send_email') as send:
+            send_token_email(self.token, reminder=reminder)
+
+        return send.call_args.kwargs
+
+    def test_without_own_text_the_invitation_has_bliks_sentences(self):
+        email = self.sent()
+
+        self.assertEqual(email['subject'], 'Your feedback for Dana Doe')
+        self.assertIn(
+            'Acme asks for your honest feedback about <strong>Dana Doe</strong>. '
+            'This is a <strong>Peer Review</strong>.', email['html_message'])
+        self.assertIn(
+            'Your answers are anonymous. Dana Doe never sees your name with them. So you can be honest.',
+            email['html_message'])
+        self.assertIn(f'href="{self.url}"', email['html_message'])
+        self.assertIn(self.url, email['message'])
+        self.assertIn('Thank you.', email['message'])
+        # The line for the inbox list
+        self.assertIn('Your answers are anonymous.</div>', email['html_message'])
+
+    def test_own_texts_of_the_invitation_go_out_filled(self):
+        save_texts(self.org, 'invitation', 'en', {
+            'subject': '{group}: {name}', 'heading': 'A request from {organization}',
+            'opening': 'Dear colleague,\n\nPlease review {full_name}.', 'closing': ''})
+
+        email = self.sent()
+
+        self.assertEqual(email['subject'], 'Peer Review: Dana')
+        self.assertIn('A request from Acme</h1>', email['html_message'])
+        self.assertIn('<p>Please review <strong>Dana Doe</strong>.</p>', email['html_message'])
+        self.assertIn('Please review Dana Doe.', email['message'])
+        self.assertIn('Your answers are anonymous.', email['html_message'])
+        self.assertNotIn('Thank you.', email['html_message'])
+        self.assertNotIn('Thank you.', email['message'])
+        self.assertNotIn('Your answers are anonymous.</div>', email['html_message'])
+
+    def test_own_text_of_the_invitation_does_not_change_the_reminder(self):
+        save_texts(self.org, 'invitation', 'en', {**blik_texts('invitation', 'en'), 'subject': 'Please review {name}'})
+
+        self.assertEqual(self.sent(reminder=True)['subject'], 'Your feedback for Dana Doe is still open')
+
+    def test_a_reminder_without_counts_has_the_anonymity_line_only(self):
+        email = self.sent(reminder=True)
+
+        self.assertIn('Your <strong>Peer Review</strong> for <strong>Dana Doe</strong> is still open.', email['html_message'])
+        self.assertIn('<p>Your answers are anonymous.</p>', email['html_message'])
+
+    def test_the_example_of_each_email_fills_every_placeholder(self):
+        for key in EMAILS:
+            with self.subTest(email=key):
+                for part in email_example(key, self.org, 'en', blik_texts(key, 'en')):
+                    self.assertNotRegex(part, r'\{\w+\}')
 
 
 class PreviewTests(CycleCategoryTestCase):

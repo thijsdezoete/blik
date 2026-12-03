@@ -404,6 +404,7 @@ def send_token_email(token, reminder=False, connection=None):
     """
 
     cycle = token.cycle
+    organization = cycle.organization
     language = token_language(token)
 
     with translation.override(language):
@@ -411,10 +412,9 @@ def send_token_email(token, reminder=False, connection=None):
         questionnaire = cycle.questionnaire.translated()
         context = {
             'reviewee_name': cycle.reviewee.name,
-            'category': token.category_label,
             'feedback_url': feedback_url,
             'questionnaire_name': questionnaire.name,
-            'organization_name': cycle.organization.name,
+            'organization_name': organization.name,
             'estimated_minutes': estimated_minutes(cycle.questionnaire),
         }
 
@@ -426,27 +426,27 @@ def send_token_email(token, reminder=False, connection=None):
                 'is_reminder': reminder,
             }
 
-            template = 'emails/reviewee_self_assessment'
-
             if reminder:
                 subject = _('Your self-assessment is still open: %(questionnaire)s')
             else:
                 subject = _('Your self-assessment: %(questionnaire)s')
 
-        elif reminder:
-            context['responded_count'] = responded_count(token)
-            template = 'emails/reviewer_reminder'
-            subject = _('Your feedback for %(name)s is still open')
+            subject = subject % {'questionnaire': questionnaire.name}
+            text = render_to_string('emails/reviewee_self_assessment.txt', context)
+            html = render_to_string('emails/reviewee_self_assessment.html', context)
 
         else:
-            template = 'emails/reviewer_invitation'
-            subject = _('Your feedback for %(name)s')
+            email = 'reminder' if reminder else 'invitation'
+            if reminder:
+                context['responded_count'] = responded_count(token)
+
+            subject, text, html = review_email(
+                email, language, email_texts(organization, email, language),
+                reviewee_values(organization, cycle.reviewee.name, questionnaire.name, token.category_label),
+                context)
 
         send_email(
-            subject=subject % {'questionnaire': questionnaire.name, 'name': cycle.reviewee.name},
-            message=render_to_string(f'{template}.txt', context),
-            recipient_list=[token.reviewer_email],
-            html_message=render_to_string(f'{template}.html', context),
+            subject=subject, message=text, recipient_list=[token.reviewer_email], html_message=html,
             connection=connection,
         )
 
@@ -454,31 +454,72 @@ def send_token_email(token, reminder=False, connection=None):
 EXAMPLE_NAME = 'Alex Jansen'
 
 
-def example_questionnaire_name(organization):
-    """The name of a questionnaire of the organization for an example email, in the active language."""
+def example_questionnaire(organization):
+    """A questionnaire of the organization for an example email; None when it has none."""
     from questionnaires.models import Questionnaire
 
-    questionnaire = Questionnaire.objects.for_organization(organization).filter(
+    return Questionnaire.objects.for_organization(organization).filter(
         is_active=True).order_by('-is_default', 'name', 'pk').first()
 
+
+def example_questionnaire_name(organization):
+    """The name of that questionnaire, in the active language."""
+    questionnaire = example_questionnaire(organization)
+
     return questionnaire.translated().name if questionnaire else ''
+
+
+def email_example(email, organization, language, texts):
+    """
+    Subject, text and HTML of a review email with example values, in the active language.
+
+    For the preview of the Emails page, where texts are what the user typed. The senders
+    (send_token_email, send_bundle_email, send_links_email) send the real ones.
+    """
+    if email == 'links':
+        return links_email_example(organization, language, texts)
+
+    questionnaire = example_questionnaire(organization)
+    questionnaire_name = questionnaire.translated().name if questionnaire else ''
+    # The first group that the organization asks for feedback; the peers when it has none.
+    group = next(iter(others(groups_for(organization))), by_code(groups_for())[PEER])
+    context = {
+        'reviewee_name': EXAMPLE_NAME,
+        # The plain-text email shows the link as text, so the example has the form of a real link. It leads nowhere.
+        'feedback_url': get_absolute_url('reviews:feedback_form', uuid.UUID(int=0)),
+        'questionnaire_name': questionnaire_name,
+        'organization_name': organization.name,
+        'estimated_minutes': estimated_minutes(questionnaire) if questionnaire else None,
+        'responded_count': 3,
+    }
+
+    return review_email(
+        email, language, texts,
+        reviewee_values(organization, EXAMPLE_NAME, questionnaire_name, group.text('review')), context)
 
 
 def reviewer_invitation_example(organization, user):
     """Subject and HTML of a reviewer invitation with example values, in the active language.
 
-    For the preview that shows a user what the reviewers get. send_token_email sends the real one.
+    For the preview that shows a user what the reviewers get, with the organization's own texts
+    when it has them. send_token_email sends the real one.
     """
     # The first cycle of a new user is often a test on themselves, so the example is about them.
     name = user.get_full_name() or EXAMPLE_NAME
-    context = {
-        'reviewee_name': name,
-        'category': by_code(groups_for(organization))[PEER].text('review'),
-        'feedback_url': '#',
-        'questionnaire_name': example_questionnaire_name(organization),
-        'organization_name': organization.name,
-    }
-    return _('Your feedback for %(name)s') % {'name': name}, render_to_string('emails/reviewer_invitation.html', context)
+    language = translation.get_language()
+    questionnaire_name = example_questionnaire_name(organization)
+    subject, _text, html = review_email(
+        'invitation', language, email_texts(organization, 'invitation', language),
+        reviewee_values(
+            organization, name, questionnaire_name, by_code(groups_for(organization))[PEER].text('review')),
+        {
+            'reviewee_name': name,
+            'feedback_url': '#',
+            'questionnaire_name': questionnaire_name,
+            'organization_name': organization.name,
+        })
+
+    return subject, html
 
 
 def reviewer_relation(category):

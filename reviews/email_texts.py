@@ -71,6 +71,41 @@ def links_texts():
     }
 
 
+def invitation_texts():
+    title = _('Your feedback for %(name)s') % {'name': '{full_name}'}
+
+    return {
+        'subject': title,
+        'heading': title,
+        'opening': '\n\n'.join([
+            _('Hello,'),
+            _('%(organization_name)s asks for your honest feedback about %(reviewee_name)s. '
+              'This is a %(category)s.') % {
+                'organization_name': '{organization}', 'reviewee_name': '{full_name}', 'category': '{group}'},
+        ]),
+        'closing': _('Thank you.'),
+    }
+
+
+def reminder_texts():
+    title = _('Your feedback for %(name)s is still open') % {'name': '{full_name}'}
+
+    return {
+        'subject': title,
+        'heading': title,
+        'opening': '\n\n'.join([
+            _('Hello,'),
+            _('Your %(category)s for %(reviewee_name)s is still open.') % {
+                'category': '{group}', 'reviewee_name': '{full_name}'},
+        ]),
+        'closing': '',
+    }
+
+
+# The placeholders of an email about one reviewee
+REVIEWEE = ('name', 'full_name', 'organization', 'questionnaire')
+
+# In the order of the list on the Emails page
 EMAILS = {
     'links': Email(
         key='links',
@@ -80,8 +115,30 @@ EMAILS = {
         fixed_note=gettext_lazy(
             'Here the email shows the links of the review and the line "Reviewers stay anonymous." '
             'You cannot change this part.'),
-        placeholders=('name', 'full_name', 'organization', 'questionnaire'),
+        placeholders=REVIEWEE,
         blik=links_texts,
+    ),
+    'invitation': Email(
+        key='invitation',
+        template='emails/reviewer_invitation',
+        label=gettext_lazy('Reviewer invitation'),
+        note=gettext_lazy('Goes to a reviewer who has one form to fill in.'),
+        fixed_note=gettext_lazy(
+            'Here the email shows the time that the form takes, the paragraph about anonymity and the '
+            'button to the form. You cannot change this part.'),
+        placeholders=REVIEWEE + ('group',),
+        blik=invitation_texts,
+    ),
+    'reminder': Email(
+        key='reminder',
+        template='emails/reviewer_reminder',
+        label=gettext_lazy('Reviewer reminder'),
+        note=gettext_lazy('Goes to a reviewer whose form is still open.'),
+        fixed_note=gettext_lazy(
+            'Here the email shows how many colleagues responded, the time that the form takes, the line '
+            '"Your answers are anonymous." and the button to the form. You cannot change this part.'),
+        placeholders=REVIEWEE + ('group',),
+        blik=reminder_texts,
     ),
 }
 

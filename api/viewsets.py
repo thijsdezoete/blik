@@ -397,6 +397,12 @@ class ReviewCycleViewSet(TokenScopeMixin, viewsets.ModelViewSet):
         except (NoCycleCredits, ReviewerLimit) as e:
             raise ValidationError({'detail': str(e)})
 
+    def perform_update(self, serializer):
+        was_open = serializer.instance.status != 'completed'
+        cycle = serializer.save()
+        if was_open and cycle.status == 'completed':
+            cycle.remember_invited()
+
     @extend_schema(
         tags=["cycles"],
         description="Queue reminder emails to incomplete reviewers. They go out within about five minutes, "

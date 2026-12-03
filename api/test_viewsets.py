@@ -504,6 +504,19 @@ class ReviewCycleViewSetTest(TestCase):
         self.assertNotIn('invited', response.data)
         self.assertNotIn('invited', self.client.get(f'/api/v1/cycles/{cycle.uuid}/').data)
 
+    def test_closing_by_status_change_writes_the_invited_list(self):
+        cycle = ReviewCycle.objects.create(
+            reviewee=self.reviewee, questionnaire=self.questionnaire, created_by=self.user,
+        )
+        ReviewerToken.objects.create(cycle=cycle, category='peer', reviewer_email='dana@acme.example')
+
+        response = self.client.patch(f'/api/v1/cycles/{cycle.uuid}/', {'status': 'completed'}, format='json')
+
+        self.assertEqual(response.status_code, 200)
+        cycle.refresh_from_db()
+        self.assertEqual(cycle.invited, {'peer': ['dana@acme.example']})
+        self.assertNotIn('invited', response.data)
+
 
 class QuestionnaireViewSetTest(TestCase):
     """Test QuestionnaireViewSet (read-only)."""

@@ -589,6 +589,7 @@ def reviewee_list(request):
                  for cycle_id in (person.latest_cycle_id, person.active_cycle_id) if cycle_id}
     cycles_by_id = {
         cycle.id: cycle for cycle in ReviewCycle.objects.filter(id__in=cycle_ids).select_related('questionnaire')
+        .prefetch_related('groups')
     }
     # Where a review of the person would get its reviewers, with the number per category.
     # For users who can start a review from this list. Four queries for the page.
@@ -599,7 +600,7 @@ def reviewee_list(request):
         ids = [person.id for person in reviewees]
         saved_lists = {saved.reviewee_id: saved for saved in ReviewSetup.objects.filter(reviewee__in=ids)}
         counts_by_source = (
-            ('saved', saved_reviewer_counts(saved_lists.values())),
+            ('saved', saved_reviewer_counts(saved_lists.values(), groups)),
             ('chart', chart_reviewer_counts(org, ids)),
             ('previous', previous_reviewer_counts(
                 cycles_by_id[person.latest_cycle_id] for person in reviewees if person.latest_cycle_id)),

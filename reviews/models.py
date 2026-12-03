@@ -6,7 +6,7 @@ from core.models import TimeStampedModel
 from core.managers import ReviewCycleManager, ReviewerTokenManager, ResponseManager
 from accounts.models import Reviewee
 from questionnaires.models import Questionnaire, Question
-from reviews.groups import BUILT_IN, SELF, by_code, collected, groups_for, label_of
+from reviews.groups import BUILT_IN, SELF, built_in_rows, by_code, collected, forget_groups, groups_for, label_of
 # Imported from here by older code and the tests: the order feedback categories are collected, shown and reported in.
 from reviews.groups import CATEGORY_ORDER  # noqa: F401
 
@@ -114,18 +114,19 @@ class ReviewCycle(TimeStampedModel):
         """Get organization through reviewee relationship"""
         return self.reviewee.organization
 
-    # Which categories this cycle collects feedback for. All four by default,
-    # which is what every cycle did before these flags existed.
-    include_self = models.BooleanField(_('Self assessment'), default=True)
-    include_peer = models.BooleanField(_('Peer review'), default=True)
-    include_manager = models.BooleanField(_('Manager review'), default=True)
-    include_direct_report = models.BooleanField(_('Direct report review'), default=True)
+    include_self = property(lambda self: self.collects('self'),
+                            lambda self, value: self.collect({'include_self': value}))
+    include_peer = property(lambda self: self.collects('peer'),
+                            lambda self, value: self.collect({'include_peer': value}))
+    include_manager = property(lambda self: self.collects('manager'),
+                               lambda self, value: self.collect({'include_manager': value}))
+    include_direct_report = property(lambda self: self.collects('direct_report'),
+                                     lambda self, value: self.collect({'include_direct_report': value}))
 
-    # Secure invitation tokens per category (non-enumerable)
-    invitation_token_self = models.UUIDField(_('self assessment invitation token'), unique=True, db_index=True, null=True, blank=True)
-    invitation_token_peer = models.UUIDField(_('peer review invitation token'), unique=True, db_index=True, null=True, blank=True)
-    invitation_token_manager = models.UUIDField(_('manager review invitation token'), unique=True, db_index=True, null=True, blank=True)
-    invitation_token_direct_report = models.UUIDField(_('direct report review invitation token'), unique=True, db_index=True, null=True, blank=True)
+    invitation_token_self = property(lambda self: self.get_invitation_token('self'))
+    invitation_token_peer = property(lambda self: self.get_invitation_token('peer'))
+    invitation_token_manager = property(lambda self: self.get_invitation_token('manager'))
+    invitation_token_direct_report = property(lambda self: self.get_invitation_token('direct_report'))
 
     objects = ReviewCycleManager()
 
@@ -139,41 +140,100 @@ class ReviewCycle(TimeStampedModel):
         return f"{self.reviewee.name} - {self.created_at.strftime('%Y-%m-%d')}"
 
     def save(self, *args, **kwargs):
-        """On creation: generate invitation tokens and pay for the cycle."""
-        if self.pk:
-            super().save(*args, **kwargs)
+        """On creation: copy the groups and pay for the cycle in one transaction."""
+        flags = getattr(self, '_collection_flags', {})
+        if not self._state.adding:
+            with transaction.atomic():
+                super().save(*args, **kwargs)
+                if flags:
+                    changed = []
+                    for row in self._group_rows:
+                        if f'include_{row.code}' in flags:
+                            row.collected = flags[f'include_{row.code}']
+                            changed.append(row)
+                    CycleGroup.objects.bulk_update(changed, ['collected'])
+            flags.clear()
             return
 
-        for group in groups_for(self):
-            field = f'invitation_token_{group.code}'
-            if not getattr(self, field):
-                setattr(self, field, uuid.uuid4())
-
+        organization = self.reviewee.organization
+        groups = groups_for(organization)
+        organization_rows = organization._reviewer_group_rows or [ReviewerGroup(**row) for row in built_in_rows()]
+        positions = {row.code: row.position for row in organization_rows}
+        colours = {row.code: row.colour for row in organization_rows}
         if self.send_links_email is None:
-            self.send_links_email = self.reviewee.organization.send_reviewee_links_email
+            self.send_links_email = organization.send_reviewee_links_email
 
         # Every creation path goes through here, so this is the only place the
         # single-round credit is charged. One transaction: a failed insert
         # gives the credit back. Imported lazily; subscriptions imports accounts.
         from subscriptions.utils import consume_cycle_credits
         with transaction.atomic():
-            consume_cycle_credits(self.reviewee.organization)
+            consume_cycle_credits(organization)
             super().save(*args, **kwargs)
+            rows = [
+                CycleGroup(
+                    cycle=self, code=group.code, name=group.name, kind=group.kind,
+                    colour='' if group.is_self else colours[group.code],
+                    position=0 if group.is_self else positions[group.code],
+                    collected=flags.get(f'include_{group.code}', True),
+                )
+                for group in groups
+            ]
+            CycleGroup.objects.bulk_create(rows)
+        self._cycle_group_rows = rows
+        flags.clear()
+
+    @property
+    def _group_rows(self):
+        if not hasattr(self, '_cycle_group_rows'):
+            self._cycle_group_rows = list(self.groups.all()) if not self._state.adding else []
+        return self._cycle_group_rows
+
+    def refresh_from_db(self, *args, **kwargs):
+        super().refresh_from_db(*args, **kwargs)
+        forget_groups(self)
+        self._collection_flags = {}
+
+    def collect(self, flags: dict) -> None:
+        if not hasattr(self, '_collection_flags'):
+            self._collection_flags = {}
+        self._collection_flags.update(flags)
 
     @property
     def active_categories(self):
         """The categories this cycle collects, in report order."""
         return [group.code for group in collected(self)]
 
-    def collects(self, category):
+    def collects(self, code) -> bool:
         """Whether this cycle collects feedback for a category."""
-        return category in self.active_categories
+        flags = getattr(self, '_collection_flags', {})
+        if self._state.adding:
+            return code in by_code(BUILT_IN) and flags.get(f'include_{code}', True)
+        row = next((row for row in self._group_rows if row.code == code), None)
+        return flags.get(f'include_{code}', row.collected) if row else False
 
-    def get_invitation_token(self, category):
-        """Get the invitation token for a specific category"""
-        if category not in by_code(groups_for(self)):
-            return None
-        return getattr(self, f'invitation_token_{category}')
+    def get_invitation_token(self, code):
+        """Get the invitation token for a specific category."""
+        row = next((row for row in self._group_rows if row.code == code), None)
+        return row.invitation_token if row else None
+
+
+class CycleGroup(models.Model):
+    cycle = models.ForeignKey(ReviewCycle, on_delete=models.CASCADE, related_name='groups')
+    code = models.CharField(max_length=20)
+    name = models.CharField(max_length=40, blank=True)
+    kind = models.CharField(max_length=20)
+    colour = models.CharField(max_length=20)
+    position = models.PositiveSmallIntegerField()
+    collected = models.BooleanField(default=True)
+    invitation_token = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+
+    class Meta:
+        db_table = 'cycle_groups'
+        ordering = ['position', 'pk']
+        constraints = [
+            models.UniqueConstraint(fields=['cycle', 'code'], name='unique_cycle_group_code'),
+        ]
 
 
 # After this many failed attempts the outbox cron gives up on a queued email; an admin sends it again.
@@ -183,8 +243,6 @@ MAX_EMAIL_ATTEMPTS = 5
 class ReviewerToken(TimeStampedModel):
     """Anonymous token for reviewer access"""
 
-    CATEGORY_CHOICES = [(group.code, group.text('review')) for group in BUILT_IN]
-
     cycle = models.ForeignKey(
         ReviewCycle,
         on_delete=models.CASCADE,
@@ -192,7 +250,7 @@ class ReviewerToken(TimeStampedModel):
         verbose_name=_('review cycle')
     )
     token = models.UUIDField(_('token'), default=uuid.uuid4, unique=True, editable=False, db_index=True)
-    category = models.CharField(_('feedback category'), max_length=20, choices=CATEGORY_CHOICES)
+    category = models.CharField(_('feedback category'), max_length=20)
     reviewer_email = models.EmailField(
         null=True,
         blank=True,

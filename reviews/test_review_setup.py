@@ -5,6 +5,7 @@ from accounts.models import ReviewSetup, SetupReviewer
 from core.factories import OrganizationFactory
 from questionnaires.factories import QuestionnaireFactory
 from reviews.factories import ReviewCycleFactory, ReviewerTokenFactory
+from reviews.groups import groups_for
 from reviews.setup import (
     has_previous_review, previous_reviewer_counts, review_setup, save_review_setup, saved_reviewer_counts)
 
@@ -121,8 +122,9 @@ class SavedReviewerCountsTests(SetupTestCase):
         self.casey.save()
 
         saved_lists = list(ReviewSetup.objects.all())
+        groups = groups_for(self.org)
         with self.assertNumQueries(1):
-            counts = saved_reviewer_counts(saved_lists)
+            counts = saved_reviewer_counts(saved_lists, groups)
 
         self.assertEqual(counts, {self.alex.id: {'manager': 1, 'peer': 2}})
 

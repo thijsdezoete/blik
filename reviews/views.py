@@ -13,7 +13,7 @@ from .groups import groups_for
 from .models import ReviewerToken, Response, ReviewCycle
 from .services import (
     OVERVIEW_LINK_MAX_AGE, self_assessment_token, reviewer_relation, estimated_minutes, send_overview_link_email,
-    is_self_token,
+    cycle_by_link, is_self_token,
 )
 from subscriptions.utils import ReviewerLimit
 from questionnaires.answer_options import OPTION_TYPES, resolve_answer
@@ -51,23 +51,12 @@ def claim_token(request, invitation_token):
     Claim an available token using a secure invitation token.
     First shows a page that checks localStorage, then randomly assigns if needed.
     """
-    # Find the cycle and category by invitation token
-    cycle = None
-    group = None
-
-    # Try each category token field
-    for candidate in groups_for():
-        field_name = f'invitation_token_{candidate.code}'
-        cycles = ReviewCycle.objects.filter(**{field_name: invitation_token, 'status': 'active'})
-        if cycles.exists():
-            cycle = cycles.first()
-            group = candidate
-            break
-
-    if not cycle or not group:
+    found = cycle_by_link(invitation_token)
+    if found is None:
         return render(request, 'reviews/claim_error.html', {
             'error': _('Invalid or expired invitation link.')
         }, status=404)
+    cycle, group = found
     category = group.code
 
     # The token exists for every category, but the cycle may not collect this

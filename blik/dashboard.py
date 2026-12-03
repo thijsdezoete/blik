@@ -9,7 +9,7 @@ reached the organization's anonymity threshold.
 """
 from datetime import timedelta
 
-from django.db.models import Count, Max, Q
+from django.db.models import Count, Exists, Max, OuterRef, Q
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext_lazy
@@ -19,7 +19,7 @@ from accounts.permissions import direct_report_emails, managers_without_account
 from reports.models import Report
 from reports.services import _hidden_groups, reviewer_counts
 from reviews.groups import SELF, exempt_codes, groups_for, others
-from reviews.models import ReviewCycle, ReviewerToken
+from reviews.models import CycleGroup, ReviewCycle, ReviewerToken
 
 # A cycle with no new answer for this long is worth a reminder.
 STALE_AFTER = timedelta(days=7)
@@ -29,18 +29,14 @@ ORG_CHART_OFFER_FROM = 5
 
 
 def with_progress(cycles):
-    """Annotate cycles with their token counts: all, answered, and both per group of reviewers."""
+    """Annotate cycles with their token counts: all, answered, and reviewers without self."""
     answered = Q(tokens__completed_at__isnull=False)
     counts = {
         'token_count': Count('tokens'),
         'completed_count': Count('tokens', filter=answered),
+        'reviewer_count': Count('tokens', filter=~Q(tokens__category=SELF)),
         'last_answer_at': Max('tokens__completed_at'),
     }
-    # A queryset can hold the cycles of several organizations: the groups of every source.
-    for group in others(groups_for()):
-        in_group = Q(tokens__category=group.code)
-        counts[f'{group.code}_total'] = Count('tokens', filter=in_group)
-        counts[f'{group.code}_done'] = Count('tokens', filter=in_group & answered)
     return cycles.annotate(**counts)
 
 
@@ -51,14 +47,13 @@ def enough_for_report(threshold):
     For cycles from with_progress().
     """
     threshold = max(threshold, 1)
-    condition = Q(status='active')
-    any_group = Q()
     # Unlike the report, the manager is not exempt here (see the spec, "Found on the way").
-    for group in (g.code for g in others(groups_for())):
-        reached = Q(**{f'{group}_done__gte': threshold})
-        condition &= Q(**{f'include_{group}': False}) | Q(**{f'{group}_total': 0}) | reached
-        any_group |= Q(**{f'include_{group}': True}) & reached
-    return condition & any_group
+    categories = CycleGroup.objects.filter(cycle_id=OuterRef('cycle_id'), collected=True).exclude(
+        kind=SELF).values('code')
+    groups = ReviewerToken.objects.filter(cycle_id=OuterRef('pk'), category__in=categories).order_by().values(
+        'category').annotate(answered=Count('pk', filter=Q(completed_at__isnull=False)))
+    return Q(status='active') & Q(Exists(groups.filter(answered__gte=threshold))) & ~Q(
+        Exists(groups.filter(answered__lt=threshold)))
 
 
 def cycle_stages(threshold):
@@ -79,7 +74,7 @@ def cycle_needs(threshold, now=None):
     have `failed_emails`.
     """
     week_ago = (now or timezone.now()) - STALE_AFTER
-    no_reviewers = Q(status='active', **{f'{group.code}_total': 0 for group in others(groups_for())})
+    no_reviewers = Q(status='active', reviewer_count=0)
     return {
         'failed_emails': (gettext_lazy('Emails could not be sent'), Q(status='active', failed_emails__gt=0)),
         'stale': (

@@ -4,6 +4,7 @@ DRF Serializers for Blik API.
 These serializers handle conversion between model instances and JSON,
 with organization scoping and anonymity preservation.
 """
+from django.utils.text import capfirst
 from django.utils.translation import gettext as _
 from rest_framework import serializers
 from django.db import transaction
@@ -11,7 +12,7 @@ from django.db.models import Count, Q
 from accounts.models import Reviewee
 from accounts.permissions import creatable_reviewees
 from core.url import get_absolute_url
-from reviews.groups import groups_for
+from reviews.groups import BUILT_IN, groups_for
 from reviews.models import ReviewCycle, ReviewerToken, Response
 from questionnaires.answer_options import DEFAULT_RATING_LABELS
 from questionnaires.legacy_config import config_with_texts
@@ -219,6 +220,10 @@ class ReviewerTokenSerializer(serializers.ModelSerializer):
     Note: We intentionally don't expose token UUID here for security.
     """
 
+    category = serializers.ChoiceField(
+        choices=[(group.code, group.text('review')) for group in BUILT_IN],
+        read_only=True, label=capfirst(_("feedback category")),
+    )
     is_completed = serializers.BooleanField(read_only=True)
 
     class Meta:
@@ -239,6 +244,10 @@ class ReviewerTokenWithUUIDSerializer(serializers.ModelSerializer):
     Used by API clients that need to submit responses programmatically.
     """
 
+    category = serializers.ChoiceField(
+        choices=[(group.code, group.text('review')) for group in BUILT_IN],
+        read_only=True, label=capfirst(_("feedback category")),
+    )
     is_completed = serializers.BooleanField(read_only=True)
     uuid = serializers.UUIDField(source='token', read_only=True)
 
@@ -268,6 +277,11 @@ class ReviewCycleSerializer(serializers.ModelSerializer):
     """
     Full review cycle serializer with related data.
     """
+
+    include_self = serializers.BooleanField(read_only=True, label=_("Self assessment"))
+    include_peer = serializers.BooleanField(read_only=True, label=_("Peer review"))
+    include_manager = serializers.BooleanField(read_only=True, label=_("Manager review"))
+    include_direct_report = serializers.BooleanField(read_only=True, label=_("Direct report review"))
 
     reviewee = serializers.UUIDField(source="reviewee.uuid", read_only=True)
     reviewee_detail = RevieweeSerializer(source="reviewee", read_only=True)
@@ -355,6 +369,11 @@ class ReviewCycleCreateSerializer(serializers.ModelSerializer):
     """
     Simplified serializer for creating cycles with reviewer emails.
     """
+
+    include_self = serializers.BooleanField(required=False, default=True, label=_("Self assessment"))
+    include_peer = serializers.BooleanField(required=False, default=True, label=_("Peer review"))
+    include_manager = serializers.BooleanField(required=False, default=True, label=_("Manager review"))
+    include_direct_report = serializers.BooleanField(required=False, default=True, label=_("Direct report review"))
 
     reviewee = serializers.SlugRelatedField(
         slug_field="uuid",
@@ -477,6 +496,11 @@ class ReviewCycleCreateSerializer(serializers.ModelSerializer):
 
 class ReviewCycleListSerializer(serializers.ModelSerializer):
     """Minimal serializer for cycle lists."""
+
+    include_self = serializers.BooleanField(read_only=True, label=_("Self assessment"))
+    include_peer = serializers.BooleanField(read_only=True, label=_("Peer review"))
+    include_manager = serializers.BooleanField(read_only=True, label=_("Manager review"))
+    include_direct_report = serializers.BooleanField(read_only=True, label=_("Direct report review"))
 
     reviewee = serializers.UUIDField(source="reviewee.uuid", read_only=True)
     reviewee_name = serializers.CharField(source="reviewee.name", read_only=True)

@@ -47,7 +47,7 @@ class DashboardStateTests(TestCase):
 
     def test_a_group_the_cycle_does_not_collect_is_not_counted(self):
         cycle = self.cycle('A', peer=(3, 3), manager=(0, 1))
-        ReviewCycle.objects.filter(pk=cycle.pk).update(include_manager=False)
+        cycle.groups.filter(code='manager').update(collected=False)
 
         self.assertEqual(self.stage_of(cycle), ['enough'])
 

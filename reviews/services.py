@@ -15,8 +15,14 @@ from notifications.log import send_logged
 from datetime import timedelta
 from django.db.models import F, Q
 from questionnaires.models import Question
-from .groups import CHART_KINDS, DIRECT_REPORT, MANAGER, PEER, SELF, by_code, chart_group, groups_for, others
-from .models import ReviewCycle, ReviewerToken
+from .groups import CHART_KINDS, DIRECT_REPORT, MANAGER, PEER, SELF, Group, by_code, chart_group, group_from_row, groups_for, others
+from .models import CycleGroup, ReviewCycle, ReviewerToken
+
+
+def cycle_by_link(invitation_token) -> tuple[ReviewCycle, Group] | None:
+    row = CycleGroup.objects.select_related('cycle').filter(
+        invitation_token=invitation_token, cycle__status='active').first()
+    return (row.cycle, group_from_row(row)) if row else None
 
 
 def is_self_token(token):

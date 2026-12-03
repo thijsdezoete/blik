@@ -295,6 +295,9 @@ class ReviewSetup(TimeStampedModel):
     def __str__(self):
         return f'Review setup of {self.reviewee.name}'
 
+    def collects(self, code) -> bool:
+        return getattr(self, f'include_{code}', True)
+
 
 class SetupReviewer(TimeStampedModel):
     """One reviewer in a saved list: a person of the organization or a bare email."""

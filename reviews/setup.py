@@ -207,13 +207,16 @@ def save_review_setup(reviewee, questionnaire, flags, people, emails):
     return setup
 
 
-def saved_reviewer_counts(saved_lists):
+def saved_reviewer_counts(saved_lists, groups=None):
     """
     For saved lists (`ReviewSetup` rows): how many reviewers each category of the list holds,
     as {reviewee id: {category: count}}. Only the categories that the list includes;
-    deactivated people are not counted. One query, whatever the number of lists.
+    deactivated people are not counted. With groups supplied, one query, whatever the number of lists.
     """
-    counts = {saved.reviewee_id: {c: 0 for c in _listed(collected(saved))} for saved in saved_lists}
+    counts = {}
+    for saved in saved_lists:
+        included = collected(saved) if groups is None else (g for g in groups if saved.collects(g.code))
+        counts[saved.reviewee_id] = {c: 0 for c in _listed(included)}
     rows = SetupReviewer.objects.filter(setup__reviewee__in=list(counts)).filter(
         Q(person__isnull=True) | Q(person__is_active=True),
     ).exclude(_email_of_deactivated('setup__reviewee__organization')).values_list(

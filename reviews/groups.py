@@ -159,29 +159,46 @@ def groups_for(source=None):
     """All groups, self first.
 
     Pass the cycle for a review that exists, the organization for a new review; None only where neither exists.
-    Cycles keep the built-in groups until they have their own rows.
     """
+    from accounts.models import ReviewSetup
     from core.models import Organization
+    from reviews.models import ReviewCycle
 
-    if not isinstance(source, Organization):
+    if source is None:
         return BUILT_IN
-    if not hasattr(source, '_reviewer_groups'):
-        rows = list(source.reviewer_groups.all())
-        source._reviewer_groups = (
-            (BUILT_IN[0],) + tuple(group_from_row(row) for row in rows if row.is_on)
-            if rows else BUILT_IN
-        )
-    return source._reviewer_groups
+    if isinstance(source, Organization):
+        if not hasattr(source, '_reviewer_groups'):
+            rows = source._reviewer_group_rows = list(source.reviewer_groups.all())
+            # No rows means built-ins; rows that are all off mean only self.
+            source._reviewer_groups = (
+                (BUILT_IN[0],) + tuple(group_from_row(row) for row in rows if row.is_on)
+                if rows else BUILT_IN
+            )
+        return source._reviewer_groups
+    if isinstance(source, ReviewCycle):
+        if source._state.adding:
+            return BUILT_IN
+        return tuple(group_from_row(row) for row in source._group_rows) or BUILT_IN
+    if isinstance(source, ReviewSetup):
+        return groups_for(source.reviewee.organization)
+    raise TypeError(f'Unsupported reviewer group source: {type(source).__name__}')
 
 
 def forget_groups(source) -> None:
-    if hasattr(source, '_reviewer_groups'):
-        del source._reviewer_groups
+    for name in ('_reviewer_groups', '_reviewer_group_rows', '_cycle_group_rows'):
+        source.__dict__.pop(name, None)
+    prefetched = getattr(source, '_prefetched_objects_cache', {})
+    prefetched.pop('reviewer_groups', None)
+    prefetched.pop('groups', None)
 
 
-def collected(cycle):
-    """The groups this cycle collects, in order."""
-    return tuple(g for g in groups_for(cycle) if getattr(cycle, f'include_{g.code}', False))
+def collected(source):
+    """The groups this source collects, in order."""
+    return tuple(g for g in groups_for(source) if source.collects(g.code))
+
+
+def collected_codes(groups, flags) -> list[str]:
+    return [g.code for g in groups if flags.get(f'include_{g.code}', True)]
 
 
 def others(groups):

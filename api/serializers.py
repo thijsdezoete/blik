@@ -12,7 +12,7 @@ from django.db.models import Count, Q
 from accounts.models import Reviewee
 from accounts.permissions import creatable_reviewees
 from core.url import get_absolute_url
-from reviews.groups import BUILT_IN, groups_for
+from reviews.groups import BUILT_IN, CATEGORY_ORDER
 from reviews.models import ReviewCycle, ReviewerToken, Response
 from questionnaires.answer_options import DEFAULT_RATING_LABELS
 from questionnaires.legacy_config import config_with_texts
@@ -429,7 +429,7 @@ class ReviewCycleCreateSerializer(serializers.ModelSerializer):
 
     def validate_reviewer_emails(self, value):
         """Validate reviewer email structure."""
-        valid_categories = [group.code for group in groups_for(self.context["request"].organization)]
+        valid_categories = CATEGORY_ORDER
         for category in value.keys():
             if category not in valid_categories:
                 raise serializers.ValidationError(

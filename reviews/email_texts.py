@@ -28,7 +28,7 @@ ONE_LINE = ('subject', 'heading')
 # The closing can be empty: the email then ends after its fixed part.
 REQUIRED = ('subject', 'heading', 'opening')
 # In the HTML email these values are bold, as the name was before the texts could change.
-BOLD = ('name', 'full_name')
+BOLD = ('name', 'full_name', 'group')
 
 PLACEHOLDER = re.compile(r'\{(\w+)\}')
 # What a text can have with braces: all of it must be a placeholder of the email, or the reader sees the braces.
@@ -41,12 +41,15 @@ PLACEHOLDER_HELP = {
     'full_name': gettext_lazy('the full name of the reviewee'),
     'organization': gettext_lazy('the name of your organization'),
     'questionnaire': gettext_lazy('the name of the questionnaire'),
+    'group': gettext_lazy('the name of the group of the reviewer, for example "Peer Review"'),
 }
 
 
 @dataclass(frozen=True)
 class Email:
     key: str
+    # The email template without its ending: Blik's layout and the fixed part of the email
+    template: str
     label: str
     note: str
     fixed_note: str
@@ -71,6 +74,7 @@ def links_texts():
 EMAILS = {
     'links': Email(
         key='links',
+        template='emails/reviewee_invitation_links',
         label=gettext_lazy('Links to share'),
         note=gettext_lazy('Goes to the reviewee when a review starts.'),
         fixed_note=gettext_lazy(
@@ -91,6 +95,12 @@ def email_texts(organization, email, language):
     """The four passages of the email for a reader of language, not filled yet."""
     rows = EmailText.objects.filter(organization=organization, email=email, language=language)
     return {**blik_texts(email, language), **dict(rows.values_list('passage', 'text'))}
+
+
+def custom_emails(organization, language):
+    """The emails for which the organization has a text of its own in this language."""
+    rows = EmailText.objects.filter(organization=organization, language=language)
+    return set(rows.values_list('email', flat=True))
 
 
 def custom_languages(organization, email):
@@ -170,3 +180,21 @@ def fill_html(text, values):
         return '<p>' + ''.join(pieces).replace('\n', '<br>') + '</p>'
 
     return mark_safe(''.join(paragraph(part.strip()) for part in re.split(r'\n\s*\n', text) if part.strip()))
+
+
+def filled(email, language, texts, values):
+    """
+    The four passages of an email for a reader of language, filled with values: what the
+    template of the email needs. The opening and the closing come as plain text and as HTML.
+    """
+    return {
+        # A name can have a line break (an import, the API): a mail header cannot.
+        'subject': ' '.join(fill(texts['subject'], values).split()),
+        'heading': fill(texts['heading'], values),
+        'opening': fill(texts['opening'], values),
+        'opening_html': fill_html(texts['opening'], values),
+        'closing': fill(texts['closing'], values),
+        'closing_html': fill_html(texts['closing'], values),
+        # The line for the inbox list repeats Blik's opening, so it goes when the opening is the organization's.
+        'blik_opening': texts['opening'] == blik_texts(email, language)['opening'],
+    }

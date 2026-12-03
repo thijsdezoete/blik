@@ -15,7 +15,7 @@ from pathlib import Path
 
 from reviews.email_texts import blik_texts
 from reviews.groups import groups_for
-from reviews.services import links_email_parts, share_links
+from reviews.services import email_parts, reviewee_values, share_links
 
 
 # Sample context for email previews. Names match generate_screenshot_data.
@@ -27,13 +27,21 @@ SAMPLE_CYCLE = SimpleNamespace(
 SAMPLE_INVITE = f'{SAMPLE_URL}/feedback/invite/3f9c2a7e-5b1d-4e8a-9c6f-2d7b8e1a4c90/'
 SAMPLE_FEEDBACK = f'{SAMPLE_URL}/feedback/8a1d4f6b-2c3e-4b7a-9d5f-6e0c1b2a3d4e/'
 
-LINKS_SUBJECT, LINKS_CONTEXT = links_email_parts(
-    SimpleNamespace(name='Acme'), 'en', blik_texts('links', 'en'), SAMPLE_REVIEWEE.name,
-    SAMPLE_CYCLE.questionnaire.name, share_links(groups_for(), {
-        'peer': f'{SAMPLE_URL}/feedback/invite/b72e9d14-6a3c-4f58-8e21-c9d0a5f3b7e6/',
-        'manager': f'{SAMPLE_URL}/feedback/invite/5d0f3a8c-91e7-4b2d-a6c4-e83f17b92d05/',
-        'direct_report': f'{SAMPLE_URL}/feedback/invite/e4a19c7b-2f60-4d8e-b3a5-07c6d9f12e84/',
-    }.get))
+SAMPLE_VALUES = reviewee_values(
+    SimpleNamespace(name='Acme'), SAMPLE_REVIEWEE.name, SAMPLE_CYCLE.questionnaire.name, 'Peer Review')
+
+
+def sample_email(email, context):
+    """(subject, template context) of a review email with Blik's own texts and the sample values."""
+    return email_parts(email, 'en', blik_texts(email, 'en'), SAMPLE_VALUES, {
+        'questionnaire_name': SAMPLE_CYCLE.questionnaire.name, **context})
+
+
+LINKS_SUBJECT, LINKS_CONTEXT = sample_email('links', {'links': share_links(groups_for(), {
+    'peer': f'{SAMPLE_URL}/feedback/invite/b72e9d14-6a3c-4f58-8e21-c9d0a5f3b7e6/',
+    'manager': f'{SAMPLE_URL}/feedback/invite/5d0f3a8c-91e7-4b2d-a6c4-e83f17b92d05/',
+    'direct_report': f'{SAMPLE_URL}/feedback/invite/e4a19c7b-2f60-4d8e-b3a5-07c6d9f12e84/',
+}.get)})
 
 # (name, template, subject, recipient, context). Subjects match the senders in
 # reviews/services.py, reports/services.py and core/email.py.

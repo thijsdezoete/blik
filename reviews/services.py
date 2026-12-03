@@ -16,7 +16,7 @@ from notifications.log import send_logged
 from datetime import timedelta
 from django.db.models import F, Q
 from questionnaires.models import Question
-from .email_texts import blik_texts, email_texts, fill, fill_html
+from .email_texts import EMAILS, email_texts, filled
 from .groups import CHART_KINDS, DIRECT_REPORT, MANAGER, PEER, SELF, Group, by_code, chart_group, group_from_row, groups_for, others
 from .models import CycleGroup, ReviewCycle, ReviewerToken
 
@@ -575,45 +575,45 @@ def share_links(groups, url_for):
             for g in others(groups)]
 
 
-def links_email_parts(organization, language, texts, reviewee_name, questionnaire_name, links):
-    """
-    The subject of the email with the links to share, and the context of its templates.
-
-    texts are its four passages, not filled yet (reviews/email_texts.py); links are the links
-    to share (share_links).
-    """
-    values = {
+def reviewee_values(organization, reviewee_name, questionnaire_name, group=''):
+    """The values of the placeholders of an email about one reviewee."""
+    return {
         'name': (reviewee_name.split() or [''])[0],
         'full_name': reviewee_name,
         'organization': organization.name,
         'questionnaire': questionnaire_name,
+        'group': str(group),
     }
-    context = {
-        'questionnaire_name': questionnaire_name,
-        'heading': fill(texts['heading'], values),
-        'opening': fill(texts['opening'], values),
-        'opening_html': fill_html(texts['opening'], values),
-        'closing': fill(texts['closing'], values),
-        'closing_html': fill_html(texts['closing'], values),
-        'blik_opening': texts['opening'] == blik_texts('links', language)['opening'],
-        'links': links,
-    }
-    # A name can have a line break (an import, the API): a mail header cannot.
-    return ' '.join(fill(texts['subject'], values).split()), context
 
 
-def links_email(*args):
+def email_parts(email, language, texts, values, context):
     """
-    The email with the links to share: (subject, text, html), in the active language. The
-    sender and the preview of the Emails page share this; links_email_parts has the arguments.
-    """
-    subject, context = links_email_parts(*args)
+    The subject of a review email and the context of its templates.
 
-    return (
-        subject,
-        render_to_string('emails/reviewee_invitation_links.txt', context),
-        render_to_string('emails/reviewee_invitation_links.html', context),
-    )
+    texts are its four passages, not filled yet (reviews/email_texts.py); values fill their
+    placeholders; context is what the fixed part of the email needs.
+    """
+    parts = filled(email, language, texts, values)
+
+    return parts.pop('subject'), {**context, **parts}
+
+
+def review_email(email, language, texts, values, context):
+    """A review email: (subject, text, html), in the active language. email_parts has the arguments."""
+    subject, context = email_parts(email, language, texts, values, context)
+    template = EMAILS[email].template
+
+    return subject, render_to_string(f'{template}.txt', context), render_to_string(f'{template}.html', context)
+
+
+def links_email(organization, language, texts, reviewee_name, questionnaire_name, links):
+    """
+    The email with the links to share (share_links), with its four texts. The sender and the
+    preview of the Emails page share this.
+    """
+    return review_email(
+        'links', language, texts, reviewee_values(organization, reviewee_name, questionnaire_name),
+        {'questionnaire_name': questionnaire_name, 'links': links})
 
 
 def links_email_example(organization, language, texts):

@@ -9,7 +9,8 @@ from accounts.models import UserProfile
 from core.models import Organization
 from core.url import get_absolute_url
 from reviews.email_texts import (
-    PASSAGES, blik_texts, clean, custom_languages, email_texts, fill, fill_html, problems, reset_texts, save_texts,
+    PASSAGES, blik_texts, clean, custom_emails, custom_languages, email_texts, fill, fill_html, problems, reset_texts,
+    save_texts,
 )
 from reviews.models import EmailText, ReviewCycle
 from reviews.services import send_links_email
@@ -40,6 +41,13 @@ class LookupTests(OrganizationTestCase):
 
         self.assertEqual(email_texts(self.org, 'links', 'de-informal'), blik_texts('links', 'de-informal'))
         self.assertEqual(email_texts(self.org, 'links', 'en'), blik_texts('links', 'en'))
+
+    def test_custom_emails_names_the_emails_with_own_text_in_the_language(self):
+        EmailText.objects.create(
+            organization=self.org, email='links', passage='heading', language='nl', text='Vraag om feedback')
+
+        self.assertEqual(custom_emails(self.org, 'nl'), {'links'})
+        self.assertEqual(custom_emails(self.org, 'en'), set())
 
     def test_bliks_text_follows_the_language(self):
         self.assertNotEqual(blik_texts('links', 'nl')['heading'], blik_texts('links', 'en')['heading'])
@@ -139,6 +147,11 @@ class FillTests(SimpleTestCase):
         self.assertNotIn('<b>', html)
         self.assertNotIn('<script>', html)
 
+    def test_a_group_name_is_bold_and_not_filled_again(self):
+        html = fill_html('This is a {group}.', {'group': '<b>{name}</b>', 'name': 'Dana'})
+
+        self.assertEqual(html, '<p>This is a <strong>&lt;b&gt;{name}&lt;/b&gt;</strong>.</p>')
+
     def test_an_empty_text_gives_no_html(self):
         self.assertEqual(fill_html('', self.VALUES), '')
 
@@ -187,6 +200,12 @@ class LinksEmailTests(CycleCategoryTestCase):
         self.cycle.reviewee.name = 'Dana\nDoe'
 
         self.assertEqual(self.sent()['subject'], 'Links for Dana Doe')
+
+    def test_the_plain_text_version_does_not_escape(self):
+        self.questionnaire.name = 'R&D Review'
+        self.questionnaire.save()
+
+        self.assertIn('Questionnaire: R&D Review', self.sent()['message'])
 
     def test_a_custom_opening_removes_the_line_for_the_inbox_list(self):
         save_texts(self.org, 'links', 'en', {**blik_texts('links', 'en'), 'opening': 'Dear {name},'})

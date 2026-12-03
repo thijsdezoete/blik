@@ -9,7 +9,7 @@ reached the organization's anonymity threshold.
 """
 from datetime import timedelta
 
-from django.db.models import Count, Max, Q
+from django.db.models import Count, Exists, Max, OuterRef, Q
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext_lazy
@@ -18,10 +18,8 @@ from accounts.models import OrgUnit, Reviewee
 from accounts.permissions import direct_report_emails, managers_without_account
 from reports.models import Report
 from reports.services import _hidden_groups, reviewer_counts
-from reviews.models import ReviewCycle, ReviewerToken
-
-# The groups of reviewers a report hides below the threshold.
-GROUPS = ('peer', 'manager', 'direct_report')
+from reviews.groups import SELF, exempt_codes, groups_for, others
+from reviews.models import CycleGroup, ReviewCycle, ReviewerToken
 
 # A cycle with no new answer for this long is worth a reminder.
 STALE_AFTER = timedelta(days=7)
@@ -31,17 +29,14 @@ ORG_CHART_OFFER_FROM = 5
 
 
 def with_progress(cycles):
-    """Annotate cycles with their token counts: all, answered, and both per group of reviewers."""
+    """Annotate cycles with their token counts: all, answered, and reviewers without self."""
     answered = Q(tokens__completed_at__isnull=False)
     counts = {
         'token_count': Count('tokens'),
         'completed_count': Count('tokens', filter=answered),
+        'reviewer_count': Count('tokens', filter=~Q(tokens__category=SELF)),
         'last_answer_at': Max('tokens__completed_at'),
     }
-    for group in GROUPS:
-        in_group = Q(tokens__category=group)
-        counts[f'{group}_total'] = Count('tokens', filter=in_group)
-        counts[f'{group}_done'] = Count('tokens', filter=in_group & answered)
     return cycles.annotate(**counts)
 
 
@@ -52,13 +47,13 @@ def enough_for_report(threshold):
     For cycles from with_progress().
     """
     threshold = max(threshold, 1)
-    condition = Q(status='active')
-    any_group = Q()
-    for group in GROUPS:
-        reached = Q(**{f'{group}_done__gte': threshold})
-        condition &= Q(**{f'include_{group}': False}) | Q(**{f'{group}_total': 0}) | reached
-        any_group |= Q(**{f'include_{group}': True}) & reached
-    return condition & any_group
+    # Unlike the report, the manager is not exempt here (see the spec, "Found on the way").
+    categories = CycleGroup.objects.filter(cycle_id=OuterRef('cycle_id'), collected=True).exclude(
+        kind=SELF).values('code')
+    groups = ReviewerToken.objects.filter(cycle_id=OuterRef('pk'), category__in=categories).order_by().values(
+        'category').annotate(answered=Count('pk', filter=Q(completed_at__isnull=False)))
+    return Q(status='active') & Q(Exists(groups.filter(answered__gte=threshold))) & ~Q(
+        Exists(groups.filter(answered__lt=threshold)))
 
 
 def cycle_stages(threshold):
@@ -79,7 +74,7 @@ def cycle_needs(threshold, now=None):
     have `failed_emails`.
     """
     week_ago = (now or timezone.now()) - STALE_AFTER
-    no_reviewers = Q(status='active', **{f'{group}_total': 0 for group in GROUPS})
+    no_reviewers = Q(status='active', reviewer_count=0)
     return {
         'failed_emails': (gettext_lazy('Emails could not be sent'), Q(status='active', failed_emails__gt=0)),
         'stale': (
@@ -138,16 +133,20 @@ def latest_reports(cycles, threshold, limit=5):
     reports = (
         Report.objects.filter(cycle__in=cycles.filter(status='completed'), available=True)
         .select_related('cycle__reviewee', 'cycle__questionnaire')
+        .prefetch_related('cycle__groups')
         .order_by('-cycle__updated_at', '-pk')[:limit]
     )
-    labels = dict(ReviewerToken.CATEGORY_CHOICES)
-    return [{
-        'cycle': report.cycle,
-        'answers': sum(reviewer_counts(report.report_data).values()),
+    latest = []
+    for report in reports:
+        groups = groups_for(report.cycle)
         # The same exemptions as the report itself: self and manager are never hidden.
-        'hidden': [labels[group] for group in GROUPS
-                   if group in _hidden_groups(report.report_data, threshold, ['self', 'manager'])],
-    } for report in reports]
+        hidden = _hidden_groups(report.report_data, threshold, exempt_codes(groups))
+        latest.append({
+            'cycle': report.cycle,
+            'answers': sum(reviewer_counts(report.report_data).values()),
+            'hidden': [group.text('review') for group in others(groups) if group.code in hidden],
+        })
+    return latest
 
 
 def getting_started(org):
@@ -190,11 +189,12 @@ def suggestions(org, user, started):
 def _progress(cycle, threshold):
     """How far one cycle is, for a row: what is known for invited reviewers, and a count for shared links."""
     tokens = list(cycle.tokens.all())
-    by_email = [t for t in tokens if t.reviewer_email and t.category != 'self']
-    by_link = [t for t in tokens if not t.reviewer_email and t.category != 'self']
-    done = {group: sum(1 for t in tokens if t.category == group and t.completed_at) for group in GROUPS}
-    total = {group: sum(1 for t in tokens if t.category == group) for group in GROUPS}
-    collected = [group for group in GROUPS if getattr(cycle, f'include_{group}')]
+    groups = [group.code for group in others(groups_for(cycle))]
+    by_email = [t for t in tokens if t.reviewer_email and t.category != SELF]
+    by_link = [t for t in tokens if not t.reviewer_email and t.category != SELF]
+    done = {group: sum(1 for t in tokens if t.category == group and t.completed_at) for group in groups}
+    total = {group: sum(1 for t in tokens if t.category == group) for group in groups}
+    collected = [group for group in groups if cycle.collects(group)]
     return {
         'invited': len(by_email),
         'invited_answered': sum(1 for t in by_email if t.completed_at),
@@ -215,15 +215,17 @@ def personal_state(user, org, threshold, runs_team):
         return {'own': [], 'to_review': [], 'team': [], 'team_reports': []}
     threshold = max(threshold, 1)
     # Without the cycles of deactivated people, as everywhere on the dashboard.
-    in_org = ReviewCycle.objects.for_organization(org).select_related('reviewee', 'questionnaire')
+    in_org = ReviewCycle.objects.for_organization(org).select_related('reviewee', 'questionnaire').prefetch_related('groups')
 
     own = []
     for cycle in in_org.filter(status='active', reviewee__email__iexact=email).prefetch_related('tokens'):
         tokens = list(cycle.tokens.all())
         own.append({
             'cycle': cycle,
-            'answers': sum(1 for t in tokens if t.completed_at and t.category != 'self'),
-            'self_open': cycle.include_self and not any(t.category == 'self' and t.completed_at for t in tokens),
+            'answers': sum(1 for t in tokens if t.completed_at and t.category != SELF),
+            'self_open': (cycle.collects(SELF)
+                          and not any(t.category == SELF and t.completed_at for t in tokens)),
+            'self_token': cycle.get_invitation_token(SELF),
         })
 
     # This shows a person the same links their invitation emails hold, and
@@ -231,7 +233,8 @@ def personal_state(user, org, threshold, runs_team):
     to_review = list(
         ReviewerToken.objects.filter(
             cycle__in=in_org.filter(status='active'), reviewer_email__iexact=email, completed_at__isnull=True)
-        .exclude(category='self').select_related('cycle__reviewee').order_by('cycle__reviewee__name'))
+        .exclude(category=SELF).select_related('cycle__reviewee').prefetch_related('cycle__groups')
+        .order_by('cycle__reviewee__name'))
 
     below = direct_report_emails(user, org)
     team, team_reports = [], []

@@ -1,4 +1,4 @@
-{% load i18n %}{% firstof dialog_key item.reviewee.uuid as dialog_key %}
+{% load i18n reviewer_groups %}{% firstof dialog_key item.reviewee.uuid as dialog_key %}
 <dialog id="start-review-{{ dialog_key }}" class="modal-content reviewee-dialog" aria-labelledby="start-review-title-{{ dialog_key }}">
     <div class="card-header">
         <div><h2 class="card-title" id="start-review-title-{{ dialog_key }}">{% trans 'Start a review' %}</h2><p class="help-text">{{ item.reviewee.name }}</p></div>
@@ -19,10 +19,9 @@
             </div>
             <fieldset class="form-group">
                 <legend class="form-label">{% trans 'Feedback Categories' %}</legend>
-                <label class="form-check"><input type="checkbox" class="form-check-input" name="include_self"{% if 'self' in item.start_categories %} checked{% endif %}>{% trans 'Self assessment' %}</label>
-                <label class="form-check"><input type="checkbox" class="form-check-input" name="include_manager"{% if 'manager' in item.start_categories %} checked{% endif %}>{% trans 'Manager review' %}</label>
-                <label class="form-check"><input type="checkbox" class="form-check-input" name="include_peer"{% if 'peer' in item.start_categories %} checked{% endif %}>{% trans 'Peer review' %}</label>
-                <label class="form-check"><input type="checkbox" class="form-check-input" name="include_direct_report"{% if 'direct_report' in item.start_categories %} checked{% endif %}>{% trans 'Direct report review' %}</label>
+                {% start_groups request.organization as groups %}{% for group in groups %}
+                <label class="form-check"><input type="checkbox" class="form-check-input" name="include_{{ group.code }}"{% if group.code in item.start_categories %} checked{% endif %}>{{ group.card }}</label>
+                {% endfor %}
             </fieldset>
             {% if item.has_saved_list %}
             <p class="help-text">{% trans "Reviewers come from the list on the person's page." %}</p>

@@ -21,6 +21,7 @@ from accounts.factories import (
 )
 from core.factories import OrganizationFactory
 from accounts.models import Reviewee
+from reviews.groups import groups_for
 from reviews.services import chart_reviewer_counts, derive_reviewers
 
 
@@ -338,6 +339,7 @@ class ChartReviewerCountsTests(TestCase):
                     if any(numbers.values()):
                         expected[person.id] = numbers
                 everyone = list(Reviewee.objects.filter(organization=self.org).values_list('id', flat=True))
+                groups_for(self.org)    # a request reads the groups of its organization once
                 with self.subTest(depth=depth, managers_only=managers_only):
                     with self.assertNumQueries(1):
                         counts = chart_reviewer_counts(self.org, everyone)

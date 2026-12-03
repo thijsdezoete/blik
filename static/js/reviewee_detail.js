@@ -1,7 +1,9 @@
 (() => {
     const form = document.querySelector('[data-reviewers-form]');
     if (!form) return;
-    const listed = ['manager', 'peer', 'direct_report'];
+    // The groups a list holds people for: the template writes a <code>_emails field for each, in card order.
+    const listed = [...form.querySelectorAll('textarea[name$="_emails"]')]
+        .map(field => field.name.slice(0, -'_emails'.length));
     const threshold = Number(form.dataset.threshold);
     const row = category => form.querySelector('.rv-cat[data-category="' + category + '"]');
     const picker = category => row(category).querySelector('[data-reviewee-picker]')?._pickerInstance;
@@ -20,7 +22,9 @@
     // Org chart: for a manager or direct report the user adds, the server says what the chart has and
     // gives the question to show (empty when the chart has the relation). Only for those who may edit the chart.
     const chartUrl = form.dataset.chartUrl;
-    const chartCategories = ['manager', 'direct_report'];
+    // The groups that offer a place in the org chart: the template writes their chart choices.
+    const chartCategories = [...form.querySelectorAll('.rv-cat[data-category]')]
+        .filter(row => row.querySelector('[data-chart-choices]')).map(row => row.dataset.category);
     const known = {};  // category -> uuids the card has seen, so only added people are asked about
     let filling = false;
     const choices = category => row(category).querySelector('[data-chart-choices]');

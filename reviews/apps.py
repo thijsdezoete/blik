@@ -7,3 +7,6 @@ class ReviewsConfig(AppConfig):
     name = 'reviews'
     # Translators: admin app holding review cycles, reviewer tokens and responses (not product reviews)
     verbose_name = _('Reviews')
+
+    def ready(self):
+        import reviews.signals  # noqa

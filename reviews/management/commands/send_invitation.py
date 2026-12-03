@@ -27,7 +27,7 @@ class Command(BaseCommand):
         try:
             send_feedback_invitation(token, email)
             self.stdout.write(self.style.SUCCESS(
-                f'Sent invitation to {email} for {token.get_category_display()} feedback'
+                f'Sent invitation to {email} for {token.category_label} feedback'
             ))
         except Exception as e:
             self.stdout.write(self.style.ERROR(f'Failed to send email: {str(e)}'))

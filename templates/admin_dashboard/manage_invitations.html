@@ -48,7 +48,7 @@
         <form method="post" action="{% url 'assign_invitations' cycle.uuid %}" id="inviteForm">
             {% csrf_token %}
 
-            {% if cycle.include_self %}
+            {% if collects_self %}
             <div class="form-group" style="margin-bottom: 1.5rem;">
                 <label class="form-label">{% trans 'Self Assessment' %}</label>
                 {% if self_token %}
@@ -85,38 +85,19 @@
             </div>
             {% endif %}
 
-            {% if cycle.include_manager %}
+            {% for group in invite_groups %}
             <div class="form-group" style="margin-bottom: 1.5rem;">
-                <label class="form-label">{% trans 'Manager/Supervisor' %}</label>
+                <label class="form-label">{{ group.picker }}</label>
                 <div data-reviewee-picker
-                     data-field-name="manager_reviewees"
-                     data-placeholder="{% trans 'Search for a manager…' %}"></div>
-            </div>
-            {% endif %}
-
-            {% if cycle.include_peer %}
-            <div class="form-group" style="margin-bottom: 1.5rem;">
-                <label class="form-label">{% trans 'Peers' %}</label>
-                <div data-reviewee-picker
-                     data-field-name="peer_reviewees"
-                     data-placeholder="{% trans 'Search for a peer…' %}"></div>
+                     data-field-name="{{ group.code }}_reviewees"
+                     data-placeholder="{{ group.placeholder }}"></div>
+                {% if group.help %}
                 <div style="font-size: 0.875rem; color: var(--text-secondary); margin-top: 0.5rem;">
-                    {% trans 'Colleagues at the same level' %}
+                    {{ group.help }}
                 </div>
+                {% endif %}
             </div>
-            {% endif %}
-
-            {% if cycle.include_direct_report %}
-            <div class="form-group" style="margin-bottom: 1.5rem;">
-                <label class="form-label">{% trans 'Direct Reports' %}</label>
-                <div data-reviewee-picker
-                     data-field-name="direct_report_reviewees"
-                     data-placeholder="{% trans 'Search for a direct report…' %}"></div>
-                <div style="font-size: 0.875rem; color: var(--text-secondary); margin-top: 0.5rem;">
-                    {% trans 'People who report to this reviewee' %}
-                </div>
-            </div>
-            {% endif %}
+            {% endfor %}
 
             <div class="form-group" style="margin-bottom: 1.5rem;">
                 <label class="form-label" for="language">{% trans 'Language' %}</label>
@@ -139,30 +120,18 @@
                     <p style="color: var(--text-secondary); font-size: 0.875rem; margin: 0 0 1rem;">
                         {% trans 'For reviewers who are not in Blik yet. Separate multiple emails with commas or newlines.' %}
                     </p>
-                    {% if cycle.include_self and not self_token and user.profile.can_create_cycles_for_others %}
+                    {% if collects_self and not self_token and user.profile.can_create_cycles_for_others %}
                     <div class="form-group" style="margin-bottom: 1rem;">
                         <label class="form-label">{% trans 'Self Assessment' %}</label>
                         <textarea name="self_emails" class="form-control" rows="1" placeholder="{{ cycle.reviewee.email }}"></textarea>
                     </div>
                     {% endif %}
-                    {% if cycle.include_manager %}
-                    <div class="form-group" style="margin-bottom: 1rem;">
-                        <label class="form-label">{% trans 'Manager/Supervisor' %}</label>
-                        <textarea name="manager_emails" class="form-control" rows="1" placeholder="manager@example.com"></textarea>
+                    {% for group in invite_groups %}
+                    <div class="form-group" style="margin-bottom: {% if group.last %}0{% else %}1rem{% endif %};">
+                        <label class="form-label">{{ group.picker }}</label>
+                        <textarea name="{{ group.code }}_emails" class="form-control" rows="{{ group.rows }}" placeholder="{{ group.email_placeholder }}"></textarea>
                     </div>
-                    {% endif %}
-                    {% if cycle.include_peer %}
-                    <div class="form-group" style="margin-bottom: 1rem;">
-                        <label class="form-label">{% trans 'Peers' %}</label>
-                        <textarea name="peer_emails" class="form-control" rows="2" placeholder="peer1@example.com, peer2@example.com"></textarea>
-                    </div>
-                    {% endif %}
-                    {% if cycle.include_direct_report %}
-                    <div class="form-group" style="margin-bottom: 0;">
-                        <label class="form-label">{% trans 'Direct Reports' %}</label>
-                        <textarea name="direct_report_emails" class="form-control" rows="2" placeholder="report1@example.com"></textarea>
-                    </div>
-                    {% endif %}
+                    {% endfor %}
                 </div>
             </details>
 

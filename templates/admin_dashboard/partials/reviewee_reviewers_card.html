@@ -22,13 +22,13 @@
             <div class="rv-cat" data-category="{{ category.code }}">
                 <label class="rv-cat-label"><input type="checkbox" name="include_{{ category.code }}"{% if category.checked %} checked{% endif %}><span>{{ category.label }}<small>{{ category.description }}</small></span></label>
                 <div>
-                    {% if category.code == 'self' %}
+                    {% if category.is_self %}
                     <div class="rv-people"><span class="rv-chip">{{ reviewee.name }}</span></div>
                     {% else %}
                     {% if access.manage %}<div data-reviewee-picker data-field-name="{{ category.code }}_reviewees" data-initial="{{ category.initial }}" data-placeholder="{{ category.placeholder }}"></div>
                     {% else %}<label class="sr-only" for="{{ category.code }}-emails">{{ category.email_label }}</label><textarea id="{{ category.code }}-emails" name="{{ category.code }}_emails" class="form-control" rows="2" aria-describedby="reviewers-email-hint">{{ category.email_text }}</textarea>{% endif %}
-                    {% if category.code != 'manager' %}<span class="help-text" data-threshold-line{% if not category.under_threshold %} hidden{% endif %}>{% blocktrans trimmed count counter=threshold %}Fewer than {{ counter }} person. The report does not show this group.{% plural %}Fewer than {{ counter }} people. The report does not show this group.{% endblocktrans %}</span>{% endif %}
-                    {% if access.manage and access.chart and category.code != 'peer' %}<div data-chart-choices aria-live="polite">{% for question in category.chart_questions %}{{ question }}{% endfor %}</div>{% endif %}
+                    {% if category.shows_threshold %}<span class="help-text" data-threshold-line{% if not category.under_threshold %} hidden{% endif %}>{% blocktrans trimmed count counter=threshold %}Fewer than {{ counter }} person. The report does not show this group.{% plural %}Fewer than {{ counter }} people. The report does not show this group.{% endblocktrans %}</span>{% endif %}
+                    {% if access.manage and access.chart and category.offers_chart_place %}<div data-chart-choices aria-live="polite">{% for question in category.chart_questions %}{{ question }}{% endfor %}</div>{% endif %}
                     {% endif %}
                 </div>
             </div>
@@ -38,7 +38,7 @@
         <details class="rv-emails"{% if has_emails %} open{% endif %}>
             <summary>{% trans 'Add by email (advanced)' %}</summary>
             <p class="help-text">{% trans "Use this only for reviewers who aren't yet in Blik and you don't want to create a profile for. Separate multiple emails with commas or newlines." %}</p>
-            {% for category in categories %}{% if category.code != 'self' %}
+            {% for category in categories %}{% if not category.is_self %}
             <div class="form-group">
                 <label class="form-label" for="{{ category.code }}-emails">{{ category.email_label }}</label>
                 <textarea id="{{ category.code }}-emails" name="{{ category.code }}_emails" class="form-control" rows="1">{{ category.email_text }}</textarea>

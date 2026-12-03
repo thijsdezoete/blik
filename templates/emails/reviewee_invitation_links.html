@@ -8,27 +8,13 @@
 {% block heading %}{{ heading }}{% endblock %}
 {% block content %}
 {{ opening_html }}
-{% if peer_url %}
+{% for link in links %}
 <div style="margin:20px 0; padding:16px 20px; background:#f8fafc; border-left:3px solid #4f46e5; border-radius:4px;">
-  <div style="font-weight:600; color:#0f172a;">{% trans 'Peer Reviews' %}</div>
-  <div style="margin:8px 0; padding:8px 10px; background:#ffffff; border:1px solid #e2e8f0; border-radius:4px; font-family:ui-monospace, Menlo, Consolas, monospace; font-size:13px; word-break:break-all;"><a href="{{ peer_url }}" style="color:#4f46e5; text-decoration:none;">{{ peer_url }}</a></div>
-  <div style="font-size:14px; color:#64748b;">{% trans 'For your colleagues. Each person who opens it gets their own review.' %}</div>
+  <div style="font-weight:600; color:#0f172a;">{{ link.title }}</div>
+  <div style="margin:8px 0; padding:8px 10px; background:#ffffff; border:1px solid #e2e8f0; border-radius:4px; font-family:ui-monospace, Menlo, Consolas, monospace; font-size:13px; word-break:break-all;"><a href="{{ link.url }}" style="color:#4f46e5; text-decoration:none;">{{ link.url }}</a></div>
+  <div style="font-size:14px; color:#64748b;">{{ link.help }}</div>
 </div>
-{% endif %}
-{% if manager_url %}
-<div style="margin:20px 0; padding:16px 20px; background:#f8fafc; border-left:3px solid #4f46e5; border-radius:4px;">
-  <div style="font-weight:600; color:#0f172a;">{% trans 'Manager Review' %}</div>
-  <div style="margin:8px 0; padding:8px 10px; background:#ffffff; border:1px solid #e2e8f0; border-radius:4px; font-family:ui-monospace, Menlo, Consolas, monospace; font-size:13px; word-break:break-all;"><a href="{{ manager_url }}" style="color:#4f46e5; text-decoration:none;">{{ manager_url }}</a></div>
-  <div style="font-size:14px; color:#64748b;">{% trans 'For your manager.' %}</div>
-</div>
-{% endif %}
-{% if direct_report_url %}
-<div style="margin:20px 0; padding:16px 20px; background:#f8fafc; border-left:3px solid #4f46e5; border-radius:4px;">
-  <div style="font-weight:600; color:#0f172a;">{% trans 'Direct Report Reviews' %}</div>
-  <div style="margin:8px 0; padding:8px 10px; background:#ffffff; border:1px solid #e2e8f0; border-radius:4px; font-family:ui-monospace, Menlo, Consolas, monospace; font-size:13px; word-break:break-all;"><a href="{{ direct_report_url }}" style="color:#4f46e5; text-decoration:none;">{{ direct_report_url }}</a></div>
-  <div style="font-size:14px; color:#64748b;">{% trans 'For the people who report to you. Each person who opens it gets their own review.' %}</div>
-</div>
-{% endif %}
+{% endfor %}
 <p>{% trans 'Reviewers stay anonymous.' %}</p>
 {{ closing_html }}
 {% endblock %}

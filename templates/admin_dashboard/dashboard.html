@@ -181,7 +181,7 @@
             <div class="dash-figure">{{ item.answers }} <small>{% blocktrans trimmed count counter=item.answers %}answer so far{% plural %}answers so far{% endblocktrans %}</small></div>
             <p class="help-text dash-since">{% blocktrans trimmed with questionnaire=item.cycle.questionnaire.name date=item.cycle.created_at|date:'SHORT_DATE_FORMAT' %}{{ questionnaire }}, running since {{ date }}. You get the report by email when the cycle is closed.{% endblocktrans %}</p>
             {% if item.self_open %}
-            <ul class="dash-list"><li><span class="dash-count is-problem">1</span><div class="dash-what">{% trans 'Your self-assessment is open' %}</div><a href="{% url 'reviews:claim_token' item.cycle.invitation_token_self %}" class="btn btn-sm btn-primary">{% trans 'Answer' %}</a></li></ul>
+            <ul class="dash-list"><li><span class="dash-count is-problem">1</span><div class="dash-what">{% trans 'Your self-assessment is open' %}</div><a href="{% url 'reviews:claim_token' item.self_token %}" class="btn btn-sm btn-primary">{% trans 'Answer' %}</a></li></ul>
             {% endif %}
             {% endwith %}{% elif personal.own %}
             {# Several cycles at once: one row each, the first five in view. #}

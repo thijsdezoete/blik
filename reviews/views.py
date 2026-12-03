@@ -9,9 +9,10 @@ from django.utils.translation import gettext as _
 from django_ratelimit.decorators import ratelimit
 from core.languages import is_language, request_language
 from core.models import Organization
-from .models import ReviewerToken, Response, ReviewCycle
+from .models import ReviewerToken, Response
 from .services import (
     OVERVIEW_LINK_MAX_AGE, self_assessment_token, reviewer_relation, estimated_minutes, send_overview_link_email,
+    cycle_by_link, is_self_token,
 )
 from subscriptions.utils import ReviewerLimit
 from questionnaires.answer_options import OPTION_TYPES, resolve_answer
@@ -32,7 +33,7 @@ def activate_token_language(request, reviewer_token):
     language = request_language(
         request,
         reviewer_token.language,
-        reviewee.language if reviewer_token.category == 'self' else '',
+        reviewee.language if is_self_token(reviewer_token) else '',
         organization=reviewee.organization,
     )
 
@@ -49,23 +50,13 @@ def claim_token(request, invitation_token):
     Claim an available token using a secure invitation token.
     First shows a page that checks localStorage, then randomly assigns if needed.
     """
-    # Find the cycle and category by invitation token
-    cycle = None
-    category = None
-
-    # Try each category token field
-    for cat_code, cat_display in ReviewerToken.CATEGORY_CHOICES:
-        field_name = f'invitation_token_{cat_code}'
-        cycles = ReviewCycle.objects.filter(**{field_name: invitation_token, 'status': 'active'})
-        if cycles.exists():
-            cycle = cycles.first()
-            category = cat_code
-            break
-
-    if not cycle or not category:
+    found = cycle_by_link(invitation_token)
+    if found is None:
         return render(request, 'reviews/claim_error.html', {
             'error': _('Invalid or expired invitation link.')
         }, status=404)
+    cycle, group = found
+    category = group.code
 
     # The token exists for every category, but the cycle may not collect this
     # one — a link from an earlier mail must not reopen a category since
@@ -77,7 +68,7 @@ def claim_token(request, invitation_token):
 
     # If coming from redirect page (has force_claim param), skip localStorage check
     if request.GET.get('force_claim'):
-        if category == 'self':
+        if group.is_self:
             # A cycle has one self-assessment; the link opens it instead of starting another.
             return redirect('reviews:feedback_form', token=self_assessment_token(cycle).token)
 
@@ -405,6 +396,7 @@ def feedback_overview(request, signed):
         ReviewerToken.objects
         .filter(reviewer_email__iexact=data['e'], cycle__reviewee__organization=organization)
         .select_related('cycle__reviewee', 'cycle__questionnaire')
+        .prefetch_related('cycle__groups')
         .order_by('cycle__reviewee__name', 'cycle__questionnaire__name')
     )
 
@@ -443,8 +435,8 @@ def feedback_overview(request, signed):
     open_items = [item for item in items if item['state'] in ('start', 'continue')]
     return render(request, 'reviews/feedback_overview.html', {
         'items': items,
-        'self_items': [item for item in items if item['token'].category == 'self'],
-        'other_items': [item for item in items if item['token'].category != 'self'],
+        'self_items': [item for item in items if is_self_token(item['token'])],
+        'other_items': [item for item in items if not is_self_token(item['token'])],
         'done_count': sum(1 for item in items if item['state'] == 'done'),
         'total_count': sum(1 for item in items if item['state'] != 'closed'),
         'open_minutes': sum(item['minutes'] or 0 for item in open_items),

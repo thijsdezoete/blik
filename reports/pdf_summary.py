@@ -1,5 +1,7 @@
 from statistics import mean
 
+from reviews.groups import SELF
+
 MAX_STRENGTHS = 3
 MAX_GROWTH = 2
 MAX_NEXT_STEPS = 2
@@ -46,7 +48,7 @@ def _sections_below_self(section_summary):
     count = None
     for categories in section_summary.values():
         scores = {c: v for c, v in categories.items() if not isinstance(v, dict)}
-        self_score = scores.pop('self', None)
+        self_score = scores.pop(SELF, None)
         if self_score is None or not scores:
             continue
         count = (count or 0) + (mean(scores.values()) < self_score)

@@ -63,8 +63,10 @@
     if (form.hasAttribute('data-unsaved')) keep();
 
     form.addEventListener('input', function (event) {
-        // An older draft waits for an answer: do not write over it.
-        if (event.target.matches('[data-passage]') && notice.hidden) keep();
+        if (!event.target.matches('[data-passage]')) return;
+        // The texts in the fields are the draft now. A user who types past the notice does not want the older one.
+        notice.hidden = true;
+        keep();
     });
     form.addEventListener('submit', forget);
 
@@ -72,9 +74,8 @@
         fields.forEach(function (field) {
             if (typeof draft[field.name] === 'string') field.value = draft[field.name];
         });
-        // The preview follows; then the entry goes. The next change keeps the texts again.
+        // The preview follows, and the restored texts are the draft until the user saves.
         changed(fields[0]);
-        forget();
     });
     notice.querySelector('[data-draft-forget]').addEventListener('click', forget);
 })();

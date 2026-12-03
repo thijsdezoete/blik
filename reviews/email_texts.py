@@ -31,6 +31,10 @@ REQUIRED = ('subject', 'heading', 'opening')
 BOLD = ('name', 'full_name')
 
 PLACEHOLDER = re.compile(r'\{(\w+)\}')
+# What a text can have with braces: all of it must be a placeholder of the email, or the reader sees the braces.
+BRACES = re.compile(r'\{[^{}]*\}|[{}]')
+# A control character that is no line end and no tab has no place in an email.
+CONTROL = re.compile(r'[\x00-\x08\x0e-\x1f\x7f]')
 
 PLACEHOLDER_HELP = {
     'name': gettext_lazy('the first name of the reviewee'),
@@ -97,7 +101,8 @@ def custom_languages(organization, email):
 
 def clean(texts):
     """The four passages as they are stored: no spaces at the ends, one kind of line end."""
-    return {passage: (texts.get(passage) or '').replace('\r\n', '\n').replace('\r', '\n').strip()
+    # splitlines knows each line end that a mail header breaks on, also the soft line break of Word (a vertical tab).
+    return {passage: CONTROL.sub('', '\n'.join((texts.get(passage) or '').splitlines())).strip()
             for passage in PASSAGES}
 
 
@@ -107,7 +112,7 @@ def problems(email, texts):
     found = {}
     for passage in PASSAGES:
         text = texts[passage]
-        unknown = [name for name in PLACEHOLDER.findall(text) if name not in allowed]
+        unknown = [found for found in BRACES.findall(text) if found[1:-1] not in allowed]
         if not text and passage in REQUIRED:
             found[passage] = _('This text cannot be empty.')
         elif len(text) > LIMITS[passage]:
@@ -116,7 +121,7 @@ def problems(email, texts):
             found[passage] = _('This text must be on one line.')
         elif unknown:
             found[passage] = _('%(name)s is not a placeholder of this email. Use %(allowed)s.') % {
-                'name': '{%s}' % unknown[0],
+                'name': unknown[0],
                 'allowed': ', '.join('{%s}' % name for name in allowed),
             }
     return found

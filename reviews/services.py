@@ -545,12 +545,12 @@ def send_bundle_email(email, tokens, reminder=False, connection=None):
         )
 
 
-def links_email(organization, language, texts, reviewee_name, questionnaire_name, urls):
+def links_email_parts(organization, language, texts, reviewee_name, questionnaire_name, urls):
     """
-    The email with the links to share: (subject, text, html), in the active language.
+    The subject of the email with the links to share, and the context of its templates.
 
     texts are its four passages, not filled yet (reviews/email_texts.py); urls has the link of
-    each category. The sender and the preview of the Emails page share this.
+    each category.
     """
     values = {
         'name': (reviewee_name.split() or [''])[0],
@@ -568,8 +568,19 @@ def links_email(organization, language, texts, reviewee_name, questionnaire_name
         'blik_opening': texts['opening'] == blik_texts('links', language)['opening'],
         **{f'{category}_url': url for category, url in urls.items()},
     }
+    # A name can have a line break (an import, the API): a mail header cannot.
+    return ' '.join(fill(texts['subject'], values).split()), context
+
+
+def links_email(*args):
+    """
+    The email with the links to share: (subject, text, html), in the active language. The
+    sender and the preview of the Emails page share this; links_email_parts has the arguments.
+    """
+    subject, context = links_email_parts(*args)
+
     return (
-        fill(texts['subject'], values),
+        subject,
         render_to_string('emails/reviewee_invitation_links.txt', context),
         render_to_string('emails/reviewee_invitation_links.html', context),
     )

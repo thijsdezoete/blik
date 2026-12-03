@@ -93,6 +93,20 @@ class ProblemTests(SimpleTestCase):
     def test_a_line_break_in_the_subject_is_refused(self):
         self.assertIn('subject', problems('links', {**self.GOOD, 'subject': 'Links\nBcc: all@acme.example'}))
 
+    def test_a_soft_line_break_in_the_subject_is_refused(self):
+        # Word and PowerPoint copy a soft line break as a vertical tab; a mail header breaks on it too.
+        texts = clean({**self.GOOD, 'subject': 'Your links\x0bfor the review'})
+
+        self.assertIn('subject', problems('links', texts))
+
+    def test_clean_gives_one_kind_of_line_end_and_no_control_characters(self):
+        self.assertEqual(clean({'opening': 'Hi\x00 {name},\x0bWelcome\r\nBye'})['opening'], 'Hi {name},\nWelcome\nBye')
+
+    def test_braces_that_are_no_placeholder_are_refused(self):
+        for opening in ('Hi { name },', 'Hi {full name},', 'Hi {{name}},', 'Hi {},', 'Hi {name'):
+            with self.subTest(opening=opening):
+                self.assertIn('opening', problems('links', {**self.GOOD, 'opening': opening}))
+
     def test_an_unknown_placeholder_is_refused_and_named(self):
         message = problems('links', {**self.GOOD, 'opening': 'Hallo {naam},'})['opening']
 
@@ -167,6 +181,12 @@ class LinksEmailTests(CycleCategoryTestCase):
         self.assertIn('<p>Dear <strong>Dana</strong>,</p><p>Please share &lt;these&gt; links.</p>', email['html_message'])
         self.assertIn('Dear Dana,\n\nPlease share <these> links.', email['message'])
         self.assertIn('Reviewers stay anonymous.', email['html_message'])
+
+    def test_a_line_break_in_a_name_does_not_break_the_subject(self):
+        save_texts(self.org, 'links', 'en', {**blik_texts('links', 'en'), 'subject': 'Links for {full_name}'})
+        self.cycle.reviewee.name = 'Dana\nDoe'
+
+        self.assertEqual(self.sent()['subject'], 'Links for Dana Doe')
 
     def test_a_custom_opening_removes_the_line_for_the_inbox_list(self):
         save_texts(self.org, 'links', 'en', {**blik_texts('links', 'en'), 'opening': 'Dear {name},'})

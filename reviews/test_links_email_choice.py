@@ -1,15 +1,18 @@
 """The switch for the reviewee's "links to share" email: a default per organization, a choice per review."""
+from datetime import timedelta
 from unittest.mock import patch
 
 from django.contrib.auth.models import User
 from django.contrib.messages import get_messages
 from django.test import RequestFactory
 from django.urls import reverse
+from django.utils import timezone
 
 from accounts.models import UserProfile
 from accounts.permissions import set_user_permission
 from reviews.models import ReviewCycle, ReviewerToken
 from reviews.outbox import queue_reviewee_notifications
+from reviews.services import send_close_check_emails
 from reviews.test_cycle_categories import CycleCategoryTestCase
 
 # What a start form posts when its checkbox is cleared: the marker, and no checkbox
@@ -187,3 +190,29 @@ class SettingsTests(CycleCategoryTestCase):
         self.client.post(reverse('settings'), {'section': 'review_emails', 'send_reviewee_links_email': 'on'})
         self.org.refresh_from_db()
         self.assertIs(self.org.send_reviewee_links_email, True)
+
+
+class CloseCheckTests(CycleCategoryTestCase):
+    """After a week with answers Blik asks to check the cycle: the reviewee, or without the links email the starter."""
+
+    def check(self, **fields):
+        cycle = ReviewCycle.objects.create(reviewee=self.reviewee, questionnaire=self.questionnaire, **fields)
+        ReviewCycle.objects.filter(pk=cycle.pk).update(created_at=timezone.now() - timedelta(days=8))
+        ReviewerToken.objects.create(cycle=cycle, category='peer', completed_at=timezone.now())
+
+        with patch('reviews.services.send_logged') as send:
+            send_close_check_emails()
+
+        return send.call_args.kwargs
+
+    def test_with_the_links_email_the_reviewee_gets_the_check(self):
+        self.assertEqual(self.check(created_by=self.admin)['recipient_list'], ['dana@acme.example'])
+
+    def test_without_the_links_email_the_starter_gets_the_check(self):
+        email = self.check(created_by=self.admin, send_links_email=False)
+
+        self.assertEqual(email['recipient_list'], ['admin@acme.example'])
+        self.assertIn('Dana Doe', email['subject'])
+
+    def test_without_a_starter_the_organization_gets_the_check(self):
+        self.assertEqual(self.check(send_links_email=False)['recipient_list'], ['org@acme.example'])

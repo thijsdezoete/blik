@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 19:36+0000\n"
+"POT-Creation-Date: 2026-12-03 20:09+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3382,6 +3382,10 @@ msgstr "Je links om met feedbackgevers te delen: %(questionnaire)s"
 #, python-format
 msgid "Check your feedback cycle: %(questionnaire)s"
 msgstr "Controleer je feedbackronde: %(questionnaire)s"
+
+#, python-format
+msgid "Check the feedback cycle of %(name)s: %(questionnaire)s"
+msgstr "Controleer de feedbackronde van %(name)s: %(questionnaire)s"
 
 msgid "Self"
 msgstr "Zelf"
@@ -8786,6 +8790,28 @@ msgstr[1] "%(counter)s feedbackgevers hebben de feedback afgerond in je feedback
 
 msgid "View the cycle:"
 msgstr "Bekijk de feedbackronde:"
+
+#, python-format
+msgid "Is the feedback cycle of %(name)s complete?"
+msgstr "Is de feedbackronde van %(name)s compleet?"
+
+msgid "When everyone has responded, close the cycle on its page. This makes the report."
+msgstr "Sluit de feedbackronde af op de pagina van de ronde zodra iedereen heeft gereageerd. Dan wordt het rapport gemaakt."
+
+#, python-format
+msgid "<strong>%(counter)s</strong> review is complete for the <strong>%(questionnaire_name)s</strong> cycle of <strong>%(name)s</strong>."
+msgid_plural "<strong>%(counter)s</strong> reviews are complete for the <strong>%(questionnaire_name)s</strong> cycle of <strong>%(name)s</strong>."
+msgstr[0] "<strong>%(counter)s</strong> feedbackgever heeft de feedback afgerond in de feedbackronde <strong>%(questionnaire_name)s</strong> van <strong>%(name)s</strong>."
+msgstr[1] "<strong>%(counter)s</strong> feedbackgevers hebben de feedback afgerond in de feedbackronde <strong>%(questionnaire_name)s</strong> van <strong>%(name)s</strong>."
+
+msgid "The cycle stays open until you close it."
+msgstr "De feedbackronde blijft open totdat je die afsluit."
+
+#, python-format
+msgid "%(counter)s review is complete for the %(questionnaire_name)s cycle of %(name)s."
+msgid_plural "%(counter)s reviews are complete for the %(questionnaire_name)s cycle of %(name)s."
+msgstr[0] "%(counter)s feedbackgever heeft de feedback afgerond in de feedbackronde %(questionnaire_name)s van %(name)s."
+msgstr[1] "%(counter)s feedbackgevers hebben de feedback afgerond in de feedbackronde %(questionnaire_name)s van %(name)s."
 
 #, python-format
 msgid "Review cycle closed: %(reviewee_name)s"

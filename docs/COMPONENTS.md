@@ -127,7 +127,7 @@ name. `.rv-num` aligns a column of numbers.
         <thead><tr><th scope="col">{% trans 'Category' %}</th><th scope="col" class="rv-num">{% trans 'Invited' %}</th></tr></thead>
         <tbody>
             <tr>
-                <th scope="row"><span class="badge badge-{{ row.category }}">{{ row.label }}</span></th>
+                <th scope="row"><span class="badge badge-group {{ row.colour_class|default:'group-none' }}">{{ row.label }}</span></th>
                 <td class="rv-num">{{ row.invited }}</td>
             </tr>
         </tbody>

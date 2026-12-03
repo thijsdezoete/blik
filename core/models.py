@@ -38,6 +38,12 @@ class Organization(TimeStampedModel):
         help_text=_('Hide the answers of groups below the anonymity threshold in the manager view of a report'),
         verbose_name=_('hide answers below the threshold from managers')
     )
+    # The default for new review cycles. A cycle keeps its own copy: ReviewCycle.send_links_email.
+    send_reviewee_links_email = models.BooleanField(
+        default=True,
+        help_text=_('Send the reviewee an email with the links to share when a review cycle starts'),
+        verbose_name=_('email the reviewee the links to share')
+    )
     auto_send_report_email = models.BooleanField(
         default=True,
         help_text=_('Automatically send email to reviewee when their report is generated'),

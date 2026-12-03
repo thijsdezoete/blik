@@ -906,7 +906,7 @@ def save_posted_reviewers(request, reviewee, chart=False):
     email_assignments = review_setup(reviewee).email_assignments(active)
     send_now = request.POST.get('send_invitations_now') == '1'
     try:
-        cycle = create_single_cycle(request, reviewee, questionnaire, flags, email_assignments, send_now)
+        cycle, reviewee_emails = create_single_cycle(request, reviewee, questionnaire, flags, email_assignments, send_now)
     except NoCycleCredits as e:
         messages.error(request, str(e))
         return
@@ -922,8 +922,7 @@ def save_posted_reviewers(request, reviewee, chart=False):
         messages.success(request, _('Review cycle created for "%(name)s" with %(assigned)s reviewer(s) assigned. Visit the invitations page to send emails.')
                          % {'name': reviewee.name, 'assigned': assigned})
     else:
-        messages.success(request, _('Review cycle created for "%(name)s". The reviewee\'s emails go out within about five minutes.')
-                         % {'name': reviewee.name})
+        messages.success(request, created_text(reviewee, reviewee_emails))
 
 
 @login_required
@@ -1181,6 +1180,7 @@ def quick_cycle_create(request, reviewee_uuid):
                 questionnaire=questionnaire,
                 created_by=request.user,
                 status='active',
+                send_links_email=links_email_choice(request),
                 **category_flags
             )
             total_tokens = 0
@@ -1233,7 +1233,7 @@ def quick_cycle_create(request, reviewee_uuid):
                         total_tokens += 1
 
             # The reviewee's emails go in the outbox; the cron sends them
-            queue_reviewee_notifications(cycle)
+            reviewee_emails = queue_reviewee_notifications(cycle)
     except (NoCycleCredits, ReviewerLimit) as e:
         limit_error(request, e)
         return redirect('reviewee_list')
@@ -1274,7 +1274,8 @@ def quick_cycle_create(request, reviewee_uuid):
             % {'name': reviewee.name, 'questionnaire': questionnaire.name, 'count': total_tokens}
         )
 
-    messages.info(request, _("The reviewee's emails go out within about five minutes."))
+    if reviewee_emails:
+        messages.info(request, _("The reviewee's emails go out within about five minutes."))
 
     # Redirect to cycle detail page
     return redirect('review_cycle_detail', cycle_uuid=cycle.uuid)
@@ -2219,6 +2220,18 @@ def selected_category_flags(request):
     }
 
 
+def links_email_choice(request):
+    """Read the start form's checkbox for the reviewee's "links to share" email.
+
+    As with the categories, a hidden marker tells a cleared box from a form that has
+    none. Without it this returns None, and the cycle takes the organization's default.
+    """
+    if request.POST.get('links_email_submitted') != '1':
+        return None
+
+    return request.POST.get('send_links_email') == 'on'
+
+
 def selected_units(request):
     """
     The org chart units ticked on the bulk form; none ticked is a run for everyone.
@@ -2356,6 +2369,7 @@ def create_single_cycle(request, reviewee, questionnaire, category_flags, email_
     """
     Create the cycle of one reviewee with a token per reviewer email, put the
     reviewee's emails in the outbox and, with `send_now`, the invitations.
+    Returns the cycle and the number of emails queued for the reviewee.
     Raises NoCycleCredits and ReviewerLimit; a refused token leaves no cycle behind.
     """
     with transaction.atomic():
@@ -2364,6 +2378,7 @@ def create_single_cycle(request, reviewee, questionnaire, category_flags, email_
             questionnaire=questionnaire,
             created_by=request.user,
             status='active',
+            send_links_email=links_email_choice(request),
             **category_flags
         )
 
@@ -2376,11 +2391,21 @@ def create_single_cycle(request, reviewee, questionnaire, category_flags, email_
 
     # The reviewee's emails go in the outbox. After the tokens: the
     # self-assessment goes to the one the form addressed.
-    queue_reviewee_notifications(cycle)
+    reviewee_emails = queue_reviewee_notifications(cycle)
 
     if send_now and assign_stats and assign_stats['assigned'] > 0:
         queue_invitations(cycle.tokens.all())
-    return cycle
+    return cycle, reviewee_emails
+
+
+def created_text(reviewee, reviewee_emails):
+    """The confirmation of a new cycle without assigned reviewers. It promises the reviewee
+    an email only when one is queued: a cycle can start without a self-assessment and
+    without the links email."""
+    if reviewee_emails:
+        return _('Review cycle created for "%(name)s". The reviewee\'s emails go out within about five minutes.') % {
+            'name': reviewee.name}
+    return _('Review cycle created for "%(name)s".') % {'name': reviewee.name}
 
 
 @login_required
@@ -2443,6 +2468,7 @@ def review_cycle_create(request):
                             questionnaire=cycle_questionnaire,
                             created_by=request.user,
                             status='active',
+                            send_links_email=links_email_choice(request),
                             **cycle_flags
                         )
                         created_cycles.append(cycle)
@@ -2508,7 +2534,7 @@ def review_cycle_create(request):
                     messages.warning(request, w)
                 send_now = request.POST.get('send_invitations_now') == '1'
 
-                cycle = create_single_cycle(
+                cycle, reviewee_emails = create_single_cycle(
                     request, reviewee, questionnaire, category_flags, email_assignments, send_now)
 
                 # The list of the reviewee is what the form sent, once the cycle stands and when the user asked for it.
@@ -2538,11 +2564,7 @@ def review_cycle_create(request):
                 else:
                     # No emails provided, show success and redirect to invitations.
                     # The reviewee's emails were queued by create_single_cycle.
-                    messages.success(
-                        request,
-                        _('Review cycle created for "%(name)s". The reviewee\'s emails go out within about five minutes.')
-                        % {'name': reviewee.name}
-                    )
+                    messages.success(request, created_text(reviewee, reviewee_emails))
                     # Redirect to invitations page to add reviewers
                     return redirect('manage_invitations', cycle_uuid=cycle.uuid)
 
@@ -3281,6 +3303,12 @@ def settings_view(request):
                         messages.error(request, _('Report PDF retention must be a number of days from 1 to 3650.'))
                 organization.save()
                 messages.success(request, _('Report settings updated successfully.'))
+
+            elif section == 'review_emails':
+                # The default for new cycles; each cycle keeps its own choice
+                organization.send_reviewee_links_email = request.POST.get('send_reviewee_links_email') == 'on'
+                organization.save()
+                messages.success(request, _('Review email settings updated successfully.'))
 
             elif section == 'email':
                 # Update SMTP settings

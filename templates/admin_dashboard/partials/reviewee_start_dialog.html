@@ -34,6 +34,7 @@
             <p class="help-text">{% trans 'The cycle starts with space for a self-assessment, three peers and one manager. You can assign reviewers in the next step.' %}</p>
             {% endif %}
             <p class="help-text">{% trans 'The reviewee is notified by email right away.' %}</p>
+            {% include 'admin_dashboard/partials/_links_email_choice.html' %}
         </div>
         <div class="card-footer"><button type="button" class="btn btn-secondary" data-close-reviewee-dialog>{% trans 'Cancel' %}</button><button type="submit" class="btn btn-primary">{% trans 'Create Review Cycle' %}</button></div>
     </form>

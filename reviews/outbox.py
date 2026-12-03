@@ -62,7 +62,8 @@ def queue_reviewee_notifications(cycle):
 
     The self-assessment, when the cycle collects one: it is a token like any other, so a
     reviewee who also reviews colleagues gets it in the same bundle. And the links to share,
-    when the cycle collects feedback from others. A reviewee without an address gets nothing.
+    when the cycle collects feedback from others and its links email is not switched off
+    (`send_links_email`). A reviewee without an address gets nothing.
 
     Returns the number of emails queued.
     """
@@ -73,7 +74,7 @@ def queue_reviewee_notifications(cycle):
     if cycle.collects('self'):
         queued += queue_invitations(ReviewerToken.objects.filter(pk=self_assessment_token(cycle).pk))
 
-    if any(category != 'self' for category in cycle.active_categories):
+    if cycle.send_links_email and any(category != 'self' for category in cycle.active_categories):
         cycle.links_email_queued_at = timezone.now()
         cycle.links_email_error = ''
         cycle.links_email_attempts = 0

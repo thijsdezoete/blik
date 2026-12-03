@@ -112,6 +112,54 @@ class CycleCreatePermissionTests(TestCase):
             list(cycle.tokens.filter(category='peer').values_list('reviewer_email', flat=True)),
             ['colleague@acme.example'])
 
+    def managers(self, cycle):
+        return sorted(cycle.tokens.filter(category='manager').values_list('reviewer_email', flat=True))
+
+    def put_member_under_colleague(self):
+        from accounts.factories import OrgUnitFactory, OrgUnitMembershipFactory
+        unit = OrgUnitFactory(organization=self.org)
+        OrgUnitMembershipFactory(unit=unit, reviewee=self.colleague, row=0, col=0)
+        OrgUnitMembershipFactory(unit=unit, reviewee=self.own, row=1, col=0)
+
+    def test_member_who_takes_the_org_chart_gets_no_reviewers_of_their_saved_list(self):
+        self.put_member_under_colleague()
+        self.client.force_login(self.member)
+        # The first cycle: their own selection with one more manager, saved as their list.
+        self.client.post(reverse('review_cycle_create'), {
+            'bulk_source': 'manual', 'questionnaire': self.questionnaire.id, 'reviewee': self.own.id,
+            'manager_emails': 'colleague@acme.example, other@acme.example', 'save_reviewer_list': '1'})
+        first = ReviewCycle.objects.get()
+        self.assertEqual(self.managers(first), ['colleague@acme.example', 'other@acme.example'])
+
+        self.client.post(reverse('review_cycle_create'), {
+            'bulk_source': 'chart', 'questionnaire': self.questionnaire.id})
+
+        second = ReviewCycle.objects.exclude(pk=first.pk).get()
+        self.assertEqual(self.managers(second), ['colleague@acme.example'])
+
+    def test_member_who_takes_the_previous_cycle_gets_no_reviewers_of_their_saved_list(self):
+        from reviews.factories import ReviewCycleFactory
+        from reviews.models import ReviewerToken
+        from reviews.setup import save_review_setup
+        previous = ReviewCycleFactory(reviewee=self.own, questionnaire=self.questionnaire)
+        ReviewerToken.objects.create(cycle=previous, category='manager', reviewer_email='colleague@acme.example')
+        save_review_setup(
+            self.own, self.questionnaire, {}, {}, {'manager': ['other@acme.example']})
+        self.client.force_login(self.member)
+
+        self.client.post(reverse('review_cycle_create'), {'bulk_source': 'previous'})
+
+        self.assertEqual(self.managers(ReviewCycle.objects.exclude(pk=previous.pk).get()), ['colleague@acme.example'])
+
+    def test_member_with_a_saved_list_and_no_place_in_the_org_chart_cannot_take_the_org_chart(self):
+        from reviews.setup import save_review_setup
+        save_review_setup(self.own, self.questionnaire, {}, {}, {'manager': ['other@acme.example']})
+        self.client.force_login(self.member)
+
+        response = self.client.get(reverse('review_cycle_create'))
+
+        self.assertNotIn('chart', response.context['own_sources'])
+
     def test_member_gets_the_reviewers_of_the_org_chart(self):
         from accounts.factories import OrgUnitFactory, OrgUnitMembershipFactory
         unit = OrgUnitFactory(organization=self.org)

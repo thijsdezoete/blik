@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 21:19+0000\n"
+"POT-Creation-Date: 2026-12-03 21:34+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3279,8 +3279,8 @@ msgstr "Hier toont de e-mail de links van de feedbackronde en de regel \"Feedbac
 msgid "Self-assessment"
 msgstr "Zelfevaluatie"
 
-msgid "Goes to the reviewee when a review with a self-assessment starts."
-msgstr "Gaat naar de feedbackontvanger wanneer een feedbackronde met een zelfevaluatie start."
+msgid "Goes to the reviewee when a review with a self-assessment starts. A reviewee who gets a form about a colleague at the same time gets the invitation with several forms."
+msgstr "Gaat naar de feedbackontvanger wanneer een feedbackronde met een zelfevaluatie start. Wie tegelijk een formulier over een collega krijgt, ontvangt de uitnodiging met meerdere formulieren."
 
 msgid "Here the email shows the time that the form takes and the button to the form. You cannot change this part."
 msgstr "Hier toont de e-mail hoe lang het formulier duurt en de knop naar het formulier. Dit deel kun je niet wijzigen."
@@ -3288,8 +3288,8 @@ msgstr "Hier toont de e-mail hoe lang het formulier duurt en de knop naar het fo
 msgid "Self-assessment reminder"
 msgstr "Herinnering voor de zelfevaluatie"
 
-msgid "Goes to a reviewee whose self-assessment is still open."
-msgstr "Gaat naar een feedbackontvanger van wie de zelfevaluatie nog openstaat."
+msgid "Goes to a reviewee whose self-assessment is still open. A reviewee who also has a form about a colleague open gets the reminder with several forms."
+msgstr "Gaat naar een feedbackontvanger van wie de zelfevaluatie nog openstaat. Wie ook nog een formulier over een collega open heeft staan, ontvangt de herinnering met meerdere formulieren."
 
 msgid "Reviewer invitation"
 msgstr "Uitnodiging voor feedbackgevers"
@@ -3312,8 +3312,8 @@ msgstr "Hier toont de e-mail hoeveel collega's hebben gereageerd, hoe lang het f
 msgid "Invitation with several forms"
 msgstr "Uitnodiging met meerdere formulieren"
 
-msgid "Goes to a reviewer who has more than one form to fill in."
-msgstr "Gaat naar een feedbackgever die meer dan één formulier moet invullen."
+msgid "Goes to a person who has more than one form to fill in. A self-assessment is one of these forms."
+msgstr "Gaat naar iemand die meer dan één formulier moet invullen. Een zelfevaluatie is ook een van die formulieren."
 
 msgid "Here the email shows the number of forms, the paragraph about anonymity, the list of the forms with their buttons and the link to the overview. You cannot change this part."
 msgstr "Hier toont de e-mail het aantal formulieren, de alinea over anonimiteit, de lijst van de formulieren met hun knoppen en de link naar het overzicht. Dit deel kun je niet wijzigen."
@@ -3321,8 +3321,8 @@ msgstr "Hier toont de e-mail het aantal formulieren, de alinea over anonimiteit,
 msgid "Reminder with several forms"
 msgstr "Herinnering met meerdere formulieren"
 
-msgid "Goes to a reviewer who has more than one form still open."
-msgstr "Gaat naar een feedbackgever die nog meer dan één formulier open heeft staan."
+msgid "Goes to a person who has more than one form still open. A self-assessment is one of these forms."
+msgstr "Gaat naar iemand die nog meer dan één formulier open heeft staan. Een zelfevaluatie is ook een van die formulieren."
 
 msgid "This text cannot be empty."
 msgstr "Deze tekst mag niet leeg zijn."

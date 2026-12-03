@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 21:19+0000\n"
+"POT-Creation-Date: 2026-12-03 21:34+0000\n"
 "Language: de_Informal\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -3268,7 +3268,7 @@ msgstr ""
 msgid "Self-assessment"
 msgstr ""
 
-msgid "Goes to the reviewee when a review with a self-assessment starts."
+msgid "Goes to the reviewee when a review with a self-assessment starts. A reviewee who gets a form about a colleague at the same time gets the invitation with several forms."
 msgstr ""
 
 msgid "Here the email shows the time that the form takes and the button to the form. You cannot change this part."
@@ -3277,7 +3277,7 @@ msgstr ""
 msgid "Self-assessment reminder"
 msgstr ""
 
-msgid "Goes to a reviewee whose self-assessment is still open."
+msgid "Goes to a reviewee whose self-assessment is still open. A reviewee who also has a form about a colleague open gets the reminder with several forms."
 msgstr ""
 
 msgid "Reviewer invitation"
@@ -3296,12 +3296,12 @@ msgid "Goes to a reviewer whose form is still open."
 msgstr ""
 
 msgid "Here the email shows how many colleagues responded, the time that the form takes, the line \"Your answers are anonymous.\" and the button to the form. You cannot change this part."
-msgstr "An dieser Stelle zeigt die E-Mail, wie viele Kolleg:innen geantwortet haben, die Dauer des Formulars, die Zeile „Deine Antworten sind anonym.“ und die Schaltfläche zum Formular. Dieser Teil lässt sich nicht ändern."
+msgstr "An dieser Stelle zeigt die E-Mail, wie viele Feedbackgebende geantwortet haben, die Dauer des Formulars, die Zeile „Deine Antworten sind anonym.“ und die Schaltfläche zum Formular. Dieser Teil lässt sich nicht ändern."
 
 msgid "Invitation with several forms"
 msgstr ""
 
-msgid "Goes to a reviewer who has more than one form to fill in."
+msgid "Goes to a person who has more than one form to fill in. A self-assessment is one of these forms."
 msgstr ""
 
 msgid "Here the email shows the number of forms, the paragraph about anonymity, the list of the forms with their buttons and the link to the overview. You cannot change this part."
@@ -3310,7 +3310,7 @@ msgstr ""
 msgid "Reminder with several forms"
 msgstr ""
 
-msgid "Goes to a reviewer who has more than one form still open."
+msgid "Goes to a person who has more than one form still open. A self-assessment is one of these forms."
 msgstr ""
 
 msgid "This text cannot be empty."

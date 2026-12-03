@@ -159,7 +159,9 @@ EMAILS = {
         key='self_assessment',
         template='emails/reviewee_self_assessment',
         label=gettext_lazy('Self-assessment'),
-        note=gettext_lazy('Goes to the reviewee when a review with a self-assessment starts.'),
+        note=gettext_lazy(
+            'Goes to the reviewee when a review with a self-assessment starts. '
+            'A reviewee who gets a form about a colleague at the same time gets the invitation with several forms.'),
         fixed_note=gettext_lazy(
             'Here the email shows the time that the form takes and the button to the form. '
             'You cannot change this part.'),
@@ -170,7 +172,9 @@ EMAILS = {
         key='self_assessment_reminder',
         template='emails/reviewee_self_assessment',
         label=gettext_lazy('Self-assessment reminder'),
-        note=gettext_lazy('Goes to a reviewee whose self-assessment is still open.'),
+        note=gettext_lazy(
+            'Goes to a reviewee whose self-assessment is still open. '
+            'A reviewee who also has a form about a colleague open gets the reminder with several forms.'),
         fixed_note=gettext_lazy(
             'Here the email shows the time that the form takes and the button to the form. '
             'You cannot change this part.'),
@@ -204,7 +208,9 @@ EMAILS = {
         key='forms',
         template='emails/reviewer_invitation_bundle',
         label=gettext_lazy('Invitation with several forms'),
-        note=gettext_lazy('Goes to a reviewer who has more than one form to fill in.'),
+        note=gettext_lazy(
+            'Goes to a person who has more than one form to fill in. '
+            'A self-assessment is one of these forms.'),
         fixed_note=gettext_lazy(
             'Here the email shows the number of forms, the paragraph about anonymity, the list of the forms '
             'with their buttons and the link to the overview. You cannot change this part.'),
@@ -215,7 +221,9 @@ EMAILS = {
         key='forms_reminder',
         template='emails/reviewer_invitation_bundle',
         label=gettext_lazy('Reminder with several forms'),
-        note=gettext_lazy('Goes to a reviewer who has more than one form still open.'),
+        note=gettext_lazy(
+            'Goes to a person who has more than one form still open. '
+            'A self-assessment is one of these forms.'),
         fixed_note=gettext_lazy(
             'Here the email shows the number of forms, the paragraph about anonymity, the list of the forms '
             'with their buttons and the link to the overview. You cannot change this part.'),

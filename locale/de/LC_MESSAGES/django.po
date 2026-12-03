@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 21:19+0000\n"
+"POT-Creation-Date: 2026-12-03 21:34+0000\n"
 "Language: de\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -3268,8 +3268,8 @@ msgstr "An dieser Stelle zeigt die E-Mail die Links der Feedbackrunde und die Ze
 msgid "Self-assessment"
 msgstr "Selbsteinschätzung"
 
-msgid "Goes to the reviewee when a review with a self-assessment starts."
-msgstr "Geht an die feedbacknehmende Person, wenn eine Feedbackrunde mit Selbsteinschätzung beginnt."
+msgid "Goes to the reviewee when a review with a self-assessment starts. A reviewee who gets a form about a colleague at the same time gets the invitation with several forms."
+msgstr "Geht an die feedbacknehmende Person, wenn eine Feedbackrunde mit Selbsteinschätzung beginnt. Wer gleichzeitig ein Formular zu einer anderen Person erhält, bekommt die Einladung mit mehreren Formularen."
 
 msgid "Here the email shows the time that the form takes and the button to the form. You cannot change this part."
 msgstr "An dieser Stelle zeigt die E-Mail die Dauer des Formulars und die Schaltfläche zum Formular. Dieser Teil lässt sich nicht ändern."
@@ -3277,8 +3277,8 @@ msgstr "An dieser Stelle zeigt die E-Mail die Dauer des Formulars und die Schalt
 msgid "Self-assessment reminder"
 msgstr "Erinnerung an die Selbsteinschätzung"
 
-msgid "Goes to a reviewee whose self-assessment is still open."
-msgstr "Geht an eine feedbacknehmende Person, deren Selbsteinschätzung noch offen ist."
+msgid "Goes to a reviewee whose self-assessment is still open. A reviewee who also has a form about a colleague open gets the reminder with several forms."
+msgstr "Geht an eine feedbacknehmende Person, deren Selbsteinschätzung noch offen ist. Wer außerdem ein offenes Formular zu einer anderen Person hat, bekommt die Erinnerung mit mehreren Formularen."
 
 msgid "Reviewer invitation"
 msgstr "Einladung für Feedbackgebende"
@@ -3296,13 +3296,13 @@ msgid "Goes to a reviewer whose form is still open."
 msgstr "Geht an eine feedbackgebende Person, deren Formular noch offen ist."
 
 msgid "Here the email shows how many colleagues responded, the time that the form takes, the line \"Your answers are anonymous.\" and the button to the form. You cannot change this part."
-msgstr "An dieser Stelle zeigt die E-Mail, wie viele Kolleg:innen geantwortet haben, die Dauer des Formulars, die Zeile „Ihre Antworten sind anonym.“ und die Schaltfläche zum Formular. Dieser Teil lässt sich nicht ändern."
+msgstr "An dieser Stelle zeigt die E-Mail, wie viele Feedbackgebende geantwortet haben, die Dauer des Formulars, die Zeile „Ihre Antworten sind anonym.“ und die Schaltfläche zum Formular. Dieser Teil lässt sich nicht ändern."
 
 msgid "Invitation with several forms"
 msgstr "Einladung mit mehreren Formularen"
 
-msgid "Goes to a reviewer who has more than one form to fill in."
-msgstr "Geht an eine feedbackgebende Person, die mehr als ein Formular auszufüllen hat."
+msgid "Goes to a person who has more than one form to fill in. A self-assessment is one of these forms."
+msgstr "Geht an eine Person, die mehr als ein Formular auszufüllen hat. Auch eine Selbsteinschätzung ist eines dieser Formulare."
 
 msgid "Here the email shows the number of forms, the paragraph about anonymity, the list of the forms with their buttons and the link to the overview. You cannot change this part."
 msgstr "An dieser Stelle zeigt die E-Mail die Anzahl der Formulare, den Absatz zur Anonymität, die Liste der Formulare mit ihren Schaltflächen und den Link zur Übersicht. Dieser Teil lässt sich nicht ändern."
@@ -3310,8 +3310,8 @@ msgstr "An dieser Stelle zeigt die E-Mail die Anzahl der Formulare, den Absatz z
 msgid "Reminder with several forms"
 msgstr "Erinnerung mit mehreren Formularen"
 
-msgid "Goes to a reviewer who has more than one form still open."
-msgstr "Geht an eine feedbackgebende Person, bei der mehr als ein Formular noch offen ist."
+msgid "Goes to a person who has more than one form still open. A self-assessment is one of these forms."
+msgstr "Geht an eine Person, bei der mehr als ein Formular noch offen ist. Auch eine Selbsteinschätzung ist eines dieser Formulare."
 
 msgid "This text cannot be empty."
 msgstr "Dieser Text darf nicht leer sein."

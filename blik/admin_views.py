@@ -793,6 +793,10 @@ REVIEWER_CARD_CATEGORIES = (
      gettext_lazy('Search for a peer…'), gettext_lazy('Peers')),
     ('direct_report', gettext_lazy('Direct report review'), gettext_lazy('People who report to this reviewee'),
      gettext_lazy('Search for a direct report…'), gettext_lazy('Direct Reports')),
+    ('other', gettext_lazy('Other'),
+     gettext_lazy('Project partners, customers or other key stakeholders'),
+     gettext_lazy('Search for another stakeholder…'),
+     gettext_lazy('Other')),
 )
 
 
@@ -883,7 +887,7 @@ def save_posted_reviewers(request, reviewee, chart=False):
         messages.error(request, _('Questionnaire is required.'))
         return
 
-    listed = ('manager', 'peer', 'direct_report')
+    listed = ('manager', 'peer', 'direct_report', 'other')
     flags = selected_category_flags(request)
     # A category that is switched off keeps its people in the list, for a later review.
     people, emails, warnings = posted_setup(request, org, listed)
@@ -976,7 +980,7 @@ def reviewee_detail(request, reviewee_uuid):
             'initial': json.dumps([{'uuid': str(p.uuid), 'name': p.name, 'email': p.email} for p in people]),
             # Without the picker, the people of the list are edited as email addresses.
             'email_text': ', '.join(emails if access['manage'] else [p.email for p in people] + emails),
-            'under_threshold': code in ('peer', 'direct_report') and len(people) + len(emails) < threshold,
+            'under_threshold': code in ('peer', 'direct_report', 'other') and len(people) + len(emails) < threshold,
             'chart_questions': [question for question in chart_questions if question],
         })
 
@@ -2498,7 +2502,7 @@ def review_cycle_create(request):
                 # The form hides categories this cycle skips; a stale or
                 # hand-made POST must not reinstate them.
                 active = [c for c in CATEGORY_ORDER if category_flags.get(f'include_{c}', True)]
-                listed = ('manager', 'peer', 'direct_report')
+                listed = ('manager', 'peer', 'direct_report', 'other')
                 # A category that is switched off keeps its people in the saved list, as on the page.
                 people, emails, warnings = posted_setup(request, org, set(active) | set(listed))
                 email_assignments = {
@@ -2669,7 +2673,7 @@ def bulk_send_invitations(request):
     # Per-cycle reviewer counts for the preview table.
     cycle_summaries = []
     for cycle in cycles:
-        counts = {'self': 0, 'manager': 0, 'peer': 0, 'direct_report': 0}
+        counts = {'self': 0, 'manager': 0, 'peer': 0, 'direct_report': 0, 'other': 0}
         for t in cycle.tokens.all():
             if t.category in counts and t.reviewer_email:
                 counts[t.category] += 1
@@ -2765,7 +2769,10 @@ def cycle_progress(cycle):
     }
     progress = []
     # The order of the reviewers card, not the report order
-    for category in sorted(cycle.active_categories, key=('self', 'manager', 'peer', 'direct_report').index):
+    for category in sorted(
+            cycle.active_categories,
+            key=('self', 'manager', 'peer', 'direct_report', 'other').index,
+    ):
         invited = counts.get(category, {}).get('invited', 0)
         answered = counts.get(category, {}).get('answered', 0)
         needed = 0
@@ -2933,19 +2940,57 @@ def assign_invitations(request, cycle_uuid):
     cycle = get_cycle_or_404(request, cycle_uuid)
 
     if request.method == 'POST':
-        categories = cycle.active_categories
-        if cycle.tokens.filter(category='self', reviewer_email__isnull=False).exists():
-            # The reviewee already has their self-assessment token; another
-            # address would start a second one.
-            categories = [c for c in categories if c != 'self']
-        email_assignments, warnings = collect_reviewer_emails(request, request.organization, categories)
+        if cycle.status != 'active':
+            messages.error(
+                request,
+                _('Reviewer categories can only be changed on an active cycle.'),
+            )
+            return redirect('review_cycle_detail', cycle_uuid=cycle.uuid)
+
+        # A live cycle can gain any non-Self reviewer category. Self keeps its
+        # original cycle configuration because it is tied to the reviewee.
+        categories = [
+            category
+            for category in CATEGORY_ORDER
+            if category != 'self'
+        ]
+        if (
+            cycle.include_self
+            and not cycle.tokens.filter(
+                category='self',
+                reviewer_email__isnull=False,
+            ).exists()
+        ):
+            categories.insert(0, 'self')
+
+        email_assignments, warnings = collect_reviewer_emails(
+            request,
+            request.organization,
+            categories,
+        )
         for w in warnings:
             messages.warning(request, w)
 
-        # All new tokens or none: past the free reviewer cap nothing is added.
+        # All category changes, new tokens and assignments succeed together.
         try:
             with transaction.atomic():
-                # Create tokens dynamically based on email count
+                newly_enabled = []
+
+                for category, emails in email_assignments.items():
+                    if (
+                        category != 'self'
+                        and emails
+                        and not getattr(cycle, f'include_{category}')
+                    ):
+                        setattr(cycle, f'include_{category}', True)
+                        newly_enabled.append(category)
+
+                if newly_enabled:
+                    # ReviewCycle.save() also creates missing shared invitation
+                    # tokens, including tokens for legacy cycles.
+                    cycle.save()
+
+                # Create tokens dynamically based on email count.
                 tokens_created = 0
                 for category_code, emails in email_assignments.items():
                     if not emails:
@@ -4812,9 +4857,12 @@ def derive_reviewers_for_cycle(request):
     except Reviewee.DoesNotExist:
         return JsonResponse({'error': 'Reviewee not found.'}, status=404)
 
-    shown = {c: [] for c in ('manager', 'peer', 'direct_report')}
+    shown = {c: [] for c in ('manager', 'peer', 'direct_report', 'other')}
     emails = {c: [] for c in shown}
-    flags = {f'include_{c}': True for c in CATEGORY_ORDER}
+    flags = {
+        f'include_{c}': c != 'other'
+        for c in CATEGORY_ORDER
+    }
     source, questionnaire = 'chart', None
     # The saved list and the previous review hold more than the chart (emails
     # someone typed): only a user who may start a cycle for the person gets them.

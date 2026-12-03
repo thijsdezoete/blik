@@ -433,6 +433,8 @@ class ReviewCycleViewSet(TokenScopeMixin, viewsets.ModelViewSet):
 
         report = generate_report(cycle)
 
+        cycle.remember_invited()
+
         # Update cycle status
         cycle.status = "completed"
         cycle.save()

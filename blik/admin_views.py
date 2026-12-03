@@ -2923,6 +2923,7 @@ def close_cycle(request, cycle_uuid):
 
     # Remove unclaimed tokens (tokens that are still active but not claimed)
     # Keep claimed tokens as an indication that the report was closed while people were still working
+    cycle.remember_invited()
     unclaimed_tokens = cycle.tokens.filter(claimed_at__isnull=True, completed_at__isnull=True)
     unclaimed_count = unclaimed_tokens.count()
     unclaimed_tokens.delete()
@@ -3251,6 +3252,7 @@ def remove_reviewer_token(request, cycle_uuid, token_id):
 
             if all_completed and cycle.status == 'active':
                 # Auto-close the cycle. The finalize_reports cron makes the report and emails it.
+                cycle.remember_invited()
                 cycle.status = 'completed'
                 cycle.save()
                 messages.success(request, _('Cycle automatically closed (all remaining reviewers completed). The report is ready within a few minutes.'))

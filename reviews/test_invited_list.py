@@ -1,5 +1,10 @@
 """A review remembers who was invited, apart from its places."""
 from django.test import TestCase
+from django.urls import reverse
+from django.utils import timezone
+
+from accounts.models import User, UserProfile
+from accounts.permissions import assign_organization_admin
 
 from .factories import ReviewCycleFactory, ReviewerTokenFactory
 
@@ -44,3 +49,55 @@ class RememberInvitedTests(TestCase):
         self.cycle.remember_invited()
         gone.delete()
         self.assertEqual(self.remembered(), {'peer': ['casey@acme.example', 'dana@acme.example']})
+
+
+class ListAtClosingTests(TestCase):
+    def setUp(self):
+        self.cycle = ReviewCycleFactory(status='active')
+        admin = User.objects.create_user(username='admin')
+        UserProfile.objects.create(user=admin, organization=self.cycle.reviewee.organization)
+        assign_organization_admin(admin)
+        self.client.force_login(admin)
+
+    def invited(self):
+        self.cycle.refresh_from_db()
+        return self.cycle.invited
+
+    def test_closing_by_hand_keeps_the_reviewer_who_never_opened_the_form(self):
+        ReviewerTokenFactory(cycle=self.cycle, category='peer', reviewer_email='dana@acme.example',
+                             claimed_at=timezone.now(), completed_at=timezone.now())
+        never_opened = ReviewerTokenFactory(cycle=self.cycle, category='peer', reviewer_email='casey@acme.example')
+
+        self.client.post(reverse('close_cycle', args=[self.cycle.uuid]))
+
+        self.assertFalse(self.cycle.tokens.filter(pk=never_opened.pk).exists())
+        self.assertEqual(self.invited(), {'peer': ['casey@acme.example', 'dana@acme.example']})
+
+    def test_the_last_answer_closes_the_review_and_writes_the_list(self):
+        token = ReviewerTokenFactory(cycle=self.cycle, category='peer', reviewer_email='dana@acme.example')
+        self.client.logout()
+
+        self.client.post(reverse('reviews:submit_feedback', args=[token.token]))
+
+        self.assertEqual(self.invited(), {'peer': ['dana@acme.example']})
+        self.assertEqual(self.cycle.status, 'completed')
+
+    def test_removing_the_last_open_place_closes_the_review_without_the_removed_address(self):
+        ReviewerTokenFactory(cycle=self.cycle, category='peer', reviewer_email='dana@acme.example',
+                             claimed_at=timezone.now(), completed_at=timezone.now())
+        removed = ReviewerTokenFactory(cycle=self.cycle, category='peer', reviewer_email='casey@acme.example')
+
+        self.client.post(reverse('remove_reviewer_token', args=[self.cycle.uuid, removed.id]))
+
+        self.assertEqual(self.invited(), {'peer': ['dana@acme.example']})
+        self.assertEqual(self.cycle.status, 'completed')
+
+    def test_closing_a_review_that_is_closed_already_writes_nothing(self):
+        self.cycle.status = 'completed'
+        self.cycle.save()
+        ReviewerTokenFactory(cycle=self.cycle, category='peer', reviewer_email='dana@acme.example',
+                             claimed_at=timezone.now(), completed_at=timezone.now())
+
+        self.client.post(reverse('close_cycle', args=[self.cycle.uuid]))
+
+        self.assertIsNone(self.invited())

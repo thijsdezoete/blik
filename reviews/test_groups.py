@@ -76,6 +76,15 @@ class WordingTests(SimpleTestCase):
                        if g.text(slot) and str(g.text(slot)) not in catalogue]
         self.assertEqual(missing, [])
 
+    def test_the_sentence_about_anonymity_is_translated_with_its_group(self):
+        with translation.override(None):
+            msgid = str(anonymity_text(Group('g1', MANAGER, name='Project leads'))).replace('Project leads', '%(group)s')
+        # fr, es and it are not here: their catalogues are not updated in this stage
+        for locale in ('de', 'de_Informal', 'nl'):
+            with open(settings.LOCALE_PATHS[0] / locale / 'LC_MESSAGES' / 'django.mo', 'rb') as file:
+                text = gettext.GNUTranslations(file)._catalog.get(msgid, '')
+            self.assertIn('%(group)s', text, locale)
+
 
 class CollectedTests(TestCase):
     def test_a_cycle_collects_the_groups_that_are_included(self):

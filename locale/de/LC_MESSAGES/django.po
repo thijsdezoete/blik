@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 19:36+0000\n"
+"POT-Creation-Date: 2026-12-03 21:42+0000\n"
 "Language: de\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -820,6 +820,21 @@ msgstr "Die Beschreibungen als Texte je Bewertungswert angeben."
 msgid "Unknown rating values: %(values)s"
 msgstr "Unbekannte Bewertungswerte: %(values)s"
 
+msgid "feedback category"
+msgstr "Feedbackkategorie"
+
+msgid "Self assessment"
+msgstr "Selbsteinschätzung"
+
+msgid "Peer review"
+msgstr "Feedback von Kolleg:innen"
+
+msgid "Manager review"
+msgstr "Feedback der Führungskraft"
+
+msgid "Direct report review"
+msgstr "Feedback von direkten Mitarbeitenden"
+
 msgid "List every section and question of the questionnaire once, by UUID."
 msgstr "Jeden Abschnitt und jede Frage des Fragebogens genau einmal per UUID aufführen."
 
@@ -1005,48 +1020,6 @@ msgstr "Keine Berechtigung, Feedbacknehmende zu löschen. Nur Organisations-Admi
 #, python-format
 msgid "Reviewee \"%(name)s\" deactivated."
 msgstr "Feedbacknehmende Person „%(name)s“ deaktiviert."
-
-msgid "Self assessment"
-msgstr "Selbsteinschätzung"
-
-msgid "The reviewee rates themselves"
-msgstr "Die feedbacknehmende Person bewertet sich selbst"
-
-msgid "Manager review"
-msgstr "Feedback der Führungskraft"
-
-msgid "Direct manager or supervisor"
-msgstr "Direkte Führungskraft"
-
-msgid "Search for a manager…"
-msgstr "Führungskraft suchen…"
-
-msgid "Manager"
-msgstr "Führungskraft"
-
-msgid "Peer review"
-msgstr "Feedback von Kolleg:innen"
-
-msgid "Colleagues at the same level"
-msgstr "Kolleg:innen auf gleicher Ebene"
-
-msgid "Search for a peer…"
-msgstr "Kolleg:in suchen…"
-
-msgid "Peers"
-msgstr "Kolleg:innen"
-
-msgid "Direct report review"
-msgstr "Feedback von direkten Mitarbeitenden"
-
-msgid "People who report to this reviewee"
-msgstr "Personen, die direkt an die feedbacknehmende Person berichten"
-
-msgid "Search for a direct report…"
-msgstr "Direkte Mitarbeitende suchen…"
-
-msgid "Direct Reports"
-msgstr "Direkte Mitarbeitende"
 
 #. Translators: the word between the last two names of a list, as in "Sara Koster, Tom Bakker and Lena Visser".
 msgctxt "joins the last two names of a list"
@@ -1608,6 +1581,18 @@ msgstr "Seit 7 Tagen keine neue Antwort"
 
 msgid "Cycles without reviewers"
 msgstr "Feedbackrunden ohne Feedbackgebende"
+
+msgid "Group added."
+msgstr "Gruppe hinzugefügt."
+
+msgid "Group updated."
+msgstr "Gruppe aktualisiert."
+
+msgid "Group deleted."
+msgstr "Gruppe gelöscht."
+
+msgid "The order must contain each group once."
+msgstr "Die Reihenfolge muss jede Gruppe genau einmal enthalten."
 
 #, python-format
 msgid "%(count)s credits left"
@@ -3060,27 +3045,6 @@ msgstr "Den eigenen Entscheidungsweg dokumentieren, damit andere daraus lernen k
 msgid "Insufficient responses (minimum %(count)s required)"
 msgstr "Zu wenige Antworten (mindestens %(count)s erforderlich)"
 
-#, python-format
-msgid "%(count)s peer"
-msgid_plural "%(count)s peers"
-msgstr[0] "%(count)s Kolleg:in"
-msgstr[1] "%(count)s Kolleg:innen"
-
-#, python-format
-msgid "%(count)s manager"
-msgid_plural "%(count)s managers"
-msgstr[0] "%(count)s Führungskraft"
-msgstr[1] "%(count)s Führungskräfte"
-
-#, python-format
-msgid "%(count)s direct report"
-msgid_plural "%(count)s direct reports"
-msgstr[0] "%(count)s direkt unterstellte Person"
-msgstr[1] "%(count)s direkte Mitarbeitende"
-
-msgid "Self-assessment"
-msgstr "Selbsteinschätzung"
-
 msgid "Improved"
 msgstr "Verbessert"
 
@@ -3185,6 +3149,152 @@ msgstr "Bericht"
 msgid "Reviews"
 msgstr "Feedbacks"
 
+msgid "A group name must have 1 to 40 characters."
+msgstr "Der Name einer Gruppe muss 1 bis 40 Zeichen lang sein."
+
+msgid "A group with this name exists already."
+msgstr "Eine Gruppe mit diesem Namen gibt es bereits."
+
+msgid "Choose a valid group kind."
+msgstr "Eine gültige Art der Gruppe auswählen."
+
+msgid "At most 8 groups can be on."
+msgstr "Höchstens 8 Gruppen können aktiv sein."
+
+msgid "Choose a valid colour."
+msgstr "Eine gültige Farbe auswählen."
+
+msgid "A group with this colour is on already."
+msgstr "Eine aktive Gruppe hat diese Farbe bereits."
+
+msgid "The kind of a built-in group cannot change."
+msgstr "Die Art einer vorgegebenen Gruppe lässt sich nicht ändern."
+
+msgid "At least one group must stay on."
+msgstr "Mindestens eine Gruppe muss aktiv bleiben."
+
+msgid "A built-in group cannot be deleted."
+msgstr "Eine vorgegebene Gruppe lässt sich nicht löschen."
+
+msgid "Search for a person…"
+msgstr "Person suchen…"
+
+#, python-format
+msgid "group: %(name)s"
+msgstr "Gruppe: %(name)s"
+
+msgid "For the people of this group. Each person who opens it gets their own review."
+msgstr "Für die Personen dieser Gruppe. Jede Person, die den Link öffnet, erhält einen eigenen Feedbacklink."
+
+msgid "Self Assessment"
+msgstr "Selbsteinschätzung"
+
+msgid "Self"
+msgstr "Selbst"
+
+msgid "The reviewee rates themselves"
+msgstr "Die feedbacknehmende Person bewertet sich selbst"
+
+msgid "Usually the reviewee themselves"
+msgstr "Meist die feedbacknehmende Person selbst"
+
+msgid "Self-assessment"
+msgstr "Selbsteinschätzung"
+
+msgid "Peer Review"
+msgstr "Feedback von Kolleg:innen"
+
+msgid "Peer"
+msgstr "Kolleg:in"
+
+msgid "Peers"
+msgstr "Kolleg:innen"
+
+msgid "Colleagues at the same level"
+msgstr "Kolleg:innen auf gleicher Ebene"
+
+msgid "Search for a peer…"
+msgstr "Kolleg:in suchen…"
+
+msgid "your colleague"
+msgstr "Ihr:e Kolleg:in"
+
+msgid "Peer Reviews"
+msgstr "Feedback von Kolleg:innen"
+
+msgid "For your colleagues. Each person who opens it gets their own review."
+msgstr "Für Ihre Kolleg:innen. Jede Person, die den Link öffnet, erhält einen eigenen Feedbacklink."
+
+#, python-format
+msgid "%(count)s peer"
+msgid_plural "%(count)s peers"
+msgstr[0] "%(count)s Kolleg:in"
+msgstr[1] "%(count)s Kolleg:innen"
+
+msgid "Manager Review"
+msgstr "Feedback der Führungskraft"
+
+msgid "Manager"
+msgstr "Führungskraft"
+
+msgid "Direct manager or supervisor"
+msgstr "Direkte Führungskraft"
+
+msgid "Search for a manager…"
+msgstr "Führungskraft suchen…"
+
+msgid "Manager/Supervisor"
+msgstr "Führungskraft"
+
+msgid "your direct report"
+msgstr "Ihnen direkt unterstellt"
+
+msgid "For your manager."
+msgstr "Für Ihre Führungskraft."
+
+#, python-format
+msgid "%(count)s manager"
+msgid_plural "%(count)s managers"
+msgstr[0] "%(count)s Führungskraft"
+msgstr[1] "%(count)s Führungskräfte"
+
+msgid "Direct Report Review"
+msgstr "Feedback von direkten Mitarbeitenden"
+
+msgid "Direct Report"
+msgstr "Direkte Mitarbeitende"
+
+msgid "Direct Reports"
+msgstr "Direkte Mitarbeitende"
+
+msgid "People who report to this reviewee"
+msgstr "Personen, die direkt an die feedbacknehmende Person berichten"
+
+msgid "Search for a direct report…"
+msgstr "Direkte Mitarbeitende suchen…"
+
+msgid "your manager"
+msgstr "Ihre Führungskraft"
+
+msgid "Direct Report Reviews"
+msgstr "Feedback von direkten Mitarbeitenden"
+
+msgid "For the people who report to you. Each person who opens it gets their own review."
+msgstr "Für Ihre direkten Mitarbeitenden. Jede Person, die den Link öffnet, erhält einen eigenen Feedbacklink."
+
+msgid "Direct reports"
+msgstr "Direkte Mitarbeitende"
+
+#, python-format
+msgid "%(count)s direct report"
+msgid_plural "%(count)s direct reports"
+msgstr[0] "%(count)s direkt unterstellte Person"
+msgstr[1] "%(count)s direkte Mitarbeitende"
+
+#, python-format
+msgid "Your answers are shown as the answers of the group %(group)s, also when you are the only one in it."
+msgstr "Ihre Antworten werden als Antworten der Gruppe %(group)s angezeigt, auch wenn Sie die einzige Person in dieser Gruppe sind."
+
 msgid "Active"
 msgstr "Aktiv"
 
@@ -3224,35 +3334,8 @@ msgstr "Fehlgeschlagene Versuche, die E-Mail mit den Links zum Teilen zu senden"
 msgid "links email attempts"
 msgstr "Versuche der Link-E-Mail"
 
-msgid "self assessment invitation token"
-msgstr "Einladungstoken Selbsteinschätzung"
-
-msgid "peer review invitation token"
-msgstr "Einladungstoken Kolleg:innen"
-
-msgid "manager review invitation token"
-msgstr "Einladungstoken Führungskraft"
-
-msgid "direct report review invitation token"
-msgstr "Einladungstoken direkte Mitarbeitende"
-
 msgid "review cycles"
 msgstr "Feedbackrunden"
-
-msgid "Self Assessment"
-msgstr "Selbsteinschätzung"
-
-msgid "Peer Review"
-msgstr "Feedback von Kolleg:innen"
-
-msgid "Manager Review"
-msgstr "Feedback der Führungskraft"
-
-msgid "Direct Report Review"
-msgstr "Feedback von direkten Mitarbeitenden"
-
-msgid "feedback category"
-msgstr "Feedbackkategorie"
 
 msgid "Email to send invitation to (not stored with responses for anonymity)"
 msgstr "E-Mail-Adresse für die Einladung (wird aus Gründen der Anonymität nicht mit den Antworten gespeichert)"
@@ -3347,15 +3430,6 @@ msgstr "Ihr Feedback zu %(name)s ist noch offen"
 msgid "Your feedback for %(name)s"
 msgstr "Bitte um Feedback zu %(name)s"
 
-msgid "your colleague"
-msgstr "Ihr:e Kolleg:in"
-
-msgid "your direct report"
-msgstr "Ihnen direkt unterstellt"
-
-msgid "your manager"
-msgstr "Ihre Führungskraft"
-
 #, python-format
 msgid "Your feedback forms for %(organization)s"
 msgstr "Ihre Feedbackformulare für %(organization)s"
@@ -3372,14 +3446,44 @@ msgstr "Ihre Links für die Feedbackgebenden: %(questionnaire)s"
 msgid "Check your feedback cycle: %(questionnaire)s"
 msgstr "Bitte prüfen Sie Ihre Feedbackrunde: %(questionnaire)s"
 
-msgid "Self"
-msgstr "Selbst"
+msgid "The answers of this group are shown also when one person answers. The org chart fills it with the managers."
+msgstr "Die Antworten dieser Gruppe werden auch angezeigt, wenn nur eine Person antwortet. Das Organigramm füllt sie mit den Führungskräften."
 
-msgid "Peer"
-msgstr "Kolleg:in"
+msgid "Hidden below the anonymity threshold. The org chart fills it with the peers."
+msgstr "Unter der Mindestanzahl für Anonymität verborgen. Das Organigramm füllt sie mit den Kolleg:innen."
 
-msgid "Direct Report"
-msgstr "Direkte Mitarbeitende"
+msgid "Hidden below the anonymity threshold. The org chart fills it with the direct reports."
+msgstr "Unter der Mindestanzahl für Anonymität verborgen. Das Organigramm füllt sie mit den direkten Mitarbeitenden."
+
+msgid "Other"
+msgstr "Sonstige"
+
+msgid "Hidden below the anonymity threshold. You add the reviewers by hand."
+msgstr "Unter der Mindestanzahl für Anonymität verborgen. Die Feedbackgebenden werden von Hand hinzugefügt."
+
+msgid "Green"
+msgstr "Grün"
+
+msgid "Amber"
+msgstr "Bernstein"
+
+msgid "Blue"
+msgstr "Blau"
+
+msgid "Berry"
+msgstr "Beere"
+
+msgid "Olive"
+msgstr "Oliv"
+
+msgid "Purple"
+msgstr "Violett"
+
+msgid "Brown"
+msgstr "Braun"
+
+msgid "Sky"
+msgstr "Himmelblau"
 
 msgid "Invalid or expired invitation link."
 msgstr "Ungültiger oder abgelaufener Einladungslink."
@@ -4308,9 +4412,6 @@ msgstr "Sie können diesen Schritt auch überspringen und Einladungen später ei
 msgid "Reviewee"
 msgstr "Feedbacknehmende Person"
 
-msgid "Direct reports"
-msgstr "Direkte Mitarbeitende"
-
 msgid "Created"
 msgstr "Angelegt"
 
@@ -4838,6 +4939,12 @@ msgstr[0] "Bei wenigen Antworten ist leicht zu erraten, wer was geschrieben hat.
 msgstr[1] "Bei wenigen Antworten ist leicht zu erraten, wer was geschrieben hat. Deshalb zeigt der Bericht Kolleg:innen und direkte Mitarbeitende erst ab %(counter)s Antworten."
 
 #, python-format
+msgid "With few answers it is easy to guess who wrote what. So the report shows a group only from %(counter)s answer."
+msgid_plural "With few answers it is easy to guess who wrote what. So the report shows a group only from %(counter)s answers."
+msgstr[0] "Bei wenigen Antworten ist leicht zu erraten, wer was geschrieben hat. Deshalb zeigt der Bericht eine Gruppe erst ab %(counter)s Antwort."
+msgstr[1] "Bei wenigen Antworten ist leicht zu erraten, wer was geschrieben hat. Deshalb zeigt der Bericht eine Gruppe erst ab %(counter)s Antworten."
+
+#, python-format
 msgid "You change this number on <a href=\"%(settings_url)s\">Organization → Settings</a>, under Report Settings."
 msgstr "Die Zahl lässt sich unter <a href=\"%(settings_url)s\">Organisation → Einstellungen</a> bei den Berichtseinstellungen ändern."
 
@@ -4849,6 +4956,13 @@ msgstr "Eine kleinere Zahl zeigt mehr Feedback, aber Feedbackgebende sind leicht
 
 msgid "The answers of the manager and the self-assessment are always in the report, when the cycle has them: there is only one of each."
 msgstr "Die Antworten der Führungskraft und die Selbsteinschätzung stehen immer im Bericht, wenn die Feedbackrunde sie enthält: Es gibt jeweils nur eine."
+
+#, python-format
+msgid "The self-assessment and these groups are always in the report, when the cycle has them: %(groups)s."
+msgstr "Die Selbsteinschätzung und diese Gruppen stehen immer im Bericht, wenn die Feedbackrunde sie enthält: %(groups)s."
+
+msgid "The self-assessment is always in the report, when the cycle has it."
+msgstr "Die Selbsteinschätzung steht immer im Bericht, wenn die Feedbackrunde sie enthält."
 
 msgid "A person who leaves is deactivated, not deleted. Their feedback and their reports stay."
 msgstr "Wer ausscheidet, wird deaktiviert, nicht gelöscht. Feedback und Berichte bleiben erhalten."
@@ -5801,14 +5915,8 @@ msgstr "Die Selbsteinschätzung geht an diese Adresse. Einladung und Erinnerung 
 msgid "Your email is automatically assigned for self-assessment"
 msgstr "Ihre E-Mail-Adresse wird automatisch für die Selbsteinschätzung verwendet"
 
-msgid "Usually the reviewee themselves"
-msgstr "Meist die feedbacknehmende Person selbst"
-
 msgid "Usually the reviewee's own record"
 msgstr "Meist der eigene Eintrag der feedbacknehmenden Person"
-
-msgid "Manager/Supervisor"
-msgstr "Führungskraft"
 
 #, python-format
 msgid "Organization default (%(language)s)"
@@ -6355,6 +6463,53 @@ msgstr "Im Postausgang"
 msgid "Email the reviewee the links to share"
 msgstr "Links zum Teilen per E-Mail an die feedbacknehmende Person senden"
 
+#, python-format
+msgid "Delete the group \"%(name)s\"? The reviews that exist keep it."
+msgstr "Die Gruppe „%(name)s“ löschen? Bestehende Feedbackrunden behalten sie."
+
+msgid "The order was not saved. Try again."
+msgstr "Die Reihenfolge wurde nicht gespeichert. Bitte erneut versuchen."
+
+msgid "Reviewer groups"
+msgstr "Gruppen der Feedbackgebenden"
+
+msgid "Add group"
+msgstr "Gruppe hinzufügen"
+
+msgid "Keep the groups few and broad. A group of one person has no anonymity."
+msgstr "Wenige, breit gefasste Gruppen verwenden. Eine Gruppe mit nur einer Person hat keine Anonymität."
+
+msgid "always there"
+msgstr "immer vorhanden"
+
+msgid "Move group up"
+msgstr "Gruppe nach oben verschieben"
+
+msgid "Move group down"
+msgstr "Gruppe nach unten verschieben"
+
+#, python-format
+msgid "behaves as: %(kind)s"
+msgstr "verhält sich wie: %(kind)s"
+
+msgid "filled from the org chart"
+msgstr "aus dem Organigramm gefüllt"
+
+msgid "On"
+msgstr "Aktiv"
+
+msgid "Delete"
+msgstr "Löschen"
+
+msgid "Edit group"
+msgstr "Gruppe bearbeiten"
+
+msgid "Behaves as"
+msgstr "Verhält sich wie"
+
+msgid "Colour"
+msgstr "Farbe"
+
 msgid "Before the emails go out"
 msgstr "Bevor die E-Mails verschickt werden"
 
@@ -6397,6 +6552,14 @@ msgstr "Nein: zu wenige Personen eingeladen, daher zeigt der Bericht diese Grupp
 #, python-format
 msgid "The report shows peers and direct reports only when %(threshold)s or more of them answered."
 msgstr "Der Bericht zeigt Kolleg:innen und direkte Mitarbeitende nur, wenn mindestens %(threshold)s von ihnen geantwortet haben."
+
+#, python-format
+msgid "The report shows a group only when %(threshold)s or more of its reviewers answered."
+msgstr "Der Bericht zeigt eine Gruppe nur, wenn mindestens %(threshold)s ihrer Feedbackgebenden geantwortet haben."
+
+#, python-format
+msgid "These groups are always in the report: %(groups)s."
+msgstr "Diese Gruppen stehen immer im Bericht: %(groups)s."
 
 #, python-format
 msgid "€%(amount)s"
@@ -6517,9 +6680,6 @@ msgstr "Wiederherstellen"
 msgid "Archive"
 msgstr "Archivieren"
 
-msgid "Delete"
-msgstr "Löschen"
-
 #. Translators: names is a list of names that is already joined, for example "Dana Visser and Eli Jansen".
 #, python-format
 msgid "%(names)s also manages the unit %(unit)s and can read the reports of %(person)s too."
@@ -6570,6 +6730,10 @@ msgstr "%(manager)s kann dann die Berichte von %(person)s lesen."
 
 msgid "Do not change the org chart."
 msgstr "Organigramm nicht ändern."
+
+#, python-format
+msgid "%(name)s gets an invitation in the group %(group)s in this list only."
+msgstr "%(name)s erhält nur in dieser Liste eine Einladung in der Gruppe %(group)s."
 
 #, python-format
 msgid "%(name)s gets an invitation as a manager in this list only."
@@ -6705,6 +6869,9 @@ msgstr "Feedbackgebende werden aus der vorherigen Feedbackrunde übernommen. Fee
 
 msgid "The cycle starts with space for a self-assessment, three peers and one manager. You can assign reviewers in the next step."
 msgstr "Die Runde beginnt mit Plätzen für eine Selbsteinschätzung, drei Kolleg:innen und eine Führungskraft. Im nächsten Schritt können Sie Feedbackgebende zuweisen."
+
+msgid "The cycle starts with space for a self-assessment and for reviewers. You can assign reviewers in the next step."
+msgstr "Die Runde beginnt mit Plätzen für eine Selbsteinschätzung und für Feedbackgebende. Im nächsten Schritt können Sie Feedbackgebende zuweisen."
 
 msgid "The reviewee is notified by email right away."
 msgstr "Die feedbacknehmende Person wird sofort per E-Mail benachrichtigt."
@@ -9273,21 +9440,6 @@ msgstr "Ihre 360°-Feedbackrunde hat begonnen. Teilen Sie diese Links mit den Pe
 msgid "It helps to ask a few colleagues personally before you share the link."
 msgstr "Es hilft, einige Kolleg:innen persönlich anzusprechen, bevor Sie den Link teilen."
 
-msgid "Peer Reviews"
-msgstr "Feedback von Kolleg:innen"
-
-msgid "For your colleagues. Each person who opens it gets their own review."
-msgstr "Für Ihre Kolleg:innen. Jede Person, die den Link öffnet, erhält einen eigenen Feedbacklink."
-
-msgid "For your manager."
-msgstr "Für Ihre Führungskraft."
-
-msgid "Direct Report Reviews"
-msgstr "Feedback von direkten Mitarbeitenden"
-
-msgid "For the people who report to you. Each person who opens it gets their own review."
-msgstr "Für Ihre direkten Mitarbeitenden. Jede Person, die den Link öffnet, erhält einen eigenen Feedbacklink."
-
 msgid "You can share each link with more than one person. Reviewers stay anonymous. They can stop and continue later."
 msgstr "Jeder Link lässt sich mit mehreren Personen teilen. Feedbackgebende bleiben anonym. Sie können unterbrechen und später weitermachen."
 
@@ -9326,6 +9478,10 @@ msgid "Your feedback for %(reviewee_name)s"
 msgstr "Bitte um Feedback zu %(reviewee_name)s"
 
 #, python-format
+msgid "%(organization_name)s asks for your honest feedback about %(reviewee_name)s."
+msgstr "%(organization_name)s bittet Sie um ehrliches Feedback zu %(reviewee_name)s."
+
+#, python-format
 msgid "%(organization_name)s asks for your honest feedback about %(reviewee_name)s. Your answers are anonymous."
 msgstr "%(organization_name)s bittet Sie um ehrliches Feedback zu %(reviewee_name)s. Ihre Antworten sind anonym."
 
@@ -9352,6 +9508,10 @@ msgstr "Feedback starten:"
 
 msgid "Your feedback forms are still open"
 msgstr "Ihre Feedbackformulare sind noch offen"
+
+#, python-format
+msgid "%(organization_name)s asks for your honest feedback."
+msgstr "%(organization_name)s bittet Sie um ehrliches Feedback."
 
 #, python-format
 msgid "%(organization_name)s asks for your honest feedback. Your answers are anonymous."
@@ -9394,6 +9554,9 @@ msgid_plural "About %(minutes)s minutes."
 msgstr[0] "Etwa %(minutes)s Minute."
 msgstr[1] "Etwa %(minutes)s Minuten."
 
+msgid "Your answers are anonymous."
+msgstr "Ihre Antworten sind anonym."
+
 #, python-format
 msgid "You can stop and continue later. <a href=\"%(url)s\">Your personal overview</a> shows which forms are still open."
 msgstr "Sie können jederzeit unterbrechen und später weitermachen. <a href=\"%(url)s\">Ihre persönliche Übersicht</a> zeigt, welche Formulare noch offen sind."
@@ -9418,9 +9581,6 @@ msgstr "Sie können jederzeit unterbrechen und später weitermachen. Ihre persö
 #, python-format
 msgid "Your feedback for %(reviewee_name)s is still open"
 msgstr "Ihr Feedback zu %(reviewee_name)s ist noch offen"
-
-msgid "Your answers are anonymous."
-msgstr "Ihre Antworten sind anonym."
 
 #, python-format
 msgid "Your <strong>%(category)s</strong> for <strong>%(reviewee_name)s</strong> is still open."
@@ -10051,6 +10211,10 @@ msgid "Based on feedback from peers, managers, and direct reports"
 msgstr "Basierend auf Feedback von Kolleg:innen, Führungskräften und direkten Mitarbeitenden"
 
 #, python-format
+msgid "Based on feedback from %(groups)s"
+msgstr "Basierend auf Feedback von: %(groups)s"
+
+#, python-format
 msgid "Compared to %(date)s"
 msgstr "Verglichen mit %(date)s"
 
@@ -10345,6 +10509,9 @@ msgstr "Einen Moment bitte, die Feedbacksitzung wird gesucht."
 #, python-format
 msgid "Thank you for completing the 360 degree feedback for %(name)s."
 msgstr "Vielen Dank, dass Sie das 360°-Feedback für %(name)s abgeschlossen haben."
+
+msgid "Your feedback has been recorded."
+msgstr "Ihr Feedback wurde gespeichert."
 
 msgid "Your anonymous feedback has been recorded and will contribute to their performance review."
 msgstr "Ihr anonymes Feedback wurde gespeichert und fließt in die Leistungsbeurteilung ein."

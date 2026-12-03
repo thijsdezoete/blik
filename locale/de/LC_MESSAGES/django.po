@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 21:34+0000\n"
+"POT-Creation-Date: 2026-12-03 21:39+0000\n"
 "Language: de\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -3271,8 +3271,8 @@ msgstr "Selbsteinschätzung"
 msgid "Goes to the reviewee when a review with a self-assessment starts. A reviewee who gets a form about a colleague at the same time gets the invitation with several forms."
 msgstr "Geht an die feedbacknehmende Person, wenn eine Feedbackrunde mit Selbsteinschätzung beginnt. Wer gleichzeitig ein Formular zu einer anderen Person erhält, bekommt die Einladung mit mehreren Formularen."
 
-msgid "Here the email shows the time that the form takes and the button to the form. You cannot change this part."
-msgstr "An dieser Stelle zeigt die E-Mail die Dauer des Formulars und die Schaltfläche zum Formular. Dieser Teil lässt sich nicht ändern."
+msgid "Here the email shows the button to the form. You cannot change this part."
+msgstr "An dieser Stelle zeigt die E-Mail die Schaltfläche zum Formular. Dieser Teil lässt sich nicht ändern."
 
 msgid "Self-assessment reminder"
 msgstr "Erinnerung an die Selbsteinschätzung"
@@ -3286,8 +3286,8 @@ msgstr "Einladung für Feedbackgebende"
 msgid "Goes to a reviewer who has one form to fill in."
 msgstr "Geht an eine feedbackgebende Person, die ein Formular auszufüllen hat."
 
-msgid "Here the email shows the time that the form takes, the paragraph about anonymity and the button to the form. You cannot change this part."
-msgstr "An dieser Stelle zeigt die E-Mail die Dauer des Formulars, den Absatz zur Anonymität und die Schaltfläche zum Formular. Dieser Teil lässt sich nicht ändern."
+msgid "Here the email shows the paragraph about anonymity and the button to the form. You cannot change this part."
+msgstr "An dieser Stelle zeigt die E-Mail den Absatz zur Anonymität und die Schaltfläche zum Formular. Dieser Teil lässt sich nicht ändern."
 
 msgid "Reviewer reminder"
 msgstr "Erinnerung für Feedbackgebende"
@@ -3295,8 +3295,8 @@ msgstr "Erinnerung für Feedbackgebende"
 msgid "Goes to a reviewer whose form is still open."
 msgstr "Geht an eine feedbackgebende Person, deren Formular noch offen ist."
 
-msgid "Here the email shows how many colleagues responded, the time that the form takes, the line \"Your answers are anonymous.\" and the button to the form. You cannot change this part."
-msgstr "An dieser Stelle zeigt die E-Mail, wie viele Feedbackgebende geantwortet haben, die Dauer des Formulars, die Zeile „Ihre Antworten sind anonym.“ und die Schaltfläche zum Formular. Dieser Teil lässt sich nicht ändern."
+msgid "Here the email shows how many colleagues responded, the line \"Your answers are anonymous.\" and the button to the form. You cannot change this part."
+msgstr "An dieser Stelle zeigt die E-Mail, wie viele Feedbackgebende geantwortet haben, die Zeile „Ihre Antworten sind anonym.“ und die Schaltfläche zum Formular. Dieser Teil lässt sich nicht ändern."
 
 msgid "Invitation with several forms"
 msgstr "Einladung mit mehreren Formularen"
@@ -9493,12 +9493,6 @@ msgstr "Teilen Sie diese Links mit den Personen, von denen Sie Feedback möchten
 msgid "Reviewers stay anonymous."
 msgstr "Feedbackgebende bleiben anonym."
 
-#, python-format
-msgid "It takes about %(minutes)s minute."
-msgid_plural "It takes about %(minutes)s minutes."
-msgstr[0] "Das dauert etwa %(minutes)s Minute."
-msgstr[1] "Das dauert etwa %(minutes)s Minuten."
-
 msgid "Start the self-assessment"
 msgstr "Selbsteinschätzung starten"
 
@@ -9538,12 +9532,6 @@ msgid_plural "You have %(count)s forms to fill in."
 msgstr[0] "Sie haben %(count)s Formular auszufüllen."
 msgstr[1] "Sie haben %(count)s Formulare auszufüllen."
 
-#, python-format
-msgid "Together they take about %(minutes)s minute."
-msgid_plural "Together they take about %(minutes)s minutes."
-msgstr[0] "Zusammen dauern sie etwa %(minutes)s Minute."
-msgstr[1] "Zusammen dauern sie etwa %(minutes)s Minuten."
-
 msgid "Your answers are anonymous. The people you review never see your name with them. So you can be honest."
 msgstr "Ihre Antworten sind anonym. Die Personen, denen Sie Feedback geben, erfahren nie, von wem es stammt. Sie können also ehrlich sein."
 
@@ -9558,12 +9546,6 @@ msgid "%(name)s, %(relation)s"
 msgstr "%(name)s, %(relation)s"
 
 #, python-format
-msgid "About %(minutes)s minute."
-msgid_plural "About %(minutes)s minutes."
-msgstr[0] "Etwa %(minutes)s Minute."
-msgstr[1] "Etwa %(minutes)s Minuten."
-
-#, python-format
 msgid "You can stop and continue later. <a href=\"%(url)s\">Your personal overview</a> shows which forms are still open."
 msgstr "Sie können jederzeit unterbrechen und später weitermachen. <a href=\"%(url)s\">Ihre persönliche Übersicht</a> zeigt, welche Formulare noch offen sind."
 
@@ -9574,12 +9556,6 @@ msgstr "Ihre eigene Selbsteinschätzung (%(questionnaire)s)"
 #, python-format
 msgid "%(name)s, %(relation)s (%(questionnaire)s)"
 msgstr "%(name)s, %(relation)s (%(questionnaire)s)"
-
-#, python-format
-msgid "about %(minutes)s minute"
-msgid_plural "about %(minutes)s minutes"
-msgstr[0] "etwa %(minutes)s Minute"
-msgstr[1] "etwa %(minutes)s Minuten"
 
 msgid "You can stop and continue later. Your personal overview shows which forms are still open:"
 msgstr "Sie können jederzeit unterbrechen und später weitermachen. Ihre persönliche Übersicht zeigt, welche Formulare noch offen sind:"
@@ -10525,12 +10501,6 @@ msgstr "Feedback absenden"
 #, python-format
 msgid "%(done)s of %(total)s done."
 msgstr "%(done)s von %(total)s erledigt."
-
-#, python-format
-msgid "The open forms take about %(minutes)s minute."
-msgid_plural "The open forms take about %(minutes)s minutes."
-msgstr[0] "Die offenen Formulare dauern etwa %(minutes)s Minute."
-msgstr[1] "Die offenen Formulare dauern etwa %(minutes)s Minuten."
 
 msgid "About you"
 msgstr "Über Sie"

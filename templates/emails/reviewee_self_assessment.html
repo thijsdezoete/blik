@@ -8,7 +8,6 @@
 {% block heading %}{{ heading }}{% endblock %}
 {% block content %}
 {{ opening_html }}
-{% if estimated_minutes %}<p>{% blocktrans trimmed count minutes=estimated_minutes %}It takes about {{ minutes }} minute.{% plural %}It takes about {{ minutes }} minutes.{% endblocktrans %}</p>{% endif %}
 {% trans 'Start the self-assessment' as cta %}{% include 'emails/_button.html' with url=feedback_url label=cta %}
 {{ closing_html }}
 {% endblock %}

@@ -8,7 +8,6 @@
 {% block heading %}{{ heading }}{% endblock %}
 {% block content %}
 {{ opening_html }}
-{% if estimated_minutes %}<p>{% blocktrans trimmed count minutes=estimated_minutes %}It takes about {{ minutes }} minute.{% plural %}It takes about {{ minutes }} minutes.{% endblocktrans %}</p>{% endif %}
 <p>{% blocktrans trimmed %}Your answers are anonymous. {{ reviewee_name }} never sees your name with them. So you can be honest.{% endblocktrans %}</p>
 {% trans 'Start the review' as cta %}{% include 'emails/_button.html' with url=feedback_url label=cta %}
 <p style="font-size:14px; color:#64748b;">{% trans 'You can stop and continue later in the same browser. Your answers stay there until you submit them.' %}</p>

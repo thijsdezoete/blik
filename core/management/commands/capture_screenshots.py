@@ -44,8 +44,7 @@ LINKS_SUBJECT, LINKS_CONTEXT = sample_email('links', {'links': share_links(group
 }.get)})
 
 REVIEWER_CONTEXT = {
-    'reviewee_name': SAMPLE_REVIEWEE.name, 'feedback_url': SAMPLE_FEEDBACK, 'organization_name': 'Acme',
-    'estimated_minutes': 15}
+    'reviewee_name': SAMPLE_REVIEWEE.name, 'feedback_url': SAMPLE_FEEDBACK, 'organization_name': 'Acme'}
 INVITATION = sample_email('invitation', REVIEWER_CONTEXT)
 SELF_ASSESSMENT = sample_email('self_assessment', {'feedback_url': SAMPLE_INVITE})
 REMINDER = sample_email('reminder', REVIEWER_CONTEXT)

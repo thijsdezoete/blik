@@ -1,9 +1,7 @@
 {% load i18n %}{% autoescape off %}{{ heading }}
 
 {{ opening }}
-{% if estimated_minutes %}
-{% blocktrans trimmed count minutes=estimated_minutes %}It takes about {{ minutes }} minute.{% plural %}It takes about {{ minutes }} minutes.{% endblocktrans %}
-{% endif %}
+
 {% blocktrans trimmed %}Your answers are anonymous. {{ reviewee_name }} never sees your name with them. So you can be honest.{% endblocktrans %}
 
 {% trans 'Start the review:' %}

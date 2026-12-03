@@ -2,11 +2,11 @@
 
 {{ opening }}
 
-{% if is_reminder %}{% blocktrans trimmed count count=items|length %}You still have {{ count }} form to fill in.{% plural %}You still have {{ count }} forms to fill in.{% endblocktrans %}{% else %}{% blocktrans trimmed count count=items|length %}You have {{ count }} form to fill in.{% plural %}You have {{ count }} forms to fill in.{% endblocktrans %}{% endif %}{% if total_minutes %} {% blocktrans trimmed count minutes=total_minutes %}Together they take about {{ minutes }} minute.{% plural %}Together they take about {{ minutes }} minutes.{% endblocktrans %}{% endif %}
+{% if is_reminder %}{% blocktrans trimmed count count=items|length %}You still have {{ count }} form to fill in.{% plural %}You still have {{ count }} forms to fill in.{% endblocktrans %}{% else %}{% blocktrans trimmed count count=items|length %}You have {{ count }} form to fill in.{% plural %}You have {{ count }} forms to fill in.{% endblocktrans %}{% endif %}
 
 {% trans 'Your answers are anonymous. The people you review never see your name with them. So you can be honest.' %}
 {% for item in items %}
-- {% if item.is_self %}{% blocktrans trimmed with questionnaire=item.questionnaire_name %}Your own self-assessment ({{ questionnaire }}){% endblocktrans %}{% else %}{% blocktrans trimmed with name=item.reviewee_name relation=item.relation questionnaire=item.questionnaire_name %}{{ name }}, {{ relation }} ({{ questionnaire }}){% endblocktrans %}{% endif %}{% if item.estimated_minutes %} - {% blocktrans trimmed count minutes=item.estimated_minutes %}about {{ minutes }} minute{% plural %}about {{ minutes }} minutes{% endblocktrans %}{% endif %}
+- {% if item.is_self %}{% blocktrans trimmed with questionnaire=item.questionnaire_name %}Your own self-assessment ({{ questionnaire }}){% endblocktrans %}{% else %}{% blocktrans trimmed with name=item.reviewee_name relation=item.relation questionnaire=item.questionnaire_name %}{{ name }}, {{ relation }} ({{ questionnaire }}){% endblocktrans %}{% endif %}
   {{ item.feedback_url }}
 {% endfor %}
 {% trans 'You can stop and continue later. Your personal overview shows which forms are still open:' %}

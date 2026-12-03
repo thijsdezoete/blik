@@ -163,8 +163,7 @@ EMAILS = {
             'Goes to the reviewee when a review with a self-assessment starts. '
             'A reviewee who gets a form about a colleague at the same time gets the invitation with several forms.'),
         fixed_note=gettext_lazy(
-            'Here the email shows the time that the form takes and the button to the form. '
-            'You cannot change this part.'),
+            'Here the email shows the button to the form. You cannot change this part.'),
         placeholders=REVIEWEE,
         blik=self_assessment_texts,
     ),
@@ -176,8 +175,7 @@ EMAILS = {
             'Goes to a reviewee whose self-assessment is still open. '
             'A reviewee who also has a form about a colleague open gets the reminder with several forms.'),
         fixed_note=gettext_lazy(
-            'Here the email shows the time that the form takes and the button to the form. '
-            'You cannot change this part.'),
+            'Here the email shows the button to the form. You cannot change this part.'),
         placeholders=REVIEWEE,
         blik=partial(self_assessment_texts, reminder=True),
     ),
@@ -187,8 +185,8 @@ EMAILS = {
         label=gettext_lazy('Reviewer invitation'),
         note=gettext_lazy('Goes to a reviewer who has one form to fill in.'),
         fixed_note=gettext_lazy(
-            'Here the email shows the time that the form takes, the paragraph about anonymity and the '
-            'button to the form. You cannot change this part.'),
+            'Here the email shows the paragraph about anonymity and the button to the form. '
+            'You cannot change this part.'),
         placeholders=REVIEWEE + ('group',),
         blik=invitation_texts,
     ),
@@ -198,7 +196,7 @@ EMAILS = {
         label=gettext_lazy('Reviewer reminder'),
         note=gettext_lazy('Goes to a reviewer whose form is still open.'),
         fixed_note=gettext_lazy(
-            'Here the email shows how many colleagues responded, the time that the form takes, the line '
+            'Here the email shows how many colleagues responded, the line '
             '"Your answers are anonymous." and the button to the form. You cannot change this part.'),
         placeholders=REVIEWEE + ('group',),
         blik=reminder_texts,

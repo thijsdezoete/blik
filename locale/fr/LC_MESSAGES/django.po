@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 21:34+0000\n"
+"POT-Creation-Date: 2026-12-03 21:39+0000\n"
 "PO-Revision-Date: 2026-11-14 12:05+0000\n"
 "Last-Translator: Chris Maugino <maugino@gmail.com>\n"
 "Language-Team: French\n"
@@ -3398,7 +3398,7 @@ msgstr "Auto-évaluation"
 msgid "Goes to the reviewee when a review with a self-assessment starts. A reviewee who gets a form about a colleague at the same time gets the invitation with several forms."
 msgstr ""
 
-msgid "Here the email shows the time that the form takes and the button to the form. You cannot change this part."
+msgid "Here the email shows the button to the form. You cannot change this part."
 msgstr ""
 
 msgid "Self-assessment reminder"
@@ -3413,7 +3413,7 @@ msgstr ""
 msgid "Goes to a reviewer who has one form to fill in."
 msgstr ""
 
-msgid "Here the email shows the time that the form takes, the paragraph about anonymity and the button to the form. You cannot change this part."
+msgid "Here the email shows the paragraph about anonymity and the button to the form. You cannot change this part."
 msgstr ""
 
 msgid "Reviewer reminder"
@@ -3422,7 +3422,7 @@ msgstr ""
 msgid "Goes to a reviewer whose form is still open."
 msgstr ""
 
-msgid "Here the email shows how many colleagues responded, the time that the form takes, the line \"Your answers are anonymous.\" and the button to the form. You cannot change this part."
+msgid "Here the email shows how many colleagues responded, the line \"Your answers are anonymous.\" and the button to the form. You cannot change this part."
 msgstr ""
 
 msgid "Invitation with several forms"
@@ -10227,12 +10227,6 @@ msgstr "Partagez ces liens avec les personnes dont vous souhaitez avoir des reto
 msgid "Reviewers stay anonymous."
 msgstr "Les évaluateurs restent anonymes."
 
-#, python-format
-msgid "It takes about %(minutes)s minute."
-msgid_plural "It takes about %(minutes)s minutes."
-msgstr[0] "Cela prend environ %(minutes)s minute."
-msgstr[1] "Cela prend environ %(minutes)s minutes."
-
 msgid "Start the self-assessment"
 msgstr "Commencez l’auto-évaluation"
 
@@ -10273,14 +10267,6 @@ msgid_plural "You have %(count)s forms to fill in."
 msgstr[0] ""
 msgstr[1] ""
 
-#, fuzzy, python-format
-#| msgid "It takes about %(minutes)s minute."
-#| msgid_plural "It takes about %(minutes)s minutes."
-msgid "Together they take about %(minutes)s minute."
-msgid_plural "Together they take about %(minutes)s minutes."
-msgstr[0] "Cela prend environ %(minutes)s minute."
-msgstr[1] "Cela prend environ %(minutes)s minutes."
-
 #, fuzzy
 #| msgid "Your answers are anonymous. %(reviewee_name)s never sees your name with them. So you can be honest."
 msgid "Your answers are anonymous. The people you review never see your name with them. So you can be honest."
@@ -10299,14 +10285,6 @@ msgstr "Votre auto-évaluation"
 msgid "%(name)s, %(relation)s"
 msgstr "%(name)s (importé)"
 
-#, fuzzy, python-format
-#| msgid "It takes about %(minutes)s minute."
-#| msgid_plural "It takes about %(minutes)s minutes."
-msgid "About %(minutes)s minute."
-msgid_plural "About %(minutes)s minutes."
-msgstr[0] "Cela prend environ %(minutes)s minute."
-msgstr[1] "Cela prend environ %(minutes)s minutes."
-
 #, python-format
 msgid "You can stop and continue later. <a href=\"%(url)s\">Your personal overview</a> shows which forms are still open."
 msgstr ""
@@ -10319,14 +10297,6 @@ msgstr "Votre auto-évaluation : %(questionnaire)s"
 #, python-format
 msgid "%(name)s, %(relation)s (%(questionnaire)s)"
 msgstr ""
-
-#, fuzzy, python-format
-#| msgid "It takes about %(minutes)s minute."
-#| msgid_plural "It takes about %(minutes)s minutes."
-msgid "about %(minutes)s minute"
-msgid_plural "about %(minutes)s minutes"
-msgstr[0] "Cela prend environ %(minutes)s minute."
-msgstr[1] "Cela prend environ %(minutes)s minutes."
 
 #, fuzzy
 #| msgid "You can stop and continue later in the same browser. Your answers stay there until you submit them."
@@ -11312,14 +11282,6 @@ msgstr "Soumettre un retour d’expérience"
 #| msgid "Page %(num)s of %(total)s"
 msgid "%(done)s of %(total)s done."
 msgstr "Page %(num)s de %(total)s"
-
-#, fuzzy, python-format
-#| msgid "It takes about %(minutes)s minute."
-#| msgid_plural "It takes about %(minutes)s minutes."
-msgid "The open forms take about %(minutes)s minute."
-msgid_plural "The open forms take about %(minutes)s minutes."
-msgstr[0] "Cela prend environ %(minutes)s minute."
-msgstr[1] "Cela prend environ %(minutes)s minutes."
 
 msgid "About you"
 msgstr ""

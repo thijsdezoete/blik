@@ -56,7 +56,6 @@
             <h1>{% trans 'Your feedback forms' %}</h1>
             <p class="progress-text">
                 {% blocktrans trimmed with done=done_count total=total_count %}{{ done }} of {{ total }} done.{% endblocktrans %}
-                {% if open_minutes %}{% blocktrans trimmed count minutes=open_minutes %}The open forms take about {{ minutes }} minute.{% plural %}The open forms take about {{ minutes }} minutes.{% endblocktrans %}{% endif %}
             </p>
             {% if total_count %}<div class="bar"><div style="width: {% widthratio done_count total_count 100 %}%;"></div></div>{% endif %}
 
@@ -66,7 +65,7 @@
             <div class="row{% if item.state == 'done' or item.state == 'closed' %} muted{% endif %}">
                 <div>
                     <div class="title">{{ item.questionnaire_name }}</div>
-                    <div class="meta">{% trans 'Your self-assessment' %}{% if item.minutes and item.state != 'done' %} · {% blocktrans trimmed count minutes=item.minutes %}about {{ minutes }} minute{% plural %}about {{ minutes }} minutes{% endblocktrans %}{% endif %}</div>
+                    <div class="meta">{% trans 'Your self-assessment' %}</div>
                 </div>
                 {% include 'reviews/_overview_action.html' %}
             </div>
@@ -79,7 +78,7 @@
             <div class="row{% if item.state == 'done' or item.state == 'closed' %} muted{% endif %}">
                 <div>
                     <div class="title">{{ item.token.cycle.reviewee.name }}</div>
-                    <div class="meta">{{ item.relation|capfirst }} · {{ item.questionnaire_name }}{% if item.minutes and item.state != 'done' %} · {% blocktrans trimmed count minutes=item.minutes %}about {{ minutes }} minute{% plural %}about {{ minutes }} minutes{% endblocktrans %}{% endif %}</div>
+                    <div class="meta">{{ item.relation|capfirst }} · {{ item.questionnaire_name }}</div>
                 </div>
                 {% include 'reviews/_overview_action.html' %}
             </div>

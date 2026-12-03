@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 21:34+0000\n"
+"POT-Creation-Date: 2026-12-03 21:39+0000\n"
 "PO-Revision-Date: 2026-11-14 12:08+0000\n"
 "Last-Translator: Chris Maugino <maugino@gmail.com>\n"
 "Language-Team: Spanish\n"
@@ -3343,7 +3343,7 @@ msgstr "Autoevaluación"
 msgid "Goes to the reviewee when a review with a self-assessment starts. A reviewee who gets a form about a colleague at the same time gets the invitation with several forms."
 msgstr ""
 
-msgid "Here the email shows the time that the form takes and the button to the form. You cannot change this part."
+msgid "Here the email shows the button to the form. You cannot change this part."
 msgstr ""
 
 msgid "Self-assessment reminder"
@@ -3358,7 +3358,7 @@ msgstr ""
 msgid "Goes to a reviewer who has one form to fill in."
 msgstr ""
 
-msgid "Here the email shows the time that the form takes, the paragraph about anonymity and the button to the form. You cannot change this part."
+msgid "Here the email shows the paragraph about anonymity and the button to the form. You cannot change this part."
 msgstr ""
 
 msgid "Reviewer reminder"
@@ -3367,7 +3367,7 @@ msgstr ""
 msgid "Goes to a reviewer whose form is still open."
 msgstr ""
 
-msgid "Here the email shows how many colleagues responded, the time that the form takes, the line \"Your answers are anonymous.\" and the button to the form. You cannot change this part."
+msgid "Here the email shows how many colleagues responded, the line \"Your answers are anonymous.\" and the button to the form. You cannot change this part."
 msgstr ""
 
 msgid "Invitation with several forms"
@@ -9856,12 +9856,6 @@ msgstr "Comparte estos enlaces con las personas de las que quieras recibir feedb
 msgid "Reviewers stay anonymous."
 msgstr "Los críticos permanecen en el anonimato."
 
-#, python-format
-msgid "It takes about %(minutes)s minute."
-msgid_plural "It takes about %(minutes)s minutes."
-msgstr[0] "Tarda aproximadamente %(minutes)s minuto."
-msgstr[1] "Tarda unos %(minutes)s minutos."
-
 msgid "Start the self-assessment"
 msgstr "Empieza la autoevaluación"
 
@@ -9901,12 +9895,6 @@ msgid_plural "You have %(count)s forms to fill in."
 msgstr[0] "Tienes %(count)s formulario por rellenar."
 msgstr[1] "Tienes %(count)s formularios por rellenar."
 
-#, python-format
-msgid "Together they take about %(minutes)s minute."
-msgid_plural "Together they take about %(minutes)s minutes."
-msgstr[0] "En total llevan aproximadamente %(minutes)s minuto."
-msgstr[1] "En total llevan aproximadamente %(minutes)s minutos."
-
 msgid "Your answers are anonymous. The people you review never see your name with them. So you can be honest."
 msgstr "Tus respuestas son anónimas. Las personas que evalúas nunca ven tu nombre junto a ellas. Así que puedes ser honesto."
 
@@ -9921,12 +9909,6 @@ msgid "%(name)s, %(relation)s"
 msgstr "%(name)s, %(relation)s"
 
 #, python-format
-msgid "About %(minutes)s minute."
-msgid_plural "About %(minutes)s minutes."
-msgstr[0] "Aproximadamente %(minutes)s minuto."
-msgstr[1] "Aproximadamente %(minutes)s minutos."
-
-#, python-format
 msgid "You can stop and continue later. <a href=\"%(url)s\">Your personal overview</a> shows which forms are still open."
 msgstr "Puedes parar y continuar más tarde. <a href=\"%(url)s\">Tu resumen personal</a> muestra qué formularios siguen abiertos."
 
@@ -9937,12 +9919,6 @@ msgstr "Tu propia autoevaluación (%(questionnaire)s)"
 #, python-format
 msgid "%(name)s, %(relation)s (%(questionnaire)s)"
 msgstr "%(name)s, %(relation)s (%(questionnaire)s)"
-
-#, python-format
-msgid "about %(minutes)s minute"
-msgid_plural "about %(minutes)s minutes"
-msgstr[0] "aproximadamente %(minutes)s minuto"
-msgstr[1] "aproximadamente %(minutes)s minutos"
 
 msgid "You can stop and continue later. Your personal overview shows which forms are still open:"
 msgstr "Puedes parar y continuar más tarde. Tu resumen personal muestra qué formularios siguen abiertos:"
@@ -10889,12 +10865,6 @@ msgstr "Enviar comentarios"
 #, python-format
 msgid "%(done)s of %(total)s done."
 msgstr "%(done)s de %(total)s completados."
-
-#, python-format
-msgid "The open forms take about %(minutes)s minute."
-msgid_plural "The open forms take about %(minutes)s minutes."
-msgstr[0] "Los formularios abiertos llevan aproximadamente %(minutes)s minuto."
-msgstr[1] "Los formularios abiertos llevan aproximadamente %(minutes)s minutos."
 
 msgid "About you"
 msgstr "Sobre ti"

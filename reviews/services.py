@@ -1,7 +1,6 @@
 """
 Service functions for review cycles
 """
-import math
 import random
 import uuid
 from django.core import signing
@@ -15,7 +14,6 @@ from core.url import get_absolute_url
 from notifications.log import send_logged
 from datetime import timedelta
 from django.db.models import F, Q
-from questionnaires.models import Question
 from .email_texts import EMAILS, email_texts, filled
 from .groups import CHART_KINDS, DIRECT_REPORT, MANAGER, PEER, SELF, Group, by_code, chart_group, group_from_row, groups_for, others
 from .models import CycleGroup, ReviewCycle, ReviewerToken
@@ -353,29 +351,6 @@ def assign_tokens_to_emails(cycle, email_assignments, language=''):
 
 
 # About how long a reviewer takes for one question. Optional free-text questions add nothing.
-SECONDS_PER_CHOICE_QUESTION = 25
-SECONDS_PER_TEXT_QUESTION = 60
-
-
-def estimated_minutes(questionnaire):
-    """About how many minutes the questionnaire takes, as a friendly number. None without questions.
-
-    Up to five minutes in whole minutes, above that in steps of five.
-    """
-
-    questions = Question.objects.filter(section__questionnaire=questionnaire)
-    seconds = (
-        questions.exclude(question_type='text').count() * SECONDS_PER_CHOICE_QUESTION
-        + questions.filter(question_type='text', required=True).count() * SECONDS_PER_TEXT_QUESTION
-    )
-
-    if not seconds:
-        return None
-
-    minutes = math.ceil(seconds / 60)
-    return minutes if minutes <= 5 else 5 * math.ceil(minutes / 5)
-
-
 def responded_count(token):
     """How many other reviewers of the token's cycle responded, for the reminder to that token.
 
@@ -415,7 +390,6 @@ def send_token_email(token, reminder=False, connection=None):
             'feedback_url': feedback_url,
             'questionnaire_name': questionnaire.name,
             'organization_name': organization.name,
-            'estimated_minutes': estimated_minutes(cycle.questionnaire),
         }
 
         if is_self_token(token):
@@ -464,7 +438,6 @@ def email_example(email, organization, language, texts):
 
     questionnaire = example_questionnaire(organization)
     questionnaire_name = questionnaire.translated().name if questionnaire else ''
-    minutes = estimated_minutes(questionnaire) if questionnaire else None
     # The plain-text email shows the link as text, so the example has the form of a real link. It leads nowhere.
     feedback_url = get_absolute_url('reviews:feedback_form', uuid.UUID(int=0))
     # The groups that the organization asks for feedback; the peers when it has none.
@@ -474,14 +447,13 @@ def email_example(email, organization, language, texts):
         items = [
             {
                 'reviewee_name': name, 'relation': group.text('relation'), 'is_self': False,
-                'questionnaire_name': questionnaire_name, 'feedback_url': feedback_url, 'estimated_minutes': minutes,
+                'questionnaire_name': questionnaire_name, 'feedback_url': feedback_url,
             }
             for name, group in zip((EXAMPLE_NAME, 'Sam Bakker'), (groups[0], groups[-1]))
         ]
         return review_email(email, language, texts, {'organization': organization.name}, {
             'organization_name': organization.name,
             'items': items,
-            'total_minutes': (minutes or 0) * len(items) or None,
             'overview_url': get_absolute_url('reviews:feedback_overview', 'example'),
             'days': OVERVIEW_LINK_MAX_AGE.days,
             'is_reminder': email == 'forms_reminder',
@@ -492,7 +464,6 @@ def email_example(email, organization, language, texts):
         'feedback_url': feedback_url,
         'questionnaire_name': questionnaire_name,
         'organization_name': organization.name,
-        'estimated_minutes': minutes,
         'responded_count': 3,
     }
 
@@ -590,13 +561,11 @@ def send_bundle_email(email, tokens, reminder=False, connection=None):
                 'is_self': is_self_token(token),
                 'questionnaire_name': cycle.questionnaire.translated().name,
                 'feedback_url': get_absolute_url('reviews:feedback_form', token.token),
-                'estimated_minutes': estimated_minutes(cycle.questionnaire),
             })
 
         context = {
             'organization_name': organization.name,
             'items': items,
-            'total_minutes': sum(item['estimated_minutes'] or 0 for item in items) or None,
             'overview_url': feedback_overview_url(email, organization),
             'days': OVERVIEW_LINK_MAX_AGE.days,
             'is_reminder': reminder,

@@ -7,14 +7,13 @@
 {% block heading %}{{ heading }}{% endblock %}
 {% block content %}
 {{ opening_html }}
-<p>{% if is_reminder %}{% blocktrans trimmed count count=items|length %}You still have {{ count }} form to fill in.{% plural %}You still have {{ count }} forms to fill in.{% endblocktrans %}{% else %}{% blocktrans trimmed count count=items|length %}You have {{ count }} form to fill in.{% plural %}You have {{ count }} forms to fill in.{% endblocktrans %}{% endif %}{% if total_minutes %} {% blocktrans trimmed count minutes=total_minutes %}Together they take about {{ minutes }} minute.{% plural %}Together they take about {{ minutes }} minutes.{% endblocktrans %}{% endif %}</p>
+<p>{% if is_reminder %}{% blocktrans trimmed count count=items|length %}You still have {{ count }} form to fill in.{% plural %}You still have {{ count }} forms to fill in.{% endblocktrans %}{% else %}{% blocktrans trimmed count count=items|length %}You have {{ count }} form to fill in.{% plural %}You have {{ count }} forms to fill in.{% endblocktrans %}{% endif %}</p>
 <p>{% trans 'Your answers are anonymous. The people you review never see your name with them. So you can be honest.' %}</p>
 {% if is_reminder %}{% trans 'Open the review' as cta %}{% else %}{% trans 'Start the review' as cta %}{% endif %}
 {% for item in items %}
 <div style="margin:24px 0; padding:16px 20px; border:1px solid #e2e8f0; border-radius:8px;">
   <div style="font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:0.05em; color:#64748b; margin-bottom:6px;">{{ item.questionnaire_name }}</div>
   <div style="font-size:16px; font-weight:600; color:#0f172a;">{% if item.is_self %}{% trans 'Your own self-assessment' %}{% else %}{% blocktrans trimmed with name=item.reviewee_name relation=item.relation %}{{ name }}, {{ relation }}{% endblocktrans %}{% endif %}</div>
-  {% if item.estimated_minutes %}<div style="font-size:14px; color:#64748b; margin-top:4px;">{% blocktrans trimmed count minutes=item.estimated_minutes %}About {{ minutes }} minute.{% plural %}About {{ minutes }} minutes.{% endblocktrans %}</div>{% endif %}
   {% include 'emails/_button.html' with url=item.feedback_url label=cta %}
 </div>
 {% endfor %}

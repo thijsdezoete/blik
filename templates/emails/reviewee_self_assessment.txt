@@ -1,7 +1,5 @@
 {% load i18n %}{% autoescape off %}{{ opening }}
-{% if estimated_minutes %}
-{% blocktrans trimmed count minutes=estimated_minutes %}It takes about {{ minutes }} minute.{% plural %}It takes about {{ minutes }} minutes.{% endblocktrans %}
-{% endif %}
+
 {% trans 'Start the self-assessment:' %}
 {{ feedback_url }}
 {% if closing %}

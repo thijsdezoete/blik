@@ -11,7 +11,7 @@ from core.languages import is_language, request_language
 from core.models import Organization
 from .models import ReviewerToken, Response
 from .services import (
-    OVERVIEW_LINK_MAX_AGE, self_assessment_token, reviewer_relation, estimated_minutes, send_overview_link_email,
+    OVERVIEW_LINK_MAX_AGE, self_assessment_token, reviewer_relation, send_overview_link_email,
     cycle_by_link, is_self_token,
 )
 from subscriptions.utils import ReviewerLimit
@@ -427,17 +427,14 @@ def feedback_overview(request, signed):
             'token': token,
             'questionnaire_name': token.cycle.questionnaire.translated().name,
             'relation': reviewer_relation(token.category),
-            'minutes': estimated_minutes(token.cycle.questionnaire),
             'state': state,
         })
     items.sort(key=lambda item: item['state'] in ('done', 'closed'))
 
-    open_items = [item for item in items if item['state'] in ('start', 'continue')]
     return render(request, 'reviews/feedback_overview.html', {
         'items': items,
         'self_items': [item for item in items if is_self_token(item['token'])],
         'other_items': [item for item in items if not is_self_token(item['token'])],
         'done_count': sum(1 for item in items if item['state'] == 'done'),
         'total_count': sum(1 for item in items if item['state'] != 'closed'),
-        'open_minutes': sum(item['minutes'] or 0 for item in open_items),
     })

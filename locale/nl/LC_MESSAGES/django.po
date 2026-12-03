@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 21:34+0000\n"
+"POT-Creation-Date: 2026-12-03 21:39+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3282,8 +3282,8 @@ msgstr "Zelfevaluatie"
 msgid "Goes to the reviewee when a review with a self-assessment starts. A reviewee who gets a form about a colleague at the same time gets the invitation with several forms."
 msgstr "Gaat naar de feedbackontvanger wanneer een feedbackronde met een zelfevaluatie start. Wie tegelijk een formulier over een collega krijgt, ontvangt de uitnodiging met meerdere formulieren."
 
-msgid "Here the email shows the time that the form takes and the button to the form. You cannot change this part."
-msgstr "Hier toont de e-mail hoe lang het formulier duurt en de knop naar het formulier. Dit deel kun je niet wijzigen."
+msgid "Here the email shows the button to the form. You cannot change this part."
+msgstr "Hier toont de e-mail de knop naar het formulier. Dit deel kun je niet wijzigen."
 
 msgid "Self-assessment reminder"
 msgstr "Herinnering voor de zelfevaluatie"
@@ -3297,8 +3297,8 @@ msgstr "Uitnodiging voor feedbackgevers"
 msgid "Goes to a reviewer who has one form to fill in."
 msgstr "Gaat naar een feedbackgever die één formulier moet invullen."
 
-msgid "Here the email shows the time that the form takes, the paragraph about anonymity and the button to the form. You cannot change this part."
-msgstr "Hier toont de e-mail hoe lang het formulier duurt, de alinea over anonimiteit en de knop naar het formulier. Dit deel kun je niet wijzigen."
+msgid "Here the email shows the paragraph about anonymity and the button to the form. You cannot change this part."
+msgstr "Hier toont de e-mail de alinea over anonimiteit en de knop naar het formulier. Dit deel kun je niet wijzigen."
 
 msgid "Reviewer reminder"
 msgstr "Herinnering voor feedbackgevers"
@@ -3306,8 +3306,8 @@ msgstr "Herinnering voor feedbackgevers"
 msgid "Goes to a reviewer whose form is still open."
 msgstr "Gaat naar een feedbackgever van wie het formulier nog openstaat."
 
-msgid "Here the email shows how many colleagues responded, the time that the form takes, the line \"Your answers are anonymous.\" and the button to the form. You cannot change this part."
-msgstr "Hier toont de e-mail hoeveel collega's hebben gereageerd, hoe lang het formulier duurt, de regel \"Je antwoorden zijn anoniem.\" en de knop naar het formulier. Dit deel kun je niet wijzigen."
+msgid "Here the email shows how many colleagues responded, the line \"Your answers are anonymous.\" and the button to the form. You cannot change this part."
+msgstr "Hier toont de e-mail hoeveel collega's hebben gereageerd, de regel \"Je antwoorden zijn anoniem.\" en de knop naar het formulier. Dit deel kun je niet wijzigen."
 
 msgid "Invitation with several forms"
 msgstr "Uitnodiging met meerdere formulieren"
@@ -9499,12 +9499,6 @@ msgstr "Deel deze links met de mensen van wie je feedback wilt."
 msgid "Reviewers stay anonymous."
 msgstr "Feedbackgevers blijven anoniem."
 
-#, python-format
-msgid "It takes about %(minutes)s minute."
-msgid_plural "It takes about %(minutes)s minutes."
-msgstr[0] "Het kost ongeveer %(minutes)s minuut."
-msgstr[1] "Het kost ongeveer %(minutes)s minuten."
-
 msgid "Start the self-assessment"
 msgstr "Zelfevaluatie starten"
 
@@ -9544,12 +9538,6 @@ msgid_plural "You have %(count)s forms to fill in."
 msgstr[0] "Je hebt %(count)s formulier om in te vullen."
 msgstr[1] "Je hebt %(count)s formulieren om in te vullen."
 
-#, python-format
-msgid "Together they take about %(minutes)s minute."
-msgid_plural "Together they take about %(minutes)s minutes."
-msgstr[0] "Samen kosten ze ongeveer %(minutes)s minuut."
-msgstr[1] "Samen kosten ze ongeveer %(minutes)s minuten."
-
 msgid "Your answers are anonymous. The people you review never see your name with them. So you can be honest."
 msgstr "Je antwoorden zijn anoniem. De mensen over wie je feedback geeft, zien er nooit je naam bij. Je kunt dus eerlijk zijn."
 
@@ -9564,12 +9552,6 @@ msgid "%(name)s, %(relation)s"
 msgstr "%(name)s, %(relation)s"
 
 #, python-format
-msgid "About %(minutes)s minute."
-msgid_plural "About %(minutes)s minutes."
-msgstr[0] "Ongeveer %(minutes)s minuut."
-msgstr[1] "Ongeveer %(minutes)s minuten."
-
-#, python-format
 msgid "You can stop and continue later. <a href=\"%(url)s\">Your personal overview</a> shows which forms are still open."
 msgstr "Je kunt stoppen en later verdergaan. <a href=\"%(url)s\">Je persoonlijke overzicht</a> laat zien welke formulieren nog openstaan."
 
@@ -9580,12 +9562,6 @@ msgstr "Je eigen zelfevaluatie (%(questionnaire)s)"
 #, python-format
 msgid "%(name)s, %(relation)s (%(questionnaire)s)"
 msgstr "%(name)s, %(relation)s (%(questionnaire)s)"
-
-#, python-format
-msgid "about %(minutes)s minute"
-msgid_plural "about %(minutes)s minutes"
-msgstr[0] "ongeveer %(minutes)s minuut"
-msgstr[1] "ongeveer %(minutes)s minuten"
 
 msgid "You can stop and continue later. Your personal overview shows which forms are still open:"
 msgstr "Je kunt stoppen en later verdergaan. Je persoonlijke overzicht laat zien welke formulieren nog openstaan:"
@@ -10531,12 +10507,6 @@ msgstr "Feedback versturen"
 #, python-format
 msgid "%(done)s of %(total)s done."
 msgstr "%(done)s van %(total)s klaar."
-
-#, python-format
-msgid "The open forms take about %(minutes)s minute."
-msgid_plural "The open forms take about %(minutes)s minutes."
-msgstr[0] "De openstaande formulieren kosten ongeveer %(minutes)s minuut."
-msgstr[1] "De openstaande formulieren kosten ongeveer %(minutes)s minuten."
 
 msgid "About you"
 msgstr "Over jou"

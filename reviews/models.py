@@ -68,6 +68,10 @@ class ReviewCycle(TimeStampedModel):
         verbose_name=_('created by')
     )
     status = models.CharField(_('status'), max_length=20, choices=STATUS_CHOICES, default='active')
+    # Who was invited, per group: {group code: [address, ...]}. None means "no list":
+    # the review is still open. Code must never fill it from the places left after
+    # closing, because closing deletes the places that nobody opened.
+    invited = models.JSONField(null=True, default=None, editable=False)
     close_check_sent_at = models.DateTimeField(
         null=True,
         blank=True,
@@ -214,6 +218,20 @@ class ReviewCycle(TimeStampedModel):
             return code in by_code(BUILT_IN) and flags.get(f'include_{code}', True)
         row = next((row for row in self._group_rows if row.code == code), None)
         return flags.get(f'include_{code}', row.collected) if row else False
+
+    def remember_invited(self) -> None:
+        """Write the addresses of the places that have one into `invited`.
+
+        The pieces of code that close a review call this. `close_cycle` calls it
+        before it deletes places. The new addresses join the list that is already
+        there, so a second call loses nobody. Saves only the field `invited`.
+        """
+        invited = {code: set(addresses) for code, addresses in (self.invited or {}).items()}
+        rows = self.tokens.exclude(reviewer_email__isnull=True).exclude(reviewer_email='')
+        for code, email in rows.values_list('category', 'reviewer_email'):
+            invited.setdefault(code, set()).add(email.lower())
+        self.invited = {code: sorted(addresses) for code, addresses in sorted(invited.items())}
+        self.save(update_fields=['invited'])
 
     def get_invitation_token(self, code):
         """Get the invitation token for a specific category."""

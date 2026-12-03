@@ -1,0 +1,13 @@
+{% load i18n %}{% trans 'Hello,' %}
+
+{% blocktrans trimmed count counter=completed_count with name=reviewee.name %}{{ counter }} review is complete for the {{ questionnaire_name }} cycle of {{ name }}.{% plural %}{{ counter }} reviews are complete for the {{ questionnaire_name }} cycle of {{ name }}.{% endblocktrans %}
+
+{% trans 'When everyone has responded, close the cycle on its page. This makes the report.' %}
+
+{% trans 'View the cycle:' %}
+{{ dashboard_url }}
+
+{% trans 'The cycle stays open until you close it.' %}
+
+---
+{% trans 'This is an automated message from Blik.' %}

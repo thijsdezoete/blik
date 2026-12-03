@@ -2225,8 +2225,9 @@ def links_email_choice(request):
 
     As with the categories, a hidden marker tells a cleared box from a form that has
     none. Without it this returns None, and the cycle takes the organization's default.
+    Only admins and HR choose: for other people the default is the rule of the organization.
     """
-    if request.POST.get('links_email_submitted') != '1':
+    if request.POST.get('links_email_submitted') != '1' or not can_view_all_reports(request.user):
         return None
 
     return request.POST.get('send_links_email') == 'on'

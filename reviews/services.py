@@ -9,7 +9,7 @@ from django.template.loader import render_to_string
 from django.utils import translation
 from django.utils.translation import gettext as _, gettext_lazy
 from core.email import send_email
-from core.languages import recipient_language
+from core.languages import recipient_language, user_language
 from core.url import get_absolute_url
 from notifications.log import send_logged
 from datetime import timedelta
@@ -556,10 +556,29 @@ def send_links_email(cycle, categories, connection=None):
         )
 
 
+def close_check_reader(cycle):
+    """
+    Who checks if the cycle can close: (email address, language, template).
+
+    The reviewee, who got the links to share and knows who still has to answer. In a cycle
+    without the links email somebody else invites the reviewers, so the person who started
+    the cycle gets the check, or the organization's address when no such person is known.
+    """
+    organization = cycle.reviewee.organization
+    if cycle.send_links_email:
+        return cycle.reviewee.email, reviewee_language(cycle.reviewee), 'emails/cycle_close_check'
+
+    starter = cycle.created_by
+    if starter and starter.is_active and starter.email:
+        return starter.email, user_language(starter, organization), 'emails/cycle_close_check_starter'
+
+    return organization.email, recipient_language(organization=organization), 'emails/cycle_close_check_starter'
+
+
 def send_close_check_emails(dry_run=False):
     """
-    Send check-in emails to reviewees whose invite-link cycles have been
-    open for at least 7 days and have at least one completed review.
+    Send check-in emails for cycles that have been open for at least 7 days and have at
+    least one completed review. close_check_reader says who gets the email.
 
     Args:
         dry_run: If True, find eligible cycles but don't send emails.
@@ -581,7 +600,7 @@ def send_close_check_emails(dry_run=False):
         created_at__lte=cutoff,
     ).filter(
         tokens__completed_at__isnull=False,
-    ).distinct().select_related('reviewee', 'questionnaire')
+    ).distinct().select_related('reviewee__organization', 'questionnaire', 'created_by__profile')
 
     stats['eligible'] = cycles.count()
 
@@ -590,9 +609,11 @@ def send_close_check_emails(dry_run=False):
 
     for cycle in cycles:
         try:
-            if not cycle.reviewee.email:
+            recipient, language, template = close_check_reader(cycle)
+
+            if not recipient:
                 stats['errors'].append(
-                    f"No email for reviewee {cycle.reviewee.name} (cycle {cycle.uuid})"
+                    f"No email address for the close check of {cycle.reviewee.name} (cycle {cycle.uuid})"
                 )
                 continue
 
@@ -600,7 +621,7 @@ def send_close_check_emails(dry_run=False):
             total_count = cycle.tokens.count()
             dashboard_url = get_absolute_url('review_cycle_detail', cycle_uuid=cycle.uuid)
 
-            with translation.override(reviewee_language(cycle.reviewee)):
+            with translation.override(language):
                 questionnaire = cycle.questionnaire.translated()
                 context = {
                     'reviewee': cycle.reviewee,
@@ -611,15 +632,18 @@ def send_close_check_emails(dry_run=False):
                     'dashboard_url': dashboard_url,
                 }
 
-                html_message = render_to_string('emails/cycle_close_check.html', context)
-                text_message = render_to_string('emails/cycle_close_check.txt', context)
+                if cycle.send_links_email:
+                    subject = _('Check your feedback cycle: %(questionnaire)s') % {'questionnaire': questionnaire.name}
+                else:
+                    subject = _('Check the feedback cycle of %(name)s: %(questionnaire)s') % {
+                        'name': cycle.reviewee.name, 'questionnaire': questionnaire.name}
 
                 send_logged(
                     cycle.reviewee.organization, 'cycle_close_check',
-                    subject=_('Check your feedback cycle: %(questionnaire)s') % {'questionnaire': questionnaire.name},
-                    message=text_message,
-                    recipient_list=[cycle.reviewee.email],
-                    html_message=html_message,
+                    subject=subject,
+                    message=render_to_string(f'{template}.txt', context),
+                    recipient_list=[recipient],
+                    html_message=render_to_string(f'{template}.html', context),
                 )
 
             cycle.close_check_sent_at = timezone.now()

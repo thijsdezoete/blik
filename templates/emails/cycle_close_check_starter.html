@@ -1,0 +1,13 @@
+{% extends 'emails/_base.html' %}
+{% load i18n %}
+{# The close check of a cycle without the links email: for the person who started it, not for the reviewee. #}
+{% block title %}{% blocktrans trimmed with name=reviewee.name %}Is the feedback cycle of {{ name }} complete?{% endblocktrans %}{% endblock %}
+{% block preheader %}{% trans 'When everyone has responded, close the cycle on its page. This makes the report.' %}{% endblock %}
+{% block heading %}{% blocktrans trimmed with name=reviewee.name %}Is the feedback cycle of {{ name }} complete?{% endblocktrans %}{% endblock %}
+{% block content %}
+<p>{% trans 'Hello,' %}</p>
+<p>{% blocktrans trimmed count counter=completed_count with name=reviewee.name %}<strong>{{ counter }}</strong> review is complete for the <strong>{{ questionnaire_name }}</strong> cycle of <strong>{{ name }}</strong>.{% plural %}<strong>{{ counter }}</strong> reviews are complete for the <strong>{{ questionnaire_name }}</strong> cycle of <strong>{{ name }}</strong>.{% endblocktrans %}</p>
+<p>{% trans 'When everyone has responded, close the cycle on its page. This makes the report.' %}</p>
+{% trans 'View the cycle' as cta %}{% include 'emails/_button.html' with url=dashboard_url label=cta %}
+<p style="font-size:14px; color:#64748b;">{% trans 'The cycle stays open until you close it.' %}</p>
+{% endblock %}

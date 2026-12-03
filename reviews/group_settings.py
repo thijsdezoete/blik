@@ -22,20 +22,27 @@ class GroupError(ValueError):
     """A translated message that the settings page can show as it is."""
 
 
-@transaction.atomic
-def add_group(organization, name, kind, colour) -> ReviewerGroup:
+def _lock_and_ensure_groups(organization):
     locked = Organization.objects.select_for_update().get(pk=organization.pk)
     if not ReviewerGroup.objects.filter(organization=organization).exists():
         ReviewerGroup.objects.bulk_create([
             ReviewerGroup(organization=organization, **row) for row in built_in_rows()
         ])
+    return locked
+
+
+@transaction.atomic
+def add_group(organization, name, kind, colour) -> ReviewerGroup:
+    locked = _lock_and_ensure_groups(organization)
     groups = [group for group in groups_for(locked) if not group.is_self]
     name = name.strip()
     if not name or len(name) > MAX_NAME:
         raise GroupError(_('A group name must have 1 to 40 characters.'))
-    for language, language_name in settings.LANGUAGES:
+    for language in dict(settings.LANGUAGES):
         with translation.override(language):
-            name_taken = any(str(group.label).casefold() == name.casefold() for group in groups)
+            labels = [group.label for group in groups]
+            labels.extend((BUILT_IN[0].label, BUILT_IN[0].text('short'), BUILT_IN[0].text('review')))
+            name_taken = any(str(label).casefold() == name.casefold() for label in labels)
         if name_taken:
             raise GroupError(_('A group with this name exists already.'))
     if kind not in (MANAGER, PEER, DIRECT_REPORT, OTHER):
@@ -63,11 +70,7 @@ def add_group(organization, name, kind, colour) -> ReviewerGroup:
 
 @transaction.atomic
 def change_group(organization, code, *, name=None, kind=None, colour=None, is_on=None) -> ReviewerGroup:
-    locked = Organization.objects.select_for_update().get(pk=organization.pk)
-    if not ReviewerGroup.objects.filter(organization=organization).exists():
-        ReviewerGroup.objects.bulk_create([
-            ReviewerGroup(organization=organization, **row) for row in built_in_rows()
-        ])
+    locked = _lock_and_ensure_groups(organization)
     row = ReviewerGroup.objects.get(organization=organization, code=code)
     built_in = code in by_code(BUILT_IN)
     groups = [group for group in groups_for(locked) if not group.is_self and group.code != code]
@@ -95,10 +98,12 @@ def change_group(organization, code, *, name=None, kind=None, colour=None, is_on
     if row.is_on:
         if len(groups) >= MAX_GROUPS_ON:
             raise GroupError(_('At most 8 groups can be on.'))
-        for language, language_name in settings.LANGUAGES:
+        for language in dict(settings.LANGUAGES):
             with translation.override(language):
                 label = str(group_from_row(row).label).casefold()
-                name_taken = any(str(group.label).casefold() == label for group in groups)
+                labels = [group.label for group in groups]
+                labels.extend((BUILT_IN[0].label, BUILT_IN[0].text('short'), BUILT_IN[0].text('review')))
+                name_taken = any(str(other_label).casefold() == label for other_label in labels)
             if name_taken:
                 raise GroupError(_('A group with this name exists already.'))
     available = [key for key in PALETTE if key not in {group.colour for group in groups}]
@@ -114,11 +119,7 @@ def change_group(organization, code, *, name=None, kind=None, colour=None, is_on
 
 @transaction.atomic
 def delete_group(organization, code) -> None:
-    Organization.objects.select_for_update().get(pk=organization.pk)
-    if not ReviewerGroup.objects.filter(organization=organization).exists():
-        ReviewerGroup.objects.bulk_create([
-            ReviewerGroup(organization=organization, **row) for row in built_in_rows()
-        ])
+    _lock_and_ensure_groups(organization)
     row = ReviewerGroup.objects.get(organization=organization, code=code)
     if code in by_code(BUILT_IN):
         raise GroupError(_('A built-in group cannot be deleted.'))
@@ -131,11 +132,7 @@ def delete_group(organization, code) -> None:
 
 @transaction.atomic
 def reorder_groups(organization, codes) -> None:
-    Organization.objects.select_for_update().get(pk=organization.pk)
-    if not ReviewerGroup.objects.filter(organization=organization).exists():
-        ReviewerGroup.objects.bulk_create([
-            ReviewerGroup(organization=organization, **row) for row in built_in_rows()
-        ])
+    _lock_and_ensure_groups(organization)
     rows = {row.code: row for row in ReviewerGroup.objects.filter(organization=organization)}
     codes = list(codes)
     if len(codes) != len(rows) or set(codes) != set(rows):

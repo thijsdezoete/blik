@@ -186,11 +186,11 @@ def _self_codes(groups):
     return {group.code for group in groups if group.is_self}
 
 
-def _radar_groups(radar, groups=None):
+def _radar_groups(radar, groups):
     """The radar's group polygons with their colours, each also alone for its own small radar."""
     if not radar:
         return []
-    known = by_code(groups or groups_for())
+    known = by_code(groups)
     polygons = []
     for polygon in radar['groups']:
         group = known.get(polygon['category'])

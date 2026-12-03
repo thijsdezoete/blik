@@ -461,9 +461,11 @@ def reviewer_invitation_example(organization, user):
     name = user.get_full_name() or 'Alex Jansen'
     questionnaire = Questionnaire.objects.for_organization(organization).filter(
         is_active=True).order_by('-is_default', 'name', 'pk').first()
+    groups = groups_for(organization)
+    group = by_code(groups).get(PEER) or others(groups)[0]
     context = {
         'reviewee_name': name,
-        'category': by_code(groups_for(organization))[PEER].text('review'),
+        'category': group.text('review'),
         'feedback_url': '#',
         'questionnaire_name': questionnaire.translated().name if questionnaire else '',
         'organization_name': organization.name,

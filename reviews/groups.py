@@ -76,7 +76,10 @@ class Group:
         return f'group-{self.colour}' if self.colour in PALETTE else 'group-none'
 
     def text(self, slot):
-        """The lazy translated wording of the slot; empty where the group has none. KeyError for an unknown slot."""
+        """The slot's wording, empty where absent, with KeyError for an unknown slot.
+
+        Built-in translations are lazy; formatted relation and anonymity_text are plain strings made when called.
+        """
         if slot not in SLOTS:
             raise KeyError(slot)
         if self.name:

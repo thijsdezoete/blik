@@ -227,6 +227,25 @@ class GroupCreationPathsTests(TestCase):
         self.assertEqual(list(response.context['tokens_by_category']),
                          ['Self Assessment', 'Customers', 'Direct Report Review', 'Manager Review'])
 
+    def test_cycle_detail_status_blocks_follow_the_cycle_order(self):
+        change_group(self.org, 'peer', is_on=True)
+        reorder_groups(self.org, [self.customers, 'peer', 'manager', 'direct_report'])
+        cycle = ReviewCycleFactory(reviewee=self.alex, questionnaire=self.questionnaire)
+        tokens = {code: ReviewerTokenFactory(cycle=cycle, category=code)
+                  for code in ('manager', 'direct_report', self.customers, 'peer', 'self')}
+        change_group(self.org, self.customers, name='Project leads')
+        reorder_groups(self.org, ['manager', 'peer', 'direct_report', self.customers])
+
+        response = self.client.get(reverse('review_cycle_detail', args=[cycle.uuid]))
+
+        self.assertEqual(list(response.context['tokens_by_category'].items()), [
+            ('Self Assessment', [tokens['self']]),
+            ('Customers', [tokens[self.customers]]),
+            ('Peer Review', [tokens['peer']]),
+            ('Manager Review', [tokens['manager']]),
+            ('Direct Report Review', [tokens['direct_report']]),
+        ])
+
 
 class DefaultGroupOrderTests(TestCase):
     def test_setup_people_follow_default_group_order(self):

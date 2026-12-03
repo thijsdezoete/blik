@@ -53,6 +53,27 @@ class GroupSettingsTests(TestCase):
             with self.subTest(colour=colour):
                 self.assert_refused(add_group, self.org, 'Customers', OTHER, colour)
 
+    def test_add_refuses_self_assessment_names_in_every_language(self):
+        for language, _ in settings.LANGUAGES:
+            with override(language):
+                names = [str(BUILT_IN[0].label), str(BUILT_IN[0].text('short')),
+                         str(BUILT_IN[0].text('review'))]
+            for name in names:
+                with self.subTest(language=language, name=name), override('en'):
+                    with self.assertRaisesMessage(GroupError, 'A group with this name exists already.'):
+                        add_group(OrganizationFactory(), f' {name.upper()} ', OTHER, 'berry')
+
+    def test_change_refuses_self_assessment_names_in_every_language(self):
+        row = self.add()
+        for language, _ in settings.LANGUAGES:
+            with override(language):
+                names = [str(BUILT_IN[0].label), str(BUILT_IN[0].text('short')),
+                         str(BUILT_IN[0].text('review'))]
+            for name in names:
+                with self.subTest(language=language, name=name), override('en'):
+                    with self.assertRaisesMessage(GroupError, 'A group with this name exists already.'):
+                        change_group(self.org, row.code, name=f' {name.upper()} ')
+
     def test_add_refuses_unknown_and_self_kinds(self):
         for kind in ('self', 'boss'):
             with self.subTest(kind=kind):

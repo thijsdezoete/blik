@@ -2754,12 +2754,13 @@ def review_cycle_detail(request, cycle_uuid):
     tokens = cycle.tokens.all().order_by('category', 'created_at')
 
     # Group tokens by category
-    tokens_by_category = {}
+    tokens_by_code = {}
     for token in tokens:
-        category = token.category_label
-        if category not in tokens_by_category:
-            tokens_by_category[category] = []
-        tokens_by_category[category].append(token)
+        tokens_by_code.setdefault(token.category, []).append(token)
+    tokens_by_category = {}
+    for code in sorted_codes(groups_for(cycle), tokens_by_code):
+        category_tokens = tokens_by_code[code]
+        tokens_by_category.setdefault(category_tokens[0].category_label, []).extend(category_tokens)
 
     # Calculate completion stats
     total_tokens = tokens.count()

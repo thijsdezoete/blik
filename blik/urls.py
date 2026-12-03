@@ -5,7 +5,7 @@ from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
-from . import views, admin_views, seo_views, superuser_views
+from . import views, admin_views, email_text_views, seo_views, superuser_views
 from productreviews import api_views as review_api
 from subscriptions import views as subscription_views
 from accounts.models import Reviewee
@@ -31,6 +31,7 @@ urlpatterns = [
     path('dashboard/', admin_views.dashboard, name='admin_dashboard'),
     path('dashboard/skip-org-chart/', admin_views.dashboard_skip_org_chart, name='dashboard_skip_org_chart'),
     path('dashboard/settings/', admin_views.settings_view, name='settings'),
+    path('dashboard/emails/preview/', email_text_views.email_text_preview, name='email_text_preview'),
     path('dashboard/billing/', subscription_views.billing, name='billing'),
     path('dashboard/billing/plan/<str:plan_type>/', subscription_views.change_plan_view, name='billing_change_plan'),
     path('dashboard/settings/api-tokens/create/', admin_views.create_api_token, name='create_api_token'),

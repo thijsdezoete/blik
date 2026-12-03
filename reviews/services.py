@@ -422,22 +422,31 @@ def send_token_email(token, reminder=False, connection=None):
         )
 
 
+EXAMPLE_NAME = 'Alex Jansen'
+
+
+def example_questionnaire_name(organization):
+    """The name of a questionnaire of the organization for an example email, in the active language."""
+    from questionnaires.models import Questionnaire
+
+    questionnaire = Questionnaire.objects.for_organization(organization).filter(
+        is_active=True).order_by('-is_default', 'name', 'pk').first()
+
+    return questionnaire.translated().name if questionnaire else ''
+
+
 def reviewer_invitation_example(organization, user):
     """Subject and HTML of a reviewer invitation with example values, in the active language.
 
     For the preview that shows a user what the reviewers get. send_token_email sends the real one.
     """
-    from questionnaires.models import Questionnaire
-
     # The first cycle of a new user is often a test on themselves, so the example is about them.
-    name = user.get_full_name() or 'Alex Jansen'
-    questionnaire = Questionnaire.objects.for_organization(organization).filter(
-        is_active=True).order_by('-is_default', 'name', 'pk').first()
+    name = user.get_full_name() or EXAMPLE_NAME
     context = {
         'reviewee_name': name,
         'category': dict(ReviewerToken.CATEGORY_CHOICES)['peer'],
         'feedback_url': '#',
-        'questionnaire_name': questionnaire.translated().name if questionnaire else '',
+        'questionnaire_name': example_questionnaire_name(organization),
         'organization_name': organization.name,
     }
     return _('Your feedback for %(name)s') % {'name': name}, render_to_string('emails/reviewer_invitation.html', context)
@@ -562,6 +571,19 @@ def links_email(organization, language, texts, reviewee_name, questionnaire_name
         fill(texts['subject'], values),
         render_to_string('emails/reviewee_invitation_links.txt', context),
         render_to_string('emails/reviewee_invitation_links.html', context),
+    )
+
+
+def links_email_example(organization, language, texts):
+    """
+    Subject, text and HTML of the links email with example values, in the active language.
+
+    For the preview of the Emails page, where texts are what the user typed. send_links_email
+    sends the real one.
+    """
+    return links_email(
+        organization, language, texts, EXAMPLE_NAME, example_questionnaire_name(organization),
+        dict.fromkeys(('peer', 'manager', 'direct_report'), '#'),
     )
 
 

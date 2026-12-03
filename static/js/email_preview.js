@@ -9,14 +9,25 @@
 
     function refresh(box) {
         const url = new URL(box.dataset.emailPreview, location.href);
-        scopeOf(box).querySelectorAll('[data-preview-field]').forEach(function (field) {
-            if (field.value) url.searchParams.set(field.name, field.value);
+        const scope = scopeOf(box);
+        const options = {headers: {'Accept': 'application/json'}};
+        // Texts that do not fit in a URL go as a POST, with the CSRF token of their form.
+        const data = box.hasAttribute('data-email-preview-post') ? new FormData() : url.searchParams;
+        scope.querySelectorAll('[data-preview-field]').forEach(function (field) {
+            if (field.value) data.set(field.name, field.value);
         });
-        fetch(url, {headers: {'Accept': 'application/json'}})
+        if (data instanceof FormData) {
+            data.set('csrfmiddlewaretoken', scope.querySelector('[name="csrfmiddlewaretoken"]').value);
+            options.method = 'POST';
+            options.body = data;
+        }
+        fetch(url, options)
             .then(function (response) { return response.json(); })
             .then(function (email) {
                 box.querySelector('[data-email-subject]').textContent = email.subject;
                 box.querySelector('iframe').srcdoc = email.html;
+                const text = box.querySelector('[data-email-text]');
+                if (text) text.textContent = email.text;
             })
             .catch(function () { /* The preview is a help. The form works without it. */ });
     }
@@ -30,6 +41,18 @@
         }
         scopeOf(box).addEventListener('input', later);
         scopeOf(box).addEventListener('change', later);
+        // The HTML version or the plain-text version of the email.
+        box.querySelectorAll('[data-email-view]').forEach(function (button) {
+            button.addEventListener('click', function () {
+                const asText = button.dataset.emailView === 'text';
+                box.querySelector('iframe').hidden = asText;
+                box.querySelector('[data-email-text]').hidden = !asText;
+                box.querySelectorAll('[data-email-view]').forEach(function (other) {
+                    if (other === button) other.setAttribute('aria-current', 'true');
+                    else other.removeAttribute('aria-current');
+                });
+            });
+        });
         if (!box.hasAttribute('data-email-preview-lazy')) refresh(box);
     });
 

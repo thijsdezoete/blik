@@ -1,8 +1,11 @@
 """The texts of an email that an organization can change: Blik's text, the stored text, the checks, the filling."""
 from unittest.mock import patch
 
+from django.contrib.auth.models import User
 from django.test import SimpleTestCase, TestCase
+from django.urls import reverse
 
+from accounts.models import UserProfile
 from core.models import Organization
 from core.url import get_absolute_url
 from reviews.email_texts import (
@@ -179,3 +182,33 @@ class LinksEmailTests(CycleCategoryTestCase):
         self.reviewee.save()
 
         self.assertIn('Vraag om feedback', self.sent()['html_message'])
+
+
+class PreviewTests(CycleCategoryTestCase):
+    """The preview of the Emails page: the email with the texts of the fields, saved or not."""
+
+    def post(self, **fields):
+        return self.client.post(reverse('email_text_preview'), {'email': 'links', 'language': 'en', **fields})
+
+    def member(self):
+        member = User.objects.create_user(username='m', email='member@acme.example', password='pw')
+        UserProfile.objects.create(user=member, organization=self.org)
+        return member
+
+    def test_the_preview_shows_unsaved_texts_in_both_versions_and_saves_nothing(self):
+        answer = self.post(subject='Links: {questionnaire}', heading='Ask', opening='Dear {name},', closing='').json()
+
+        # The example questionnaire is the default one of the organization, as in the other previews.
+        self.assertRegex(answer['subject'], r'^Links: [^{}]+$')
+        self.assertIn('<p>Dear <strong>', answer['html'])
+        self.assertIn('Dear ', answer['text'])
+        self.assertNotIn('<', answer['text'])
+        self.assertFalse(EmailText.objects.exists())
+
+    def test_the_preview_is_for_people_who_manage_the_organization(self):
+        self.client.force_login(self.member())
+
+        self.assertNotEqual(self.post(subject='x', heading='x', opening='x').status_code, 200)
+
+    def test_an_unknown_email_is_not_found(self):
+        self.assertEqual(self.post(email='report').status_code, 404)

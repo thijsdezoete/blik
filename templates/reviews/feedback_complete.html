@@ -64,7 +64,7 @@
             <p class="complete-message">
                 {% blocktrans trimmed with name=cycle.reviewee.name %}Thank you for completing the 360 degree feedback for {{ name }}.{% endblocktrans %}
                 <br><br>
-                {% if anonymity %}{% trans 'Your feedback has been recorded.' %} {{ anonymity }}{% else %}{% trans 'Your anonymous feedback has been recorded and will contribute to their performance review.' %}{% endif %}
+                {% trans 'Your anonymous feedback has been recorded and will contribute to their performance review.' %}
                 <br><br>
                 {% trans 'You may now close this window.' %}
             </p>

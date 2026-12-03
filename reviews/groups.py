@@ -260,13 +260,6 @@ def group_names(groups) -> str:
     return ', '.join(str(g.label) for g in others(groups))
 
 
-def anonymity_text(group) -> str:
-    if group is None or group.kind != MANAGER:
-        return ''
-    return lazy(lambda: gettext_lazy('Your answers are shown as the answers of the group %(group)s, '
-                                    'also when you are the only one in it.') % {'group': group.label}, str)()
-
-
 def new_code(taken) -> str:
     while True:
         code = 'g' + secrets.token_hex(3)

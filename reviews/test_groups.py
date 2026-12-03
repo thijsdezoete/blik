@@ -11,7 +11,7 @@ from django.utils import translation
 from reviews.factories import ReviewCycleFactory
 from reviews.templatetags.feedback_tags import category_label, sort_categories
 from reviews.groups import (
-    BUILT_IN, CATEGORY_ORDER, MANAGER, OTHER, RESERVED_CODES, TRANSLATED_SLOTS, Group, anonymity_text,
+    BUILT_IN, CATEGORY_ORDER, MANAGER, OTHER, RESERVED_CODES, TRANSLATED_SLOTS, Group,
     by_code, chart_group, chart_places, collected, exempt_codes, group_names, groups_for,
     is_default, keeper, label_of, min_valid_for, new_code, others, sorted_codes,
 )
@@ -73,14 +73,6 @@ class WordingTests(SimpleTestCase):
                        if g.text(slot) and str(g.text(slot)) not in catalogue]
         self.assertEqual(missing, [])
 
-    def test_the_sentence_about_anonymity_is_translated_with_its_group(self):
-        with translation.override(None):
-            msgid = str(anonymity_text(Group('g1', MANAGER, name='Project leads'))).replace('Project leads', '%(group)s')
-        for locale in ('de', 'de_Informal', 'nl', 'fr', 'es', 'it'):
-            with open(settings.LOCALE_PATHS[0] / locale / 'LC_MESSAGES' / 'django.mo', 'rb') as file:
-                text = gettext.GNUTranslations(file)._catalog.get(msgid, '')
-            self.assertIn('%(group)s', text, locale)
-
 
 class CollectedTests(TestCase):
     def test_a_cycle_collects_the_groups_that_are_included(self):
@@ -120,13 +112,6 @@ class NamedGroupTests(SimpleTestCase):
     def test_a_built_in_group_without_a_name_keeps_its_wordings(self):
         peer = by_code(BUILT_IN)['peer']
         self.assertEqual((peer.label, str(peer.text('relation'))), ('Peers', 'your colleague'))
-
-    def test_only_a_group_of_kind_manager_gets_the_other_sentence_about_anonymity(self):
-        for group in (self.customers, None, BUILT_IN[0], by_code(BUILT_IN)['direct_report']):
-            self.assertEqual(anonymity_text(group), '')
-        self.assertEqual(str(anonymity_text(self.leads)), 'Your answers are shown as the answers of the group '
-                         'Project leads, also when you are the only one in it.')
-        self.assertIn('the group Manager,', str(anonymity_text(by_code(BUILT_IN)['manager'])))
 
     def test_the_default_groups(self):
         self.assertTrue(is_default(BUILT_IN))

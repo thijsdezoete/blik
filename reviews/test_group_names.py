@@ -11,7 +11,7 @@ from accounts.factories import RevieweeFactory, UserProfileFactory
 from accounts.permissions import assign_organization_admin
 from reviews.factories import ReviewCycleFactory
 from reviews.group_settings import GroupError, add_group, change_group, free_colours
-from reviews.groups import MANAGER, OTHER, SLOTS, Group, anonymity_text, by_code, forget_groups, groups_for
+from reviews.groups import MANAGER, OTHER, SLOTS, Group, by_code, forget_groups, groups_for
 from reviews.models import ReviewCycle
 from reviews.templatetags.group_settings_tags import reviewer_groups_section
 
@@ -101,12 +101,9 @@ class GroupNameTextTests(SimpleTestCase):
         with translation.override('en'):
             count = self.group.count_text(3)
             relation = self.group.text('relation')
-            anonymity = anonymity_text(self.group)
         with translation.override('de'):
             self.assertEqual(str(count), 'Projektleitung: 3')
             self.assertIn('Projektleitung', str(relation))
-            self.assertIn('Projektleitung', str(anonymity))
-            self.assertNotIn('Project leads', str(anonymity))
 
     def test_an_empty_variant_falls_back_to_the_base_language(self):
         group = Group('customers', OTHER, name='Customers', names={'de': 'Kunden', 'de-informal': ''})

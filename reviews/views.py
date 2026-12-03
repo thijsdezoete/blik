@@ -10,7 +10,7 @@ from django_ratelimit.decorators import ratelimit
 from core.languages import is_language, request_language
 from core.models import Organization
 from .models import ReviewerToken, Response
-from .groups import anonymity_text, groups_for
+from .groups import groups_for
 from .services import (
     OVERVIEW_LINK_MAX_AGE, self_assessment_token, reviewer_relation, estimated_minutes, send_overview_link_email,
     cycle_by_link, is_self_token,
@@ -125,7 +125,6 @@ def feedback_form(request, token):
         return render(request, 'reviews/feedback_complete.html', {
             'token': reviewer_token,
             'cycle': reviewer_token.cycle,
-            'anonymity': anonymity_text(reviewer_token.group),
         })
 
     cycle = reviewer_token.cycle
@@ -167,7 +166,6 @@ def feedback_form(request, token):
         'reviewee': cycle.reviewee,
         'existing_responses': existing_responses,
         'invitation_token': invitation_token,
-        'anonymity': anonymity_text(reviewer_token.group),
     }
 
     return render(request, 'reviews/feedback_form.html', context)
@@ -360,7 +358,6 @@ def feedback_complete(request, token):
     return render(request, 'reviews/feedback_complete.html', {
         'token': reviewer_token,
         'cycle': reviewer_token.cycle,
-        'anonymity': anonymity_text(reviewer_token.group),
     })
 
 

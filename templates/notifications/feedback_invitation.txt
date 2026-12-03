@@ -4,7 +4,7 @@
 
 {% with category=category|safe %}{% blocktrans trimmed %}You have been invited to provide {{ category }} feedback for {{ reviewee_name }}.{% endblocktrans %}{% endwith %}
 
-{% if anonymity %}{{ anonymity|safe }}{% else %}{% blocktrans trimmed %}Your feedback is completely anonymous and will be aggregated with other responses to help {{ reviewee_name }} with their professional development.{% endblocktrans %}{% endif %}
+{% blocktrans trimmed %}Your feedback is completely anonymous and will be aggregated with other responses to help {{ reviewee_name }} with their professional development.{% endblocktrans %}
 
 {% trans 'Please complete the feedback questionnaire at:' %}
 {{ feedback_url }}

@@ -189,6 +189,41 @@
             </form>
         </div>
 
+        <!-- Review emails: the default for new cycles -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">{% trans 'Review emails' %}</h2>
+            </div>
+            <form method="post" action="{% url 'settings' %}">
+                {% csrf_token %}
+                <input type="hidden" name="section" value="review_emails">
+                <div class="card-body">
+                    <div class="form-group">
+                        <div class="form-check">
+                            <input
+                                type="checkbox"
+                                id="send_reviewee_links_email"
+                                name="send_reviewee_links_email"
+                                class="form-check-input"
+                                {% if organization.send_reviewee_links_email %}checked{% endif %}
+                                {% if not perms.accounts.can_manage_organization %}disabled{% endif %}
+                            >
+                            <label class="form-label" for="send_reviewee_links_email" style="display: inline; font-weight: normal;">
+                                {% trans 'Email the reviewee the links to share' %}
+                            </label>
+                        </div>
+                        <small class="help-text">{% trans 'The reviewee gets an email with a link for each group and shares the links with reviewers. Switch this off if you invite all reviewers yourself. You can change it for each review when you start it.' %}</small>
+                    </div>
+
+                    {% if perms.accounts.can_manage_organization %}
+                    <div style="margin-top: 1rem;">
+                        <button type="submit" class="btn btn-primary btn-sm">{% trans 'Save Changes' %}</button>
+                    </div>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+
         <!-- New User Settings -->
         <div class="card">
             <div class="card-header">

@@ -1,4 +1,6 @@
 """The switch for the reviewee's "links to share" email: a default per organization, a choice per review."""
+from django.urls import reverse
+
 from reviews.models import ReviewCycle, ReviewerToken
 from reviews.outbox import queue_reviewee_notifications
 from reviews.test_cycle_categories import CycleCategoryTestCase
@@ -52,3 +54,14 @@ class QueueTests(CycleCategoryTestCase):
 
         self.assertEqual(queue_reviewee_notifications(cycle), 0)
         self.assertIsNone(cycle.links_email_queued_at)
+
+
+class SettingsTests(CycleCategoryTestCase):
+    def test_the_settings_page_saves_the_default(self):
+        self.client.post(reverse('settings'), {'section': 'review_emails'})
+        self.org.refresh_from_db()
+        self.assertIs(self.org.send_reviewee_links_email, False)
+
+        self.client.post(reverse('settings'), {'section': 'review_emails', 'send_reviewee_links_email': 'on'})
+        self.org.refresh_from_db()
+        self.assertIs(self.org.send_reviewee_links_email, True)

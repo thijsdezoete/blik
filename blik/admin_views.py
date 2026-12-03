@@ -3282,6 +3282,12 @@ def settings_view(request):
                 organization.save()
                 messages.success(request, _('Report settings updated successfully.'))
 
+            elif section == 'review_emails':
+                # The default for new cycles; each cycle keeps its own choice
+                organization.send_reviewee_links_email = request.POST.get('send_reviewee_links_email') == 'on'
+                organization.save()
+                messages.success(request, _('Review email settings updated successfully.'))
+
             elif section == 'email':
                 # Update SMTP settings
                 if editable('smtp_host'):

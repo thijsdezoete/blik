@@ -6,8 +6,10 @@ from dataclasses import dataclass, field, replace
 import secrets
 from typing import Any, Mapping
 
-from django.utils.translation import gettext_lazy, ngettext_lazy
+from django.utils.functional import lazy
+from django.utils.translation import get_language, gettext_lazy, ngettext_lazy
 
+from core.languages import translation_languages
 from reviews.palette import PALETTE
 
 RESERVED_CODES = frozenset({'self', 'others', 'others_avg', 'emails', 'source', 'flags', 'questionnaire', 'groups'})
@@ -46,6 +48,13 @@ class Group:
     count: Any = field(default=None, compare=False, hash=False, repr=False)
     name: str = ''
     colour: str = ''
+    names: Mapping[str, str] = field(default_factory=dict, compare=False, hash=False, repr=False)
+
+    def _name(self):
+        for language in translation_languages(get_language() or ''):
+            if name := self.names.get(language):
+                return name
+        return self.name
 
     @property
     def is_self(self):
@@ -67,7 +76,7 @@ class Group:
 
     @property
     def label(self):
-        return self.name or self.text('plural')
+        return self.text('plural')
 
     @property
     def colour_class(self):
@@ -78,7 +87,7 @@ class Group:
     def text(self, slot):
         """The slot's wording, empty where absent, with KeyError for an unknown slot.
 
-        Built-in translations are lazy; formatted relation and anonymity_text are plain strings made when called.
+        Names and translations are resolved in the language active when the text is shown.
         """
         if slot not in SLOTS:
             raise KeyError(slot)
@@ -90,16 +99,16 @@ class Group:
             if slot == 'email_placeholder':
                 return 'name@example.com'
             if slot == 'relation':
-                return gettext_lazy('group: %(name)s') % {'name': self.name}
+                return lazy(lambda: gettext_lazy('group: %(name)s') % {'name': self._name()}, str)()
             if slot == 'links_help':
                 return gettext_lazy('For the people of this group. Each person who opens it gets their own review.')
-            return self.name
+            return lazy(self._name, str)()
         return self.wordings.get(slot, '')
 
     def count_text(self, n):
         """'3 peers'; for the self-assessment 'Self-assessment'."""
         if self.name:
-            return f'{self.name}: {n}'
+            return lazy(lambda: f'{self._name()}: {n}', str)()
         if self.count is None:
             return f'{n} {self.code}'
         if self.is_self:
@@ -179,8 +188,8 @@ def built_in_rows() -> list[dict]:
 def group_from_row(row) -> Group:
     built_in = by_code(BUILT_IN).get(row.code)
     if built_in is not None and not row.name:
-        return replace(built_in, kind=row.kind, colour=row.colour)
-    return Group(row.code, row.kind, name=row.name, colour=row.colour)
+        return replace(built_in, kind=row.kind, colour=row.colour, names=row.names)
+    return Group(row.code, row.kind, name=row.name, colour=row.colour, names=row.names)
 
 
 def organization_group_rows(organization):
@@ -254,8 +263,8 @@ def group_names(groups) -> str:
 def anonymity_text(group) -> str:
     if group is None or group.kind != MANAGER:
         return ''
-    return gettext_lazy('Your answers are shown as the answers of the group %(group)s, '
-                        'also when you are the only one in it.') % {'group': group.label}
+    return lazy(lambda: gettext_lazy('Your answers are shown as the answers of the group %(group)s, '
+                                    'also when you are the only one in it.') % {'group': group.label}, str)()
 
 
 def new_code(taken) -> str:

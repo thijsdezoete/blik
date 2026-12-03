@@ -321,7 +321,30 @@ fetch(`${BASE_URL}/cycles/`, {
                             </tr>
                         </tbody>
                     </table>
-                    <p class="mt-6">A cycle says which reviewer groups it collects (<code>include_self</code>, <code>include_peer</code>, <code>include_manager</code>, <code>include_direct_report</code>) and where its report stands: <code>report_uuid</code> is the report to fetch, or <code>null</code> while there is none yet, and <code>report_finalized_at</code> is set once the report and its PDF are built.</p>
+                    <p class="mt-6">A cycle says which reviewer groups it collects (<code>include</code>, <code>include_self</code>, <code>include_peer</code>, <code>include_manager</code>, <code>include_direct_report</code>) and where its report stands: <code>report_uuid</code> is the report to fetch, or <code>null</code> while there is none yet, and <code>report_finalized_at</code> is set once the report and its PDF are built.</p>
+                </div>
+
+                <!-- Reviewer groups -->
+                <div class="feature-card mb-8">
+                    <h3>Reviewer groups</h3>
+                    <p>Each organization has its own groups. Use the code of a group in <code>reviewer_emails</code> and in <code>include</code>.</p>
+
+                    <table class="api-table">
+                        <thead>
+                            <tr>
+                                <th>Method</th>
+                                <th>Endpoint</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>GET</code></td>
+                                <td><code>/api/v1/groups/</code></td>
+                                <td>List reviewer groups</td>
+                            </tr>
+                        </tbody>
+                    </table>
                 </div>
 
                 <!-- Questionnaires -->

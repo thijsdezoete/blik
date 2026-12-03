@@ -8,6 +8,7 @@
     const form = dialog.querySelector('[data-group-form]');
     const title = dialog.querySelector('#reviewerGroupDialogTitle');
     const name = form.elements.name;
+    const names = form.querySelector('[data-group-names]');
     const kinds = form.querySelector('[data-group-kinds]');
     const fixedKind = form.querySelector('[data-group-fixed-kind]');
     const list = root.querySelector('[data-group-list]');
@@ -23,6 +24,12 @@
         name.value = row ? row.dataset.name : '';
         name.placeholder = row ? row.dataset.label : '';
         name.required = !builtIn;
+        const translatedNames = row ? JSON.parse(row.querySelector('script[type="application/json"]').textContent) : {};
+        names.open = false;
+        names.querySelectorAll('[data-language]').forEach(input => {
+            input.value = translatedNames[input.dataset.language] || '';
+            if (input.value) names.open = true;
+        });
         kinds.hidden = builtIn;
         kinds.disabled = builtIn;
         fixedKind.hidden = !builtIn;

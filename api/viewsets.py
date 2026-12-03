@@ -19,8 +19,8 @@ from drf_spectacular.utils import extend_schema, extend_schema_view, OpenApiPara
 from accounts.models import Reviewee
 from accounts.permissions import visible_cycles
 from core.languages import request_language
-from reviews.groups import collected
-from reviews.models import ReviewCycle, ReviewerToken
+from reviews.groups import BUILT_IN, built_in_rows, collected, group_from_row
+from reviews.models import ReviewCycle, ReviewerGroup, ReviewerToken
 from questionnaires.answer_options import OPTION_TYPES, resolve_answer
 from questionnaires.models import Question, QuestionSection, Questionnaire
 from questionnaires.ordering import save_layout
@@ -33,6 +33,7 @@ from .serializers import (
     ReviewCycleSerializer,
     ReviewCycleCreateSerializer,
     ReviewCycleListSerializer,
+    GroupSerializer,
     QuestionDescriptionsSerializer,
     QuestionSerializer,
     QuestionnaireSerializer,
@@ -81,6 +82,32 @@ class RequestLanguageMixin:
 
     def get_serializer_context(self):
         return {**super().get_serializer_context(), "language": translation.get_language()}
+
+
+class GroupViewSet(RequestLanguageMixin, TokenScopeMixin, viewsets.ViewSet):
+    api_resource = "cycles"
+    permission_classes = [IsOrganizationMember]
+
+    @extend_schema(
+        tags=["groups"],
+        responses=GroupSerializer(many=True),
+        parameters=[LANGUAGE_PARAMETER],
+    )
+    def list(self, request):
+        rows = list(request.organization.reviewer_groups.all())
+        if not rows:
+            rows = [ReviewerGroup(**row) for row in built_in_rows()]
+        data = [{
+            "code": "self", "name": str(BUILT_IN[0].label), "kind": "self",
+            "colour": None, "order": 0, "is_on": True,
+        }]
+        for row in rows:
+            group = group_from_row(row)
+            data.append({
+                "code": group.code, "name": str(group.label), "kind": group.kind,
+                "colour": group.colour, "order": row.position, "is_on": row.is_on,
+            })
+        return Response(GroupSerializer(data, many=True).data)
 
 
 # =============================================================================

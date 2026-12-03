@@ -5,11 +5,12 @@ from django.db import transaction
 from django.db.models import Max
 from django.utils import translation
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 
 from accounts.models import ReviewSetup, SetupReviewer
 from core.models import Organization
 from reviews.groups import (
-    BUILT_IN, DIRECT_REPORT, MANAGER, OTHER, PEER, built_in_rows, by_code, forget_groups, group_from_row,
+    BUILT_IN, DIRECT_REPORT, MANAGER, OTHER, PEER, Group, built_in_rows, by_code, forget_groups, group_from_row,
     groups_for, new_code,
 )
 from reviews.models import CycleGroup, ReviewerGroup
@@ -22,6 +23,19 @@ class GroupError(ValueError):
     """A translated message that the settings page can show as it is."""
 
 
+def _clean_names(names):
+    cleaned = {}
+    for language, name in names.items():
+        if language not in dict(settings.LANGUAGES):
+            raise GroupError(gettext_lazy('Choose a valid language.'))
+        name = name.strip()
+        if len(name) > MAX_NAME:
+            raise GroupError(_('A group name must have 1 to 40 characters.'))
+        if name:
+            cleaned[language] = name
+    return cleaned
+
+
 def _lock_and_ensure_groups(organization):
     locked = Organization.objects.select_for_update().get(pk=organization.pk)
     if not ReviewerGroup.objects.filter(organization=organization).exists():
@@ -32,17 +46,20 @@ def _lock_and_ensure_groups(organization):
 
 
 @transaction.atomic
-def add_group(organization, name, kind, colour) -> ReviewerGroup:
+def add_group(organization, name, kind, colour, names=None) -> ReviewerGroup:
     locked = _lock_and_ensure_groups(organization)
     groups = [group for group in groups_for(locked) if not group.is_self]
     name = name.strip()
+    names = _clean_names(names) if names is not None else {}
     if not name or len(name) > MAX_NAME:
         raise GroupError(_('A group name must have 1 to 40 characters.'))
+    candidate = Group('', kind, name=name, names=names)
     for language in dict(settings.LANGUAGES):
         with translation.override(language):
+            label = str(candidate.label).casefold()
             labels = [group.label for group in groups]
             labels.extend((BUILT_IN[0].label, BUILT_IN[0].text('short'), BUILT_IN[0].text('review')))
-            name_taken = any(str(label).casefold() == name.casefold() for label in labels)
+            name_taken = any(str(other_label).casefold() == label for other_label in labels)
         if name_taken:
             raise GroupError(_('A group with this name exists already.'))
     if kind not in (MANAGER, PEER, DIRECT_REPORT, OTHER):
@@ -61,7 +78,7 @@ def add_group(organization, name, kind, colour) -> ReviewerGroup:
         taken.update(left_out)
     position = (rows.aggregate(last=Max('position'))['last'] or 0) + 1
     row = ReviewerGroup.objects.create(
-        organization=organization, code=new_code(taken), name=name, kind=kind,
+        organization=organization, code=new_code(taken), name=name, names=names, kind=kind,
         colour=colour, position=position, is_on=True,
     )
     forget_groups(organization)
@@ -69,13 +86,15 @@ def add_group(organization, name, kind, colour) -> ReviewerGroup:
 
 
 @transaction.atomic
-def change_group(organization, code, *, name=None, kind=None, colour=None, is_on=None) -> ReviewerGroup:
+def change_group(organization, code, *, name=None, kind=None, colour=None, is_on=None, names=None) -> ReviewerGroup:
     locked = _lock_and_ensure_groups(organization)
     row = ReviewerGroup.objects.get(organization=organization, code=code)
     built_in = code in by_code(BUILT_IN)
     groups = [group for group in groups_for(locked) if not group.is_self and group.code != code]
     enabling = not row.is_on and is_on is True
 
+    if names is not None:
+        row.names = _clean_names(names)
     if name is not None:
         row.name = name.strip()
         if (not row.name and not built_in) or len(row.name) > MAX_NAME:

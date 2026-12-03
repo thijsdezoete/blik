@@ -1,4 +1,4 @@
-"""The API writes built-in group codes and reads every cycle group code."""
+"""The API writes organization group codes and reads every cycle group code."""
 
 from django.test import TestCase
 from rest_framework.test import APIClient
@@ -39,18 +39,16 @@ class GroupCodesTest(TestCase):
             'send_invitations': False,
         }
 
-    def test_create_rejects_added_group_with_builtin_category_error(self):
+    def test_create_accepts_added_group_code(self):
         response = self.client.post('/api/v1/cycles/', {
             **self.payload,
             'reviewer_emails': {self.customers.code: ['customer@acme.example']},
         }, format='json')
 
-        self.assertEqual(response.status_code, 400)
-        self.assertEqual(response.data['reviewer_emails'], [
-            f"Invalid category '{self.customers.code}'. Must be one of: self, peer, manager, direct_report",
-        ])
-        self.assertFalse(ReviewCycle.objects.exists())
-        self.assertFalse(ReviewerToken.objects.exists())
+        self.assertEqual(response.status_code, 201)
+        cycle = ReviewCycle.objects.get(uuid=response.data['uuid'])
+        self.assertEqual(list(cycle.tokens.values_list('category', 'reviewer_email')),
+                         [(self.customers.code, 'customer@acme.example')])
 
     def test_create_ignores_flags_and_emails_for_absent_peer_group(self):
         for fields in (

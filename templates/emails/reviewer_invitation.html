@@ -1,13 +1,13 @@
 {% extends 'emails/_base.html' %}
 {% load i18n %}
 {% block title %}{% blocktrans trimmed %}Your feedback for {{ reviewee_name }}{% endblocktrans %}{% endblock %}
-{% block preheader %}{% blocktrans trimmed %}{{ organization_name }} asks for your honest feedback about {{ reviewee_name }}. Your answers are anonymous.{% endblocktrans %}{% endblock %}
+{% block preheader %}{% if anonymity %}{% blocktrans trimmed %}{{ organization_name }} asks for your honest feedback about {{ reviewee_name }}.{% endblocktrans %}{% else %}{% blocktrans trimmed %}{{ organization_name }} asks for your honest feedback about {{ reviewee_name }}. Your answers are anonymous.{% endblocktrans %}{% endif %}{% endblock %}
 {% block eyebrow %}<div style="font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:0.05em; color:#64748b; margin-bottom:8px;">{{ questionnaire_name }}</div>{% endblock %}
 {% block heading %}{% blocktrans trimmed %}Your feedback for {{ reviewee_name }}{% endblocktrans %}{% endblock %}
 {% block content %}
 <p>{% trans 'Hello,' %}</p>
 <p>{% blocktrans trimmed %}{{ organization_name }} asks for your honest feedback about <strong>{{ reviewee_name }}</strong>. This is a <strong>{{ category }}</strong>.{% endblocktrans %}{% if estimated_minutes %} {% blocktrans trimmed count minutes=estimated_minutes %}It takes about {{ minutes }} minute.{% plural %}It takes about {{ minutes }} minutes.{% endblocktrans %}{% endif %}</p>
-<p>{% blocktrans trimmed %}Your answers are anonymous. {{ reviewee_name }} never sees your name with them. So you can be honest.{% endblocktrans %}</p>
+<p>{% if anonymity %}{{ anonymity }}{% else %}{% blocktrans trimmed %}Your answers are anonymous. {{ reviewee_name }} never sees your name with them. So you can be honest.{% endblocktrans %}{% endif %}</p>
 {% trans 'Start the review' as cta %}{% include 'emails/_button.html' with url=feedback_url label=cta %}
 <p style="font-size:14px; color:#64748b;">{% trans 'You can stop and continue later in the same browser. Your answers stay there until you submit them.' %}</p>
 <p>{% trans 'Thank you.' %}</p>

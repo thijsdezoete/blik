@@ -24,7 +24,7 @@
                             </p>
 
                             <p style="margin: 0 0 24px; font-size: 16px; color: #374151; line-height: 1.6;">
-                                {% blocktrans trimmed %}Your feedback is completely anonymous and will be aggregated with other responses to help {{ reviewee_name }} with their professional development.{% endblocktrans %}
+                                {% if anonymity %}{{ anonymity }}{% else %}{% blocktrans trimmed %}Your feedback is completely anonymous and will be aggregated with other responses to help {{ reviewee_name }} with their professional development.{% endblocktrans %}{% endif %}
                             </p>
 
                             <table width="100%" cellpadding="0" cellspacing="0">

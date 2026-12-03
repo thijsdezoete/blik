@@ -2,9 +2,9 @@
 
 {% trans 'Hello,' %}
 
-{% blocktrans trimmed %}{{ organization_name }} asks for your honest feedback about {{ reviewee_name }}. This is a {{ category }}.{% endblocktrans %}{% if estimated_minutes %} {% blocktrans trimmed count minutes=estimated_minutes %}It takes about {{ minutes }} minute.{% plural %}It takes about {{ minutes }} minutes.{% endblocktrans %}{% endif %}
+{% with category=category|safe %}{% blocktrans trimmed %}{{ organization_name }} asks for your honest feedback about {{ reviewee_name }}. This is a {{ category }}.{% endblocktrans %}{% endwith %}{% if estimated_minutes %} {% blocktrans trimmed count minutes=estimated_minutes %}It takes about {{ minutes }} minute.{% plural %}It takes about {{ minutes }} minutes.{% endblocktrans %}{% endif %}
 
-{% blocktrans trimmed %}Your answers are anonymous. {{ reviewee_name }} never sees your name with them. So you can be honest.{% endblocktrans %}
+{% if anonymity %}{{ anonymity|safe }}{% else %}{% blocktrans trimmed %}Your answers are anonymous. {{ reviewee_name }} never sees your name with them. So you can be honest.{% endblocktrans %}{% endif %}
 
 {% trans 'Start the review:' %}
 {{ feedback_url }}

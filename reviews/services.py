@@ -15,7 +15,7 @@ from notifications.log import send_logged
 from datetime import timedelta
 from django.db.models import F, Q
 from questionnaires.models import Question
-from .groups import CHART_KINDS, DIRECT_REPORT, MANAGER, PEER, SELF, Group, by_code, chart_group, group_from_row, groups_for, others
+from .groups import CHART_KINDS, DIRECT_REPORT, MANAGER, PEER, SELF, Group, anonymity_text, by_code, chart_group, group_from_row, groups_for, others
 from .models import CycleGroup, ReviewCycle, ReviewerToken
 
 
@@ -410,6 +410,7 @@ def send_token_email(token, reminder=False, connection=None):
         context = {
             'reviewee_name': cycle.reviewee.name,
             'category': token.category_label,
+            'anonymity': anonymity_text(token.group),
             'feedback_url': feedback_url,
             'questionnaire_name': questionnaire.name,
             'organization_name': cycle.organization.name,
@@ -470,13 +471,13 @@ def reviewer_invitation_example(organization, user):
     return _('Your feedback for %(name)s') % {'name': name}, render_to_string('emails/reviewer_invitation.html', context)
 
 
-def reviewer_relation(category):
+def reviewer_relation(category, groups=None):
     """What the reviewee is to the reviewer: 'your manager', 'your colleague' or 'your direct report'.
 
     The token category names the reviewer's role ("direct report review" = a direct report reviews),
     which reads backwards to the reviewer. Empty for the self-assessment and for an unknown code.
     """
-    group = by_code(groups_for()).get(category)
+    group = by_code(groups_for() if groups is None else groups).get(category)
     return group.text('relation') if group else ''
 
 
@@ -528,7 +529,8 @@ def send_bundle_email(email, tokens, reminder=False, connection=None):
             cycle = token.cycle
             items.append({
                 'reviewee_name': cycle.reviewee.name,
-                'relation': reviewer_relation(token.category),
+                'relation': reviewer_relation(token.category, groups_for(token.cycle)),
+                'anonymity': anonymity_text(token.group),
                 'is_self': is_self_token(token),
                 'questionnaire_name': cycle.questionnaire.translated().name,
                 'feedback_url': get_absolute_url('reviews:feedback_form', token.token),
@@ -538,6 +540,7 @@ def send_bundle_email(email, tokens, reminder=False, connection=None):
         context = {
             'organization_name': organization.name,
             'items': items,
+            'has_anonymity': any(item['anonymity'] for item in items),
             'total_minutes': sum(item['estimated_minutes'] or 0 for item in items) or None,
             'overview_url': feedback_overview_url(email, organization),
             'days': OVERVIEW_LINK_MAX_AGE.days,

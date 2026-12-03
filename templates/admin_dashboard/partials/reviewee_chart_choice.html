@@ -31,7 +31,7 @@ The hidden field is the text of what this question showed: the server applies th
     <label>
         <input type="radio" name="{{ field }}" value="" checked>
         <span>{% trans 'Do not change the org chart.' %}
-            <small>{% if in_manager_group %}{% blocktrans trimmed with name=picked.name %}{{ name }} gets an invitation as a manager in this list only.{% endblocktrans %}{% else %}{% blocktrans trimmed with name=picked.name %}{{ name }} gets an invitation as a direct report in this list only.{% endblocktrans %}{% endif %}</small>
+            <small>{% if group.name %}{% blocktrans trimmed with name=picked.name group=group.label %}{{ name }} gets an invitation in the group {{ group }} in this list only.{% endblocktrans %}{% elif in_manager_group %}{% blocktrans trimmed with name=picked.name %}{{ name }} gets an invitation as a manager in this list only.{% endblocktrans %}{% else %}{% blocktrans trimmed with name=picked.name %}{{ name }} gets an invitation as a direct report in this list only.{% endblocktrans %}{% endif %}</small>
         </span>
     </label>
     <label>

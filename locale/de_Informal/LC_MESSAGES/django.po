@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 20:09+0000\n"
+"POT-Creation-Date: 2026-12-03 20:33+0000\n"
 "Language: de_Informal\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -1609,6 +1609,24 @@ msgstr ""
 msgid "Cycles without reviewers"
 msgstr ""
 
+msgid "Subject"
+msgstr ""
+
+msgid "Heading"
+msgstr ""
+
+msgid "Opening"
+msgstr ""
+
+msgid "Closing"
+msgstr ""
+
+msgid "The email uses Blik's text again."
+msgstr ""
+
+msgid "The email text is saved."
+msgstr ""
+
 #, python-format
 msgid "%(count)s credits left"
 msgstr ""
@@ -3185,6 +3203,61 @@ msgstr ""
 msgid "Reviews"
 msgstr ""
 
+msgid "the first name of the reviewee"
+msgstr ""
+
+msgid "the full name of the reviewee"
+msgstr ""
+
+msgid "the name of your organization"
+msgstr ""
+
+msgid "the name of the questionnaire"
+msgstr ""
+
+#, python-format
+msgid "Your links to share with reviewers: %(questionnaire)s"
+msgstr "Deine Links für die Feedbackgebenden: %(questionnaire)s"
+
+msgid "Your links to share"
+msgstr "Deine Links zum Teilen"
+
+#, python-format
+msgid "Hi %(name)s,"
+msgstr ""
+
+msgid "Your 360 feedback cycle has started. Share these links with the people you want feedback from."
+msgstr "Deine 360°-Feedbackrunde hat begonnen. Teile diese Links mit den Personen, von denen du Feedback möchtest."
+
+msgid "It helps to ask a few colleagues personally before you share the link."
+msgstr "Es hilft, einige Kolleg:innen persönlich anzusprechen, bevor du den Link teilst."
+
+msgid "You can share each link with more than one person. They can stop and continue later."
+msgstr ""
+
+msgid "Links to share"
+msgstr ""
+
+msgid "Goes to the reviewee when a review starts."
+msgstr ""
+
+msgid "Here the email shows the links of the review and the line \"Reviewers stay anonymous.\" You cannot change this part."
+msgstr ""
+
+msgid "This text cannot be empty."
+msgstr ""
+
+#, python-format
+msgid "This text can have %(limit)s characters at most."
+msgstr ""
+
+msgid "This text must be on one line."
+msgstr ""
+
+#, python-format
+msgid "%(name)s is not a placeholder of this email. Use %(allowed)s."
+msgstr ""
+
 msgid "Active"
 msgstr ""
 
@@ -3311,6 +3384,12 @@ msgstr ""
 msgid "responses"
 msgstr ""
 
+msgid "passage"
+msgstr ""
+
+msgid "text"
+msgstr ""
+
 #, python-format
 msgid "Failed to send the invitation to %(email)s: %(error)s"
 msgstr ""
@@ -3363,10 +3442,6 @@ msgstr "Deine Feedbackformulare für %(organization)s"
 #, python-format
 msgid "Your feedback forms for %(organization)s are still open"
 msgstr "Deine Feedbackformulare für %(organization)s sind noch offen"
-
-#, python-format
-msgid "Your links to share with reviewers: %(questionnaire)s"
-msgstr "Deine Links für die Feedbackgebenden: %(questionnaire)s"
 
 #, python-format
 msgid "Check your feedback cycle: %(questionnaire)s"
@@ -4015,6 +4090,9 @@ msgid "Org chart"
 msgstr ""
 
 msgid "Settings"
+msgstr ""
+
+msgid "Emails"
 msgstr ""
 
 msgid "Billing"
@@ -5634,6 +5712,44 @@ msgstr ""
 msgid "Still correct"
 msgstr ""
 
+msgid "The texts of the emails that Blik sends in a review"
+msgstr ""
+
+msgid "Languages"
+msgstr ""
+
+msgid "This language has its own text"
+msgstr ""
+
+#, python-format
+msgid "This text is for people who read %(language)s. People who read another language get the text of that language."
+msgstr ""
+
+msgid "You have text for this email that was not saved."
+msgstr ""
+
+msgid "Restore"
+msgstr ""
+
+msgid "Forget this draft"
+msgstr ""
+
+msgid "Placeholders"
+msgstr ""
+
+msgid "Blik puts the value in the place of a placeholder when it sends the email."
+msgstr ""
+
+msgid "Save"
+msgstr "Speichern"
+
+#, python-format
+msgid "Remove your text for this email in %(language)s? The email then uses Blik's text."
+msgstr ""
+
+msgid "Reset to Blik's text"
+msgstr ""
+
 msgid "GDPR Data Management"
 msgstr ""
 
@@ -6267,9 +6383,6 @@ msgstr ""
 msgid "For example: Sales, Engineering"
 msgstr ""
 
-msgid "Save"
-msgstr "Speichern"
-
 msgid "Find a person, or type a name and email to add someone new."
 msgstr ""
 
@@ -6336,6 +6449,15 @@ msgid "Give feedback"
 msgstr ""
 
 msgid "Subject:"
+msgstr ""
+
+msgid "Version of the email"
+msgstr ""
+
+msgid "HTML"
+msgstr ""
+
+msgid "Plain text"
 msgstr ""
 
 msgid "The email as it goes out"
@@ -6514,9 +6636,6 @@ msgid "Not used yet"
 msgstr ""
 
 msgid "Preview Questions"
-msgstr ""
-
-msgid "Restore"
 msgstr ""
 
 msgid "Archive"
@@ -7068,9 +7187,6 @@ msgid "You are logged out. Log in again in another tab. This page then saves by 
 msgstr ""
 
 msgid "Try the whole questionnaire"
-msgstr ""
-
-msgid "Languages"
 msgstr ""
 
 msgid "Add a topic"
@@ -8773,10 +8889,6 @@ msgid "The cycle stays open until you close it. Until then, others can still res
 msgstr "Die Feedbackrunde bleibt offen, bis du sie abschließt. Bis dahin können weitere Personen über die Einladungslinks antworten."
 
 #, python-format
-msgid "Hi %(name)s,"
-msgstr ""
-
-#, python-format
 msgid "%(counter)s review is complete for your %(questionnaire_name)s cycle."
 msgid_plural "%(counter)s reviews are complete for your %(questionnaire_name)s cycle."
 msgstr[0] "In deiner Feedbackrunde %(questionnaire_name)s wurde %(counter)s Feedback abgegeben."
@@ -9288,17 +9400,8 @@ msgstr[1] "Dein 360°-Feedbackbericht ist fertig. Er beruht auf %(counter)s Antw
 msgid "View your report:"
 msgstr ""
 
-msgid "Your links to share"
-msgstr "Deine Links zum Teilen"
-
 msgid "Share these links with the people you want feedback from."
 msgstr "Teile diese Links mit den Personen, von denen du Feedback möchtest."
-
-msgid "Your 360 feedback cycle has started. Share these links with the people you want feedback from."
-msgstr "Deine 360°-Feedbackrunde hat begonnen. Teile diese Links mit den Personen, von denen du Feedback möchtest."
-
-msgid "It helps to ask a few colleagues personally before you share the link."
-msgstr "Es hilft, einige Kolleg:innen persönlich anzusprechen, bevor du den Link teilst."
 
 msgid "Peer Reviews"
 msgstr ""
@@ -9315,7 +9418,7 @@ msgstr ""
 msgid "For the people who report to you. Each person who opens it gets their own review."
 msgstr "Für deine direkten Mitarbeitenden. Jede Person, die den Link öffnet, erhält einen eigenen Feedbacklink."
 
-msgid "You can share each link with more than one person. Reviewers stay anonymous. They can stop and continue later."
+msgid "Reviewers stay anonymous."
 msgstr ""
 
 msgid "Your self-assessment is still open"

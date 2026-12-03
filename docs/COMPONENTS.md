@@ -91,17 +91,25 @@ A button or a link that looks like a button. `.btn-primary` is the main action o
 ### Badges
 
 A short label for a status or a category. A status badge uses `.badge-success`, `.badge-info`,
-`.badge-warning` or `.badge-secondary`. The badge of a reviewer group is `badge-` followed by the
-code of the group, built in the template. A review can have any groups. Today `main.css` has a
-colour for the codes `self`, `peer`, `manager` and `direct_report`. A group with another code gets
-the plain `.badge`, with no colour.
+`.badge-warning` or `.badge-secondary`.
 
-- Classes: `.badge`, `.badge-success`, `.badge-info`, `.badge-warning`, `.badge-secondary`, `.badge-self`, `.badge-peer`, `.badge-manager`, `.badge-direct_report`
+The badge of a reviewer group is `.badge`, `.badge-group` and a colour class. The colour class is
+not built from the name of the group. The server gives it to the template as `row.colour_class`.
+A row without one gets `.group-none`. `.badge-group` takes its colours from the CSS variables
+`--g` and `--g-ink`, and a colour class sets these two. `main.css` has `.group-self` and
+`.group-none`. The other colour classes are `group-` and the name of a colour of a fixed palette
+(`reviews/palette.py`). The base template writes their rules into the page, with a light and a
+dark value (`group_palette_css` in `reviews/templatetags/group_texts.py`). These classes are
+colours, not groups: any group can use any colour of the palette, and a group with no colour in the
+palette gets `.group-none`. `[data-theme="dark"] .badge-group` in `main.css` adjusts the badge for
+the dark theme.
+
+- Classes: `.badge`, `.badge-success`, `.badge-info`, `.badge-warning`, `.badge-secondary`, `.badge-group`, `.group-self`, `.group-none`
 - Stylesheet: `main.css`
 - Template: `templates/admin_dashboard/partials/cycle_progress_table.html`
 
 ```html
-<span class="badge badge-{{ row.category }}">{{ row.label }}</span>
+<span class="badge badge-group {{ row.colour_class|default:'group-none' }}">{{ row.label }}</span>
 ```
 
 ### Table

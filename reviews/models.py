@@ -227,12 +227,15 @@ class ReviewCycle(TimeStampedModel):
         before it deletes places. The new addresses join the list that is already
         there, so a second call loses nobody. Saves only the field `invited`.
         """
-        invited = {code: set(addresses) for code, addresses in (self.invited or {}).items()}
-        rows = self.tokens.exclude(reviewer_email__isnull=True).exclude(reviewer_email='')
-        for code, email in rows.values_list('category', 'reviewer_email'):
-            invited.setdefault(code, set()).add(email.lower())
-        self.invited = {code: sorted(addresses) for code, addresses in sorted(invited.items())}
-        self.save(update_fields=['invited'])
+        with transaction.atomic():
+            # The stored list, under a row lock: this object can be older than the database.
+            stored = ReviewCycle.objects.select_for_update().values_list('invited', flat=True).get(pk=self.pk)
+            invited = {code: set(addresses) for code, addresses in (stored or {}).items()}
+            rows = self.tokens.exclude(reviewer_email__isnull=True).exclude(reviewer_email='')
+            for code, email in rows.values_list('category', 'reviewer_email'):
+                invited.setdefault(code, set()).add(email.lower())
+            self.invited = {code: sorted(addresses) for code, addresses in sorted(invited.items())}
+            self.save(update_fields=['invited'])
 
     def get_invitation_token(self, code):
         """Get the invitation token for a specific category."""

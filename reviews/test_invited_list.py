@@ -50,6 +50,16 @@ class RememberInvitedTests(TestCase):
         gone.delete()
         self.assertEqual(self.remembered(), {'peer': ['casey@acme.example', 'dana@acme.example']})
 
+    def test_a_write_from_a_stale_copy_of_the_review_loses_nobody(self):
+        ReviewerTokenFactory(cycle=self.cycle, category='peer', reviewer_email='dana@acme.example')
+        gone = ReviewerTokenFactory(cycle=self.cycle, category='peer', reviewer_email='casey@acme.example')
+        stale = type(self.cycle).objects.get(pk=self.cycle.pk)
+        self.cycle.remember_invited()
+        gone.delete()
+        stale.remember_invited()
+        self.cycle.refresh_from_db()
+        self.assertEqual(self.cycle.invited, {'peer': ['casey@acme.example', 'dana@acme.example']})
+
 
 class ListAtClosingTests(TestCase):
     def setUp(self):

@@ -2248,7 +2248,7 @@ def bulk_reviewees(user, org, units=()):
     return reviewees
 
 
-def plan_bulk_cycles(reviewees, bulk_source, questionnaire, category_flags):
+def plan_bulk_cycles(reviewees, bulk_source, questionnaire, category_flags, saved_lists=True):
     """
     Work out which cycles a bulk run creates, without creating them. The form
     shows the numbers before the run, and the credit check counts only the
@@ -2261,6 +2261,8 @@ def plan_bulk_cycles(reviewees, bulk_source, questionnaire, category_flags):
                      without the addresses of deactivated people
         'empty' — no reviewers yet (admins fill them in per cycle later)
     With 'chart' or 'previous', a person with a saved list gets their reviewers from it instead.
+    Not with `saved_lists` off: a self-only member selects the source for themselves, and
+    their form promises the reviewers of that source.
 
     Returns (planned, skipped): planned is a list of (reviewee, questionnaire,
     category flags, email assignments or None); skipped counts the people who
@@ -2271,7 +2273,8 @@ def plan_bulk_cycles(reviewees, bulk_source, questionnaire, category_flags):
     active_categories = ReviewCycle(**category_flags).active_categories
     unplaced_count = 0
     planned = []
-    has_saved_list = set(ReviewSetup.objects.filter(reviewee__in=reviewees).values_list('reviewee_id', flat=True))
+    has_saved_list = set(ReviewSetup.objects.filter(reviewee__in=reviewees).values_list(
+        'reviewee_id', flat=True)) if saved_lists else set()
     for reviewee in reviewees:
         email_assignments = None
         cycle_questionnaire, cycle_flags = questionnaire, category_flags
@@ -2428,7 +2431,9 @@ def review_cycle_create(request):
                 # request from stalling on SMTP and avoids surprise blasts.
                 reviewees = bulk_reviewees(request.user, org, units)
                 derived_count = 0
-                planned, unplaced_count = plan_bulk_cycles(reviewees, bulk_source, questionnaire, category_flags)
+                planned, unplaced_count = plan_bulk_cycles(
+                    reviewees, bulk_source, questionnaire, category_flags,
+                    saved_lists=may_create_for_others(request.user))
 
                 # Refuse the whole batch up front so the message can say how
                 # many credits it needs; the model gate still backs this up.
@@ -2587,7 +2592,7 @@ def review_cycle_create(request):
         'can_create_for_others': can_create_for_others,
         # The reviewer sources that give a self-only member a cycle: the form offers only those.
         'own_sources': set() if can_create_for_others else {
-            source for source in ('chart', 'previous') if plan_bulk_cycles(reviewees, source, None, {})[0]},
+            source for source in ('chart', 'previous') if plan_bulk_cycles(reviewees, source, None, {}, saved_lists=False)[0]},
         'creates_for_whole_organization': creates_for_whole_organization,
         **billing_context(org, request.user),
         'has_org_chart': has_org_chart,

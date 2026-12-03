@@ -1,19 +1,20 @@
 {% extends 'emails/_base.html' %}
 {% load i18n %}
 {% block title %}{% if is_reminder %}{% trans 'Your feedback forms are still open' %}{% else %}{% trans 'Your feedback forms' %}{% endif %}{% endblock %}
-{% block preheader %}{% blocktrans trimmed %}{{ organization_name }} asks for your honest feedback. Your answers are anonymous.{% endblocktrans %}{% endblock %}
+{% block preheader %}{% if has_anonymity %}{% blocktrans trimmed %}{{ organization_name }} asks for your honest feedback.{% endblocktrans %}{% else %}{% blocktrans trimmed %}{{ organization_name }} asks for your honest feedback. Your answers are anonymous.{% endblocktrans %}{% endif %}{% endblock %}
 {% block heading %}{% if is_reminder %}{% trans 'Your feedback forms are still open' %}{% else %}{% trans 'Your feedback forms' %}{% endif %}{% endblock %}
 {% block content %}
 <p>{% trans 'Hello,' %}</p>
 <p>{% if is_reminder %}{% blocktrans trimmed count count=items|length %}{{ organization_name }} asks for your honest feedback. You still have {{ count }} form to fill in.{% plural %}{{ organization_name }} asks for your honest feedback. You still have {{ count }} forms to fill in.{% endblocktrans %}{% else %}{% blocktrans trimmed count count=items|length %}{{ organization_name }} asks for your honest feedback. You have {{ count }} form to fill in.{% plural %}{{ organization_name }} asks for your honest feedback. You have {{ count }} forms to fill in.{% endblocktrans %}{% endif %}{% if total_minutes %} {% blocktrans trimmed count minutes=total_minutes %}Together they take about {{ minutes }} minute.{% plural %}Together they take about {{ minutes }} minutes.{% endblocktrans %}{% endif %}</p>
-<p>{% trans 'Your answers are anonymous. The people you review never see your name with them. So you can be honest.' %}</p>
+{% if not has_anonymity %}<p>{% trans 'Your answers are anonymous. The people you review never see your name with them. So you can be honest.' %}</p>{% endif %}
 {% if is_reminder %}{% trans 'Open the review' as cta %}{% else %}{% trans 'Start the review' as cta %}{% endif %}
 {% for item in items %}
 <div style="margin:24px 0; padding:16px 20px; border:1px solid #e2e8f0; border-radius:8px;">
   <div style="font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:0.05em; color:#64748b; margin-bottom:6px;">{{ item.questionnaire_name }}</div>
   <div style="font-size:16px; font-weight:600; color:#0f172a;">{% if item.is_self %}{% trans 'Your own self-assessment' %}{% else %}{% blocktrans trimmed with name=item.reviewee_name relation=item.relation %}{{ name }}, {{ relation }}{% endblocktrans %}{% endif %}</div>
   {% if item.estimated_minutes %}<div style="font-size:14px; color:#64748b; margin-top:4px;">{% blocktrans trimmed count minutes=item.estimated_minutes %}About {{ minutes }} minute.{% plural %}About {{ minutes }} minutes.{% endblocktrans %}</div>{% endif %}
-  {% include 'emails/_button.html' with url=item.feedback_url label=cta %}
+  {% include 'emails/_button.html' with url=item.feedback_url label=cta %}{% if has_anonymity %}
+  <p>{% if item.anonymity %}{{ item.anonymity }}{% else %}{% trans 'Your answers are anonymous.' %}{% endif %}</p>{% endif %}
 </div>
 {% endfor %}
 <p style="font-size:14px; color:#64748b;">{% blocktrans trimmed with url=overview_url %}You can stop and continue later. <a href="{{ url }}">Your personal overview</a> shows which forms are still open.{% endblocktrans %} {% blocktrans trimmed %}This link works for {{ days }} days.{% endblocktrans %}</p>

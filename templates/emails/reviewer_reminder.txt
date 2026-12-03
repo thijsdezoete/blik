@@ -2,7 +2,7 @@
 
 {% trans 'Hello,' %}
 
-{% blocktrans trimmed %}Your {{ category }} for {{ reviewee_name }} is still open.{% endblocktrans %}{% if responded_count %} {% blocktrans trimmed count counter=responded_count %}{{ counter }} colleague already responded.{% plural %}{{ counter }} colleagues already responded.{% endblocktrans %}{% endif %}{% if estimated_minutes %} {% blocktrans trimmed count minutes=estimated_minutes %}It takes about {{ minutes }} minute.{% plural %}It takes about {{ minutes }} minutes.{% endblocktrans %}{% endif %} {% trans 'Your answers are anonymous.' %}
+{% with category=category|safe %}{% blocktrans trimmed %}Your {{ category }} for {{ reviewee_name }} is still open.{% endblocktrans %}{% endwith %}{% if responded_count %} {% blocktrans trimmed count counter=responded_count %}{{ counter }} colleague already responded.{% plural %}{{ counter }} colleagues already responded.{% endblocktrans %}{% endif %}{% if estimated_minutes %} {% blocktrans trimmed count minutes=estimated_minutes %}It takes about {{ minutes }} minute.{% plural %}It takes about {{ minutes }} minutes.{% endblocktrans %}{% endif %} {% if anonymity %}{{ anonymity|safe }}{% else %}{% trans 'Your answers are anonymous.' %}{% endif %}
 
 {% trans 'Open the review:' %}
 {{ feedback_url }}

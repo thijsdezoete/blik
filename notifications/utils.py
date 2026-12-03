@@ -5,6 +5,7 @@ from django.utils import translation
 from django.utils.translation import gettext as _
 from core.url import get_absolute_url
 from reviews.models import ReviewerToken
+from reviews.groups import anonymity_text
 from reviews.services import token_language
 
 
@@ -17,6 +18,7 @@ def send_feedback_invitation(token, reviewer_email=None):
         context = {
             'reviewee_name': token.cycle.reviewee.name,
             'category': token.category_label,
+            'anonymity': anonymity_text(token.group),
             'feedback_url': full_url,
             'token': token,
         }

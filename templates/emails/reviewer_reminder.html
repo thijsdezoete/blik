@@ -1,12 +1,12 @@
 {% extends 'emails/_base.html' %}
 {% load i18n %}
 {% block title %}{% blocktrans trimmed %}Your feedback for {{ reviewee_name }} is still open{% endblocktrans %}{% endblock %}
-{% block preheader %}{% trans 'Your answers are anonymous.' %}{% if estimated_minutes %} {% blocktrans trimmed count minutes=estimated_minutes %}It takes about {{ minutes }} minute.{% plural %}It takes about {{ minutes }} minutes.{% endblocktrans %}{% endif %}{% endblock %}
+{% block preheader %}{% if anonymity %}{{ anonymity }}{% else %}{% trans 'Your answers are anonymous.' %}{% endif %}{% if estimated_minutes %} {% blocktrans trimmed count minutes=estimated_minutes %}It takes about {{ minutes }} minute.{% plural %}It takes about {{ minutes }} minutes.{% endblocktrans %}{% endif %}{% endblock %}
 {% block eyebrow %}<div style="font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:0.05em; color:#64748b; margin-bottom:8px;">{{ questionnaire_name }}</div>{% endblock %}
 {% block heading %}{% blocktrans trimmed %}Your feedback for {{ reviewee_name }} is still open{% endblocktrans %}{% endblock %}
 {% block content %}
 <p>{% trans 'Hello,' %}</p>
-<p>{% blocktrans trimmed %}Your <strong>{{ category }}</strong> for <strong>{{ reviewee_name }}</strong> is still open.{% endblocktrans %}{% if responded_count %} {% blocktrans trimmed count counter=responded_count %}{{ counter }} colleague already responded.{% plural %}{{ counter }} colleagues already responded.{% endblocktrans %}{% endif %}{% if estimated_minutes %} {% blocktrans trimmed count minutes=estimated_minutes %}It takes about {{ minutes }} minute.{% plural %}It takes about {{ minutes }} minutes.{% endblocktrans %}{% endif %} {% trans 'Your answers are anonymous.' %}</p>
+<p>{% blocktrans trimmed %}Your <strong>{{ category }}</strong> for <strong>{{ reviewee_name }}</strong> is still open.{% endblocktrans %}{% if responded_count %} {% blocktrans trimmed count counter=responded_count %}{{ counter }} colleague already responded.{% plural %}{{ counter }} colleagues already responded.{% endblocktrans %}{% endif %}{% if estimated_minutes %} {% blocktrans trimmed count minutes=estimated_minutes %}It takes about {{ minutes }} minute.{% plural %}It takes about {{ minutes }} minutes.{% endblocktrans %}{% endif %} {% if anonymity %}{{ anonymity }}{% else %}{% trans 'Your answers are anonymous.' %}{% endif %}</p>
 {% trans 'Open the review' as cta %}{% include 'emails/_button.html' with url=feedback_url label=cta %}
 <p style="font-size:14px; color:#64748b;">{% trans 'If you started in this browser, your answers are still there.' %}</p>
 {% endblock %}

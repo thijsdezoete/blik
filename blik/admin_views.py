@@ -2915,9 +2915,11 @@ def close_cycle(request, cycle_uuid):
     # Count the responses for the admins' summary before the unused tokens go
     summary = cycle_summary(cycle)
 
+    # The list is written before the unopened places go
+    cycle.remember_invited()
+
     # Remove unclaimed tokens (tokens that are still active but not claimed)
     # Keep claimed tokens as an indication that the report was closed while people were still working
-    cycle.remember_invited()
     unclaimed_tokens = cycle.tokens.filter(claimed_at__isnull=True, completed_at__isnull=True)
     unclaimed_count = unclaimed_tokens.count()
     unclaimed_tokens.delete()

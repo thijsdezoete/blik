@@ -70,8 +70,11 @@ class ReviewCycle(TimeStampedModel):
     )
     status = models.CharField(_('status'), max_length=20, choices=STATUS_CHOICES, default='active')
     # Who was invited, per group: {group code: [address, ...]}. None means "no list":
-    # the review is still open. Code must never fill it from the places left after
-    # closing, because closing deletes the places that nobody opened.
+    # the review is open, or it was closed before the list existed, or it was created
+    # as completed (the import, the sample report). A review that an API client opens
+    # again keeps its list, and a later close joins the new places with it. Code must
+    # never fill it from the places left after closing, because closing deletes the
+    # places that nobody opened.
     invited = models.JSONField(null=True, default=None, editable=False)
     close_check_sent_at = models.DateTimeField(
         null=True,
@@ -227,11 +230,14 @@ class ReviewCycle(TimeStampedModel):
         before it deletes places. The new addresses join the list that is already
         there, so a second call loses nobody. Saves only the field `invited`.
         """
+        from core.gdpr import DELETED_DOMAIN
+
         with transaction.atomic():
             # The stored list, under a row lock: this object can be older than the database.
             stored = ReviewCycle.objects.select_for_update().values_list('invited', flat=True).get(pk=self.pk)
             invited = {code: set(addresses) for code, addresses in (stored or {}).items()}
             rows = self.tokens.exclude(reviewer_email__isnull=True).exclude(reviewer_email='')
+            rows = rows.exclude(reviewer_email__iendswith=DELETED_DOMAIN)
             for code, email in rows.values_list('category', 'reviewer_email'):
                 invited.setdefault(code, set()).add(email.lower())
             self.invited = {code: sorted(addresses) for code, addresses in sorted(invited.items())}

@@ -60,6 +60,13 @@ class RememberInvitedTests(TestCase):
         self.cycle.refresh_from_db()
         self.assertEqual(self.cycle.invited, {'peer': ['casey@acme.example', 'dana@acme.example']})
 
+    def test_leaves_out_an_address_that_the_deletion_of_a_person_replaced(self):
+        from core.gdpr import GDPRDeletionService
+        ReviewerTokenFactory(cycle=self.cycle, category='peer', reviewer_email='dana@acme.example')
+        ReviewerTokenFactory(cycle=self.cycle, category='peer',
+                             reviewer_email=GDPRDeletionService._generate_anonymized_email())
+        self.assertEqual(self.remembered(), {'peer': ['dana@acme.example']})
+
 
 class ListAtClosingTests(TestCase):
     def setUp(self):

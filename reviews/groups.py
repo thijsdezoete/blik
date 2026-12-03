@@ -279,14 +279,6 @@ def chart_places(groups) -> tuple:
     return tuple(g for g in (chart_group(groups, MANAGER), chart_group(groups, DIRECT_REPORT)) if g is not None)
 
 
-# Stage 3 removes this: then the forms follow the order of the organization.
-def form_order(groups):
-    """others() in the order of the forms of today: manager, peer, direct report, then the rest."""
-    order = (MANAGER, PEER, DIRECT_REPORT)
-    rest = others(groups)
-    return tuple(sorted(rest, key=lambda g: order.index(g.kind) if g.kind in order else len(order)))
-
-
 def keeper(groups, codes):
     """Of several codes that fit one person, the code that keeps them."""
     found = [g for g in groups if g.code in codes]

@@ -98,7 +98,7 @@ from reports.services import generate_report, self_vs_others_gap
 from reports.summary import reviewee_summary
 from reviews.groups import (
     MANAGER, PEER, by_code, chart_group, chart_places, collected, collected_codes, exempt_codes, groups_for,
-    label_of, others, sorted_codes)
+    others, sorted_codes)
 from reviews.models import CATEGORY_ORDER, ReviewCycle, ReviewerToken
 from reviews.outbox import addressed, queue_invitations, queue_reminders, queue_reviewee_notifications
 from blik import dashboard as dashboard_state

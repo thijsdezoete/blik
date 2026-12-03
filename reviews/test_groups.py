@@ -12,7 +12,7 @@ from reviews.factories import ReviewCycleFactory
 from reviews.templatetags.feedback_tags import category_label, sort_categories
 from reviews.groups import (
     BUILT_IN, CATEGORY_ORDER, MANAGER, OTHER, RESERVED_CODES, TRANSLATED_SLOTS, Group, anonymity_text,
-    by_code, chart_group, chart_places, collected, exempt_codes, form_order, group_names, groups_for,
+    by_code, chart_group, chart_places, collected, exempt_codes, group_names, groups_for,
     is_default, keeper, label_of, min_valid_for, new_code, others, sorted_codes,
 )
 
@@ -29,9 +29,6 @@ class DefinitionTests(SimpleTestCase):
 
     def test_the_others_are_all_groups_but_self(self):
         self.assertEqual([g.code for g in others(groups_for())], ['peer', 'manager', 'direct_report'])
-
-    def test_the_forms_keep_their_order_of_today(self):
-        self.assertEqual([g.code for g in form_order(groups_for())], ['manager', 'peer', 'direct_report'])
 
     def test_the_chart_fills_the_first_group_of_a_kind(self):
         extra = Group('leads', MANAGER)

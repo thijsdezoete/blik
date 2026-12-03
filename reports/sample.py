@@ -14,10 +14,12 @@ from questionnaires.models import Question, Questionnaire
 from reports.pdf import render_report_pdf
 from reports.services import generate_report
 from reviews.models import ReviewCycle, ReviewerToken, Response
+from reviews.groups import groups_for
 
 SAMPLE_QUESTIONNAIRE = 'Manager 360 Review'   # shipped template, installed by `manage.py upgrade`
 SAMPLE_NAME = 'Anna de Vries'
 # Every rater answers around 3.6 on a 1–5 scale; self a little higher, so the report shows a gap.
+# Example biases per built-in group; a group without any has no raters.
 RATERS = {'self': [0.6], 'peer': [0, 0.2, -0.3, 0.1], 'manager': [-0.2], 'direct_report': [0.3, 0]}
 COMMENTS = ['Clear in meetings.', 'Could delegate more.', 'Very supportive when things go wrong.']
 
@@ -49,8 +51,9 @@ def build_sample_pdf(language):
             reviewee = Reviewee.objects.create(organization=organization, name=SAMPLE_NAME,
                                                email='anna@blik.invalid', department='Operations')
             cycle = ReviewCycle.objects.create(reviewee=reviewee, questionnaire=questionnaire, status='completed')
-            for category, biases in RATERS.items():
-                for i, bias in enumerate(biases):
+            for group in groups_for(cycle):
+                category = group.code
+                for i, bias in enumerate(RATERS.get(category, [])):
                     rng = random.Random(f'{category}{i}')
                     token = ReviewerToken.objects.create(cycle=cycle, category=category)
                     for question in questions:

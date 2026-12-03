@@ -14,12 +14,22 @@
 
 <nav class="stage-tabs" aria-label="{% trans 'Languages' %}">
     {% for tab in tabs %}
-    <a href="?lang={{ tab.code }}" class="stage-tab"{% if tab.code == language %} aria-current="page"{% endif %}>{{ tab.name }}{% if tab.custom %}<span role="img" title="{% trans 'This language has its own text' %}" aria-label="{% trans 'This language has its own text' %}">●</span>{% endif %}</a>
+    <a href="?email={{ email.key }}&amp;lang={{ tab.code }}" class="stage-tab"{% if tab.code == language %} aria-current="page"{% endif %}>{{ tab.name }}{% if tab.custom %}<span role="img" title="{% trans 'This language has its own text' %}" aria-label="{% trans 'This language has its own text' %}">●</span>{% endif %}</a>
     {% endfor %}
 </nav>
 <p class="help-text" style="margin: 0.75rem 0 1.5rem;">{% blocktrans trimmed with language=language_name %}This text is for people who read {{ language }}. People who read another language get the text of that language.{% endblocktrans %}</p>
 
-<form method="post" action="?lang={{ language }}" class="invite-split" id="emailTexts" data-draft-key="{{ draft_key }}"{% if unsaved %} data-unsaved{% endif %}>
+<form method="get" class="email-choice">
+    <input type="hidden" name="lang" value="{{ language }}">
+    <label class="form-label" for="email-choice">{% trans 'Email' %}</label>
+    <select id="email-choice" name="email" class="form-control" data-submit-on-change>
+        {% for item in emails %}
+        <option value="{{ item.key }}"{% if item.key == email.key %} selected{% endif %}>{% if item.custom %}{% blocktrans trimmed with email=item.label %}{{ email }} (own text){% endblocktrans %}{% else %}{{ item.label }}{% endif %}</option>
+        {% endfor %}
+    </select>
+</form>
+
+<form method="post" action="?email={{ email.key }}&amp;lang={{ language }}" class="invite-split" id="emailTexts" data-draft-key="{{ draft_key }}"{% if unsaved %} data-unsaved{% endif %}>
     {% csrf_token %}
     <input type="hidden" name="email" value="{{ email.key }}" data-preview-field>
     <input type="hidden" name="language" value="{{ language }}" data-preview-field>

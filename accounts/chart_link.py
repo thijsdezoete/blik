@@ -52,9 +52,10 @@ def chart_relation(manager, person):
     they get read access to the person's reports too. Deactivated ones count: a
     login of theirs still reads the reports of the unit (direct_report_emails).
     """
-    from reviews.services import derive_reviewers
+    from reviews.groups import MANAGER
+    from reviews.services import chart_people
 
-    current = derive_reviewers(person)['manager']
+    current = chart_people(person)[MANAGER]
     unit, name = _target(manager, person)
     if manager in current:
         state, managers = 'has', []
@@ -136,8 +137,11 @@ def unplaced_with_manager(organization):
     (person, manager, chart_relation) for each active person who is a member
     of no unit and whose reviewer list names exactly one manager. By person name.
     """
+    from reviews.groups import MANAGER, chart_group, groups_for
     from reviews.setup import review_setup
 
+    # The group the chart fills with the managers of a person.
+    managers_code = chart_group(groups_for(organization), MANAGER).code
     found = []
     # Only a saved list or a previous review can name a manager for someone in no unit:
     # an organization without a chart has everyone unplaced, and most of them have neither.
@@ -146,8 +150,9 @@ def unplaced_with_manager(organization):
               .filter(Q(review_setup__isnull=False) | Q(review_cycles__isnull=False)).distinct()
               .order_by('name', 'pk'))
     for person in people:
+        person.organization = organization
         # Only users who may edit the chart see this list, and they see the status per reviewer.
-        managers = review_setup(person, with_previous=True).people['manager']
+        managers = review_setup(person, with_previous=True).people[managers_code]
         if len(managers) == 1:
             found.append((person, managers[0], chart_relation(managers[0], person)))
     return found

@@ -1,22 +1,14 @@
-{% load i18n %}{% autoescape off %}{{ opening }}{% endautoescape %}
-{% if peer_url %}
-{% trans 'Peer Reviews' %}
-{{ peer_url }}
-{% trans 'For your colleagues. Each person who opens it gets their own review.' %}
-{% endif %}{% if manager_url %}
-{% trans 'Manager Review' %}
-{{ manager_url }}
-{% trans 'For your manager.' %}
-{% endif %}{% if direct_report_url %}
-{% trans 'Direct Report Reviews' %}
-{{ direct_report_url }}
-{% trans 'For the people who report to you. Each person who opens it gets their own review.' %}
-{% endif %}
+{% load i18n %}{% autoescape off %}{{ opening }}
+{% for link in links %}
+{{ link.title }}
+{{ link.url }}
+{{ link.help }}
+{% endfor %}
 {% trans 'Reviewers stay anonymous.' %}
 {% if closing %}
-{% autoescape off %}{{ closing }}{% endautoescape %}
+{{ closing }}
 {% endif %}
 {% trans 'Questionnaire:' %} {{ questionnaire_name }}
 
 ---
-{% trans 'This is an automated message from Blik.' %}
+{% trans 'This is an automated message from Blik.' %}{% endautoescape %}

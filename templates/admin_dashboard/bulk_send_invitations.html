@@ -42,10 +42,9 @@
                     <th>{% trans 'Reviewee' %}</th>
                     <th>{% trans 'Questionnaire' %}</th>
                     {% if with_reviewers %}
-                    <th style="text-align: center;">{% trans 'Self' %}</th>
-                    <th style="text-align: center;">{% trans 'Manager' %}</th>
-                    <th style="text-align: center;">{% trans 'Peers' %}</th>
-                    <th style="text-align: center;">{% trans 'Direct reports' %}</th>
+                    {% for column in columns %}
+                    <th style="text-align: center;">{{ column }}</th>
+                    {% endfor %}
                     {% else %}
                     <th>{% trans 'Created' %}</th>
                     {% endif %}
@@ -65,10 +64,9 @@
                         <div style="font-size: 0.75rem; color: var(--text-secondary);">{{ summary.cycle.questionnaire.report_type_label }}</div>
                     </td>
                     {% if with_reviewers %}
-                    <td style="text-align: center; font-variant-numeric: tabular-nums;">{{ summary.counts.self }}</td>
-                    <td style="text-align: center; font-variant-numeric: tabular-nums;">{{ summary.counts.manager }}</td>
-                    <td style="text-align: center; font-variant-numeric: tabular-nums;">{{ summary.counts.peer }}</td>
-                    <td style="text-align: center; font-variant-numeric: tabular-nums;">{{ summary.counts.direct_report }}</td>
+                    {% for count in summary.counts %}
+                    <td style="text-align: center; font-variant-numeric: tabular-nums;">{{ count }}</td>
+                    {% endfor %}
                     {% else %}
                     <td style="color: var(--text-secondary); font-size: 0.875rem;">{{ summary.cycle.created_at|date:'SHORT_DATETIME_FORMAT' }}</td>
                     {% endif %}

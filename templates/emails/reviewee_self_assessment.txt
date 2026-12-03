@@ -1,13 +1,11 @@
-{% load i18n %}{% blocktrans trimmed with name=reviewee.name %}Hi {{ name }},{% endblocktrans %}
-
-{% if is_reminder %}{% trans 'Your self-assessment is still open.' %}{% else %}{% trans 'Your 360 feedback cycle has started.' %}{% endif %} {% trans 'Write down how you see yourself before you see what others think.' %}{% if estimated_minutes %} {% blocktrans trimmed count minutes=estimated_minutes %}It takes about {{ minutes }} minute.{% plural %}It takes about {{ minutes }} minutes.{% endblocktrans %}{% endif %}
-
-{% trans 'Your report puts your view next to theirs. The differences are often the most useful part.' %}
+{% load i18n %}{% autoescape off %}{{ opening }}
 
 {% trans 'Start the self-assessment:' %}
-{{ self_assessment_url }}
-
+{{ feedback_url }}
+{% if closing %}
+{{ closing }}
+{% endif %}
 {% trans 'Questionnaire:' %} {{ questionnaire_name }}
 
 ---
-{% trans 'This is an automated message from Blik.' %}
+{% trans 'This is an automated message from Blik.' %}{% endautoescape %}

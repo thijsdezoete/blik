@@ -299,6 +299,7 @@ class ReviewSetupAdmin(admin.ModelAdmin):
     search_fields = ['reviewee__name', 'reviewee__email']
     list_select_related = ['reviewee', 'questionnaire']
     autocomplete_fields = ['reviewee']
+    readonly_fields = ['left_out']
     inlines = [SetupReviewerInline]
 
 

@@ -5,6 +5,7 @@ from django.utils.translation import gettext, gettext_lazy as _
 from django.utils.crypto import get_random_string
 from core.models import TimeStampedModel, Organization
 from core.managers import OrganizationManager
+from reviews.groups import groups_for
 
 
 class UserProfile(TimeStampedModel):
@@ -283,10 +284,12 @@ class ReviewSetup(TimeStampedModel):
         blank=True,
         related_name='+',
     )
-    include_self = models.BooleanField(default=True)
-    include_manager = models.BooleanField(default=True)
-    include_peer = models.BooleanField(default=True)
-    include_direct_report = models.BooleanField(default=True)
+    left_out = models.JSONField(default=list, blank=True)
+
+    include_self = property(lambda self: self.collects('self'))
+    include_manager = property(lambda self: self.collects('manager'))
+    include_peer = property(lambda self: self.collects('peer'))
+    include_direct_report = property(lambda self: self.collects('direct_report'))
 
     class Meta:
         db_table = 'review_setups'
@@ -294,21 +297,23 @@ class ReviewSetup(TimeStampedModel):
     def __str__(self):
         return f'Review setup of {self.reviewee.name}'
 
+    def collect(self, flags: dict) -> None:
+        codes = [group.code for group in groups_for(self)]
+        self.left_out = [code for code in codes if not flags.get(f'include_{code}', True)] + [
+            code for code in self.left_out if code not in codes]
+
+    def collects(self, code) -> bool:
+        return code not in self.left_out
+
 
 class SetupReviewer(TimeStampedModel):
     """One reviewer in a saved list: a person of the organization or a bare email."""
-    CATEGORY_CHOICES = [
-        ('manager', 'Manager'),
-        ('peer', 'Peer'),
-        ('direct_report', 'Direct report'),
-    ]
-
     setup = models.ForeignKey(
         ReviewSetup,
         on_delete=models.CASCADE,
         related_name='reviewers',
     )
-    category = models.CharField(max_length=20, choices=CATEGORY_CHOICES)
+    category = models.CharField(max_length=20)
     person = models.ForeignKey(
         Reviewee,
         on_delete=models.CASCADE,

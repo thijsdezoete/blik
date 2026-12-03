@@ -1,6 +1,11 @@
-// The Emails page: the placeholder buttons, and the text that was not saved.
+// The Emails page: the list of emails, the placeholder buttons, and the text that was not saved.
 (function () {
     'use strict';
+
+    // The list of emails loads the page of the chosen email.
+    document.querySelectorAll('[data-submit-on-change]').forEach(function (field) {
+        field.addEventListener('change', function () { field.form.submit(); });
+    });
 
     const form = document.getElementById('emailTexts');
     if (!form) return;

@@ -1,23 +1,33 @@
 """
 Service functions for review cycles
 """
-import math
 import random
 import uuid
 from django.core import signing
 from django.utils import timezone
 from django.template.loader import render_to_string
 from django.utils import translation
-from django.utils.translation import gettext as _, gettext_lazy
+from django.utils.translation import gettext as _
 from core.email import send_email
 from core.languages import recipient_language, user_language
 from core.url import get_absolute_url
 from notifications.log import send_logged
 from datetime import timedelta
 from django.db.models import F, Q
-from questionnaires.models import Question
-from .email_texts import blik_texts, email_texts, fill, fill_html
-from .models import ReviewCycle, ReviewerToken
+from .email_texts import EMAILS, email_texts, filled
+from .groups import CHART_KINDS, DIRECT_REPORT, MANAGER, PEER, SELF, Group, by_code, chart_group, group_from_row, groups_for, others
+from .models import CycleGroup, ReviewCycle, ReviewerToken
+
+
+def cycle_by_link(invitation_token) -> tuple[ReviewCycle, Group] | None:
+    row = CycleGroup.objects.select_related('cycle').filter(
+        invitation_token=invitation_token, cycle__status='active').first()
+    return (row.cycle, group_from_row(row)) if row else None
+
+
+def is_self_token(token):
+    """Whether the token is the self-assessment; False for a code the definition does not know."""
+    return bool(token.group and token.group.is_self)
 
 
 def token_language(token):
@@ -25,7 +35,7 @@ def token_language(token):
     reviewee = token.cycle.reviewee
     return recipient_language(
         token.language,
-        reviewee.language if token.category == 'self' else '',
+        reviewee.language if is_self_token(token) else '',
         organization=reviewee.organization,
     )
 
@@ -43,7 +53,7 @@ def self_assessment_token(cycle):
     """
 
     token = (
-        cycle.tokens.filter(category='self')
+        cycle.tokens.filter(category=SELF)
         .order_by(F('completed_at').asc(nulls_last=True), F('claimed_at').asc(nulls_last=True), 'pk')
         .first()
     )
@@ -51,7 +61,7 @@ def self_assessment_token(cycle):
     if token is None:
         return ReviewerToken.objects.create(
             cycle=cycle,
-            category='self',
+            category=SELF,
             reviewer_email=cycle.reviewee.email.lower(),
         )
 
@@ -62,37 +72,31 @@ def self_assessment_token(cycle):
     return token
 
 
-def derive_reviewers(reviewee):
+def chart_people(reviewee):
     """
-    Compute the four reviewer buckets (self/managers/peers/direct_reports) for
-    a given Reviewee based on the current org-chart state.
+    The people the current org-chart state gives a Reviewee, per kind of reviewer group
+    (MANAGER, PEER, DIRECT_REPORT of reviews/groups.py).
 
-    Rules (see plan: section 2):
+    Rules (see plan: section 2), for the roles in the chart (OrgUnitMembership.MANAGER / MEMBER):
 
-        self            = {P}
-        managers        = ⋃ over T where P is MEMBER  → managers(T)
-        peers           = (⋃ over T where P is MEMBER  → members(T) \\ {P})
+        MANAGER         = ⋃ over T where P is MEMBER  → managers(T)
+        PEER            = (⋃ over T where P is MEMBER  → members(T) \\ {P})
                         ∪ (⋃ over T where P is MANAGER → managers(T) \\ {P})
-        direct_reports  = ⋃ over T where P is MANAGER → members(T)
+        DIRECT_REPORT   = ⋃ over T where P is MANAGER → members(T)
 
-    The organization can extend direct_reports further down the chart
+    The organization can extend DIRECT_REPORT further down the chart
     (`chart_depth` levels, None = all the way down). The first level is always
     the full team; with `chart_managers_only` the deeper levels give only the
     people who manage a unit themselves.
 
-    Dedup priority when the same person lands in multiple buckets:
-        self > manager > direct_report > peer.
+    Dedup priority when the same person lands in multiple kinds:
+        self > MANAGER > DIRECT_REPORT > PEER.
 
-    Deactivated people are in no bucket.
+    Deactivated people are in no kind.
 
     Returns:
-        dict: {
-            'self': [Reviewee],
-            'manager': [Reviewee],
-            'peer': [Reviewee],
-            'direct_report': [Reviewee],
-        }
-        Order within each bucket is by reviewee name for stable display.
+        dict: {MANAGER: [Reviewee], PEER: [Reviewee], DIRECT_REPORT: [Reviewee]}
+        Order within each list is by reviewee name for stable display.
     """
     # Local import — avoids circular imports at module load time and keeps the
     # dependency arrow from reviews → accounts.
@@ -209,18 +213,36 @@ def derive_reviewers(reviewee):
         return sorted(seq, key=lambda r: (r.name or '').lower())
 
     return {
-        'self': [reviewee],
-        'manager': _by_name(managers),
-        'peer': _by_name(peers),
-        'direct_report': _by_name(direct_reports),
+        MANAGER: _by_name(managers),
+        PEER: _by_name(peers),
+        DIRECT_REPORT: _by_name(direct_reports),
     }
+
+
+def derive_reviewers(reviewee):
+    """
+    The reviewers the current org-chart state gives a Reviewee, per reviewer group:
+    {code of the self group: [reviewee], code of the group the chart fills per kind: [Reviewee], ...},
+    for the built-in groups {'self': ..., 'manager': ..., 'peer': ..., 'direct_report': ...}.
+    The people of a kind that has no group are left out. See `chart_people` for the rules.
+    """
+    groups = groups_for(reviewee.organization)
+    reviewers = {}
+    self_group = chart_group(groups, SELF)
+    if self_group:
+        reviewers[self_group.code] = [reviewee]
+    for kind, people in chart_people(reviewee).items():
+        group = chart_group(groups, kind)
+        if group:
+            reviewers[group.code] = people
+    return reviewers
 
 
 def chart_reviewer_counts(organization, reviewee_ids):
     """
-    How many reviewers `derive_reviewers` gives each of these people, per category, as
-    {reviewee id: {'manager': n, 'peer': n, 'direct_report': n}}. A person the chart gives nobody
-    is left out. For lists: one query for the whole chart, whatever the number of people.
+    How many reviewers `derive_reviewers` gives each of these people, per group, as
+    {reviewee id: {'manager': n, 'peer': n, 'direct_report': n}}, keyed by the codes of the groups
+    the chart fills. A person the chart gives nobody is left out. For lists: one query for the whole chart, whatever the number of people.
 
     ponytail: a second reading of the rules of `derive_reviewers`, for numbers only. The test
     `ChartReviewerCountsTests` holds the two together; change them together.
@@ -242,6 +264,9 @@ def chart_reviewer_counts(organization, reviewee_ids):
             member_units[person].append(unit)
 
     depth, managers_only = organization.chart_depth, organization.chart_managers_only
+    # The code of the group the chart fills, per kind; a kind without a group is left out.
+    groups = groups_for(organization)
+    chart_codes = {kind: chart_group(groups, kind).code for kind in CHART_KINDS if chart_group(groups, kind)}
     counts = {}
     for me in reviewee_ids:
         above = {p for unit in member_units[me] for p in managers[unit]}
@@ -260,7 +285,8 @@ def chart_reviewer_counts(organization, reviewee_ids):
         below = {p for p in below if active[p]} - above - {me}
         beside = {p for p in beside if active[p]} - above - below - {me}
         if above or below or beside:
-            counts[me] = {'manager': len(above), 'peer': len(beside), 'direct_report': len(below)}
+            counts[me] = {chart_codes[kind]: len(found) for kind, found in
+                          ((MANAGER, above), (PEER, beside), (DIRECT_REPORT, below)) if kind in chart_codes}
     return counts
 
 
@@ -325,29 +351,6 @@ def assign_tokens_to_emails(cycle, email_assignments, language=''):
 
 
 # About how long a reviewer takes for one question. Optional free-text questions add nothing.
-SECONDS_PER_CHOICE_QUESTION = 25
-SECONDS_PER_TEXT_QUESTION = 60
-
-
-def estimated_minutes(questionnaire):
-    """About how many minutes the questionnaire takes, as a friendly number. None without questions.
-
-    Up to five minutes in whole minutes, above that in steps of five.
-    """
-
-    questions = Question.objects.filter(section__questionnaire=questionnaire)
-    seconds = (
-        questions.exclude(question_type='text').count() * SECONDS_PER_CHOICE_QUESTION
-        + questions.filter(question_type='text', required=True).count() * SECONDS_PER_TEXT_QUESTION
-    )
-
-    if not seconds:
-        return None
-
-    minutes = math.ceil(seconds / 60)
-    return minutes if minutes <= 5 else 5 * math.ceil(minutes / 5)
-
-
 def responded_count(token):
     """How many other reviewers of the token's cycle responded, for the reminder to that token.
 
@@ -356,7 +359,7 @@ def responded_count(token):
     """
 
     others = (
-        token.cycle.tokens.exclude(category='self').exclude(pk=token.pk)
+        token.cycle.tokens.exclude(category=SELF).exclude(pk=token.pk)
         .filter(Q(reviewer_email__isnull=False) | Q(claimed_at__isnull=False) | Q(completed_at__isnull=False))
     )
     responded = others.filter(completed_at__isnull=False).count()
@@ -376,6 +379,7 @@ def send_token_email(token, reminder=False, connection=None):
     """
 
     cycle = token.cycle
+    organization = cycle.organization
     language = token_language(token)
 
     with translation.override(language):
@@ -383,42 +387,23 @@ def send_token_email(token, reminder=False, connection=None):
         questionnaire = cycle.questionnaire.translated()
         context = {
             'reviewee_name': cycle.reviewee.name,
-            'category': token.get_category_display(),
             'feedback_url': feedback_url,
             'questionnaire_name': questionnaire.name,
-            'organization_name': cycle.organization.name,
-            'estimated_minutes': estimated_minutes(cycle.questionnaire),
+            'organization_name': organization.name,
         }
 
-        if token.category == 'self':
-            context |= {
-                'reviewee': cycle.reviewee,
-                'cycle': cycle,
-                'self_assessment_url': feedback_url,
-                'is_reminder': reminder,
-            }
-
-            template = 'emails/reviewee_self_assessment'
-
-            if reminder:
-                subject = _('Your self-assessment is still open: %(questionnaire)s')
-            else:
-                subject = _('Your self-assessment: %(questionnaire)s')
-
-        elif reminder:
-            context['responded_count'] = responded_count(token)
-            template = 'emails/reviewer_reminder'
-            subject = _('Your feedback for %(name)s is still open')
-
+        if is_self_token(token):
+            email, group = 'self_assessment_reminder' if reminder else 'self_assessment', ''
         else:
-            template = 'emails/reviewer_invitation'
-            subject = _('Your feedback for %(name)s')
+            email, group = 'reminder' if reminder else 'invitation', token.category_label
+            if reminder:
+                context['responded_count'] = responded_count(token)
 
+        subject, text, html = review_email(
+            email, language, email_texts(organization, email, language),
+            reviewee_values(organization, cycle.reviewee.name, questionnaire.name, group), context)
         send_email(
-            subject=subject % {'questionnaire': questionnaire.name, 'name': cycle.reviewee.name},
-            message=render_to_string(f'{template}.txt', context),
-            recipient_list=[token.reviewer_email],
-            html_message=render_to_string(f'{template}.html', context),
+            subject=subject, message=text, recipient_list=[token.reviewer_email], html_message=html,
             connection=connection,
         )
 
@@ -426,45 +411,99 @@ def send_token_email(token, reminder=False, connection=None):
 EXAMPLE_NAME = 'Alex Jansen'
 
 
-def example_questionnaire_name(organization):
-    """The name of a questionnaire of the organization for an example email, in the active language."""
+def example_questionnaire(organization):
+    """A questionnaire of the organization for an example email; None when it has none."""
     from questionnaires.models import Questionnaire
 
-    questionnaire = Questionnaire.objects.for_organization(organization).filter(
+    return Questionnaire.objects.for_organization(organization).filter(
         is_active=True).order_by('-is_default', 'name', 'pk').first()
 
+
+def example_questionnaire_name(organization):
+    """The name of that questionnaire, in the active language."""
+    questionnaire = example_questionnaire(organization)
+
     return questionnaire.translated().name if questionnaire else ''
+
+
+def email_example(email, organization, language, texts):
+    """
+    Subject, text and HTML of a review email with example values, in the active language.
+
+    For the preview of the Emails page, where texts are what the user typed. The senders
+    (send_token_email, send_bundle_email, send_links_email) send the real ones.
+    """
+    if email == 'links':
+        return links_email_example(organization, language, texts)
+
+    questionnaire = example_questionnaire(organization)
+    questionnaire_name = questionnaire.translated().name if questionnaire else ''
+    # The plain-text email shows the link as text, so the example has the form of a real link. It leads nowhere.
+    feedback_url = get_absolute_url('reviews:feedback_form', uuid.UUID(int=0))
+    # The groups that the organization asks for feedback; the peers when it has none.
+    groups = others(groups_for(organization)) or (by_code(groups_for())[PEER],)
+
+    if email in ('forms', 'forms_reminder'):
+        items = [
+            {
+                'reviewee_name': name, 'relation': group.text('relation'), 'is_self': False,
+                'questionnaire_name': questionnaire_name, 'feedback_url': feedback_url,
+            }
+            for name, group in zip((EXAMPLE_NAME, 'Sam Bakker'), (groups[0], groups[-1]))
+        ]
+        return review_email(email, language, texts, {'organization': organization.name}, {
+            'organization_name': organization.name,
+            'items': items,
+            'overview_url': get_absolute_url('reviews:feedback_overview', 'example'),
+            'days': OVERVIEW_LINK_MAX_AGE.days,
+            'is_reminder': email == 'forms_reminder',
+        })
+
+    context = {
+        'reviewee_name': EXAMPLE_NAME,
+        'feedback_url': feedback_url,
+        'questionnaire_name': questionnaire_name,
+        'organization_name': organization.name,
+        'responded_count': 3,
+    }
+
+    return review_email(
+        email, language, texts,
+        reviewee_values(organization, EXAMPLE_NAME, questionnaire_name, groups[0].text('review')), context)
 
 
 def reviewer_invitation_example(organization, user):
     """Subject and HTML of a reviewer invitation with example values, in the active language.
 
-    For the preview that shows a user what the reviewers get. send_token_email sends the real one.
+    For the preview that shows a user what the reviewers get, with the organization's own texts
+    when it has them. send_token_email sends the real one.
     """
     # The first cycle of a new user is often a test on themselves, so the example is about them.
     name = user.get_full_name() or EXAMPLE_NAME
-    context = {
-        'reviewee_name': name,
-        'category': dict(ReviewerToken.CATEGORY_CHOICES)['peer'],
-        'feedback_url': '#',
-        'questionnaire_name': example_questionnaire_name(organization),
-        'organization_name': organization.name,
-    }
-    return _('Your feedback for %(name)s') % {'name': name}, render_to_string('emails/reviewer_invitation.html', context)
+    language = translation.get_language()
+    questionnaire_name = example_questionnaire_name(organization)
+    subject, _text, html = review_email(
+        'invitation', language, email_texts(organization, 'invitation', language),
+        reviewee_values(
+            organization, name, questionnaire_name, by_code(groups_for(organization))[PEER].text('review')),
+        {
+            'reviewee_name': name,
+            'feedback_url': '#',
+            'questionnaire_name': questionnaire_name,
+            'organization_name': organization.name,
+        })
 
-
-# What the reviewee is to the reviewer. The token category names the reviewer's role
-# ("direct report review" = a direct report reviews), which reads backwards to the reviewer.
-REVIEWER_RELATION = {
-    'peer': gettext_lazy('your colleague'),
-    'manager': gettext_lazy('your direct report'),
-    'direct_report': gettext_lazy('your manager'),
-}
+    return subject, html
 
 
 def reviewer_relation(category):
-    """'your manager', 'your colleague' or 'your direct report'; empty for the self-assessment."""
-    return REVIEWER_RELATION.get(category, '')
+    """What the reviewee is to the reviewer: 'your manager', 'your colleague' or 'your direct report'.
+
+    The token category names the reviewer's role ("direct report review" = a direct report reviews),
+    which reads backwards to the reviewer. Empty for the self-assessment and for an unknown code.
+    """
+    group = by_code(groups_for()).get(category)
+    return group.text('relation') if group else ''
 
 
 # How long the signed overview link opens the overview. After that the page offers a new link.
@@ -507,83 +546,83 @@ def send_bundle_email(email, tokens, reminder=False, connection=None):
 
     organization = tokens[0].cycle.organization
     # Per questionnaire, the person's own self-assessment first, then the colleagues by name.
-    tokens = sorted(tokens, key=lambda t: (t.cycle.questionnaire.name, t.category != 'self', t.cycle.reviewee.name))
+    tokens = sorted(tokens, key=lambda t: (t.cycle.questionnaire.name, not is_self_token(t), t.cycle.reviewee.name))
 
-    with translation.override(token_language(tokens[0])):
+    language = token_language(tokens[0])
+    key = 'forms_reminder' if reminder else 'forms'
+
+    with translation.override(language):
         items = []
         for token in tokens:
             cycle = token.cycle
             items.append({
                 'reviewee_name': cycle.reviewee.name,
                 'relation': reviewer_relation(token.category),
-                'is_self': token.category == 'self',
+                'is_self': is_self_token(token),
                 'questionnaire_name': cycle.questionnaire.translated().name,
                 'feedback_url': get_absolute_url('reviews:feedback_form', token.token),
-                'estimated_minutes': estimated_minutes(cycle.questionnaire),
             })
 
         context = {
             'organization_name': organization.name,
             'items': items,
-            'total_minutes': sum(item['estimated_minutes'] or 0 for item in items) or None,
             'overview_url': feedback_overview_url(email, organization),
             'days': OVERVIEW_LINK_MAX_AGE.days,
             'is_reminder': reminder,
         }
 
-        if reminder:
-            subject = _('Your feedback forms for %(organization)s are still open')
-        else:
-            subject = _('Your feedback forms for %(organization)s')
-
+        subject, text, html = review_email(
+            key, language, email_texts(organization, key, language), {'organization': organization.name}, context)
         send_email(
-            subject=subject % {'organization': organization.name},
-            message=render_to_string('emails/reviewer_invitation_bundle.txt', context),
-            recipient_list=[email],
-            html_message=render_to_string('emails/reviewer_invitation_bundle.html', context),
-            connection=connection,
+            subject=subject, message=text, recipient_list=[email], html_message=html, connection=connection,
         )
 
 
-def links_email_parts(organization, language, texts, reviewee_name, questionnaire_name, urls):
-    """
-    The subject of the email with the links to share, and the context of its templates.
+def share_links(groups, url_for):
+    """The links the reviewee shares: one per group without self, in group order. url_for(code) makes the URL."""
+    return [{'code': g.code, 'title': g.text('links_title'), 'help': g.text('links_help'), 'url': url_for(g.code)}
+            for g in others(groups)]
 
-    texts are its four passages, not filled yet (reviews/email_texts.py); urls has the link of
-    each category.
-    """
-    values = {
+
+def reviewee_values(organization, reviewee_name, questionnaire_name, group=''):
+    """The values of the placeholders of an email about one reviewee."""
+    return {
         'name': (reviewee_name.split() or [''])[0],
         'full_name': reviewee_name,
         'organization': organization.name,
         'questionnaire': questionnaire_name,
+        'group': str(group),
     }
-    context = {
-        'questionnaire_name': questionnaire_name,
-        'heading': fill(texts['heading'], values),
-        'opening': fill(texts['opening'], values),
-        'opening_html': fill_html(texts['opening'], values),
-        'closing': fill(texts['closing'], values),
-        'closing_html': fill_html(texts['closing'], values),
-        'blik_opening': texts['opening'] == blik_texts('links', language)['opening'],
-        **{f'{category}_url': url for category, url in urls.items()},
-    }
-    # A name can have a line break (an import, the API): a mail header cannot.
-    return ' '.join(fill(texts['subject'], values).split()), context
 
 
-def links_email(*args):
+def email_parts(email, language, texts, values, context):
     """
-    The email with the links to share: (subject, text, html), in the active language. The
-    sender and the preview of the Emails page share this; links_email_parts has the arguments.
-    """
-    subject, context = links_email_parts(*args)
+    The subject of a review email and the context of its templates.
 
-    return (
-        subject,
-        render_to_string('emails/reviewee_invitation_links.txt', context),
-        render_to_string('emails/reviewee_invitation_links.html', context),
-    )
+    texts are its four passages, not filled yet (reviews/email_texts.py); values fill their
+    placeholders; context is what the fixed part of the email needs.
+    """
+    parts = filled(email, language, texts, values)
+
+    return parts.pop('subject'), {**context, **parts}
+
+
+def review_email(email, language, texts, values, context):
+    """A review email: (subject, text, html), in the active language. email_parts has the arguments."""
+    subject, context = email_parts(email, language, texts, values, context)
+    template = EMAILS[email].template
+
+    return subject, render_to_string(f'{template}.txt', context), render_to_string(f'{template}.html', context)
+
+
+def links_email(organization, language, texts, reviewee_name, questionnaire_name, links):
+    """
+    The email with the links to share (share_links), with its four texts. The sender and the
+    preview of the Emails page share this.
+    """
+    return review_email(
+        'links', language, texts, reviewee_values(organization, reviewee_name, questionnaire_name),
+        {'questionnaire_name': questionnaire_name, 'links': links})
 
 
 def links_email_example(organization, language, texts):
@@ -598,7 +637,7 @@ def links_email_example(organization, language, texts):
 
     return links_email(
         organization, language, texts, EXAMPLE_NAME, example_questionnaire_name(organization),
-        dict.fromkeys(('peer', 'manager', 'direct_report'), link),
+        share_links(groups_for(organization), lambda code: link),
     )
 
 
@@ -610,8 +649,9 @@ def send_links_email(cycle, categories, connection=None):
         subject, text, html = links_email(
             cycle.organization, language, email_texts(cycle.organization, 'links', language),
             cycle.reviewee.name, cycle.questionnaire.translated().name,
-            {category: get_absolute_url('reviews:claim_token', invitation_token=cycle.get_invitation_token(category))
-             for category in categories},
+            share_links(
+                [g for g in groups_for(cycle) if g.code in categories],
+                lambda code: get_absolute_url('reviews:claim_token', invitation_token=cycle.get_invitation_token(code))),
         )
         send_email(
             subject=subject, message=text, recipient_list=[cycle.reviewee.email], html_message=html,

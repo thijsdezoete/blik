@@ -11,6 +11,7 @@
         const style = getComputedStyle(document.documentElement);
         return {
             primary: style.getPropertyValue('--primary').trim() || '#4f46e5',
+            // Stage 3: the palette (a colour per built-in group code)
             self: style.getPropertyValue('--primary').trim() || '#4f46e5',
             peer: style.getPropertyValue('--success').trim() || '#10b981',
             manager: style.getPropertyValue('--warning').trim() || '#f59e0b',
@@ -28,14 +29,19 @@
         return window.innerWidth < 768;
     }
 
+    // The reviewer groups in report order, with their chart labels.
+    // Stage 3: these come from the server (reviews/groups.py)
+    const reportGroups = [
+        {code: 'self', chart_label: gettext('Self')},
+        {code: 'peer', chart_label: gettext('Peers')},
+        {code: 'manager', chart_label: gettext('Manager')},
+        {code: 'direct_report', chart_label: gettext('Direct Reports')}
+    ];
+    const groupCodes = reportGroups.map(group => group.code);
+
     // Category display names
-    const categoryLabels = {
-        'self': gettext('Self'),
-        'peer': gettext('Peers'),
-        'manager': gettext('Manager'),
-        'direct_report': gettext('Direct Reports'),
-        'others_avg': gettext('Others Average')
-    };
+    const categoryLabels = {'others_avg': gettext('Others Average')};
+    reportGroups.forEach(group => { categoryLabels[group.code] = group.chart_label; });
 
     /**
      * Render section radar chart
@@ -70,7 +76,7 @@
 
         // Prepare datasets
         const datasets = [];
-        const categories = ['self', 'peer', 'manager', 'direct_report'];
+        const categories = groupCodes;
 
         categories.forEach(category => {
             const data = axisNames.map(axis =>
@@ -161,7 +167,7 @@
      */
     function renderMobileSectionChart(canvasId, sectionNames, sections, colors) {
         const ctx = document.getElementById(canvasId);
-        const categories = ['self', 'peer', 'manager', 'direct_report'];
+        const categories = groupCodes;
 
         const datasets = categories.map(category => ({
             label: categoryLabels[category],
@@ -336,7 +342,7 @@
         if (!ctx) return;
 
         const colors = getThemeColors();
-        const categories = ['self', 'peer', 'manager', 'direct_report'];
+        const categories = groupCodes;
 
         const data = categories.map(cat => sectionData[cat] || 0)
             .filter(v => v > 0);

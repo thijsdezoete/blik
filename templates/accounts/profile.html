@@ -220,7 +220,7 @@
                                 <summary>{% blocktrans trimmed count counter=cycle_data.summary.total_responses %}{{ counter }} response{% plural %}{{ counter }} responses{% endblocktrans %}</summary>
                                 <ul class="help-text">
                                     {% for category, count in cycle_data.summary.by_category.items %}
-                                    <li>{{ category|category_label }}: {{ count }}</li>
+                                    <li>{{ category|category_label:cycle_data.groups }}: {{ count }}</li>
                                     {% endfor %}
                                 </ul>
                             </details>
@@ -238,8 +238,8 @@
                             {% elif cycle.status == 'completed' %}
                             <a href="{% url 'review_cycle_detail' cycle.uuid %}" class="btn btn-sm btn-secondary">{% trans 'View Cycle' %}</a>
                             <p class="help-text">{% trans 'No report generated yet' %}</p>
-                            {% elif cycle.include_self and cycle.invitation_token_self and not cycle.self_done %}
-                            <a href="{% url 'reviews:claim_token' invitation_token=cycle.invitation_token_self %}" class="btn btn-sm btn-primary">{% trans 'Fill in self-assessment' %}</a>
+                            {% elif cycle_data.self_open %}
+                            <a href="{% url 'reviews:claim_token' invitation_token=cycle_data.self_token %}" class="btn btn-sm btn-primary">{% trans 'Fill in self-assessment' %}</a>
                             <a href="{% url 'review_cycle_detail' cycle.uuid %}" class="btn btn-sm btn-secondary">{% trans 'View Cycle' %}</a>
                             {% else %}
                             <a href="{% url 'review_cycle_detail' cycle.uuid %}" class="btn btn-sm btn-secondary">{% trans 'View progress' %}</a>

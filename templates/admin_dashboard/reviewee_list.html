@@ -15,7 +15,7 @@
 </div>
 
 {% if has_reviewees or is_filtered %}
-<div class="card reviewees-overview" data-sort="{{ sort }}" data-label-manager="{% trans 'Manager' %}" data-label-peer="{% trans 'Peers' %}" data-label-direct-report="{% trans 'Direct Reports' %}">
+<div class="card reviewees-overview" data-sort="{{ sort }}"{% for attribute, label in reviewer_labels %} data-label-{{ attribute }}="{{ label }}"{% endfor %}>
     <form id="reviewee-filters" method="get" class="list-filters">
         <nav class="stage-tabs" aria-label="{% trans 'Filter by review status' %}">
             <a href="{% querystring stage=None page=None %}" class="stage-tab"{% if not stage %} aria-current="true"{% endif %}>{% trans 'All people' %} <span>{{ total_count }}</span></a>

@@ -1,4 +1,4 @@
-"""Tests for the facts the reviewer emails state: the time estimate and the response count."""
+"""Tests for the fact the reviewer reminder states: the response count."""
 from itertools import count
 
 from django.test import TestCase
@@ -10,33 +10,7 @@ from questionnaires.factories import (
     QuestionnaireFactory, QuestionSectionFactory, RatingQuestionFactory, TextQuestionFactory,
 )
 from reviews.factories import ReviewCycleFactory, ReviewerTokenFactory
-from reviews.services import estimated_minutes, responded_count
-
-
-class EstimatedMinutesTests(TestCase):
-    def setUp(self):
-        self.questionnaire = QuestionnaireFactory()
-        self.section = QuestionSectionFactory(questionnaire=self.questionnaire)
-
-    def test_none_without_questions(self):
-        self.assertIsNone(estimated_minutes(self.questionnaire))
-
-    def test_short_questionnaires_round_up_to_whole_minutes(self):
-        RatingQuestionFactory.create_batch(7, section=self.section)  # 175 seconds
-
-        self.assertEqual(estimated_minutes(self.questionnaire), 3)
-
-    def test_longer_questionnaires_round_up_to_steps_of_five(self):
-        RatingQuestionFactory.create_batch(15, section=self.section)  # 375 seconds
-        TextQuestionFactory.create_batch(2, section=self.section)  # 120 seconds
-
-        self.assertEqual(estimated_minutes(self.questionnaire), 10)
-
-    def test_optional_text_questions_add_no_time(self):
-        RatingQuestionFactory.create_batch(2, section=self.section)
-        TextQuestionFactory.create_batch(3, section=self.section, required=False)
-
-        self.assertEqual(estimated_minutes(self.questionnaire), 1)
+from reviews.services import responded_count
 
 
 class RespondedCountTests(TestCase):

@@ -5,6 +5,7 @@ from django.db.models import Count, Q
 from .context import build_report_context
 from .models import Report
 from .services import self_vs_others_gap
+from reviews.groups import groups_for
 
 
 def reviewee_summary(reviewee, reader):
@@ -19,7 +20,7 @@ def reviewee_summary(reviewee, reader):
     cycles = reviewee.review_cycles.select_related('questionnaire', 'reviewee__organization').annotate(
         invited=Count('tokens'),
         answered=Count('tokens', filter=Q(tokens__completed_at__isnull=False)),
-    ).order_by('-created_at', '-pk')
+    ).prefetch_related('groups').order_by('-created_at', '-pk')
     # The rule of the reviewee list: a report shows once its cycle is completed
     reports = {
         report.cycle_id: report
@@ -54,7 +55,7 @@ def reviewee_summary(reviewee, reader):
             'change': change,
             # The date of the review the change compares with, as the report generation stored it
             'change_since': date.fromisoformat(comparison['previous_cycle_date']) if change is not None else None,
-            'gap': self_vs_others_gap(report.report_data, threshold),
+            'gap': self_vs_others_gap(report.report_data, threshold, groups_for(report.cycle)),
         })
     return summary
 

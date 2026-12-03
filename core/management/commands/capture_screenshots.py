@@ -14,7 +14,8 @@ import asyncio
 from pathlib import Path
 
 from reviews.email_texts import blik_texts
-from reviews.services import links_email_parts
+from reviews.groups import groups_for
+from reviews.services import email_parts, reviewee_values, share_links
 
 
 # Sample context for email previews. Names match generate_screenshot_data.
@@ -26,13 +27,27 @@ SAMPLE_CYCLE = SimpleNamespace(
 SAMPLE_INVITE = f'{SAMPLE_URL}/feedback/invite/3f9c2a7e-5b1d-4e8a-9c6f-2d7b8e1a4c90/'
 SAMPLE_FEEDBACK = f'{SAMPLE_URL}/feedback/8a1d4f6b-2c3e-4b7a-9d5f-6e0c1b2a3d4e/'
 
-LINKS_SUBJECT, LINKS_CONTEXT = links_email_parts(
-    SimpleNamespace(name='Acme'), 'en', blik_texts('links', 'en'), SAMPLE_REVIEWEE.name,
-    SAMPLE_CYCLE.questionnaire.name, {
-        'peer': f'{SAMPLE_URL}/feedback/invite/b72e9d14-6a3c-4f58-8e21-c9d0a5f3b7e6/',
-        'manager': f'{SAMPLE_URL}/feedback/invite/5d0f3a8c-91e7-4b2d-a6c4-e83f17b92d05/',
-        'direct_report': f'{SAMPLE_URL}/feedback/invite/e4a19c7b-2f60-4d8e-b3a5-07c6d9f12e84/',
-    })
+SAMPLE_VALUES = reviewee_values(
+    SimpleNamespace(name='Acme'), SAMPLE_REVIEWEE.name, SAMPLE_CYCLE.questionnaire.name, 'Peer Review')
+
+
+def sample_email(email, context):
+    """(subject, template context) of a review email with Blik's own texts and the sample values."""
+    return email_parts(email, 'en', blik_texts(email, 'en'), SAMPLE_VALUES, {
+        'questionnaire_name': SAMPLE_CYCLE.questionnaire.name, **context})
+
+
+LINKS_SUBJECT, LINKS_CONTEXT = sample_email('links', {'links': share_links(groups_for(), {
+    'peer': f'{SAMPLE_URL}/feedback/invite/b72e9d14-6a3c-4f58-8e21-c9d0a5f3b7e6/',
+    'manager': f'{SAMPLE_URL}/feedback/invite/5d0f3a8c-91e7-4b2d-a6c4-e83f17b92d05/',
+    'direct_report': f'{SAMPLE_URL}/feedback/invite/e4a19c7b-2f60-4d8e-b3a5-07c6d9f12e84/',
+}.get)})
+
+REVIEWER_CONTEXT = {
+    'reviewee_name': SAMPLE_REVIEWEE.name, 'feedback_url': SAMPLE_FEEDBACK, 'organization_name': 'Acme'}
+INVITATION = sample_email('invitation', REVIEWER_CONTEXT)
+SELF_ASSESSMENT = sample_email('self_assessment', {'feedback_url': SAMPLE_INVITE})
+REMINDER = sample_email('reminder', REVIEWER_CONTEXT)
 
 # (name, template, subject, recipient, context). Subjects match the senders in
 # reviews/services.py, reports/services.py and core/email.py.
@@ -42,21 +57,14 @@ EMAIL_PREVIEWS = [
      {'user': SimpleNamespace(email='admin@acme.example.com', username='admin@acme.example.com'),
       'password': 'kT7#mQ2v', 'login_url': f'{SAMPLE_URL}/accounts/login/',
       'site_name': settings.SITE_NAME}),
-    ('email_reviewee_self_assessment', 'emails/reviewee_self_assessment',
-     'Your self-assessment: Software Engineering 360 Review', SAMPLE_REVIEWEE.email,
-     {'reviewee': SAMPLE_REVIEWEE, 'cycle': SAMPLE_CYCLE, 'self_assessment_url': SAMPLE_INVITE}),
+    ('email_reviewee_self_assessment', 'emails/reviewee_self_assessment', *SELF_ASSESSMENT[:1],
+     SAMPLE_REVIEWEE.email, SELF_ASSESSMENT[1]),
     ('email_reviewee_invitation_links', 'emails/reviewee_invitation_links',
      LINKS_SUBJECT, SAMPLE_REVIEWEE.email, LINKS_CONTEXT),
-    ('email_reviewer_invitation', 'emails/reviewer_invitation',
-     'Your feedback for Emma Davis', 'michael.chen@acme.example.com',
-     {'reviewee_name': SAMPLE_REVIEWEE.name, 'category': 'Peer Review', 'feedback_url': SAMPLE_FEEDBACK,
-      'questionnaire_name': SAMPLE_CYCLE.questionnaire.name, 'organization_name': 'Acme',
-      'estimated_minutes': 15}),
-    ('email_reviewer_reminder', 'emails/reviewer_reminder',
-     'Your feedback for Emma Davis is still open', 'michael.chen@acme.example.com',
-     {'reviewee_name': SAMPLE_REVIEWEE.name, 'category': 'Peer Review', 'feedback_url': SAMPLE_FEEDBACK,
-      'questionnaire_name': SAMPLE_CYCLE.questionnaire.name, 'organization_name': 'Acme',
-      'estimated_minutes': 15}),
+    ('email_reviewer_invitation', 'emails/reviewer_invitation', *INVITATION[:1], 'michael.chen@acme.example.com',
+     INVITATION[1]),
+    ('email_reviewer_reminder', 'emails/reviewer_reminder', *REMINDER[:1], 'michael.chen@acme.example.com',
+     REMINDER[1]),
     ('email_report_ready', 'emails/report_ready',
      'Your 360 feedback report is ready', SAMPLE_REVIEWEE.email,
      {'reviewee': SAMPLE_REVIEWEE, 'cycle': SAMPLE_CYCLE, 'response_count': 9,

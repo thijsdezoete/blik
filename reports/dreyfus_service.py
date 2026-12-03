@@ -17,6 +17,7 @@ from typing import Dict, List, Optional
 from django.utils.translation import gettext, gettext_lazy as _
 
 from .scoring import score_on_five
+from reviews.groups import SELF
 
 
 # Dreyfus stage definitions
@@ -320,7 +321,7 @@ def calculate_dreyfus_level(report_data: Dict, questionnaire_id: Optional[int] =
                         # question whose every score is 0, which counts toward no level (see Scoring.nonzero)
                         if not avg_score:
                             continue
-                        if category == 'self':
+                        if category == SELF:
                             # Store self score separately as fallback
                             self_score = avg_score
                         else:
@@ -413,7 +414,7 @@ def calculate_agency_level(report_data: Dict, questionnaire_id: Optional[int] = 
                         # question whose every score is 0, which counts toward no level (see Scoring.nonzero)
                         if not avg_score:
                             continue
-                        if category == 'self':
+                        if category == SELF:
                             # Store self score separately as fallback
                             self_score = avg_score
                         else:
@@ -723,7 +724,7 @@ def _get_personalized_action_items(report_data: Dict, current_stage: int) -> Lis
             category_scores = []
             for category, cat_data in question_data.get('by_category', {}).items():
                 # Skip self-assessment
-                if category == 'self':
+                if category == SELF:
                     continue
                 # An average of 0 is a real score (the lowest of a slider from 0), so only a missing one falls back
                 avg_score = cat_data.get('avg')

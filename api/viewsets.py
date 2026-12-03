@@ -19,6 +19,7 @@ from drf_spectacular.utils import extend_schema, extend_schema_view, OpenApiPara
 from accounts.models import Reviewee
 from accounts.permissions import visible_cycles
 from core.languages import request_language
+from reviews.groups import collected
 from reviews.models import ReviewCycle, ReviewerToken
 from questionnaires.answer_options import OPTION_TYPES, resolve_answer
 from questionnaires.models import Question, QuestionSection, Questionnaire
@@ -349,7 +350,7 @@ class ReviewCycleViewSet(TokenScopeMixin, viewsets.ModelViewSet):
             self.request.user,
             ReviewCycle.objects.for_organization(org)
             .select_related("reviewee", "questionnaire", "created_by", "report")
-            .prefetch_related("tokens"),
+            .prefetch_related("tokens", "groups"),
         )
 
     def get_permissions(self):
@@ -632,9 +633,9 @@ class ReviewCycleViewSet(TokenScopeMixin, viewsets.ModelViewSet):
         tokens = cycle.tokens.all()
 
         by_category = {}
-        for category in cycle.active_categories:
-            cat_tokens = [t for t in tokens if t.category == category]
-            by_category[category] = {
+        for group in collected(cycle):
+            cat_tokens = [t for t in tokens if t.category == group.code]
+            by_category[group.code] = {
                 "total": len(cat_tokens),
                 "completed": sum(1 for t in cat_tokens if t.is_completed),
                 "claimed": sum(1 for t in cat_tokens if t.claimed_at),

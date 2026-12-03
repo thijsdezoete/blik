@@ -21,7 +21,7 @@
             <th class="name">{% trans 'Sections' %}</th>
             <th class="score" colspan="2">{% trans 'Others' %}</th>
             {% if sections.has_self %}<th class="num">{% trans 'Self' %}</th><th class="num">{% trans 'Gap' %}</th>{% endif %}
-            {% for category in sections.groups %}<th class="num">{{ category|category_label }}</th>{% endfor %}
+            {% for category in sections.groups %}<th class="num">{{ category|category_label:report_groups_list }}</th>{% endfor %}
         </tr></thead>
         {% for row in sections.rows %}
         <tbody class="row lvl-{{ row.level }}{% if row.growth %} grow{% endif %}">
@@ -51,7 +51,7 @@
         <span class="key neutral"></span> {% trans 'Overall score (excluding self-assessment)' %}{% if sections.has_self %} &nbsp; <span class="key tick"></span> {% trans 'Self-assessment' %}{% endif %}
         &nbsp;·&nbsp; {% for level, range in rating_ranges %}<span class="lvl-{{ level }} lvl-text">{{ range }}</span>{% if not forloop.last %} · {% endif %}{% endfor %}
         {% if previous_date and show_trends %}<br>{% blocktrans trimmed with date=previous_date|date:'DATE_FORMAT' %}Compared to {{ date }}{% endblocktrans %}{% endif %}
-        {% for category, message in sections.hidden %}<br>– {{ category|category_label }}: {{ message }}{% endfor %}
+        {% for category, message in sections.hidden %}<br>– {{ category|category_label:report_groups_list }}: {{ message }}{% endfor %}
     </div>
     {% endif %}
 

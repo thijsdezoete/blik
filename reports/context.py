@@ -6,6 +6,7 @@ from .services import (
     get_report_summary,
     radar_axes,
 )
+from reviews.groups import exempt_codes, groups_for
 
 
 def display_report_data(report):
@@ -15,7 +16,9 @@ def display_report_data(report):
     """
     cycle = report.cycle
     threshold = cycle.organization.min_responses_for_anonymity
-    anonymized = apply_display_anonymization(report.report_data, min_threshold=threshold)
+    groups = groups_for(cycle)
+    anonymized = apply_display_anonymization(
+        report.report_data, min_threshold=threshold, exempt_categories=exempt_codes(groups), groups=groups)
     _leave_out_trends_from_hidden_previous(anonymized, cycle, threshold)
     return with_texts(anonymized, cycle.questionnaire, cycle.reviewee.name)
 
@@ -36,7 +39,8 @@ def build_report_context(report, *, is_admin_view):
 
     # From the data the reader may see, so the axis added for two sections holds no hidden group
     section_scores = (display_data.get('charts') or {}).get('section_scores') or {}
-    axes = radar_axes(section_scores)
+    groups = groups_for(cycle)
+    axes = radar_axes(section_scores, groups)
 
     return {
         'radar_axes': axes,
@@ -48,6 +52,7 @@ def build_report_context(report, *, is_admin_view):
         'summary': get_report_summary(report),
         'questionnaire': cycle.questionnaire.translated(),
         'is_admin_view': is_admin_view,
+        'report_groups_list': groups,
     }
 
 
@@ -60,6 +65,6 @@ def _leave_out_trends_from_hidden_previous(display_data, cycle, threshold):
     if 'overall_trend' not in comparison and 'section_trends' not in comparison:
         return
     previous = _get_previous_cycle_report(cycle)
-    if previous and _hidden_groups(previous.report_data, threshold, ['self', 'manager']):
+    if previous and _hidden_groups(previous.report_data, threshold, exempt_codes(groups_for(previous.cycle))):
         comparison.pop('overall_trend', None)
         comparison.pop('section_trends', None)

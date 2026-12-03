@@ -1,13 +1,15 @@
-{% load i18n %}{% blocktrans trimmed %}Your feedback for {{ reviewee_name }} is still open{% endblocktrans %}
+{% load i18n %}{% autoescape off %}{{ heading }}
 
-{% trans 'Hello,' %}
+{{ opening }}
 
-{% blocktrans trimmed %}Your {{ category }} for {{ reviewee_name }} is still open.{% endblocktrans %}{% if responded_count %} {% blocktrans trimmed count counter=responded_count %}{{ counter }} colleague already responded.{% plural %}{{ counter }} colleagues already responded.{% endblocktrans %}{% endif %}{% if estimated_minutes %} {% blocktrans trimmed count minutes=estimated_minutes %}It takes about {{ minutes }} minute.{% plural %}It takes about {{ minutes }} minutes.{% endblocktrans %}{% endif %} {% trans 'Your answers are anonymous.' %}
+{% if responded_count %}{% blocktrans trimmed count counter=responded_count %}{{ counter }} colleague already responded.{% plural %}{{ counter }} colleagues already responded.{% endblocktrans %} {% endif %}{% trans 'Your answers are anonymous.' %}
 
 {% trans 'Open the review:' %}
 {{ feedback_url }}
 
 {% trans 'If you started in this browser, your answers are still there.' %}
-
+{% if closing %}
+{{ closing }}
+{% endif %}
 ---
-{% trans 'This is an automated message from Blik.' %}
+{% trans 'This is an automated message from Blik.' %}{% endautoescape %}

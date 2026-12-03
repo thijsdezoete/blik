@@ -24,6 +24,7 @@ from core.url import get_absolute_url
 from reports.models import Report
 from reports.services import apply_display_anonymization, self_vs_others_gap
 from reviews.models import ReviewCycle, ReviewerToken
+from reviews.groups import SELF, exempt_codes, groups_for
 from reviews.services import reviewee_language
 
 from .log import send_logged
@@ -72,7 +73,7 @@ def organizations_without_cycle(now=None):
 def organizations_without_reviewers(now=None):
     """Organizations whose first cycle started 2 to 14 days ago and that have reached no reviewer yet."""
     now = now or timezone.now()
-    reached = ReviewerToken.objects.exclude(category='self').filter(REACHED_REVIEWER)
+    reached = ReviewerToken.objects.exclude(category=SELF).filter(REACHED_REVIEWER)
     organizations = (
         Organization.objects
         .filter(is_active=True)
@@ -251,8 +252,9 @@ def has_perception_gap(report):
     data = report.report_data or {}
     threshold = report.cycle.reviewee.organization.min_responses_for_anonymity
     # The stored gaps include hidden groups; the anonymized insights don't
-    insights = apply_display_anonymization(data, threshold).get('insights') or {}
-    return bool(insights.get('perception_gaps')) and self_vs_others_gap(data, threshold) is not None
+    groups = groups_for(report.cycle)
+    insights = apply_display_anonymization(data, threshold, exempt_codes(groups), groups).get('insights') or {}
+    return bool(insights.get('perception_gaps')) and self_vs_others_gap(data, threshold, groups) is not None
 
 
 def send_report_follow_up(report):
@@ -283,7 +285,7 @@ def cycle_summary(cycle):
     """
     organization = cycle.organization
     threshold = organization.min_responses_for_anonymity
-    reached = cycle.tokens.exclude(category='self').filter(REACHED_REVIEWER)
+    reached = cycle.tokens.exclude(category=SELF).filter(REACHED_REVIEWER)
     invited = reached.count()
     responded = reached.filter(completed_at__isnull=False).count()
     enough = responded >= max(threshold, 1)

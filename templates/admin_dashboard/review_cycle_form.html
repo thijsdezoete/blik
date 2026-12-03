@@ -260,9 +260,9 @@
                            class="form-check-input category-toggle" data-category="{{ group.code }}" checked>
                     <label for="{{ group.checkbox_id }}" style="display: inline; font-weight: normal;">
                         {{ group.card }}
-                        <small style="display: block; color: var(--text-secondary);">
+                        {% if group.description %}<small style="display: block; color: var(--text-secondary);">
                             {{ group.description }}
-                        </small>
+                        </small>{% endif %}
                     </label>
                 </div>
                 {% endfor %}

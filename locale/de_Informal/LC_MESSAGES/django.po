@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 19:23+0000\n"
+"POT-Creation-Date: 2026-12-03 19:36+0000\n"
 "Language: de_Informal\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -1079,10 +1079,6 @@ msgstr ""
 msgid "Review cycle created for \"%(name)s\" with %(assigned)s reviewer(s) assigned. Visit the invitations page to send emails."
 msgstr ""
 
-#, python-format
-msgid "Review cycle created for \"%(name)s\". The reviewee's emails go out within about five minutes."
-msgstr ""
-
 msgid "You do not have permission to create reviewees."
 msgstr ""
 
@@ -1209,6 +1205,14 @@ msgid "This creates %(count)s cycle, for %(count)s of the %(total)s people you c
 msgid_plural "This creates %(count)s cycles, for %(count)s of the %(total)s people you can create cycles for."
 msgstr[0] ""
 msgstr[1] ""
+
+#, python-format
+msgid "Review cycle created for \"%(name)s\". The reviewee's emails go out within about five minutes."
+msgstr ""
+
+#, python-format
+msgid "Review cycle created for \"%(name)s\"."
+msgstr ""
 
 #, python-format
 msgid "Created %(count)s review cycle with reviewers from the org chart."
@@ -7327,7 +7331,7 @@ msgstr ""
 msgid "The email with these links to %(email)s is queued and goes out within about five minutes."
 msgstr ""
 
-msgid "The reviewee did not get an email with these links."
+msgid "The reviewee did not get an email with these links when the review started."
 msgstr ""
 
 msgid "Resend the links to the reviewee"

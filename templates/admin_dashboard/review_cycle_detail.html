@@ -288,7 +288,7 @@
         </p>
         {% elif not cycle.send_links_email %}
         <p style="margin: 1.5rem 0 0; font-size: 0.875rem; color: var(--text-secondary);">
-            {% trans 'The reviewee did not get an email with these links.' %}
+            {% trans 'The reviewee did not get an email with these links when the review started.' %}
         </p>
         {% endif %}
         <form method="post" action="{% url 'send_reviewee_links' cycle.uuid %}" style="margin: 1.5rem 0 0;">

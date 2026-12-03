@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 19:23+0000\n"
+"POT-Creation-Date: 2026-12-03 19:36+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1090,10 +1090,6 @@ msgstr "Feedbackronde voor \"%(name)s\" aangemaakt en %(assigned)s feedbackgever
 msgid "Review cycle created for \"%(name)s\" with %(assigned)s reviewer(s) assigned. Visit the invitations page to send emails."
 msgstr "Feedbackronde voor \"%(name)s\" aangemaakt en %(assigned)s feedbackgever(s) toegewezen. Ga naar de pagina met uitnodigingen om de e-mails te verzenden."
 
-#, python-format
-msgid "Review cycle created for \"%(name)s\". The reviewee's emails go out within about five minutes."
-msgstr "Feedbackronde voor \"%(name)s\" aangemaakt. De e-mails aan de feedbackontvanger worden binnen enkele minuten verzonden."
-
 msgid "You do not have permission to create reviewees."
 msgstr "Je hebt geen toestemming om feedbackontvangers aan te maken."
 
@@ -1220,6 +1216,14 @@ msgid "This creates %(count)s cycle, for %(count)s of the %(total)s people you c
 msgid_plural "This creates %(count)s cycles, for %(count)s of the %(total)s people you can create cycles for."
 msgstr[0] "Hiermee maak je %(count)s feedbackronde aan, voor %(count)s van de %(total)s personen voor wie je feedbackrondes kunt aanmaken."
 msgstr[1] "Hiermee maak je %(count)s feedbackrondes aan, voor %(count)s van de %(total)s personen voor wie je feedbackrondes kunt aanmaken."
+
+#, python-format
+msgid "Review cycle created for \"%(name)s\". The reviewee's emails go out within about five minutes."
+msgstr "Feedbackronde voor \"%(name)s\" aangemaakt. De e-mails aan de feedbackontvanger worden binnen enkele minuten verzonden."
+
+#, python-format
+msgid "Review cycle created for \"%(name)s\"."
+msgstr "Feedbackronde voor \"%(name)s\" aangemaakt."
 
 #, python-format
 msgid "Created %(count)s review cycle with reviewers from the org chart."
@@ -7334,8 +7338,8 @@ msgstr "Blik probeert het binnen enkele minuten opnieuw. Je kunt de links hieron
 msgid "The email with these links to %(email)s is queued and goes out within about five minutes."
 msgstr "De e-mail met deze links aan %(email)s wordt binnen enkele minuten verzonden."
 
-msgid "The reviewee did not get an email with these links."
-msgstr "De feedbackontvanger heeft geen e-mail met deze links gekregen."
+msgid "The reviewee did not get an email with these links when the review started."
+msgstr "De feedbackontvanger heeft bij de start van de feedbackronde geen e-mail met deze links gekregen."
 
 msgid "Resend the links to the reviewee"
 msgstr "Links opnieuw naar de feedbackontvanger verzenden"

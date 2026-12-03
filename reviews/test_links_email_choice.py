@@ -1,6 +1,7 @@
 """The switch for the reviewee's "links to share" email: a default per organization, a choice per review."""
 from unittest.mock import patch
 
+from django.contrib.messages import get_messages
 from django.test import RequestFactory, SimpleTestCase
 from django.urls import reverse
 
@@ -116,6 +117,35 @@ class StartFormTests(CycleCategoryTestCase):
         self.assertIs(cycle.send_links_email, False)
         self.assertIsNone(cycle.links_email_queued_at)
         self.assertTrue(cycle.tokens.filter(category='self', invitation_queued_at__isnull=False).exists())
+
+
+class ConfirmationTests(CycleCategoryTestCase):
+    """The confirmation of a start form promises the reviewee an email only when one goes out."""
+
+    # No self-assessment and no links email: the reviewee gets nothing
+    NOTHING = {'categories_submitted': '1', 'include_peer': 'on', **OFF}
+
+    def promised(self, response):
+        return any('emails go out' in str(message) for message in get_messages(response.wsgi_request))
+
+    def test_the_create_form_promises_no_email_when_none_goes_out(self):
+        self.assertFalse(self.promised(self._create_cycle_via_form(**self.NOTHING)))
+        self.assertTrue(self.promised(self._create_cycle_via_form(categories_submitted='1', include_peer='on')))
+
+    def test_the_start_dialog_promises_no_email_when_none_goes_out(self):
+        url = reverse('quick_cycle_create', args=[self.reviewee.uuid])
+
+        self.assertFalse(self.promised(self.client.post(url, {'questionnaire_id': self.questionnaire.id, **self.NOTHING})))
+        self.assertTrue(self.promised(self.client.post(
+            url, {'questionnaire_id': self.questionnaire.id, 'categories_submitted': '1', 'include_peer': 'on'})))
+
+    def test_the_page_of_the_person_promises_no_email_when_none_goes_out(self):
+        url = reverse('reviewee_detail', args=[self.reviewee.uuid])
+        start = {'action': 'start', 'questionnaire': self.questionnaire.id}
+
+        self.assertFalse(self.promised(self.client.post(url, {**start, **self.NOTHING})))
+        self.assertTrue(self.promised(self.client.post(
+            url, {**start, 'categories_submitted': '1', 'include_peer': 'on'})))
 
 
 class ResendTests(CycleCategoryTestCase):

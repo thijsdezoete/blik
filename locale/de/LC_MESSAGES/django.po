@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 19:23+0000\n"
+"POT-Creation-Date: 2026-12-03 19:36+0000\n"
 "Language: de\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -1079,10 +1079,6 @@ msgstr "Feedbackrunde für „%(name)s“ mit %(assigned)s eingeladenen Feedback
 msgid "Review cycle created for \"%(name)s\" with %(assigned)s reviewer(s) assigned. Visit the invitations page to send emails."
 msgstr "Feedbackrunde für „%(name)s“ mit %(assigned)s zugewiesenen Feedbackgebenden angelegt. Die E-Mails lassen sich auf der Seite „Einladungen“ versenden."
 
-#, python-format
-msgid "Review cycle created for \"%(name)s\". The reviewee's emails go out within about five minutes."
-msgstr "Feedbackrunde für „%(name)s“ angelegt. Die E-Mails an die feedbacknehmende Person werden in etwa fünf Minuten versendet."
-
 msgid "You do not have permission to create reviewees."
 msgstr "Keine Berechtigung zum Anlegen von Feedbacknehmenden."
 
@@ -1209,6 +1205,14 @@ msgid "This creates %(count)s cycle, for %(count)s of the %(total)s people you c
 msgid_plural "This creates %(count)s cycles, for %(count)s of the %(total)s people you can create cycles for."
 msgstr[0] "Es wird %(count)s Feedbackrunde erstellt, für %(count)s von %(total)s Personen, für die das möglich ist."
 msgstr[1] "Es werden %(count)s Feedbackrunden erstellt, für %(count)s von %(total)s Personen, für die das möglich ist."
+
+#, python-format
+msgid "Review cycle created for \"%(name)s\". The reviewee's emails go out within about five minutes."
+msgstr "Feedbackrunde für „%(name)s“ angelegt. Die E-Mails an die feedbacknehmende Person werden in etwa fünf Minuten versendet."
+
+#, python-format
+msgid "Review cycle created for \"%(name)s\"."
+msgstr "Feedbackrunde für „%(name)s“ angelegt."
 
 #, python-format
 msgid "Created %(count)s review cycle with reviewers from the org chart."
@@ -7326,8 +7330,8 @@ msgstr "Blik versucht es in etwa fünf Minuten erneut. Die Links lassen sich auc
 msgid "The email with these links to %(email)s is queued and goes out within about five minutes."
 msgstr "Die E-Mail mit diesen Links an %(email)s steht im Postausgang und wird in etwa fünf Minuten versendet."
 
-msgid "The reviewee did not get an email with these links."
-msgstr "Die feedbacknehmende Person hat keine E-Mail mit diesen Links erhalten."
+msgid "The reviewee did not get an email with these links when the review started."
+msgstr "Beim Start der Feedbackrunde hat die feedbacknehmende Person keine E-Mail mit diesen Links erhalten."
 
 msgid "Resend the links to the reviewee"
 msgstr "Links erneut an die feedbacknehmende Person senden"

@@ -82,3 +82,23 @@ class SavedListSwitchTests(TestCase):
         saved.reviewee.organization.reviewer_groups.filter(code='peer').update(is_on=False)
         self.assertEqual([g.code for g in collected(ReviewSetup.objects.get(pk=saved.pk))],
                          ['self', 'manager', 'direct_report'])
+
+    def test_missing_flags_collect_the_group_again(self):
+        saved = ReviewSetup.objects.create(reviewee=RevieweeFactory())
+        saved.collect({'include_manager': False})
+        self.assertEqual(saved.left_out, ['manager'])
+        saved.collect({'include_peer': False})
+        self.assertEqual(saved.left_out, ['peer'])
+        self.assertTrue(saved.collects('manager'))
+        saved.collect({})
+        self.assertEqual(saved.left_out, [])
+        self.assertTrue(saved.collects('peer'))
+
+    def test_a_code_the_organization_does_not_have_stays_left_out(self):
+        saved = ReviewSetup.objects.create(reviewee=RevieweeFactory(), left_out=['g9'])
+        saved.collect({'include_peer': False})
+        self.assertEqual(saved.left_out, ['peer', 'g9'])
+        self.assertFalse(saved.collects('g9'))
+        saved.collect({})
+        self.assertEqual(saved.left_out, ['g9'])
+        self.assertFalse(saved.collects('g9'))

@@ -199,6 +199,7 @@ def save_review_setup(reviewee, questionnaire, flags, people, emails):
                 rows.append(SetupReviewer(category=category, email=email))
 
     setup, _created = ReviewSetup.objects.select_for_update().get_or_create(reviewee=reviewee)
+    setup.reviewee = reviewee
     setup.questionnaire = questionnaire
     setup.collect(flags)
     setup.save()

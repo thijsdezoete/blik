@@ -35,6 +35,7 @@ def restore_cycle_columns(apps, schema_editor):
     ReviewCycle = apps.get_model('reviews', 'ReviewCycle')
     CycleGroup = apps.get_model('reviews', 'CycleGroup')
     database = schema_editor.connection.alias
+    ReviewCycle.objects.using(database).update(**{f'include_{code}': False for code, _, _ in GROUPS})
     for row in CycleGroup.objects.using(database).filter(code__in=[code for code, _, _ in GROUPS]).iterator(
         chunk_size=BATCH_SIZE
     ):

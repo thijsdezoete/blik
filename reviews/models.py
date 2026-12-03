@@ -189,10 +189,11 @@ class ReviewCycle(TimeStampedModel):
             self._cycle_group_rows = list(self.groups.all()) if not self._state.adding else []
         return self._cycle_group_rows
 
-    def refresh_from_db(self, *args, **kwargs):
-        super().refresh_from_db(*args, **kwargs)
-        forget_groups(self)
-        self._collection_flags = {}
+    def refresh_from_db(self, using=None, fields=None, from_queryset=None):
+        super().refresh_from_db(using=using, fields=fields, from_queryset=from_queryset)
+        if fields is None:
+            forget_groups(self)
+            self._collection_flags = {}
 
     def collect(self, flags: dict) -> None:
         if not hasattr(self, '_collection_flags'):

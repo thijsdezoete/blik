@@ -5,7 +5,7 @@ These serializers handle conversion between model instances and JSON,
 with organization scoping and anonymity preservation.
 """
 from django.utils.text import capfirst
-from django.utils.translation import gettext as _
+from django.utils.translation import gettext as _, gettext_lazy
 from rest_framework import serializers
 from django.db import transaction
 from django.db.models import Count, Q
@@ -278,10 +278,10 @@ class ReviewCycleSerializer(serializers.ModelSerializer):
     Full review cycle serializer with related data.
     """
 
-    include_self = serializers.BooleanField(read_only=True, label=_("Self assessment"))
-    include_peer = serializers.BooleanField(read_only=True, label=_("Peer review"))
-    include_manager = serializers.BooleanField(read_only=True, label=_("Manager review"))
-    include_direct_report = serializers.BooleanField(read_only=True, label=_("Direct report review"))
+    include_self = serializers.BooleanField(read_only=True, label=gettext_lazy("Self assessment"))
+    include_peer = serializers.BooleanField(read_only=True, label=gettext_lazy("Peer review"))
+    include_manager = serializers.BooleanField(read_only=True, label=gettext_lazy("Manager review"))
+    include_direct_report = serializers.BooleanField(read_only=True, label=gettext_lazy("Direct report review"))
 
     reviewee = serializers.UUIDField(source="reviewee.uuid", read_only=True)
     reviewee_detail = RevieweeSerializer(source="reviewee", read_only=True)
@@ -370,10 +370,10 @@ class ReviewCycleCreateSerializer(serializers.ModelSerializer):
     Simplified serializer for creating cycles with reviewer emails.
     """
 
-    include_self = serializers.BooleanField(required=False, default=True, label=_("Self assessment"))
-    include_peer = serializers.BooleanField(required=False, default=True, label=_("Peer review"))
-    include_manager = serializers.BooleanField(required=False, default=True, label=_("Manager review"))
-    include_direct_report = serializers.BooleanField(required=False, default=True, label=_("Direct report review"))
+    include_self = serializers.BooleanField(required=False, default=True, label=gettext_lazy("Self assessment"))
+    include_peer = serializers.BooleanField(required=False, default=True, label=gettext_lazy("Peer review"))
+    include_manager = serializers.BooleanField(required=False, default=True, label=gettext_lazy("Manager review"))
+    include_direct_report = serializers.BooleanField(required=False, default=True, label=gettext_lazy("Direct report review"))
 
     reviewee = serializers.SlugRelatedField(
         slug_field="uuid",
@@ -497,10 +497,10 @@ class ReviewCycleCreateSerializer(serializers.ModelSerializer):
 class ReviewCycleListSerializer(serializers.ModelSerializer):
     """Minimal serializer for cycle lists."""
 
-    include_self = serializers.BooleanField(read_only=True, label=_("Self assessment"))
-    include_peer = serializers.BooleanField(read_only=True, label=_("Peer review"))
-    include_manager = serializers.BooleanField(read_only=True, label=_("Manager review"))
-    include_direct_report = serializers.BooleanField(read_only=True, label=_("Direct report review"))
+    include_self = serializers.BooleanField(read_only=True, label=gettext_lazy("Self assessment"))
+    include_peer = serializers.BooleanField(read_only=True, label=gettext_lazy("Peer review"))
+    include_manager = serializers.BooleanField(read_only=True, label=gettext_lazy("Manager review"))
+    include_direct_report = serializers.BooleanField(read_only=True, label=gettext_lazy("Direct report review"))
 
     reviewee = serializers.UUIDField(source="reviewee.uuid", read_only=True)
     reviewee_name = serializers.CharField(source="reviewee.name", read_only=True)

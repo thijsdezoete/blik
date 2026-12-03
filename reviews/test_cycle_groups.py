@@ -59,6 +59,27 @@ class CycleCopyTests(TestCase):
         with self.assertNumQueries(0):
             [collected(cycle) for cycle in fetched]
 
+    def test_a_deferred_field_keeps_groups_and_pending_flags_until_a_full_refresh(self):
+        made = ReviewCycleFactory()
+        cycle = ReviewCycle.objects.defer('status').prefetch_related('groups').get(pk=made.pk)
+        with self.assertNumQueries(0):
+            self.assertEqual(groups_for(cycle), groups_for(made))
+        cycle.include_peer = False
+
+        with self.assertNumQueries(1):
+            self.assertEqual(cycle.status, 'active')
+        with self.assertNumQueries(0):
+            self.assertEqual(groups_for(cycle), groups_for(made))
+            self.assertFalse(cycle.collects('peer'))
+        cycle.save()
+        self.assertFalse(cycle.groups.get(code='peer').collected)
+
+        cycle.include_peer = True
+        cycle.refresh_from_db()
+        with self.assertNumQueries(1):
+            self.assertEqual(groups_for(cycle), groups_for(made))
+            self.assertFalse(cycle.collects('peer'))
+
     def test_a_cycle_that_is_not_saved_has_the_built_in_groups_and_its_flags(self):
         self.assertEqual(groups_for(ReviewCycle()), BUILT_IN)
         self.assertEqual(ReviewCycle(include_peer=False).active_categories, ['self', 'manager', 'direct_report'])

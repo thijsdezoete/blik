@@ -63,7 +63,11 @@ class CycleGroupMigrationTests(TransactionTestCase):
         self.assertFalse(CycleGroup.objects.exclude(pk=manager.pk).filter(
             invitation_token=manager.invitation_token).exists())
 
+        CycleGroup.objects.filter(cycle_id=cycles[0].pk, code='peer').delete()
         apps = self.migrate(before)
+        restored_a = apps.get_model('reviews', 'ReviewCycle').objects.get(pk=cycles[0].pk)
+        self.assertFalse(restored_a.include_peer)
+        self.assertIsNone(restored_a.invitation_token_peer)
         restored = apps.get_model('reviews', 'ReviewCycle').objects.get(pk=cycles[1].pk)
         self.assertEqual(restored.invitation_token_peer, links[1]['peer'])
         self.assertFalse(restored.include_peer)

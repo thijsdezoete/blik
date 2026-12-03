@@ -5,6 +5,7 @@ from accounts.factories import RevieweeFactory
 from accounts.models import ReviewSetup, SetupReviewer
 from core.factories import OrganizationFactory
 from core.gdpr import GDPRDeletionService
+from reviews.groups import collected
 
 
 class ReviewSetupModelTests(TestCase):
@@ -64,3 +65,20 @@ class ReviewSetupModelTests(TestCase):
         GDPRDeletionService.delete_reviewee(nameless.id)
 
         self.assertEqual(setup_b.reviewers.count(), 1)
+
+
+class SavedListSwitchTests(TestCase):
+    def test_a_list_collects_every_group_but_the_ones_left_out(self):
+        saved = ReviewSetup.objects.create(reviewee=RevieweeFactory())
+        saved.collect({'include_peer': False, 'include_manager': True})
+        saved.save()
+        saved = ReviewSetup.objects.get(pk=saved.pk)
+        self.assertEqual(saved.left_out, ['peer'])
+        self.assertEqual((saved.include_peer, saved.collects('manager')), (False, True))
+        self.assertEqual([g.code for g in collected(saved)], ['self', 'manager', 'direct_report'])
+
+    def test_a_group_that_is_off_is_not_in_a_list(self):
+        saved = ReviewSetup.objects.create(reviewee=RevieweeFactory())
+        saved.reviewee.organization.reviewer_groups.filter(code='peer').update(is_on=False)
+        self.assertEqual([g.code for g in collected(ReviewSetup.objects.get(pk=saved.pk))],
+                         ['self', 'manager', 'direct_report'])

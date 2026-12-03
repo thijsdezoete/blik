@@ -17,6 +17,7 @@ class ReviewerGroup(TimeStampedModel):
     organization = models.ForeignKey('core.Organization', on_delete=models.CASCADE, related_name='reviewer_groups')
     code = models.CharField(max_length=20)
     name = models.CharField(max_length=40, blank=True)
+    names = models.JSONField(default=dict, blank=True)
     kind = models.CharField(max_length=20)
     colour = models.CharField(max_length=20)
     position = models.PositiveSmallIntegerField()
@@ -174,7 +175,7 @@ class ReviewCycle(TimeStampedModel):
             super().save(*args, **kwargs)
             rows = [
                 CycleGroup(
-                    cycle=self, code=group.code, name=group.name, kind=group.kind,
+                    cycle=self, code=group.code, name=group.name, names=dict(group.names), kind=group.kind,
                     colour='' if group.is_self else colours[group.code],
                     position=0 if group.is_self else positions[group.code],
                     collected=flags.get(f'include_{group.code}', True),
@@ -225,6 +226,7 @@ class CycleGroup(models.Model):
     cycle = models.ForeignKey(ReviewCycle, on_delete=models.CASCADE, related_name='groups')
     code = models.CharField(max_length=20)
     name = models.CharField(max_length=40, blank=True)
+    names = models.JSONField(default=dict, blank=True)
     kind = models.CharField(max_length=20)
     colour = models.CharField(max_length=20)
     position = models.PositiveSmallIntegerField()
@@ -328,6 +330,11 @@ class ReviewerToken(TimeStampedModel):
     def category_label(self):
         """'Peer Review'; the code itself for a code the definition does not know."""
         return label_of(groups_for(self.cycle), self.category, 'review')
+
+    @property
+    def review_phrase(self):
+        """The review as a part of a sentence in an email: 'Peer Review', 'Customers review'."""
+        return self.group.review_phrase if self.group else self.category
 
     def save(self, *args, **kwargs):
         """On creation of a reviewer token: keep a free organization's cycle within its reviewer cap."""

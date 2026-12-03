@@ -82,7 +82,7 @@ Build a minimal but functional 360-degree feedback system that can be deployed q
 
 **Core Workflow:**
 1. Admin creates a review cycle for a reviewee
-2. Admin specifies reviewers and their categories:
+2. Admin specifies reviewers and their groups. The organization defines its reviewer groups. The defaults are:
    - Self (reviewee themselves)
    - Peer
    - Manager/Supervisor
@@ -136,13 +136,13 @@ Build a minimal but functional 360-degree feedback system that can be deployed q
 ### 7. Report Generation
 
 **Aggregation Rules:**
-- Minimum threshold: 3 responses per category before showing results
+- Minimum threshold: 3 responses per group before showing results, except for groups that behave as manager. These groups appear with one response.
 - If threshold not met: "Insufficient responses to display"
 - Self-assessment always shown separately (not anonymous)
 
 **Report Contents:**
 - Overall summary scores by competency area
-- Breakdown by reviewer category (peer, manager, direct report)
+- Breakdown by the groups of the review. Peer, manager and direct report are the defaults. An organization defines its own reviewer groups.
 - Self-assessment vs others comparison
 - Anonymous text comments grouped by category
 - Clear indication when data is suppressed due to low response count

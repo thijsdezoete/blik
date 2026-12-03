@@ -49,7 +49,7 @@ class CycleProgressTests(TestCase):
 
         # In the order of the reviewers card
         self.assertEqual([(row['category'], row['invited'], row['answered']) for row in rows],
-                         [('self', 1, 1), ('manager', 1, 1), ('peer', 3, 2)])
+                         [('self', 1, 1), ('peer', 3, 2), ('manager', 1, 1)])
         self.assertEqual(set(rows[0]), {'category', 'invited', 'answered', 'shows', 'needed'})
 
     def test_group_under_the_threshold_does_not_show(self):
@@ -96,7 +96,7 @@ class RevieweeDetailCurrentReviewTests(TestCase):
 
         self.assertEqual([review['cycle'] for review in reviews], [self.newer, self.older])
         # Each row of cycle_progress, with the label of its category for the table
-        self.assertEqual([[{key: value for key, value in row.items() if key != 'label'} for row in review['progress']]
+        self.assertEqual([[{key: value for key, value in row.items() if key not in ('label', 'colour_class')} for row in review['progress']]
                           for review in reviews],
                          [cycle_progress(self.newer), cycle_progress(self.older)])
         self.assertEqual(

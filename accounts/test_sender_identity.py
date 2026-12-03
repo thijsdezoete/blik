@@ -12,6 +12,8 @@ from accounts.models import UserProfile
 from accounts.permissions import assign_organization_admin, assign_organization_member
 from core.env_config import ENV_ORGANIZATION_ID
 from core.models import Organization
+from reviews.group_settings import change_group, reorder_groups
+from reviews.services import reviewer_invitation_example
 
 
 def account(email, organization, admin=True, **names):
@@ -157,3 +159,12 @@ class PreviewTests(TestCase):
 
         self.assertEqual(preview['subject'], 'Your feedback for Anna')
         self.assertIn('Acme asks for your honest feedback', preview['html'])
+
+    def test_reviewer_invitation_example_uses_first_enabled_group_without_peers(self):
+        change_group(self.organization, 'peer', is_on=False)
+        reorder_groups(self.organization, ['direct_report', 'manager', 'peer'])
+
+        subject, html = reviewer_invitation_example(self.organization, self.admin)
+
+        self.assertEqual(subject, 'Your feedback for Alex Jansen')
+        self.assertIn('This is a <strong>Direct Report Review</strong>.', html)

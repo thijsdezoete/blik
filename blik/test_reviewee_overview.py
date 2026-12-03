@@ -169,16 +169,16 @@ class RevieweeOverviewTests(TestCase):
 
         response = self.client.get(self.url)
 
-        # Per person: the source, and the numbers for manager, peers and direct reports (as far as the source has them)
+        # Per person: the source, and the numbers for peers, manager and direct reports (as far as the source has them)
         self.assertEqual(self.reviewer_states(response), {
-            'Blair Chen': ('saved', [1, 2]),
-            'Casey Jones': ('chart', [1, 0, 0]),
+            'Blair Chen': ('saved', [2, 1]),
+            'Casey Jones': ('chart', [0, 1, 0]),
             'Alex Morgan': ('chart', [0, 0, 1]),
             'Dana Park': ('none', None),
         })
         OrgUnitMembership.objects.filter(unit=unit).delete()
         states = self.reviewer_states(self.client.get(self.url))
-        self.assertEqual(states['Alex Morgan'], ('previous', [0, 1, 0]))
+        self.assertEqual(states['Alex Morgan'], ('previous', [1, 0, 0]))
         self.assertEqual(states['Casey Jones'], ('none', None))
 
     def reviewer_states(self, response):

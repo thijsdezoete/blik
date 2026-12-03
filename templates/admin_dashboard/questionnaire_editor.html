@@ -78,6 +78,7 @@
 {{ chart|json_script:"editor-chart" }}
 <script src="{% static 'js/chart.min.js' %}"></script>
 <script src="{% url 'javascript-catalog' %}?language={{ LANGUAGE_CODE }}"></script>
+{% load report_charts %}{% built_in_report_groups as chart_groups %}{{ chart_groups|report_group_data|json_script:"report-groups" }}
 <script src="{% static 'js/report-charts.js' %}"></script>
 <script src="{% static 'js/sortable.min.js' %}"></script>
 <script src="{% static 'js/questionnaire-editor.js' %}"></script>

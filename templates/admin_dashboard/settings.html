@@ -1,5 +1,5 @@
 {% extends "admin_dashboard/base.html" %}
-{% load i18n url_tags %}
+{% load i18n url_tags group_settings_tags %}
 
 {% block title %}{% trans 'Settings' %}{% endblock %}
 
@@ -318,6 +318,8 @@
             })();
             </script>
         </div>
+
+        {% reviewer_groups_section organization %}
 
     </div>
 

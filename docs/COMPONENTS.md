@@ -36,7 +36,7 @@ The title of a page, with an optional line of text and the page actions. A page 
 adds a back link, a title row and a group of actions.
 
 - Classes: `.page-header`, `.page-description`, `.rv-header`, `.rv-title`, `.rv-back`
-- Stylesheet: `main.css` (`.page-header`, `.page-description`), `reviewees.css` (the `.rv-` classes)
+- Stylesheet: `main.css` (`.page-header`, `.page-description`), `reviewees.css` (the classes that start with rv-)
 - Template: `templates/admin_dashboard/reviewee_detail.html`
 
 ```html
@@ -182,7 +182,7 @@ for an element with `data-reviewee-dialog` (the value is the id of the dialog). 
 
 - Classes: `.modal-content`, `.reviewee-dialog`, `.reviewee-start-form`
 - Attributes: `data-reviewee-dialog`, `data-close-reviewee-dialog`
-- Stylesheet: `main.css` (`.modal-content`), `reviewees.css` (the `.reviewee-` classes)
+- Stylesheet: `main.css` (`.modal-content`), `reviewees.css` (the classes that start with reviewee-)
 - Template: `templates/admin_dashboard/partials/reviewee_start_dialog.html`
 
 ```html

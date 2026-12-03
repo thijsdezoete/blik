@@ -3,7 +3,23 @@ from django.contrib import messages
 from django.utils.translation import gettext as _, gettext_lazy
 
 from questionnaires.models import Question
-from .models import ReviewCycle, ReviewerToken, Response
+from .models import CycleGroup, ReviewerGroup, ReviewCycle, ReviewerToken, Response
+
+
+class CycleGroupInline(admin.TabularInline):
+    model = CycleGroup
+    extra = 0
+    can_delete = False
+    fields = ['code', 'name', 'kind', 'collected', 'invitation_token']
+    readonly_fields = fields
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(ReviewerGroup)
+class ReviewerGroupAdmin(admin.ModelAdmin):
+    list_display = ['organization', 'code', 'name', 'kind', 'position', 'is_on']
 
 
 class ReviewerTokenInline(admin.TabularInline):
@@ -48,7 +64,7 @@ class ReviewCycleAdmin(admin.ModelAdmin):
     list_filter = ['status', 'created_at']
     search_fields = ['reviewee__name', 'reviewee__email']
     list_select_related = ['reviewee', 'questionnaire', 'created_by']
-    inlines = [ReviewerTokenInline]
+    inlines = [ReviewerTokenInline, CycleGroupInline]
     readonly_fields = ['created_at', 'updated_at']
 
     def view_report_link(self, obj):

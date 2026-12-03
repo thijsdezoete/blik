@@ -1,5 +1,6 @@
 {% load i18n %}
-{% load feedback_tags %}
+{% load feedback_tags group_texts report_charts %}
+{% built_in_report_groups as default_report_groups %}
 {# Shared report content - used by both admin and reviewee views #}
 
 {% if report_data.insights.overall_sentiment %}
@@ -23,7 +24,7 @@
         <div class="progress-bar-fill score-{{ report_data.insights.overall_sentiment.score|rating_key }}" style="width: {% widthratio report_data.insights.overall_sentiment.score 5 100 %}%;"></div>
     </div>
     <div class="insight-message">
-        <strong>{{ report_data.insights.overall_sentiment.rating }}</strong> - {% trans 'Based on feedback from peers, managers, and direct reports' %}
+        <strong>{{ report_data.insights.overall_sentiment.rating }}</strong> - {% if report_groups_list|default:default_report_groups|default_groups %}{% trans 'Based on feedback from peers, managers, and direct reports' %}{% else %}{% blocktrans trimmed with groups=report_others|group_names %}Based on feedback from {{ groups }}{% endblocktrans %}{% endif %}
         {% if report_data.comparison.has_previous %}
         <div style="margin-top: 0.5rem; font-size: 0.875rem; color: var(--text-secondary);">
             {% blocktrans trimmed with date=report_data.comparison.previous_cycle_date %}Compared to {{ date }}{% endblocktrans %}
@@ -241,10 +242,10 @@
 
             <div class="section-performance-categories">
                 {# The template is also rendered without the report context #}
-                {% with groups=report_groups_list|default:None %}
+                {% with groups=report_groups_list|default:default_report_groups %}
                 {% for category, score in categories|sort_categories:groups %}
                 <div class="category-score-item">
-                    <span class="badge badge-{{ category }}">{{ category|category_label:groups }}</span>
+                    <span class="badge badge-group {{ category|group_class:groups }}">{{ category|category_label:groups }}</span>
                     {% if score.insufficient %}
                     <span class="insufficient-data insufficient-data-inline">{{ score.message }}</span>
                     {% else %}

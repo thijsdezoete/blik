@@ -6,14 +6,14 @@ from django.db.models import Count, Exists, F, OuterRef, Q
 
 from accounts.models import ReviewSetup, Reviewee, SetupReviewer
 from questionnaires.models import Questionnaire
-from reviews.groups import by_code, collected, form_order, groups_for, keeper
+from reviews.groups import by_code, collected, groups_for, keeper, others
 from reviews.models import ReviewerToken
 from reviews.services import derive_reviewers
 
 
 def _listed(groups):
     """The codes a list holds people for, in the order of the forms."""
-    return [g.code for g in form_order(groups)]
+    return [g.code for g in others(groups)]
 
 
 @dataclass
@@ -153,7 +153,7 @@ def review_setup(reviewee, source=None, with_previous=False):
     elif with_previous and source in (None, 'previous') and (previous := previous_cycle_reviewers(reviewee)):
         cycle, assignments = previous
         setup.source = 'previous'
-        setup.flags = {f'include_{g.code}': cycle.collects(g.code) for g in groups_for(cycle)}
+        setup.flags = {f'include_{g.code}': cycle.collects(g.code) for g in groups}
         setup.questionnaire = cycle.questionnaire if cycle.questionnaire.is_active else None
         by_email = _active_people_by_email(reviewee)
         for category in setup.people:

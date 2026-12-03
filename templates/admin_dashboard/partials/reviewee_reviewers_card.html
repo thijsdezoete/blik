@@ -20,7 +20,7 @@
         <div class="rv-cats">
             {% for category in categories %}
             <div class="rv-cat" data-category="{{ category.code }}">
-                <label class="rv-cat-label"><input type="checkbox" name="include_{{ category.code }}"{% if category.checked %} checked{% endif %}><span>{{ category.label }}<small>{{ category.description }}</small></span></label>
+                <label class="rv-cat-label"><input type="checkbox" name="include_{{ category.code }}"{% if category.checked %} checked{% endif %}><span>{{ category.label }}{% if category.description %}<small>{{ category.description }}</small>{% endif %}</span></label>
                 <div>
                     {% if category.is_self %}
                     <div class="rv-people"><span class="rv-chip">{{ reviewee.name }}</span></div>

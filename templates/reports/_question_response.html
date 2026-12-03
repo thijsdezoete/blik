@@ -1,5 +1,6 @@
 {% load i18n %}
-{% load feedback_tags %}
+{% load feedback_tags group_texts report_charts %}
+{% built_in_report_groups as default_report_groups %}
 {# Template for rendering a single question's responses across categories #}
 
 <div class="question-report">
@@ -77,12 +78,12 @@
         {% if question_data.category_order %}
             {# New reports with explicit ordering #}
             {# The template is also rendered without the report context #}
-            {% with groups=report_groups_list|default:None %}
+            {% with groups=report_groups_list|default:default_report_groups %}
             {% for category in question_data.category_order %}
             {% with cat_data=question_data.by_category|get_item:category %}
             <div class="category-result">
                 <div class="category-header">
-                    <span class="badge badge-{{ category }}">{{ category|category_label:groups }}</span>
+                    <span class="badge badge-group {{ category|group_class:groups }}">{{ category|category_label:groups }}</span>
                     <span class="response-count">{% blocktrans trimmed count counter=cat_data.count %}{{ counter }} response{% plural %}{{ counter }} responses{% endblocktrans %}</span>
                 </div>
 

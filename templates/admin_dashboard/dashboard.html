@@ -1,5 +1,5 @@
 {% extends "admin_dashboard/base.html" %}
-{% load i18n static landing_tags %}
+{% load i18n static landing_tags group_texts %}
 
 {% block title %}{% trans 'Dashboard' %}{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">{% endblock %}
@@ -335,18 +335,18 @@
             {% if perms.accounts.can_manage_organization %}<p class="how-sub">{% url 'team_list' as team_url %}{% blocktrans trimmed %}API access is a separate permission on <a href="{{ team_url }}">Organization → Team</a>. Without it, a person sees nothing about the API in Blik.{% endblocktrans %}</p>{% endif %}
         </section>
 
-        <section class="how-page" data-how-page>
+        <section class="how-page" data-how-page>{% with organization=request.organization %}{% groups_of organization as groups %}
             <p class="how-lead">{% trans 'All feedback is anonymous. Nobody can see who gave which answer.' %}</p>
             <ul class="how-facts">
                 <li><h3>{% trans 'The reviewee' %}</h3><p>{% trans 'Sees the report. It shows the answers of each group together. No name is with an answer.' %}</p></li>
                 <li><h3>{% trans 'An admin' %}</h3><p>{% trans 'Sees which invited email has answered. Never what that person answered.' %}</p></li>
                 <li><h3>{% blocktrans trimmed count counter=threshold %}Fewer than {{ counter }} answer: hidden{% plural %}Fewer than {{ counter }} answers: hidden{% endblocktrans %}</h3><p>
-                    {% blocktrans trimmed count counter=threshold %}With few answers it is easy to guess who wrote what. So the report shows peers and direct reports only from {{ counter }} answer.{% plural %}With few answers it is easy to guess who wrote what. So the report shows peers and direct reports only from {{ counter }} answers.{% endblocktrans %}
+                    {% if groups|default_groups %}{% blocktrans trimmed count counter=threshold %}With few answers it is easy to guess who wrote what. So the report shows peers and direct reports only from {{ counter }} answer.{% plural %}With few answers it is easy to guess who wrote what. So the report shows peers and direct reports only from {{ counter }} answers.{% endblocktrans %}{% else %}{% blocktrans trimmed count counter=threshold %}With few answers it is easy to guess who wrote what. So the report shows a group only from {{ counter }} answer.{% plural %}With few answers it is easy to guess who wrote what. So the report shows a group only from {{ counter }} answers.{% endblocktrans %}{% endif %}
                     {% if perms.accounts.can_manage_organization %}{% url 'settings' as settings_url %}{% blocktrans trimmed %}You change this number on <a href="{{ settings_url }}">Organization → Settings</a>, under Report Settings.{% endblocktrans %}{% else %}{% trans 'An organization admin can change this number.' %}{% endif %}
                     {% trans 'A lower number shows more feedback, but reviewers are easier to guess.' %}
                 </p></li>
             </ul>
-            <p class="how-foot">{% trans 'The answers of the manager and the self-assessment are always in the report, when the cycle has them: there is only one of each.' %}</p>
+            <p class="how-foot">{% if groups|default_groups %}{% trans 'The answers of the manager and the self-assessment are always in the report, when the cycle has them: there is only one of each.' %}{% else %}{% with exempt=groups|exempt_names %}{% if exempt %}{% blocktrans trimmed with groups=exempt %}The self-assessment and these groups are always in the report, when the cycle has them: {{ groups }}.{% endblocktrans %}{% else %}{% trans 'The self-assessment is always in the report, when the cycle has it.' %}{% endif %}{% endwith %}{% endif %}</p>{% endwith %}
         </section>
 
         <section class="how-page" data-how-page>

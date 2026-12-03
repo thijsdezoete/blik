@@ -10,6 +10,7 @@ from django_ratelimit.decorators import ratelimit
 from core.languages import is_language, request_language
 from core.models import Organization
 from .models import ReviewerToken, Response
+from .groups import groups_for
 from .services import (
     OVERVIEW_LINK_MAX_AGE, self_assessment_token, reviewer_relation, send_overview_link_email,
     cycle_by_link, is_self_token,
@@ -426,7 +427,7 @@ def feedback_overview(request, signed):
         items.append({
             'token': token,
             'questionnaire_name': token.cycle.questionnaire.translated().name,
-            'relation': reviewer_relation(token.category),
+            'relation': reviewer_relation(token.category, groups_for(token.cycle)),
             'state': state,
         })
     items.sort(key=lambda item: item['state'] in ('done', 'closed'))

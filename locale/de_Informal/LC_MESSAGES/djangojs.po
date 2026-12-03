@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-26 23:47+0000\n"
+"POT-Creation-Date: 2026-12-03 21:42+0000\n"
 "Language: de_Informal\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -39,18 +39,6 @@ msgstr "Netzwerkfehler. Bitte prüfe deine Verbindung und versuche es erneut."
 
 msgid "Please fix the following:"
 msgstr "Bitte korrigiere Folgendes:"
-
-msgid "Self"
-msgstr ""
-
-msgid "Peers"
-msgstr ""
-
-msgid "Manager"
-msgstr ""
-
-msgid "Direct Reports"
-msgstr ""
 
 msgid "Others Average"
 msgstr ""

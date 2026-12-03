@@ -6,7 +6,16 @@ from .services import (
     get_report_summary,
     radar_axes,
 )
-from reviews.groups import exempt_codes, groups_for
+from reviews.groups import collected, exempt_codes, groups_for, others
+from reviews.palette import PALETTE
+
+
+def report_group_data(groups):
+    return [
+        {'code': group.code, 'label': str(group.label),
+         'colour': 'self' if group.is_self else group.colour if group.colour in PALETTE else 'none'}
+        for group in groups
+    ]
 
 
 def display_report_data(report):
@@ -41,6 +50,13 @@ def build_report_context(report, *, is_admin_view):
     section_scores = (display_data.get('charts') or {}).get('section_scores') or {}
     groups = groups_for(cycle)
     axes = radar_axes(section_scores, groups)
+    summary = get_report_summary(report)
+    report_groups = report_group_data(groups)
+    known = {group.code for group in groups}
+    report_groups.extend(
+        {'code': code, 'label': code, 'colour': 'none'}
+        for code in summary['by_category'] if code not in known
+    )
 
     return {
         'radar_axes': axes,
@@ -49,10 +65,12 @@ def build_report_context(report, *, is_admin_view):
         'report': report,
         'report_data': display_data,
         'display_data': display_data,
-        'summary': get_report_summary(report),
+        'summary': summary,
         'questionnaire': cycle.questionnaire.translated(),
         'is_admin_view': is_admin_view,
         'report_groups_list': groups,
+        'report_groups': report_groups,
+        'report_others': others(collected(cycle)),
     }
 
 

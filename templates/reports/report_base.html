@@ -8,9 +8,11 @@
     <title>{% if is_admin_view %}{% trans 'Feedback Report' %}{% else %}{% trans '360 Feedback Report' %}{% endif %} - {{ cycle.reviewee.name }}</title>
     {% include 'components/favicon.html' %}
     <link rel="stylesheet" href="{% static 'css/main.css' %}">
+    {% load group_texts %}{% group_palette_css %}
     <link rel="stylesheet" href="{% static 'css/reports.css' %}">
     <script src="{% static 'js/chart.min.js' %}"></script>
     <script src="{% url 'javascript-catalog' %}?language={{ LANGUAGE_CODE }}"></script>
+    {{ report_groups|json_script:"report-groups" }}
     <script src="{% static 'js/report-charts.js' %}"></script>
 
     <script>

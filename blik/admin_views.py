@@ -568,7 +568,7 @@ def reviewee_list(request):
         ids = [person.latest_report_id for person in rows if person.latest_report_id]
         return {
             report.id: (report, self_vs_others_gap(report.report_data, min_threshold, groups_for(report.cycle)))
-            for report in Report.objects.filter(id__in=ids).select_related('cycle')
+            for report in Report.objects.filter(id__in=ids).select_related('cycle').prefetch_related('cycle__groups')
         }
 
     if sort == 'gap':
@@ -2111,7 +2111,7 @@ def review_cycle_list(request):
             questionnaire_filter = ''
 
     cycles_qs = dashboard_state.with_progress(cycles_qs.prefetch_related(
-        'questionnaire__sections__questions'
+        'questionnaire__sections__questions', 'groups'
     )).annotate(
         # Queued emails the outbox could not send, so a mail problem shows in the list
         failed_emails=dashboard_state.failed_emails(),
@@ -2293,6 +2293,7 @@ def plan_bulk_cycles(reviewees, bulk_source, questionnaire, category_flags):
     planned = []
     has_saved_list = set(ReviewSetup.objects.filter(reviewee__in=reviewees).values_list('reviewee_id', flat=True))
     for reviewee in reviewees:
+        reviewee.organization = organization
         email_assignments = None
         cycle_questionnaire, cycle_flags = questionnaire, category_flags
         cycle_groups = groups

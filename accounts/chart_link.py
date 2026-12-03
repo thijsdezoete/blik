@@ -150,6 +150,7 @@ def unplaced_with_manager(organization):
               .filter(Q(review_setup__isnull=False) | Q(review_cycles__isnull=False)).distinct()
               .order_by('name', 'pk'))
     for person in people:
+        person.organization = organization
         # Only users who may edit the chart see this list, and they see the status per reviewer.
         managers = review_setup(person, with_previous=True).people[managers_code]
         if len(managers) == 1:

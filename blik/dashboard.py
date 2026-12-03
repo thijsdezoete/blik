@@ -133,6 +133,7 @@ def latest_reports(cycles, threshold, limit=5):
     reports = (
         Report.objects.filter(cycle__in=cycles.filter(status='completed'), available=True)
         .select_related('cycle__reviewee', 'cycle__questionnaire')
+        .prefetch_related('cycle__groups')
         .order_by('-cycle__updated_at', '-pk')[:limit]
     )
     latest = []
@@ -214,7 +215,7 @@ def personal_state(user, org, threshold, runs_team):
         return {'own': [], 'to_review': [], 'team': [], 'team_reports': []}
     threshold = max(threshold, 1)
     # Without the cycles of deactivated people, as everywhere on the dashboard.
-    in_org = ReviewCycle.objects.for_organization(org).select_related('reviewee', 'questionnaire')
+    in_org = ReviewCycle.objects.for_organization(org).select_related('reviewee', 'questionnaire').prefetch_related('groups')
 
     own = []
     for cycle in in_org.filter(status='active', reviewee__email__iexact=email).prefetch_related('tokens'):
@@ -232,7 +233,8 @@ def personal_state(user, org, threshold, runs_team):
     to_review = list(
         ReviewerToken.objects.filter(
             cycle__in=in_org.filter(status='active'), reviewer_email__iexact=email, completed_at__isnull=True)
-        .exclude(category=SELF).select_related('cycle__reviewee').order_by('cycle__reviewee__name'))
+        .exclude(category=SELF).select_related('cycle__reviewee').prefetch_related('cycle__groups')
+        .order_by('cycle__reviewee__name'))
 
     below = direct_report_emails(user, org)
     team, team_reports = [], []

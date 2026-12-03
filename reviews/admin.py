@@ -20,6 +20,7 @@ class CycleGroupInline(admin.TabularInline):
 @admin.register(ReviewerGroup)
 class ReviewerGroupAdmin(admin.ModelAdmin):
     list_display = ['organization', 'code', 'name', 'kind', 'position', 'is_on']
+    list_select_related = ['organization']
 
 
 class ReviewerTokenInline(admin.TabularInline):

@@ -341,7 +341,7 @@ def profile_view(request):
     user_cycles = ReviewCycle.objects.filter(
         reviewee__email__iexact=request.user.email,
         reviewee__organization=organization
-    ).select_related('reviewee', 'questionnaire', 'created_by').annotate(
+    ).select_related('reviewee', 'questionnaire', 'created_by').prefetch_related('groups').annotate(
         token_count=Count('tokens'),
         completed_count=Count('tokens', filter=Q(tokens__completed_at__isnull=False)),
         self_done=Exists(ReviewerToken.objects.filter(

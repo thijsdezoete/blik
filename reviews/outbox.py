@@ -255,6 +255,7 @@ def send_to_address(kind, organization_id, email, connection, stats):
             .filter(cycle__reviewee__organization_id=organization_id, reviewer_email__iexact=email)
             .select_for_update(skip_locked=True, of=('self',))
             .select_related('cycle__reviewee__organization', 'cycle__questionnaire')
+            .prefetch_related('cycle__groups')
             .order_by('pk')
         )
         if not tokens:

@@ -20,7 +20,7 @@ def reviewee_summary(reviewee, reader):
     cycles = reviewee.review_cycles.select_related('questionnaire', 'reviewee__organization').annotate(
         invited=Count('tokens'),
         answered=Count('tokens', filter=Q(tokens__completed_at__isnull=False)),
-    ).order_by('-created_at', '-pk')
+    ).prefetch_related('groups').order_by('-created_at', '-pk')
     # The rule of the reviewee list: a report shows once its cycle is completed
     reports = {
         report.cycle_id: report

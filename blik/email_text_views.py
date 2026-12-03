@@ -1,13 +1,30 @@
 """The Emails page: an organization changes the texts of its review emails (reviews/email_texts.py)."""
+from django.conf import settings
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import Http404, JsonResponse
+from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.utils import translation
+from django.utils.translation import gettext as _, gettext_lazy
 from django.views.decorators.http import require_POST
 
 from accounts.permissions import can_manage_organization_required
-from core.languages import is_language
-from reviews.email_texts import EMAILS, LIMITS, clean
+from core.languages import default_language, is_language, language_name
+from reviews.email_texts import (
+    EMAILS, LIMITS, PASSAGES, PLACEHOLDER_HELP, clean, custom_languages, email_texts, problems, reset_texts,
+    save_texts,
+)
 from reviews.services import links_email_example
+
+LABELS = {
+    'subject': gettext_lazy('Subject'),
+    'heading': gettext_lazy('Heading'),
+    'opening': gettext_lazy('Opening'),
+    'closing': gettext_lazy('Closing'),
+}
+# The passages of more than one line, with the height of their field
+ROWS = {'opening': 8, 'closing': 4}
 
 
 def posted_email(request):
@@ -18,6 +35,65 @@ def posted_email(request):
         raise Http404
 
     return email, language
+
+
+@login_required
+@can_manage_organization_required
+def email_texts_page(request):
+    """
+    The texts of one email in one language, next to the email as it goes out. Nothing is
+    saved until the user saves: these texts go to people.
+    """
+    organization = request.organization
+    # ponytail: one email so far. A second one needs a list on the page and its key in the URL.
+    email = 'links'
+    language = request.GET.get('lang')
+
+    if not is_language(language):
+        language = default_language(organization)
+
+    typed, errors = None, {}
+
+    if request.method == 'POST':
+        email, language = posted_email(request)
+        page = f"{reverse('email_texts')}?lang={language}"
+
+        if request.POST.get('action') == 'reset':
+            reset_texts(organization, email, language)
+            messages.success(request, _("The email uses Blik's text again."))
+            return redirect(page)
+
+        typed = clean(request.POST)
+        errors = problems(email, typed)
+
+        if not errors:
+            save_texts(organization, email, language, typed)
+            messages.success(request, _('The email text is saved.'))
+            return redirect(page)
+
+    texts = typed or email_texts(organization, email, language)
+    custom = custom_languages(organization, email)
+    first = default_language(organization)
+
+    return render(request, 'admin_dashboard/email_texts.html', {
+        'email': EMAILS[email],
+        'language': language,
+        'language_name': language_name(language),
+        # The organization's own language first, the others in Blik's order
+        'tabs': [
+            {'code': code, 'name': name, 'custom': code in custom}
+            for code, name in sorted(settings.LANGUAGES, key=lambda item: item[0] != first)
+        ],
+        'fields': [
+            {'passage': passage, 'label': LABELS[passage], 'value': texts[passage], 'limit': LIMITS[passage],
+             'rows': ROWS.get(passage), 'error': errors.get(passage)}
+            for passage in PASSAGES
+        ],
+        'placeholders': [('{%s}' % name, PLACEHOLDER_HELP[name]) for name in EMAILS[email].placeholders],
+        'has_custom': language in custom,
+        'unsaved': bool(errors),
+        'draft_key': f'blik-email-draft:{organization.pk}:{email}:{language}',
+    })
 
 
 @login_required

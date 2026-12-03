@@ -1,0 +1,81 @@
+{% extends "admin_dashboard/base.html" %}
+{% load i18n static %}
+
+{% block title %}{% trans 'Emails' %}{% endblock %}
+
+{% block content %}
+{# The texts of one email in one language (blik.email_text_views.email_texts_page), next to the email as it goes out. static/js/email_texts.js inserts placeholders and keeps text that was not saved. #}
+<div class="page-header">
+    <div>
+        <h1>{% trans 'Emails' %}</h1>
+        <p class="page-description">{% trans 'The texts of the emails that Blik sends in a review' %}</p>
+    </div>
+</div>
+
+<nav class="stage-tabs" aria-label="{% trans 'Languages' %}">
+    {% for tab in tabs %}
+    <a href="?lang={{ tab.code }}" class="stage-tab"{% if tab.code == language %} aria-current="page"{% endif %}>{{ tab.name }}{% if tab.custom %}<span role="img" title="{% trans 'This language has its own text' %}" aria-label="{% trans 'This language has its own text' %}">●</span>{% endif %}</a>
+    {% endfor %}
+</nav>
+<p class="help-text" style="margin: 0.75rem 0 1.5rem;">{% blocktrans trimmed with language=language_name %}This text is for people who read {{ language }}. People who read another language get the text of that language.{% endblocktrans %}</p>
+
+<form method="post" action="?lang={{ language }}" class="invite-split" id="emailTexts" data-draft-key="{{ draft_key }}"{% if unsaved %} data-unsaved{% endif %}>
+    {% csrf_token %}
+    <input type="hidden" name="email" value="{{ email.key }}" data-preview-field>
+    <input type="hidden" name="language" value="{{ language }}" data-preview-field>
+
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <h2 class="card-title">{{ email.label }}</h2>
+                <p class="help-text">{{ email.note }}</p>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="alert alert-info email-draft" data-draft-notice hidden>
+                <span>{% trans 'You have text for this email that was not saved.' %}</span>
+                <button type="button" class="btn btn-sm btn-secondary" data-draft-restore>{% trans 'Restore' %}</button>
+                <button type="button" class="btn btn-sm btn-secondary" data-draft-forget>{% trans 'Forget this draft' %}</button>
+            </div>
+
+            {% for field in fields %}
+            {% if field.passage == 'closing' %}<p class="help-text email-fixed-part">{{ email.fixed_note }}</p>{% endif %}
+            <div class="form-group">
+                <label class="form-label" for="text-{{ field.passage }}">{{ field.label }}</label>
+                {% if field.rows %}
+                <textarea id="text-{{ field.passage }}" name="{{ field.passage }}" class="form-control" rows="{{ field.rows }}" maxlength="{{ field.limit }}" data-preview-field data-passage{% if field.error %} aria-invalid="true" aria-describedby="error-{{ field.passage }}"{% endif %}>{{ field.value }}</textarea>
+                {% else %}
+                <input type="text" id="text-{{ field.passage }}" name="{{ field.passage }}" class="form-control" value="{{ field.value }}" maxlength="{{ field.limit }}" data-preview-field data-passage{% if field.error %} aria-invalid="true" aria-describedby="error-{{ field.passage }}"{% endif %}>
+                {% endif %}
+                {% if field.error %}<p class="help-text email-text-error" id="error-{{ field.passage }}">{{ field.error }}</p>{% endif %}
+            </div>
+            {% endfor %}
+
+            <div class="form-group">
+                <span class="form-label">{% trans 'Placeholders' %}</span>
+                <p class="help-text">{% trans 'Blik puts the value in the place of a placeholder when it sends the email.' %}</p>
+                <ul class="email-placeholders">
+                    {% for placeholder, help in placeholders %}
+                    <li><button type="button" class="btn btn-sm btn-secondary" data-insert="{{ placeholder }}">{{ placeholder }}</button> <span class="help-text">{{ help }}</span></li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <div class="email-text-actions">
+                <button type="submit" name="action" value="save" class="btn btn-primary">{% trans 'Save' %}</button>
+                {% if has_custom %}
+                <button type="submit" name="action" value="reset" class="btn btn-secondary" formnovalidate data-confirm="{% blocktrans trimmed with language=language_name %}Remove your text for this email in {{ language }}? The email then uses Blik's text.{% endblocktrans %}">{% trans "Reset to Blik's text" %}</button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="card editor-preview">
+        <div class="card-body">
+            {% url 'email_text_preview' as preview_url %}
+            {% include 'admin_dashboard/partials/_email_preview.html' with url=preview_url with_text=True %}
+        </div>
+    </div>
+</form>
+<script src="{% static 'js/email_texts.js' %}" defer></script>
+{% endblock %}

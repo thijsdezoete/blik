@@ -3,6 +3,7 @@ Service functions for review cycles
 """
 import math
 import random
+import uuid
 from django.core import signing
 from django.utils import timezone
 from django.template.loader import render_to_string
@@ -581,9 +582,12 @@ def links_email_example(organization, language, texts):
     For the preview of the Emails page, where texts are what the user typed. send_links_email
     sends the real one.
     """
+    # The email shows each link as text, so the example has the form of a real link. It leads nowhere.
+    link = get_absolute_url('reviews:claim_token', invitation_token=uuid.UUID(int=0))
+
     return links_email(
         organization, language, texts, EXAMPLE_NAME, example_questionnaire_name(organization),
-        dict.fromkeys(('peer', 'manager', 'direct_report'), '#'),
+        dict.fromkeys(('peer', 'manager', 'direct_report'), link),
     )
 
 

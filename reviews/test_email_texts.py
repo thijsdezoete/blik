@@ -212,3 +212,51 @@ class PreviewTests(CycleCategoryTestCase):
 
     def test_an_unknown_email_is_not_found(self):
         self.assertEqual(self.post(email='report').status_code, 404)
+
+
+class PageTests(CycleCategoryTestCase):
+    """The Emails page saves the texts of one email in one language, and goes back to Blik's text."""
+
+    GOOD = {'action': 'save', 'email': 'links', 'language': 'nl', 'subject': 'Links: {questionnaire}',
+            'heading': 'Vraag om feedback', 'opening': 'Beste {name},', 'closing': ''}
+    RESET = {'action': 'reset', 'email': 'links', 'language': 'nl'}
+
+    def post(self, data):
+        return self.client.post(reverse('email_texts') + '?lang=nl', data)
+
+    def test_save_stores_the_texts_of_the_language(self):
+        self.post(self.GOOD)
+
+        self.assertEqual(email_texts(self.org, 'links', 'nl')['heading'], 'Vraag om feedback')
+        self.assertEqual(custom_languages(self.org, 'links'), {'nl'})
+
+    def test_save_with_a_problem_stores_nothing_and_keeps_the_typed_text(self):
+        response = self.post({**self.GOOD, 'opening': 'Beste {naam},'})
+
+        self.assertFalse(EmailText.objects.exists())
+        self.assertContains(response, 'Beste {naam},')
+
+    def test_reset_goes_back_to_bliks_text(self):
+        self.post(self.GOOD)
+        self.post(self.RESET)
+
+        self.assertFalse(EmailText.objects.exists())
+
+    def test_the_texts_of_another_organization_stay(self):
+        other = Organization.objects.create(name='Globex', email='org@globex.example')
+        save_texts(other, 'links', 'nl', {**blik_texts('links', 'nl'), 'heading': 'Globex'})
+
+        self.post(self.RESET)
+
+        self.assertEqual(email_texts(other, 'links', 'nl')['heading'], 'Globex')
+
+    def test_the_page_is_for_people_who_manage_the_organization(self):
+        member = User.objects.create_user(username='m', email='member@acme.example', password='pw')
+        UserProfile.objects.create(user=member, organization=self.org)
+        self.client.force_login(member)
+
+        self.assertNotEqual(self.client.get(reverse('email_texts')).status_code, 200)
+
+        self.post(self.GOOD)
+
+        self.assertFalse(EmailText.objects.exists())

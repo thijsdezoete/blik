@@ -31,6 +31,7 @@ urlpatterns = [
     path('dashboard/', admin_views.dashboard, name='admin_dashboard'),
     path('dashboard/skip-org-chart/', admin_views.dashboard_skip_org_chart, name='dashboard_skip_org_chart'),
     path('dashboard/settings/', admin_views.settings_view, name='settings'),
+    path('dashboard/emails/', email_text_views.email_texts_page, name='email_texts'),
     path('dashboard/emails/preview/', email_text_views.email_text_preview, name='email_text_preview'),
     path('dashboard/billing/', subscription_views.billing, name='billing'),
     path('dashboard/billing/plan/<str:plan_type>/', subscription_views.change_plan_view, name='billing_change_plan'),

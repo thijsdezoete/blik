@@ -57,13 +57,14 @@
                 <li><a href="{% url 'review_cycle_list' %}" {% if 'cycle' in url_name %}class="active"{% endif %}>{% trans 'Cycles' %}</a></li>
                 <li>
                     <details class="nav-menu">
-                        <summary {% if 'questionnaire' in url_name or 'team' in url_name or 'org_chart' in url_name or url_name == 'settings' or 'billing' in url_name %}class="active"{% endif %}>{% trans 'Organization' %}</summary>
+                        <summary {% if 'questionnaire' in url_name or 'team' in url_name or 'org_chart' in url_name or url_name == 'settings' or url_name == 'email_texts' or 'billing' in url_name %}class="active"{% endif %}>{% trans 'Organization' %}</summary>
                         <ul>
                             <li><a href="{% url 'questionnaire_list' %}" {% if 'questionnaire' in url_name %}class="active"{% endif %}>{% trans 'Questionnaires' %}</a></li>
                             <li><a href="{% url 'team_list' %}" {% if 'team' in url_name %}class="active"{% endif %}>{% trans 'Team' %}</a></li>
                             <li><a href="{% url 'org_chart' %}" {% if 'org_chart' in url_name %}class="active"{% endif %}>{% trans 'Org chart' %}</a></li>
                             {% if perms.accounts.can_manage_organization %}
                             <li><a href="{% url 'settings' %}" {% if url_name == 'settings' %}class="active"{% endif %}>{% trans 'Settings' %}</a></li>
+                            <li><a href="{% url 'email_texts' %}" {% if url_name == 'email_texts' %}class="active"{% endif %}>{% trans 'Emails' %}</a></li>
                             {% endif %}
                             {% if show_billing %}
                             <li><a href="{% url 'billing' %}" {% if 'billing' in url_name %}class="active"{% endif %}>{% trans 'Billing' %}</a></li>

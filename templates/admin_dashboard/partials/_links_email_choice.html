@@ -1,0 +1,7 @@
+{% load i18n %}{% comment %}
+The choice of a form that starts a review: does the reviewee get the email with the links to share?
+Preset from the organization's default. blik.admin_views.links_email_choice reads it.
+Parameter: form_id, for fields that are outside their form.
+{% endcomment %}
+<input type="hidden" name="links_email_submitted" value="1"{% if form_id %} form="{{ form_id }}"{% endif %}>
+<label class="form-check"><input type="checkbox" class="form-check-input" name="send_links_email"{% if form_id %} form="{{ form_id }}"{% endif %}{% if request.organization.send_reviewee_links_email %} checked{% endif %}>{% trans 'Email the reviewee the links to share' %}</label>

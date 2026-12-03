@@ -301,6 +301,10 @@
                 <div id="noCategoryWarning" style="display: none; margin-top: 1rem; padding: 0.75rem; background: #fef3c7; border-radius: 6px; color: #92400e; font-size: 0.875rem;">
                     {% trans 'Select at least one category.' %}
                 </div>
+
+                <div id="linksEmailChoice" style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+                    {% include 'admin_dashboard/partials/_links_email_choice.html' %}
+                </div>
             </div>
         </div>
 
@@ -441,6 +445,9 @@ function toggleRevieweeSelect() {
     const reuse = mode === 'bulk' && source && source.value === 'previous';
     document.getElementById('setupCard').style.display = reuse ? 'none' : '';
     document.getElementById('categoriesCard').style.display = reuse ? 'none' : '';
+    // A bulk run from the org chart sends no links email: every reviewer has an address already.
+    document.getElementById('linksEmailChoice').style.display =
+        mode === 'bulk' && source && source.value === 'chart' ? 'none' : '';
     document.getElementById('questionnaire').required = !reuse;
     document.getElementById('setupTitle').textContent = mode === 'bulk'
         ? '{{ _('Questionnaire')|escapejs }}' : '{{ _('Reviewee and questionnaire')|escapejs }}';

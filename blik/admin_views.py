@@ -1181,6 +1181,7 @@ def quick_cycle_create(request, reviewee_uuid):
                 questionnaire=questionnaire,
                 created_by=request.user,
                 status='active',
+                send_links_email=links_email_choice(request),
                 **category_flags
             )
             total_tokens = 0
@@ -2219,6 +2220,18 @@ def selected_category_flags(request):
     }
 
 
+def links_email_choice(request):
+    """Read the start form's checkbox for the reviewee's "links to share" email.
+
+    As with the categories, a hidden marker tells a cleared box from a form that has
+    none. Without it this returns None, and the cycle takes the organization's default.
+    """
+    if request.POST.get('links_email_submitted') != '1':
+        return None
+
+    return request.POST.get('send_links_email') == 'on'
+
+
 def selected_units(request):
     """
     The org chart units ticked on the bulk form; none ticked is a run for everyone.
@@ -2364,6 +2377,7 @@ def create_single_cycle(request, reviewee, questionnaire, category_flags, email_
             questionnaire=questionnaire,
             created_by=request.user,
             status='active',
+            send_links_email=links_email_choice(request),
             **category_flags
         )
 
@@ -2443,6 +2457,7 @@ def review_cycle_create(request):
                             questionnaire=cycle_questionnaire,
                             created_by=request.user,
                             status='active',
+                            send_links_email=links_email_choice(request),
                             **cycle_flags
                         )
                         created_cycles.append(cycle)

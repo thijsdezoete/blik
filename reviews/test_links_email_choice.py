@@ -1,9 +1,13 @@
 """The switch for the reviewee's "links to share" email: a default per organization, a choice per review."""
+from django.test import RequestFactory, SimpleTestCase
 from django.urls import reverse
 
 from reviews.models import ReviewCycle, ReviewerToken
 from reviews.outbox import queue_reviewee_notifications
 from reviews.test_cycle_categories import CycleCategoryTestCase
+
+# What a start form posts when its checkbox is cleared: the marker, and no checkbox
+OFF = {'links_email_submitted': '1'}
 
 
 class CycleChoiceTests(CycleCategoryTestCase):
@@ -54,6 +58,62 @@ class QueueTests(CycleCategoryTestCase):
 
         self.assertEqual(queue_reviewee_notifications(cycle), 0)
         self.assertIsNone(cycle.links_email_queued_at)
+
+
+class ChoiceHelperTests(SimpleTestCase):
+    def choice(self, data):
+        from blik.admin_views import links_email_choice
+        return links_email_choice(RequestFactory().post('/', data))
+
+    def test_a_form_without_the_checkbox_gives_no_choice(self):
+        self.assertIsNone(self.choice({}))
+
+    def test_the_checkbox_decides(self):
+        self.assertIs(self.choice(OFF), False)
+        self.assertIs(self.choice({**OFF, 'send_links_email': 'on'}), True)
+
+
+class StartFormTests(CycleCategoryTestCase):
+    """Each form that starts a review stores the choice of its checkbox on the cycle."""
+
+    def latest(self):
+        return ReviewCycle.objects.latest('created_at')
+
+    def test_the_create_form_stores_the_choice(self):
+        self._create_cycle_via_form(**OFF)
+
+        self.assertIs(self.latest().send_links_email, False)
+
+    def test_a_form_without_the_checkbox_follows_the_default(self):
+        self.org.send_reviewee_links_email = False
+        self.org.save()
+
+        self._create_cycle_via_form()
+
+        self.assertIs(self.latest().send_links_email, False)
+
+    def test_the_start_dialog_stores_the_choice(self):
+        self.client.post(reverse('quick_cycle_create', args=[self.reviewee.uuid]),
+                         {'questionnaire_id': self.questionnaire.id, **OFF})
+
+        self.assertIs(self.latest().send_links_email, False)
+
+    def test_the_page_of_the_person_stores_the_choice(self):
+        self.client.post(reverse('reviewee_detail', args=[self.reviewee.uuid]), {
+            'action': 'start', 'questionnaire': self.questionnaire.id, 'categories_submitted': '1',
+            'include_self': 'on', 'include_peer': 'on', 'peer_emails': 'pat@acme.example', **OFF})
+
+        self.assertIs(self.latest().send_links_email, False)
+
+    def test_a_bulk_run_keeps_the_choice_until_the_emails_are_queued(self):
+        self.client.post(reverse('review_cycle_create'), {
+            'creation_mode': 'bulk', 'bulk_source': 'empty', 'questionnaire': self.questionnaire.id, **OFF})
+        self.client.post(reverse('bulk_send_invitations'))
+
+        cycle = self.latest()
+        self.assertIs(cycle.send_links_email, False)
+        self.assertIsNone(cycle.links_email_queued_at)
+        self.assertTrue(cycle.tokens.filter(category='self', invitation_queued_at__isnull=False).exists())
 
 
 class SettingsTests(CycleCategoryTestCase):

@@ -226,6 +226,34 @@ class CycleGroupImportTests(TestCase):
         self.assertNotIn('peer', [group.code for group in groups_for(self.org)])
         self.assertFalse(cycle.groups.filter(code='deleted_custom').exists())
 
+    def test_restored_peer_uses_free_colour_and_position(self):
+        change_group(self.org, 'peer', is_on=False)
+        customers = add_group(self.org, 'Customers', 'other', 'green')
+        reorder_groups(self.org, [customers.code, 'manager', 'direct_report', 'peer'])
+        for changes, expected in (
+            ({}, ('berry', 4)),
+            ({'groups': [group_row(colour='green', position=1)]}, ('amber', 2)),
+        ):
+            with self.subTest(changes=changes):
+                result, cycle = self.import_cycle(tokens=[{'category': 'peer'}], **changes)
+                self.assertEqual(result['warnings'], [])
+                colours = list(cycle.groups.values_list('colour', flat=True))
+                positions = list(cycle.groups.values_list('position', flat=True))
+                with self.subTest(field='colour'):
+                    self.assertEqual(len(colours), len(set(colours)))
+                with self.subTest(field='position'):
+                    self.assertEqual(len(positions), len(set(positions)))
+                peer = cycle.groups.get(code='peer')
+                self.assertTrue(peer.collected)
+                self.assertEqual((peer.colour, peer.position), expected)
+
+    def test_old_file_keeps_default_colours_and_positions(self):
+        result, cycle = self.import_cycle(tokens=[{'category': 'peer'}])
+        self.assertEqual(result['warnings'], [])
+        self.assertEqual(list(cycle.groups.values_list('code', 'colour', 'position')), [
+            ('self', '', 0), ('peer', 'green', 1), ('manager', 'amber', 2), ('direct_report', 'blue', 3),
+        ])
+
     def test_invalid_cycle_rows_are_skipped_and_self_stays(self):
         result, cycle = self.import_cycle(groups=[group_row('boss', kind='boss'), group_row('Has Space'),
                                                  group_row(collected=False)])

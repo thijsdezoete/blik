@@ -126,7 +126,7 @@ Keep the groups few and broad. A group of one person has no anonymity.
 
 The group dialog has a **Names in other languages** part with one field per language. Enter a name for each language you need. Each name has at most 40 characters. Click **Save Changes**.
 
-Without a name for the reader's language, the group shows the name above as you typed it. A reader in German (informal) sees the German name. A built-in group that you have not renamed keeps its translated name.
+Without a name for the reader's language, the group shows the name above as you typed it. A reader who uses Deutsch (Du) sees the name for Deutsch (Du). Without it, this reader sees the name for Deutsch (Sie). A built-in group that you have not renamed keeps its translated name.
 
 ---
 

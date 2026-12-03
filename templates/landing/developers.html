@@ -321,13 +321,14 @@ fetch(`${BASE_URL}/cycles/`, {
                             </tr>
                         </tbody>
                     </table>
-                    <p class="mt-6">A cycle says which reviewer groups it collects (<code>include</code>, <code>include_self</code>, <code>include_peer</code>, <code>include_manager</code>, <code>include_direct_report</code>) and where its report stands: <code>report_uuid</code> is the report to fetch, or <code>null</code> while there is none yet, and <code>report_finalized_at</code> is set once the report and its PDF are built.</p>
+                    <p class="mt-6">A cycle says which reviewer groups it collects (<code>include_self</code>, <code>include_peer</code>, <code>include_manager</code>, <code>include_direct_report</code>) and where its report stands: <code>report_uuid</code> is the report to fetch, or <code>null</code> while there is none yet, and <code>report_finalized_at</code> is set once the report and its PDF are built.</p>
                 </div>
 
                 <!-- Reviewer groups -->
                 <div class="feature-card mb-8">
                     <h3>Reviewer groups</h3>
                     <p>Each organization has its own groups. Use the code of a group in <code>reviewer_emails</code> and in <code>include</code>.</p>
+                    <p><code>POST /api/v1/cycles/</code> accepts <code>include</code>, an object with one entry per group: <code>{"&lt;code&gt;": true}</code> or <code>false</code>. A group that is off is ignored.</p>
 
                     <table class="api-table">
                         <thead>

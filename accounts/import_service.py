@@ -541,6 +541,11 @@ def import_reviewer_groups(organization, rows) -> dict:
     return result
 
 
+def _free_cycle_group_colour(used):
+    available = [colour for colour in PALETTE if colour not in used]
+    return next(iter(available or PALETTE))
+
+
 def _import_cycle_groups(cycle, rows, warnings):
     valid_rows = _read_group_rows(rows, warnings, flag='collected')
     if not isinstance(rows, list):
@@ -551,9 +556,8 @@ def _import_cycle_groups(cycle, rows, warnings):
         if data['code'] == SELF:
             cycle.groups.filter(code=SELF).update(collected=data['collected'])
             continue
-        available = [colour for colour in PALETTE if colour not in used]
         if data['colour'] not in PALETTE:
-            data['colour'] = next(iter(available or PALETTE))
+            data['colour'] = _free_cycle_group_colour(used)
         used.add(data['colour'])
         CycleGroup.objects.create(cycle=cycle, **data)
     forget_groups(cycle)
@@ -634,6 +638,12 @@ def import_review_cycles(organization, cycles_data, questionnaire_map, conflict_
                 token_codes = {token.get('category') for token in cycle_data.get('tokens', [])}
                 for row in built_in_rows():
                     if row['code'] in token_codes and not cycle.groups.filter(code=row['code']).exists():
+                        used_colours = set(cycle.groups.values_list('colour', flat=True))
+                        if row['colour'] in used_colours:
+                            row['colour'] = _free_cycle_group_colour(used_colours)
+                        used_positions = set(cycle.groups.values_list('position', flat=True))
+                        if row['position'] in used_positions:
+                            row['position'] = max(used_positions) + 1
                         CycleGroup.objects.create(cycle=cycle, collected=True, **row)
                 forget_groups(cycle)
 

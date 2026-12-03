@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n group_texts %}
 {# Invited and answered per category of one cycle (cycle_progress with labels), never who answered. Expects `cycle`, `progress` and `threshold`; the table is named by the elements with the ids current-<uuid> and current-<uuid>-about. #}
         <div class="table-wrapper">
             <table class="table" aria-labelledby="current-{{ cycle.uuid }} current-{{ cycle.uuid }}-about">
@@ -6,7 +6,7 @@
                 <tbody>
                 {% for row in progress %}
                     <tr>
-                        <th scope="row"><span class="badge badge-{{ row.category }}">{{ row.label }}</span></th>
+                        <th scope="row"><span class="badge badge-group {{ row.colour_class|default:'group-none' }}">{{ row.label }}</span></th>
                         <td class="rv-num">{{ row.invited }}</td>
                         <td class="rv-num">{{ row.answered }}</td>
                         <td>{% if row.shows == 'yes' %}{% trans 'Yes' %}
@@ -17,4 +17,5 @@
                 </tbody>
             </table>
         </div>
-        <p class="help-text rv-current-note">{% blocktrans trimmed with threshold=threshold %}The report shows peers and direct reports only when {{ threshold }} or more of them answered.{% endblocktrans %} {% trans 'All feedback is anonymous. Nobody can see who gave which answer.' %}</p>
+        {% groups_of cycle as groups %}
+        <p class="help-text rv-current-note">{% if groups|default_groups %}{% blocktrans trimmed with threshold=threshold %}The report shows peers and direct reports only when {{ threshold }} or more of them answered.{% endblocktrans %}{% else %}{% blocktrans trimmed with threshold=threshold %}The report shows a group only when {{ threshold }} or more of its reviewers answered.{% endblocktrans %}{% with names=groups|exempt_names %}{% if names %} {% blocktrans trimmed with groups=names %}These groups are always in the report: {{ groups }}.{% endblocktrans %}{% endif %}{% endwith %}{% endif %} {% trans 'All feedback is anonymous. Nobody can see who gave which answer.' %}</p>

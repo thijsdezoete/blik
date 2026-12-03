@@ -12,10 +12,10 @@ from django.views.decorators.http import require_POST
 from accounts.permissions import can_manage_organization_required
 from core.languages import default_language, is_language, language_name
 from reviews.email_texts import (
-    EMAILS, LIMITS, PASSAGES, PLACEHOLDER_HELP, clean, custom_languages, email_texts, problems, reset_texts,
-    save_texts,
+    EMAILS, LIMITS, PASSAGES, PLACEHOLDER_HELP, clean, custom_emails, custom_languages, email_texts, problems,
+    reset_texts, save_texts,
 )
-from reviews.services import links_email_example
+from reviews.services import email_example
 
 LABELS = {
     'subject': gettext_lazy('Subject'),
@@ -45,10 +45,10 @@ def email_texts_page(request):
     saved until the user saves: these texts go to people.
     """
     organization = request.organization
-    # ponytail: one email so far. A second one needs a list on the page and its key in the URL.
-    email = 'links'
-    language = request.GET.get('lang')
+    email, language = request.GET.get('email'), request.GET.get('lang')
 
+    if email not in EMAILS:
+        email = next(iter(EMAILS))
     if not is_language(language):
         language = default_language(organization)
 
@@ -56,7 +56,7 @@ def email_texts_page(request):
 
     if request.method == 'POST':
         email, language = posted_email(request)
-        page = f"{reverse('email_texts')}?lang={language}"
+        page = f"{reverse('email_texts')}?email={email}&lang={language}"
 
         if request.POST.get('action') == 'reset':
             reset_texts(organization, email, language)
@@ -73,10 +73,12 @@ def email_texts_page(request):
 
     texts = typed or email_texts(organization, email, language)
     custom = custom_languages(organization, email)
+    own = custom_emails(organization, language)
     first = default_language(organization)
 
     return render(request, 'admin_dashboard/email_texts.html', {
         'email': EMAILS[email],
+        'emails': [{'key': key, 'label': item.label, 'custom': key in own} for key, item in EMAILS.items()],
         'language': language,
         'language_name': language_name(language),
         # The organization's own language first, the others in Blik's order
@@ -108,7 +110,6 @@ def email_text_preview(request):
     texts = {passage: text[:LIMITS[passage]] for passage, text in clean(request.POST).items()}
 
     with translation.override(language):
-        # ponytail: one email so far. A second one needs a choice by `email` here.
-        subject, text, html = links_email_example(request.organization, language, texts)
+        subject, text, html = email_example(email, request.organization, language, texts)
 
     return JsonResponse({'subject': subject, 'text': text, 'html': html})

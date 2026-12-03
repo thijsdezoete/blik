@@ -405,6 +405,15 @@ class PreviewTests(CycleCategoryTestCase):
     def test_an_unknown_email_is_not_found(self):
         self.assertEqual(self.post(email='report').status_code, 404)
 
+    def test_the_preview_shows_the_chosen_email(self):
+        answer = self.post(
+            email='forms', subject='Forms', heading='Forms', opening='Dear colleague of {organization},', closing='',
+        ).json()
+
+        self.assertIn('<p>Dear colleague of Acme,</p>', answer['html'])
+        self.assertIn('forms to fill in.', answer['html'])
+        self.assertIn('forms to fill in.', answer['text'])
+
 
 class PageTests(CycleCategoryTestCase):
     """The Emails page saves the texts of one email in one language, and goes back to Blik's text."""
@@ -421,6 +430,18 @@ class PageTests(CycleCategoryTestCase):
 
         self.assertEqual(email_texts(self.org, 'links', 'nl')['heading'], 'Vraag om feedback')
         self.assertEqual(custom_languages(self.org, 'links'), {'nl'})
+
+    def test_save_stores_the_texts_of_the_chosen_email_and_stays_on_it(self):
+        response = self.post({**self.GOOD, 'email': 'reminder'})
+
+        self.assertEqual(response['Location'], reverse('email_texts') + '?email=reminder&lang=nl')
+        self.assertEqual(set(EmailText.objects.values_list('email', flat=True)), {'reminder'})
+
+    def test_the_page_shows_the_chosen_email_and_the_first_one_for_an_unknown_name(self):
+        page = reverse('email_texts')
+
+        self.assertEqual(self.client.get(page + '?email=forms').context['email'].key, 'forms')
+        self.assertEqual(self.client.get(page + '?email=report').context['email'].key, 'links')
 
     def test_save_with_a_problem_stores_nothing_and_keeps_the_typed_text(self):
         response = self.post({**self.GOOD, 'opening': 'Beste {naam},'})

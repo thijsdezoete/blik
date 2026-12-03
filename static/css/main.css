@@ -2733,6 +2733,9 @@ body {
 /* The right column of the questionnaire editor stays in view while the left column scrolls */
 .editor-preview { position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow-y: auto; }
 /* The Emails page: the texts of an email next to its preview */
+.email-choice { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin-bottom: 1.5rem; }
+.email-choice .form-label { margin: 0; }
+.email-choice .form-control { width: auto; min-width: min(20rem, 100%); }
 .email-draft { flex-wrap: wrap; }
 .email-draft[hidden] { display: none; }
 .email-draft span { flex: 1 1 14rem; }

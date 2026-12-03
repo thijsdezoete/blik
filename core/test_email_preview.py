@@ -5,18 +5,22 @@ from django.template.loader import render_to_string
 from django.test import SimpleTestCase
 
 from core.management.commands.capture_screenshots import EMAIL_PREVIEWS, INVITATION, render_email_preview
-from reviews.email_texts import blik_texts
+from reviews.email_texts import EMAILS
 
 
 class EmailPreviewsTests(SimpleTestCase):
-    def test_the_links_email_gets_the_texts_that_its_template_shows(self):
-        template, context = next(
-            (template, context) for name, template, _, _, context in EMAIL_PREVIEWS
-            if name == 'email_reviewee_invitation_links')
-        html = render_to_string(f'{template}.html', context)
+    def test_each_review_email_gets_the_texts_that_its_template_shows(self):
+        templates = {email.template for email in EMAILS.values()}
+        entries = [(template, context) for _, template, _, _, context in EMAIL_PREVIEWS if template in templates]
 
-        self.assertIn(f">{blik_texts('links', 'en')['heading']}</h1>", html)
-        self.assertIn('<strong>Emma Davis</strong>', html)
+        self.assertEqual(len(entries), 4)
+        for template, context in entries:
+            with self.subTest(template=template):
+                html = render_to_string(f'{template}.html', context)
+
+                # A heading with text and no placeholder left, and the opening with the name
+                self.assertRegex(html, r'<h1[^>]*>[^<{]+</h1>')
+                self.assertIn('<strong>Emma Davis</strong>', html)
 
 
 class RenderEmailPreviewTests(SimpleTestCase):

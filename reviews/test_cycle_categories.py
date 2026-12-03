@@ -52,7 +52,10 @@ class ModelDefaultTests(CycleCategoryTestCase):
         cycle = ReviewCycle.objects.create(
             reviewee=self.reviewee, questionnaire=self.questionnaire)
 
-        self.assertEqual(cycle.active_categories, list(CATEGORY_ORDER))
+        self.assertEqual(
+            cycle.active_categories,
+            ['self', 'peer', 'manager', 'direct_report'],
+        )
 
     def test_active_categories_keeps_report_order(self):
         cycle = ReviewCycle.objects.create(
@@ -89,7 +92,10 @@ class CreationFromTheFormTests(CycleCategoryTestCase):
         self._create_cycle_via_form()
 
         cycle = ReviewCycle.objects.get(reviewee=self.reviewee)
-        self.assertEqual(cycle.active_categories, list(CATEGORY_ORDER))
+        self.assertEqual(
+            cycle.active_categories,
+            ['self', 'peer', 'manager', 'direct_report'],
+        )
 
     def test_emails_for_a_dropped_category_are_ignored(self):
         self._create_cycle_via_form(
@@ -152,7 +158,10 @@ class QuickCycleTests(CycleCategoryTestCase):
         )
 
         created = ReviewCycle.objects.get()
-        self.assertEqual(created.active_categories, list(CATEGORY_ORDER))
+        self.assertEqual(
+            created.active_categories,
+            ['self', 'peer', 'manager', 'direct_report'],
+        )
 
     def test_no_tokens_are_made_for_a_dropped_category(self):
         previous = ReviewCycle.objects.create(

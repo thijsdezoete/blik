@@ -9,9 +9,25 @@ from subscriptions.testing import grant
 from reviews.models import ReviewCycle
 from reviews.setup import save_review_setup
 
-NO_PEOPLE = {'manager': [], 'peer': [], 'direct_report': []}
-NO_EMAILS = {'manager': [], 'peer': [], 'direct_report': []}
-ALL_FLAGS = {'include_self': True, 'include_manager': True, 'include_peer': True, 'include_direct_report': True}
+NO_PEOPLE = {
+    'manager': [],
+    'peer': [],
+    'direct_report': [],
+    'other': [],
+}
+NO_EMAILS = {
+    'manager': [],
+    'peer': [],
+    'direct_report': [],
+    'other': [],
+}
+ALL_FLAGS = {
+    'include_self': True,
+    'include_manager': True,
+    'include_peer': True,
+    'include_direct_report': True,
+    'include_other': False,
+}
 
 
 class CycleFormSaveTests(TestCase):
@@ -171,4 +187,4 @@ class FillEndpointTests(TestCase):
         self.assertEqual(data['manager'], [])
         self.assertEqual(data['emails'], NO_EMAILS)
         self.assertIsNone(data['questionnaire'])
-        self.assertTrue(all(data['flags'].values()))
+        self.assertEqual(data['flags'], ALL_FLAGS)

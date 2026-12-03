@@ -491,6 +491,32 @@ class ReviewCycleViewSetTest(TestCase):
         self.assertEqual(response.data['report_url'], f'https://blik.example/my-report/{report.access_token}/')
         self.assertEqual(response.data['report_id'], report.id)
 
+    def test_complete_writes_the_invited_list_and_does_not_show_it(self):
+        cycle = ReviewCycle.objects.create(
+            reviewee=self.reviewee, questionnaire=self.questionnaire, created_by=self.user,
+        )
+        ReviewerToken.objects.create(cycle=cycle, category='peer', reviewer_email='dana@acme.example')
+
+        response = self.client.post(f'/api/v1/cycles/{cycle.uuid}/complete/')
+
+        cycle.refresh_from_db()
+        self.assertEqual(cycle.invited_addresses, {'peer': ['dana@acme.example']})
+        self.assertNotIn('invited_addresses', response.data)
+        self.assertNotIn('invited_addresses', self.client.get(f'/api/v1/cycles/{cycle.uuid}/').data)
+
+    def test_closing_by_status_change_writes_the_invited_list(self):
+        cycle = ReviewCycle.objects.create(
+            reviewee=self.reviewee, questionnaire=self.questionnaire, created_by=self.user,
+        )
+        ReviewerToken.objects.create(cycle=cycle, category='peer', reviewer_email='dana@acme.example')
+
+        response = self.client.patch(f'/api/v1/cycles/{cycle.uuid}/', {'status': 'completed'}, format='json')
+
+        self.assertEqual(response.status_code, 200)
+        cycle.refresh_from_db()
+        self.assertEqual(cycle.invited_addresses, {'peer': ['dana@acme.example']})
+        self.assertNotIn('invited_addresses', response.data)
+
 
 class QuestionnaireViewSetTest(TestCase):
     """Test QuestionnaireViewSet (read-only)."""

@@ -266,6 +266,31 @@ class GDPRDeletionService:
         }
 
     @staticmethod
+    def _delete_invited_addresses(reviewee):
+        """
+        Take the address of the person out of the invited lists of the reviews
+        of the organization. A group with no address left loses its key; a
+        review whose list is empty keeps `{}`.
+        """
+        from reviews.models import ReviewCycle
+
+        if not reviewee.email:
+            return
+        address = reviewee.email.lower()
+        cycles = ReviewCycle.objects.filter(
+            reviewee__organization=reviewee.organization_id, invited_addresses__isnull=False
+        )
+        for cycle in cycles:
+            kept = {
+                code: [email for email in emails if email.lower() != address]
+                for code, emails in cycle.invited_addresses.items()
+            }
+            kept = {code: emails for code, emails in kept.items() if emails}
+            if kept != cycle.invited_addresses:
+                cycle.invited_addresses = kept
+                cycle.save(update_fields=['invited_addresses'])
+
+    @staticmethod
     @transaction.atomic
     def delete_reviewee(reviewee_id, hard_delete=False, performed_by=None):
         """
@@ -305,6 +330,7 @@ class GDPRDeletionService:
 
         # Before the reviewee goes: the email is needed to find rows by email
         result.update(GDPRDeletionService._delete_reviewer_lists(reviewee))
+        GDPRDeletionService._delete_invited_addresses(reviewee)
 
         if hard_delete:
             # Hard delete: Complete removal
@@ -367,6 +393,9 @@ class GDPRDeletionService:
             if token.reviewer_email:
                 token.reviewer_email = GDPRDeletionService._generate_anonymized_email()
                 token.save()
+
+        # The invited lists hold the same addresses: clear them too
+        ReviewCycle.objects.filter(reviewee=reviewee).update(invited_addresses=None)
 
         # Then anonymize the reviewee
         result = GDPRDeletionService.delete_reviewee(

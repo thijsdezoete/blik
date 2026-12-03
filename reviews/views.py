@@ -334,6 +334,7 @@ def submit_feedback(request, token):
             if all_tokens_completed and cycle.status == 'active':
                 # Auto-close the cycle. The finalize_reports cron makes the report and emails it,
                 # so the last submit is as fast as the first.
+                cycle.remember_invited()
                 cycle.status = 'completed'
                 cycle.save()
 

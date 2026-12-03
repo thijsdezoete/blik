@@ -1,8 +1,8 @@
 """The reviewer groups: who gives feedback (self, peer, manager, direct report), their rules and their wordings.
 
-Every place that needs a group reads it from here. This module imports no model: the models import it.
+Every place that needs a group reads it from here. Models are imported inside functions: the models import it.
 """
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any, Mapping
 
 from django.utils.translation import gettext_lazy, ngettext_lazy
@@ -39,6 +39,8 @@ class Group:
     kind: str
     wordings: Mapping[str, Any] = field(default_factory=dict, compare=False, hash=False, repr=False)
     count: Any = field(default=None, compare=False, hash=False, repr=False)
+    name: str = ''
+    colour: str = ''
 
     @property
     def is_self(self):
@@ -62,10 +64,14 @@ class Group:
         """The lazy translated wording of the slot; empty where the group has none. KeyError for an unknown slot."""
         if slot not in SLOTS:
             raise KeyError(slot)
+        if self.name:
+            return self.name
         return self.wordings.get(slot, '')
 
     def count_text(self, n):
         """'3 peers'; for the self-assessment 'Self-assessment'."""
+        if self.name:
+            return f'{self.name}: {n}'
         if self.count is None:
             return f'{n} {self.code}'
         if self.is_self:
@@ -132,15 +138,45 @@ BUILT_IN = (
     }, ngettext_lazy('%(count)s direct report', '%(count)s direct reports', 'count')),
 )
 CATEGORY_ORDER = tuple(g.code for g in BUILT_IN)
+BUILT_IN_COLOURS = {PEER: 'green', MANAGER: 'amber', DIRECT_REPORT: 'blue'}
+
+
+def built_in_rows() -> list[dict]:
+    return [
+        {'code': group.code, 'kind': group.kind, 'colour': BUILT_IN_COLOURS[group.code], 'position': position}
+        for position, group in enumerate(others(BUILT_IN), start=1)
+    ]
+
+
+def group_from_row(row) -> Group:
+    built_in = by_code(BUILT_IN).get(row.code)
+    if built_in is not None and not row.name:
+        return replace(built_in, kind=row.kind, colour=row.colour)
+    return Group(row.code, row.kind, name=row.name, colour=row.colour)
 
 
 def groups_for(source=None):
     """All groups, self first.
 
     Pass the cycle for a review that exists, the organization for a new review; None only where neither exists.
-    In this stage every source has the built-in groups.
+    Cycles keep the built-in groups until they have their own rows.
     """
-    return BUILT_IN
+    from core.models import Organization
+
+    if not isinstance(source, Organization):
+        return BUILT_IN
+    if not hasattr(source, '_reviewer_groups'):
+        rows = list(source.reviewer_groups.all())
+        source._reviewer_groups = (
+            (BUILT_IN[0],) + tuple(group_from_row(row) for row in rows if row.is_on)
+            if rows else BUILT_IN
+        )
+    return source._reviewer_groups
+
+
+def forget_groups(source) -> None:
+    if hasattr(source, '_reviewer_groups'):
+        del source._reviewer_groups
 
 
 def collected(cycle):

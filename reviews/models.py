@@ -11,6 +11,23 @@ from reviews.groups import BUILT_IN, SELF, by_code, collected, groups_for, label
 from reviews.groups import CATEGORY_ORDER  # noqa: F401
 
 
+class ReviewerGroup(TimeStampedModel):
+    organization = models.ForeignKey('core.Organization', on_delete=models.CASCADE, related_name='reviewer_groups')
+    code = models.CharField(max_length=20)
+    name = models.CharField(max_length=40, blank=True)
+    kind = models.CharField(max_length=20)
+    colour = models.CharField(max_length=20)
+    position = models.PositiveSmallIntegerField()
+    is_on = models.BooleanField(default=True)
+
+    class Meta:
+        db_table = 'reviewer_groups'
+        ordering = ['position', 'pk']
+        constraints = [
+            models.UniqueConstraint(fields=['organization', 'code'], name='unique_reviewer_group_code'),
+        ]
+
+
 class ReviewCycle(TimeStampedModel):
     """360 feedback review cycle for a reviewee"""
 

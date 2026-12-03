@@ -1,8 +1,4 @@
-{% load i18n %}{% blocktrans trimmed with name=reviewee.name %}Hi {{ name }},{% endblocktrans %}
-
-{% trans 'Your 360 feedback cycle has started. Share these links with the people you want feedback from.' %}
-
-{% trans 'It helps to ask a few colleagues personally before you share the link.' %}
+{% load i18n %}{% autoescape off %}{{ opening }}{% endautoescape %}
 {% if peer_url %}
 {% trans 'Peer Reviews' %}
 {{ peer_url }}
@@ -16,8 +12,10 @@
 {{ direct_report_url }}
 {% trans 'For the people who report to you. Each person who opens it gets their own review.' %}
 {% endif %}
-{% trans 'You can share each link with more than one person. Reviewers stay anonymous. They can stop and continue later.' %}
-
+{% trans 'Reviewers stay anonymous.' %}
+{% if closing %}
+{% autoescape off %}{{ closing }}{% endautoescape %}
+{% endif %}
 {% trans 'Questionnaire:' %} {{ questionnaire_name }}
 
 ---

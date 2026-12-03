@@ -1,13 +1,13 @@
 {% extends 'emails/_base.html' %}
 {% load i18n %}
-{% block title %}{% trans 'Your links to share' %}{% endblock %}
-{% block preheader %}{% trans 'Share these links with the people you want feedback from.' %}{% endblock %}
+{# The heading, the opening and the closing are texts that an organization can change: reviews/email_texts.py. #}
+{% block title %}{{ heading }}{% endblock %}
+{# The line for the inbox list repeats Blik's opening, so it goes when the opening is the organization's. #}
+{% block preheader %}{% if blik_opening %}{% trans 'Share these links with the people you want feedback from.' %}{% endif %}{% endblock %}
 {% block eyebrow %}<div style="font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:0.05em; color:#64748b; margin-bottom:8px;">{{ questionnaire_name }}</div>{% endblock %}
-{% block heading %}{% trans 'Your links to share' %}{% endblock %}
+{% block heading %}{{ heading }}{% endblock %}
 {% block content %}
-<p>{% blocktrans trimmed with name=reviewee.name %}Hi <strong>{{ name }}</strong>,{% endblocktrans %}</p>
-<p>{% trans 'Your 360 feedback cycle has started. Share these links with the people you want feedback from.' %}</p>
-<p>{% trans 'It helps to ask a few colleagues personally before you share the link.' %}</p>
+{{ opening_html }}
 {% if peer_url %}
 <div style="margin:20px 0; padding:16px 20px; background:#f8fafc; border-left:3px solid #4f46e5; border-radius:4px;">
   <div style="font-weight:600; color:#0f172a;">{% trans 'Peer Reviews' %}</div>
@@ -29,5 +29,6 @@
   <div style="font-size:14px; color:#64748b;">{% trans 'For the people who report to you. Each person who opens it gets their own review.' %}</div>
 </div>
 {% endif %}
-<p>{% trans 'You can share each link with more than one person. Reviewers stay anonymous. They can stop and continue later.' %}</p>
+<p>{% trans 'Reviewers stay anonymous.' %}</p>
+{{ closing_html }}
 {% endblock %}

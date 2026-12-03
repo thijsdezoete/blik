@@ -1,11 +1,16 @@
 """The texts of an email that an organization can change: Blik's text, the stored text, the checks, the filling."""
+from unittest.mock import patch
+
 from django.test import SimpleTestCase, TestCase
 
 from core.models import Organization
+from core.url import get_absolute_url
 from reviews.email_texts import (
     PASSAGES, blik_texts, clean, custom_languages, email_texts, fill, fill_html, problems, reset_texts, save_texts,
 )
-from reviews.models import EmailText
+from reviews.models import EmailText, ReviewCycle
+from reviews.services import send_links_email
+from reviews.test_cycle_categories import CycleCategoryTestCase
 
 
 class OrganizationTestCase(TestCase):
@@ -119,3 +124,58 @@ class FillTests(SimpleTestCase):
 
     def test_an_empty_text_gives_no_html(self):
         self.assertEqual(fill_html('', self.VALUES), '')
+
+
+class LinksEmailTests(CycleCategoryTestCase):
+    """The links email goes out with Blik's texts, or with the texts of the organization for the reader's language."""
+
+    def setUp(self):
+        super().setUp()
+        self.cycle = ReviewCycle.objects.create(reviewee=self.reviewee, questionnaire=self.questionnaire)
+
+    def sent(self):
+        with patch('reviews.services.send_email') as send:
+            send_links_email(self.cycle, ['peer', 'manager'])
+
+        return send.call_args.kwargs
+
+    def test_without_custom_text_the_email_has_bliks_sentences_and_each_link(self):
+        email = self.sent()
+
+        self.assertEqual(email['subject'], 'Your links to share with reviewers: Professional Skills')
+        self.assertIn('Hi <strong>Dana Doe</strong>,', email['html_message'])
+        self.assertIn('Hi Dana Doe,', email['message'])
+        for category in ('peer', 'manager'):
+            url = get_absolute_url('reviews:claim_token', invitation_token=self.cycle.get_invitation_token(category))
+            self.assertIn(url, email['html_message'])
+            self.assertIn(url, email['message'])
+        # The line for the inbox list
+        self.assertIn('Share these links with the people you want feedback from.</div>', email['html_message'])
+
+    def test_custom_texts_go_out_filled(self):
+        save_texts(self.org, 'links', 'en', {
+            'subject': '100% yours: {questionnaire}', 'heading': 'Ask {organization}',
+            'opening': 'Dear {name},\n\nPlease share <these> links.', 'closing': ''})
+
+        email = self.sent()
+
+        self.assertEqual(email['subject'], '100% yours: Professional Skills')
+        self.assertIn('Ask Acme', email['html_message'])
+        self.assertIn('<p>Dear <strong>Dana</strong>,</p><p>Please share &lt;these&gt; links.</p>', email['html_message'])
+        self.assertIn('Dear Dana,\n\nPlease share <these> links.', email['message'])
+        self.assertIn('Reviewers stay anonymous.', email['html_message'])
+
+    def test_a_custom_opening_removes_the_line_for_the_inbox_list(self):
+        save_texts(self.org, 'links', 'en', {**blik_texts('links', 'en'), 'opening': 'Dear {name},'})
+
+        self.assertNotIn('Share these links with the people you want feedback from.', self.sent()['html_message'])
+
+    def test_the_reader_gets_the_text_of_the_readers_language(self):
+        save_texts(self.org, 'links', 'nl', {**blik_texts('links', 'nl'), 'heading': 'Vraag om feedback'})
+
+        self.assertNotIn('Vraag om feedback', self.sent()['html_message'])
+
+        self.reviewee.language = 'nl'
+        self.reviewee.save()
+
+        self.assertIn('Vraag om feedback', self.sent()['html_message'])

@@ -15,6 +15,7 @@ from notifications.log import send_logged
 from datetime import timedelta
 from django.db.models import F, Q
 from questionnaires.models import Question
+from .email_texts import blik_texts, email_texts, fill, fill_html
 from .models import ReviewCycle, ReviewerToken
 
 
@@ -534,24 +535,49 @@ def send_bundle_email(email, tokens, reminder=False, connection=None):
         )
 
 
+def links_email(organization, language, texts, reviewee_name, questionnaire_name, urls):
+    """
+    The email with the links to share: (subject, text, html), in the active language.
+
+    texts are its four passages, not filled yet (reviews/email_texts.py); urls has the link of
+    each category. The sender and the preview of the Emails page share this.
+    """
+    values = {
+        'name': (reviewee_name.split() or [''])[0],
+        'full_name': reviewee_name,
+        'organization': organization.name,
+        'questionnaire': questionnaire_name,
+    }
+    context = {
+        'questionnaire_name': questionnaire_name,
+        'heading': fill(texts['heading'], values),
+        'opening': fill(texts['opening'], values),
+        'opening_html': fill_html(texts['opening'], values),
+        'closing': fill(texts['closing'], values),
+        'closing_html': fill_html(texts['closing'], values),
+        'blik_opening': texts['opening'] == blik_texts('links', language)['opening'],
+        **{f'{category}_url': url for category, url in urls.items()},
+    }
+    return (
+        fill(texts['subject'], values),
+        render_to_string('emails/reviewee_invitation_links.txt', context),
+        render_to_string('emails/reviewee_invitation_links.html', context),
+    )
+
+
 def send_links_email(cycle, categories, connection=None):
     """Send the reviewee the links to share, one per category."""
-    with translation.override(reviewee_language(cycle.reviewee)):
-        questionnaire = cycle.questionnaire.translated()
-        context = {
-            'reviewee': cycle.reviewee,
-            'cycle': cycle,
-            'questionnaire_name': questionnaire.name,
-        }
-        for category in categories:
-            token = cycle.get_invitation_token(category)
-            context[f'{category}_url'] = get_absolute_url('reviews:claim_token', invitation_token=token)
+    language = reviewee_language(cycle.reviewee)
 
+    with translation.override(language):
+        subject, text, html = links_email(
+            cycle.organization, language, email_texts(cycle.organization, 'links', language),
+            cycle.reviewee.name, cycle.questionnaire.translated().name,
+            {category: get_absolute_url('reviews:claim_token', invitation_token=cycle.get_invitation_token(category))
+             for category in categories},
+        )
         send_email(
-            subject=_('Your links to share with reviewers: %(questionnaire)s') % {'questionnaire': questionnaire.name},
-            message=render_to_string('emails/reviewee_invitation_links.txt', context),
-            recipient_list=[cycle.reviewee.email],
-            html_message=render_to_string('emails/reviewee_invitation_links.html', context),
+            subject=subject, message=text, recipient_list=[cycle.reviewee.email], html_message=html,
             connection=connection,
         )
 

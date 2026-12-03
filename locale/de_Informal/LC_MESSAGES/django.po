@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 21:39+0000\n"
+"POT-Creation-Date: 2026-12-03 22:53+0000\n"
 "Language: de_Informal\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -230,6 +230,10 @@ msgid "Questionnaire %(index)s section %(section)s '%(field)s' must be an array"
 msgstr ""
 
 #, python-format
+msgid "Reviewer group at index %(index)s must be an object"
+msgstr ""
+
+#, python-format
 msgid "Review cycle at index %(index)s must be an object"
 msgstr ""
 
@@ -279,6 +283,24 @@ msgstr ""
 
 #, python-format
 msgid "Failed to import questionnaire %(questionnaire)s: %(error)s"
+msgstr ""
+
+#, python-format
+msgid "Skipped reviewer group %(code)s: invalid group data."
+msgstr ""
+
+#, python-format
+msgid "Skipped reviewer group %(code)s: duplicate code."
+msgstr ""
+
+msgid "At most 8 groups can be on."
+msgstr ""
+
+#, python-format
+msgid "Reviewer group %(code)s was imported as off: %(reason)s"
+msgstr ""
+
+msgid "Kept the existing reviewer groups on: at least one group must stay on."
 msgstr ""
 
 #, python-format
@@ -833,6 +855,14 @@ msgid "Manager review"
 msgstr ""
 
 msgid "Direct report review"
+msgstr ""
+
+#, python-format
+msgid "Invalid category '%(code)s'. Must be one of: %(codes)s"
+msgstr ""
+
+#, python-format
+msgid "\"include\" and \"include_%(code)s\" disagree."
 msgstr ""
 
 msgid "List every section and question of the questionnaire once, by UUID."
@@ -1598,6 +1628,18 @@ msgid "The email uses Blik's text again."
 msgstr ""
 
 msgid "The email text is saved."
+msgstr ""
+
+msgid "Group added."
+msgstr ""
+
+msgid "Group updated."
+msgstr ""
+
+msgid "Group deleted."
+msgstr ""
+
+msgid "The order must contain each group once."
 msgstr ""
 
 #, python-format
@@ -3327,6 +3369,43 @@ msgstr ""
 msgid "%(name)s is not a placeholder of this email. Use %(allowed)s."
 msgstr ""
 
+msgid "Choose a valid language."
+msgstr ""
+
+msgid "A group name must have 1 to 40 characters."
+msgstr ""
+
+msgid "A group with this name exists already."
+msgstr ""
+
+msgid "Choose a valid group kind."
+msgstr ""
+
+msgid "Choose a valid colour."
+msgstr ""
+
+msgid "A group with this colour is on already."
+msgstr ""
+
+msgid "The kind of a built-in group cannot change."
+msgstr ""
+
+msgid "At least one group must stay on."
+msgstr ""
+
+msgid "A built-in group cannot be deleted."
+msgstr ""
+
+msgid "Search for a person…"
+msgstr ""
+
+#, python-format
+msgid "group: %(name)s"
+msgstr ""
+
+msgid "For the people of this group. Each person who opens it gets their own review."
+msgstr ""
+
 msgid "Self Assessment"
 msgstr ""
 
@@ -3560,6 +3639,45 @@ msgstr "Bitte prüfe deine Feedbackrunde: %(questionnaire)s"
 
 #, python-format
 msgid "Check the feedback cycle of %(name)s: %(questionnaire)s"
+msgstr ""
+
+msgid "The answers of this group are shown also when one person answers. The org chart fills it with the managers."
+msgstr ""
+
+msgid "Hidden below the anonymity threshold. The org chart fills it with the peers."
+msgstr ""
+
+msgid "Hidden below the anonymity threshold. The org chart fills it with the direct reports."
+msgstr ""
+
+msgid "Other"
+msgstr ""
+
+msgid "Hidden below the anonymity threshold. You add the reviewers by hand."
+msgstr ""
+
+msgid "Green"
+msgstr ""
+
+msgid "Amber"
+msgstr ""
+
+msgid "Blue"
+msgstr ""
+
+msgid "Berry"
+msgstr ""
+
+msgid "Olive"
+msgstr ""
+
+msgid "Purple"
+msgstr ""
+
+msgid "Brown"
+msgstr ""
+
+msgid "Sky"
 msgstr ""
 
 msgid "Invalid or expired invitation link."
@@ -5020,6 +5138,12 @@ msgstr[0] ""
 msgstr[1] ""
 
 #, python-format
+msgid "With few answers it is easy to guess who wrote what. So the report shows a group only from %(counter)s answer."
+msgid_plural "With few answers it is easy to guess who wrote what. So the report shows a group only from %(counter)s answers."
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
 msgid "You change this number on <a href=\"%(settings_url)s\">Organization → Settings</a>, under Report Settings."
 msgstr ""
 
@@ -5030,6 +5154,13 @@ msgid "A lower number shows more feedback, but reviewers are easier to guess."
 msgstr ""
 
 msgid "The answers of the manager and the self-assessment are always in the report, when the cycle has them: there is only one of each."
+msgstr ""
+
+#, python-format
+msgid "The self-assessment and these groups are always in the report, when the cycle has them: %(groups)s."
+msgstr ""
+
+msgid "The self-assessment is always in the report, when the cycle has it."
 msgstr ""
 
 msgid "A person who leaves is deactivated, not deleted. Their feedback and their reports stay."
@@ -6579,6 +6710,59 @@ msgstr ""
 msgid "Email the reviewee the links to share"
 msgstr ""
 
+#, python-format
+msgid "Delete the group \"%(name)s\"? The reviews that exist keep it."
+msgstr ""
+
+msgid "The order was not saved. Try again."
+msgstr ""
+
+msgid "Reviewer groups"
+msgstr ""
+
+msgid "Add group"
+msgstr ""
+
+msgid "Keep the groups few and broad. A group of one person has no anonymity."
+msgstr ""
+
+msgid "always there"
+msgstr ""
+
+msgid "Move group up"
+msgstr ""
+
+msgid "Move group down"
+msgstr ""
+
+#, python-format
+msgid "behaves as: %(kind)s"
+msgstr ""
+
+msgid "filled from the org chart"
+msgstr ""
+
+msgid "On"
+msgstr ""
+
+msgid "Delete"
+msgstr ""
+
+msgid "Edit group"
+msgstr ""
+
+msgid "Names in other languages"
+msgstr ""
+
+msgid "Without a name for a language, the group shows the name above."
+msgstr ""
+
+msgid "Behaves as"
+msgstr ""
+
+msgid "Colour"
+msgstr ""
+
 msgid "Before the emails go out"
 msgstr ""
 
@@ -6620,6 +6804,14 @@ msgstr ""
 
 #, python-format
 msgid "The report shows peers and direct reports only when %(threshold)s or more of them answered."
+msgstr ""
+
+#, python-format
+msgid "The report shows a group only when %(threshold)s or more of its reviewers answered."
+msgstr ""
+
+#, python-format
+msgid "These groups are always in the report: %(groups)s."
 msgstr ""
 
 #, python-format
@@ -6738,9 +6930,6 @@ msgstr ""
 msgid "Archive"
 msgstr ""
 
-msgid "Delete"
-msgstr ""
-
 #. Translators: names is a list of names that is already joined, for example "Dana Visser and Eli Jansen".
 #, python-format
 msgid "%(names)s also manages the unit %(unit)s and can read the reports of %(person)s too."
@@ -6790,6 +6979,10 @@ msgid "%(manager)s can then read the reports of %(person)s."
 msgstr ""
 
 msgid "Do not change the org chart."
+msgstr ""
+
+#, python-format
+msgid "%(name)s gets an invitation in the group %(group)s in this list only."
 msgstr ""
 
 #, python-format
@@ -6926,6 +7119,9 @@ msgstr ""
 
 msgid "The cycle starts with space for a self-assessment, three peers and one manager. You can assign reviewers in the next step."
 msgstr "Die Runde beginnt mit Plätzen für eine Selbsteinschätzung, drei Kolleg:innen und eine Führungskraft. Im nächsten Schritt kannst du Feedbackgebende zuweisen."
+
+msgid "The cycle starts with space for a self-assessment and for reviewers. You can assign reviewers in the next step."
+msgstr "Die Runde beginnt mit Plätzen für eine Selbsteinschätzung und für Feedbackgebende. Im nächsten Schritt kannst du Feedbackgebende zuweisen."
 
 msgid "The reviewee is notified by email right away."
 msgstr ""
@@ -10182,6 +10378,10 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "Based on feedback from peers, managers, and direct reports"
+msgstr ""
+
+#, python-format
+msgid "Based on feedback from %(groups)s"
 msgstr ""
 
 #, python-format

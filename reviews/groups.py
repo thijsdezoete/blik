@@ -3,9 +3,16 @@
 Every place that needs a group reads it from here. Models are imported inside functions: the models import it.
 """
 from dataclasses import dataclass, field, replace
+import secrets
 from typing import Any, Mapping
 
-from django.utils.translation import gettext_lazy, ngettext_lazy
+from django.utils.functional import lazy
+from django.utils.translation import get_language, gettext_lazy, ngettext_lazy
+
+from core.languages import translation_languages
+from reviews.palette import PALETTE
+
+RESERVED_CODES = frozenset({'self', 'others', 'others_avg', 'emails', 'source', 'flags', 'questionnaire', 'groups'})
 
 # The kinds of group. The kind sets the rules; the code names the group.
 SELF, MANAGER, PEER, DIRECT_REPORT, OTHER = 'self', 'manager', 'peer', 'direct_report', 'other'
@@ -41,6 +48,13 @@ class Group:
     count: Any = field(default=None, compare=False, hash=False, repr=False)
     name: str = ''
     colour: str = ''
+    names: Mapping[str, str] = field(default_factory=dict, compare=False, hash=False, repr=False)
+
+    def _name(self):
+        for language in translation_languages(get_language() or ''):
+            if name := self.names.get(language):
+                return name
+        return self.name
 
     @property
     def is_self(self):
@@ -60,18 +74,41 @@ class Group:
     def offers_chart_place(self):
         return self.kind in (MANAGER, DIRECT_REPORT)
 
+    @property
+    def label(self):
+        return self.text('plural')
+
+    @property
+    def colour_class(self):
+        if self.is_self:
+            return 'group-self'
+        return f'group-{self.colour}' if self.colour in PALETTE else 'group-none'
+
     def text(self, slot):
-        """The lazy translated wording of the slot; empty where the group has none. KeyError for an unknown slot."""
+        """The slot's wording, empty where absent, with KeyError for an unknown slot.
+
+        Names and translations are resolved in the language active when the text is shown.
+        """
         if slot not in SLOTS:
             raise KeyError(slot)
         if self.name:
-            return self.name
+            if slot in ('description', 'picker_help'):
+                return ''
+            if slot == 'placeholder':
+                return gettext_lazy('Search for a person…')
+            if slot == 'email_placeholder':
+                return 'name@example.com'
+            if slot == 'relation':
+                return lazy(lambda: gettext_lazy('group: %(name)s') % {'name': self._name()}, str)()
+            if slot == 'links_help':
+                return gettext_lazy('For the people of this group. Each person who opens it gets their own review.')
+            return lazy(self._name, str)()
         return self.wordings.get(slot, '')
 
     def count_text(self, n):
         """'3 peers'; for the self-assessment 'Self-assessment'."""
         if self.name:
-            return f'{self.name}: {n}'
+            return lazy(lambda: f'{self._name()}: {n}', str)()
         if self.count is None:
             return f'{n} {self.code}'
         if self.is_self:
@@ -151,8 +188,8 @@ def built_in_rows() -> list[dict]:
 def group_from_row(row) -> Group:
     built_in = by_code(BUILT_IN).get(row.code)
     if built_in is not None and not row.name:
-        return replace(built_in, kind=row.kind, colour=row.colour)
-    return Group(row.code, row.kind, name=row.name, colour=row.colour)
+        return replace(built_in, kind=row.kind, colour=row.colour, names=row.names)
+    return Group(row.code, row.kind, name=row.name, colour=row.colour, names=row.names)
 
 
 def organization_group_rows(organization):
@@ -213,6 +250,23 @@ def others(groups):
     return tuple(g for g in groups if not g.is_self)
 
 
+def is_default(groups) -> bool:
+    rest = others(groups)
+    return (len(rest) == 3 and {g.code for g in rest} == {PEER, MANAGER, DIRECT_REPORT}
+            and not any(g.name for g in rest))
+
+
+def group_names(groups) -> str:
+    return ', '.join(str(g.label) for g in others(groups))
+
+
+def new_code(taken) -> str:
+    while True:
+        code = 'g' + secrets.token_hex(3)
+        if code not in taken and code not in RESERVED_CODES:
+            return code
+
+
 def exempt_codes(groups):
     return [g.code for g in groups if g.exempt]
 
@@ -226,12 +280,8 @@ def chart_group(groups, kind):
     return next((g for g in groups if g.kind == kind), None)
 
 
-# Stage 3 removes this: then the forms follow the order of the organization.
-def form_order(groups):
-    """others() in the order of the forms of today: manager, peer, direct report, then the rest."""
-    order = (MANAGER, PEER, DIRECT_REPORT)
-    rest = others(groups)
-    return tuple(sorted(rest, key=lambda g: order.index(g.kind) if g.kind in order else len(order)))
+def chart_places(groups) -> tuple:
+    return tuple(g for g in (chart_group(groups, MANAGER), chart_group(groups, DIRECT_REPORT)) if g is not None)
 
 
 def keeper(groups, codes):

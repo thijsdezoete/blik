@@ -91,7 +91,7 @@ class CycleStatusVisibilityTests(TestCase):
     def test_reviewee_gets_counts_per_category(self):
         progress = self.get(self.reviewee_user()).context['progress']
 
-        self.assertEqual([{key: value for key, value in row.items() if key != 'label'} for row in progress],
+        self.assertEqual([{key: value for key, value in row.items() if key not in ('label', 'colour_class')} for row in progress],
                          cycle_progress(self.cycle))
         self.assertEqual([(row['category'], row['invited'], row['answered']) for row in progress if row['category'] == 'peer'],
                          [('peer', 2, 1)])
@@ -104,7 +104,7 @@ class CycleStatusVisibilityTests(TestCase):
         response = self.get(self.reviewee_user())
         html = response.content.decode()
 
-        self.assertEqual([{key: value for key, value in row.items() if key != 'label'} for row in response.context['progress']],
+        self.assertEqual([{key: value for key, value in row.items() if key not in ('label', 'colour_class')} for row in response.context['progress']],
                          cycle_progress(self.cycle))
         self.assertNotIn('dana@acme.example', html)
         self.assertNotIn('eli@acme.example', html)

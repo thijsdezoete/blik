@@ -97,8 +97,8 @@ from reports.finalize import finalize_cycle
 from reports.services import generate_report, self_vs_others_gap
 from reports.summary import reviewee_summary
 from reviews.groups import (
-    MANAGER, PEER, by_code, chart_group, collected, collected_codes, exempt_codes, form_order, groups_for,
-    label_of, others)
+    MANAGER, PEER, by_code, chart_group, chart_places, collected, collected_codes, exempt_codes, groups_for,
+    others, sorted_codes)
 from reviews.models import CATEGORY_ORDER, ReviewCycle, ReviewerToken
 from reviews.outbox import addressed, queue_invitations, queue_reminders, queue_reviewee_notifications
 from blik import dashboard as dashboard_state
@@ -459,13 +459,13 @@ REVIEWEE_STAGES = {
     'completed': (gettext_lazy('Completed'), Q(cycle_count__gt=0, active_cycle_count=0)),
 }
 
-def start_categories(saved_list, source_cycle):
+def start_categories(saved_list, source_cycle, groups):
     """
     The categories that the start dialog ticks: those of the saved list, else those of the cycle
     it copies, else all. So that a start with the dialog as it opens invites who the list says.
     """
     source = saved_list or source_cycle
-    return [g.code for g in (groups_for() if source is None else collected(source))]
+    return [g.code for g in groups if source is None or source.collects(g.code)]
 
 
 def reviewer_state(person, counts_by_source, groups):
@@ -477,9 +477,11 @@ def reviewer_state(person, counts_by_source, groups):
     """
     for source, counts_by_person in counts_by_source:
         counts = counts_by_person.get(person.id)
+        if counts is not None:
+            counts = {g.code: counts[g.code] for g in others(groups) if g.code in counts}
         if counts is not None and any(counts.values()):
             return {'source': source,
-                    'counts': [(label_of(groups, code, 'plural'), n) for code, n in counts.items()]}
+                    'counts': [(g.label, counts[g.code]) for g in others(groups) if g.code in counts]}
         if counts is not None:
             break
     return {'source': 'none'}
@@ -625,14 +627,12 @@ def reviewee_list(request):
             'reviewers': reviewers,
             # For the start dialog, which only these users get
             'from_chart': bool(reviewers) and reviewers['source'] == 'chart',
-            'start_categories': start_categories(saved_lists.get(person.id), latest_cycle),
+            'start_categories': start_categories(saved_lists.get(person.id), latest_cycle, groups),
         })
 
     return render(request, 'admin_dashboard/reviewee_list.html', {
         'reviewees_with_latest': reviewees_with_latest,
         'shows_reviewers': shows_reviewers,
-        # For the names behind the numbers of the Reviewers column (reviewees.js): data-label-<code> per group
-        'reviewer_labels': [(g.code.replace('_', '-'), g.text('plural')) for g in form_order(groups)],
         'reviewees': reviewees,
         'questionnaires': questionnaires,
         'subscription_status': get_subscription_status(org) if org else None,
@@ -821,6 +821,7 @@ def chart_choice(request, reviewee, picked, category):
     last_join = pgettext('joins the last two names of a list', 'and')
     return relation, render_to_string(
         'admin_dashboard/partials/reviewee_chart_choice.html', {
+            'group': group,
             'in_manager_group': group.kind == MANAGER,
             'picked': picked, 'manager': manager, 'person': person,
             'relation': relation, 'field': f'chart_{category}_{picked.uuid}',
@@ -842,9 +843,7 @@ def apply_posted_chart_choices(request, reviewee):
     # `place` on a person who has a manager by then adds a membership, as `both` does.
     fitting = []
     refused = {}
-    for group in groups_for(request.organization):
-        if not group.offers_chart_place:
-            continue
+    for group in chart_places(groups_for(request.organization)):
         category = group.code
         for picked in saved.people[category]:
             action = request.POST.get(f'chart_{category}_{picked.uuid}')
@@ -890,7 +889,7 @@ def save_posted_reviewers(request, reviewee, chart=False):
         return
 
     groups = groups_for(org)
-    listed = [g.code for g in form_order(groups)]
+    listed = [g.code for g in others(groups)]
     flags = selected_category_flags(request)
     # A category that is switched off keeps its people in the list, for a later review.
     people, emails, warnings = posted_setup(request, org, listed)
@@ -971,17 +970,18 @@ def reviewee_detail(request, reviewee_uuid):
     categories = []
     # The rows of the reviewers card: the self-assessment, then the others in the order of the forms.
     groups = groups_for(org)
-    for group in [g for g in groups if g.is_self] + list(form_order(groups)):
+    chart_groups = chart_places(groups)
+    for group in groups:
         code = group.code
         people = [reviewee] if group.is_self else setup.people[code]
         emails = [] if group.is_self else setup.emails[code]
         chart_questions = [chart_choice(request, reviewee, person, code)[1] for person in people
-                           if str(person.uuid) in ask_again.get(code, ())]
+                           if group in chart_groups and str(person.uuid) in ask_again.get(code, ())]
         categories.append({
             'code': code, 'label': group.text('card'), 'description': group.text('description'),
             'placeholder': group.text('placeholder'), 'email_label': group.text('plural'),
             'is_self': group.is_self, 'shows_threshold': not group.exempt,
-            'offers_chart_place': group.offers_chart_place,
+            'offers_chart_place': group in chart_groups,
             'checked': setup.flags.get(f'include_{code}', True),
             'people': people, 'emails': emails,
             'initial': json.dumps([{'uuid': str(p.uuid), 'name': p.name, 'email': p.email} for p in people]),
@@ -1034,7 +1034,7 @@ def reviewee_chart_relation(request, reviewee_uuid):
     org = request.organization
     reviewee = get_object_or_404(Reviewee.objects.for_organization(org), uuid=reviewee_uuid)
     category = request.GET.get('category')
-    chart_codes = [g.code for g in groups_for(org) if g.offers_chart_place]
+    chart_codes = [g.code for g in chart_places(groups_for(org))]
     if category not in chart_codes:
         return JsonResponse({'error': f"category must be {' or '.join(chart_codes)}."}, status=400)
     try:
@@ -1178,7 +1178,7 @@ def quick_cycle_create(request, reviewee_uuid):
     if previous_cycle and not category_flags:
         category_flags = {
             f'include_{group.code}': previous_cycle.collects(group.code)
-            for group in groups_for(previous_cycle)
+            for group in groups
         }
 
     # The order of the person's page: the saved list, then the org chart, then the previous cycle.
@@ -1230,13 +1230,12 @@ def quick_cycle_create(request, reviewee_uuid):
                     if prev_token.reviewer_email:
                         email_invited_count += 1
             else:
-                # No previous cycle - use default token distribution
-                token_distribution = {chart_group(groups, PEER): 3, chart_group(groups, MANAGER): 1}
-
-                for group in others(groups):
-                    if not cycle.collects(group.code):
+                # Only the first enabled group of each chart kind gets open places.
+                for kind, count in ((PEER, 3), (MANAGER, 1)):
+                    group = chart_group(groups, kind)
+                    if group is None or not cycle.collects(group.code):
                         continue
-                    for i in range(token_distribution.get(group, 0)):
+                    for i in range(count):
                         ReviewerToken.objects.create(
                             cycle=cycle,
                             category=group.code
@@ -2183,7 +2182,7 @@ def review_cycle_list(request):
             'active_cycle': cycle.reviewee_has_active_cycle,
             'has_saved_list': cycle.reviewee_id in saved_lists,
             'from_chart': cycle.reviewee_id in in_chart,
-            'start_categories': start_categories(saved_lists.get(cycle.reviewee_id), cycle),
+            'start_categories': start_categories(saved_lists.get(cycle.reviewee_id), cycle, groups_for(org)),
         }
 
     context = {
@@ -2300,7 +2299,6 @@ def plan_bulk_cycles(reviewees, bulk_source, questionnaire, category_flags, save
         reviewee.organization = organization
         email_assignments = None
         cycle_questionnaire, cycle_flags = questionnaire, category_flags
-        cycle_groups = groups
         if bulk_source == 'previous':
             previous = previous_cycle_reviewers(reviewee)
             # Archived questionnaires do not come back this way.
@@ -2309,14 +2307,15 @@ def plan_bulk_cycles(reviewees, bulk_source, questionnaire, category_flags, save
                 continue
             cycle, email_assignments = previous
             cycle_questionnaire = cycle.questionnaire
-            cycle_groups = groups_for(cycle)
-            cycle_flags = {f'include_{g.code}': cycle.collects(g.code) for g in cycle_groups}
+            cycle_flags = {f'include_{g.code}': cycle.collects(g.code) for g in groups}
+            email_assignments = {
+                code: email_assignments.get(code, []) for code in collected_codes(groups, cycle_flags)}
         if bulk_source in ('chart', 'previous') and reviewee.pk in has_saved_list:
             # The saved list of a person wins over the chart and the previous cycle,
             # an empty one too: then nobody but the person is left, and the person is skipped.
             email_assignments = review_setup(reviewee).email_assignments(
-                collected_codes(cycle_groups, cycle_flags))
-            if not any(email_assignments.get(g.code) for g in others(cycle_groups)):
+                collected_codes(groups, cycle_flags))
+            if not any(email_assignments.get(g.code) for g in others(groups)):
                 unplaced_count += 1
                 continue
         elif bulk_source == 'chart':
@@ -2330,7 +2329,7 @@ def plan_bulk_cycles(reviewees, bulk_source, questionnaire, category_flags, save
             # Nobody but the reviewee: a worker in an upward run,
             # the person at the top in a peer run. No cycle, no lone
             # self-assessment, no credit spent.
-            if not any(email_assignments.get(g.code) for g in others(cycle_groups)):
+            if not any(email_assignments.get(g.code) for g in others(groups)):
                 unplaced_count += 1
                 continue
 
@@ -2423,15 +2422,10 @@ def created_text(reviewee, reviewee_emails):
     return _('Review cycle created for "%(name)s".') % {'name': reviewee.name}
 
 
-def in_form_order(groups):
-    """The groups in the order of the forms: self first, then form_order."""
-    return [g for g in groups if g.is_self] + list(form_order(groups))
-
-
 def form_groups(groups):
     """The groups of the cycle form with their wordings and the element ids of today."""
     rows = []
-    for group in in_form_order(groups):
+    for group in groups:
         first, *rest = group.code.split('_')
         name = first + ''.join(part.capitalize() for part in rest)  # 'directReport'
         rows.append({
@@ -2573,7 +2567,7 @@ def review_cycle_create(request):
                 # hand-made POST must not reinstate them.
                 groups = groups_for(org)
                 active = [g.code for g in groups if category_flags.get(f'include_{g.code}', True)]
-                listed = tuple(g.code for g in form_order(groups))
+                listed = tuple(g.code for g in others(groups))
                 # A category that is switched off keeps its people in the saved list, as on the page.
                 people, emails, warnings = posted_setup(request, org, set(active) | set(listed))
                 email_assignments = {
@@ -2687,7 +2681,7 @@ def bulk_send_invitations(request):
     cycles_qs = (
         ReviewCycle.objects
         .select_related('reviewee', 'questionnaire')
-        .prefetch_related('questionnaire__sections__questions', 'tokens')
+        .prefetch_related('questionnaire__sections__questions', 'tokens', 'groups')
         .filter(uuid__in=uuids)
     )
     if org:
@@ -2739,7 +2733,7 @@ def bulk_send_invitations(request):
         return redirect('review_cycle_list')
 
     # Per-cycle reviewer counts for the preview table.
-    columns = in_form_order(groups_for(org))
+    columns = groups_for(cycles[0]) if cycles else groups_for(org)
     cycle_summaries = []
     for cycle in cycles:
         counts = {group.code: 0 for group in columns}
@@ -2766,12 +2760,13 @@ def review_cycle_detail(request, cycle_uuid):
     tokens = cycle.tokens.all().order_by('category', 'created_at')
 
     # Group tokens by category
-    tokens_by_category = {}
+    tokens_by_code = {}
     for token in tokens:
-        category = token.category_label
-        if category not in tokens_by_category:
-            tokens_by_category[category] = []
-        tokens_by_category[category].append(token)
+        tokens_by_code.setdefault(token.category, []).append(token)
+    tokens_by_category = {}
+    for code in sorted_codes(groups_for(cycle), tokens_by_code):
+        category_tokens = tokens_by_code[code]
+        tokens_by_category.setdefault(category_tokens[0].category_label, []).extend(category_tokens)
 
     # Calculate completion stats
     total_tokens = tokens.count()
@@ -2849,9 +2844,7 @@ def cycle_progress(cycle):
     }
     progress = []
     groups = groups_for(cycle)
-    # The order of the reviewers card, not the report order
-    card_order = [group.code for group in groups if group.is_self] + [group.code for group in form_order(groups)]
-    for category in sorted(cycle.active_categories, key=card_order.index):
+    for category in cycle.active_categories:
         invited = counts.get(category, {}).get('invited', 0)
         answered = counts.get(category, {}).get('answered', 0)
         needed = 0
@@ -2870,8 +2863,9 @@ def cycle_progress(cycle):
 
 def labelled_progress(cycle):
     """cycle_progress with the label of each category, for the progress table."""
-    groups = groups_for(cycle)
-    return [{**row, 'label': label_of(groups, row['category'], 'card')} for row in cycle_progress(cycle)]
+    groups = by_code(groups_for(cycle))
+    return [{**row, 'label': groups[row['category']].text('card'),
+             'colour_class': groups[row['category']].colour_class} for row in cycle_progress(cycle)]
 
 
 @login_required
@@ -2985,12 +2979,13 @@ def manage_invitations(request, cycle_uuid):
     cycle = get_cycle_or_404(request, cycle_uuid)
 
     # Group tokens by category
-    tokens_by_category = {}
+    tokens_by_code = {}
     for token in cycle.tokens.all().order_by('category', 'created_at'):
-        category = token.category_label
-        if category not in tokens_by_category:
-            tokens_by_category[category] = []
-        tokens_by_category[category].append(token)
+        tokens_by_code.setdefault(token.category, []).append(token)
+    tokens_by_category = {}
+    for code in sorted_codes(groups_for(cycle), tokens_by_code):
+        tokens = tokens_by_code[code]
+        tokens_by_category.setdefault(tokens[0].category_label, []).extend(tokens)
 
     # Statistics
     total_tokens = cycle.tokens.count()
@@ -3000,7 +2995,7 @@ def manage_invitations(request, cycle_uuid):
 
     groups = collected(cycle)
     # The last field of the advanced section has no space under it.
-    last_field = form_order(groups_for(cycle))[-1:]
+    last_field = others(groups_for(cycle))[-1:]
     context = {
         'cycle': cycle,
         'tokens_by_category': tokens_by_category,
@@ -3010,7 +3005,7 @@ def manage_invitations(request, cycle_uuid):
              'help': g.text('picker_help'), 'email_placeholder': g.text('email_placeholder'),
              # A group that is not exempt has several people: a field of two rows for their addresses
              'rows': 1 if g.exempt else 2, 'last': g in last_field}
-            for g in form_order(groups)
+            for g in others(groups)
         ],
         'total_tokens': total_tokens,
         'assigned_tokens': assigned_tokens,
@@ -4906,6 +4901,7 @@ def derive_reviewers_for_cycle(request):
             'source':         'saved' | 'chart' | 'previous' | 'empty',
             'flags':          {'include_self': bool, ...},
             'questionnaire':  id or null,
+            'groups':         [{'code', 'label'}, ...],
         }
     """
     org = request.organization
@@ -4923,7 +4919,7 @@ def derive_reviewers_for_cycle(request):
 
     groups = groups_for(org)
     selves = [g.code for g in groups if g.is_self]
-    shown = {g.code: [] for g in form_order(groups)}
+    shown = {g.code: [] for g in others(groups)}
     emails = {c: [] for c in shown}
     flags = {f'include_{g.code}': True for g in groups}
     source, questionnaire = 'chart', None
@@ -4947,4 +4943,5 @@ def derive_reviewers_for_cycle(request):
         'source': source,
         'flags': flags,
         'questionnaire': questionnaire,
+        'groups': [{'code': g.code, 'label': g.label} for g in others(groups)],
     })

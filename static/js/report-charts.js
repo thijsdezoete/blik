@@ -9,19 +9,20 @@
     // Get theme-aware colors
     function getThemeColors() {
         const style = getComputedStyle(document.documentElement);
-        return {
+        const colors = {
             primary: style.getPropertyValue('--primary').trim() || '#4f46e5',
-            // Stage 3: the palette (a colour per built-in group code)
-            self: style.getPropertyValue('--primary').trim() || '#4f46e5',
-            peer: style.getPropertyValue('--success').trim() || '#10b981',
-            manager: style.getPropertyValue('--warning').trim() || '#f59e0b',
-            direct_report: style.getPropertyValue('--insight-skill').trim() || '#3b82f6',
             others: style.getPropertyValue('--secondary').trim() || '#64748b',
             text: style.getPropertyValue('--text-primary').trim() || '#1e293b',
             textSecondary: style.getPropertyValue('--text-secondary').trim() || '#64748b',
             border: style.getPropertyValue('--border').trim() || '#e2e8f0',
             bgCard: style.getPropertyValue('--bg-card').trim() || '#ffffff'
         };
+        reportGroups.forEach(group => {
+            const property = group.colour === 'self' ? '--primary'
+                : group.colour === 'none' ? '--secondary' : `--group-${group.colour}`;
+            colors[group.code] = style.getPropertyValue(property).trim() || colors.others;
+        });
+        return colors;
     }
 
     // Check if mobile
@@ -29,19 +30,12 @@
         return window.innerWidth < 768;
     }
 
-    // The reviewer groups in report order, with their chart labels.
-    // Stage 3: these come from the server (reviews/groups.py)
-    const reportGroups = [
-        {code: 'self', chart_label: gettext('Self')},
-        {code: 'peer', chart_label: gettext('Peers')},
-        {code: 'manager', chart_label: gettext('Manager')},
-        {code: 'direct_report', chart_label: gettext('Direct Reports')}
-    ];
+    const reportGroups = JSON.parse(document.getElementById('report-groups').textContent);
     const groupCodes = reportGroups.map(group => group.code);
 
     // Category display names
     const categoryLabels = {'others_avg': gettext('Others Average')};
-    reportGroups.forEach(group => { categoryLabels[group.code] = group.chart_label; });
+    reportGroups.forEach(group => { categoryLabels[group.code] = group.label; });
 
     /**
      * Render section radar chart

@@ -11,6 +11,7 @@
     {% include 'components/favicon.html' %}
 
     <link rel="stylesheet" href="{% static 'css/main.css' %}">
+    {% load group_texts %}{% group_palette_css %}
     {% block extra_css %}{% endblock %}
     <script>
         // Theme detection and initialization

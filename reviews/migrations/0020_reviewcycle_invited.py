@@ -6,7 +6,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ("reviews", "0018_merge_emailtext_and_reviewer_groups"),
+        ("reviews", "0019_merge_group_names_and_emailtext"),
     ]
 
     operations = [

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 21:39+0000\n"
+"POT-Creation-Date: 2026-12-03 22:53+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -241,6 +241,10 @@ msgid "Questionnaire %(index)s section %(section)s '%(field)s' must be an array"
 msgstr "Vragenlijst %(index)s, sectie %(section)s: '%(field)s' moet een array zijn"
 
 #, python-format
+msgid "Reviewer group at index %(index)s must be an object"
+msgstr "Groep feedbackgevers op index %(index)s moet een object zijn"
+
+#, python-format
 msgid "Review cycle at index %(index)s must be an object"
 msgstr "Feedbackronde op index %(index)s moet een object zijn"
 
@@ -291,6 +295,24 @@ msgstr "Vragenlijst als duplicaat aangemaakt: %(name)s (origineel: %(original)s)
 #, python-format
 msgid "Failed to import questionnaire %(questionnaire)s: %(error)s"
 msgstr "Vragenlijst %(questionnaire)s kon niet worden geïmporteerd: %(error)s"
+
+#, python-format
+msgid "Skipped reviewer group %(code)s: invalid group data."
+msgstr "Groep feedbackgevers %(code)s overgeslagen: ongeldige groepsgegevens."
+
+#, python-format
+msgid "Skipped reviewer group %(code)s: duplicate code."
+msgstr "Groep feedbackgevers %(code)s overgeslagen: dubbele code."
+
+msgid "At most 8 groups can be on."
+msgstr "Er kunnen hoogstens 8 groepen aan staan."
+
+#, python-format
+msgid "Reviewer group %(code)s was imported as off: %(reason)s"
+msgstr "Groep feedbackgevers %(code)s is geïmporteerd als uit: %(reason)s"
+
+msgid "Kept the existing reviewer groups on: at least one group must stay on."
+msgstr "De bestaande groepen feedbackgevers blijven aan: er moet minstens één groep aan blijven staan."
 
 #, python-format
 msgid "Reviewee '%(name)s' not found - skipping cycle"
@@ -845,6 +867,14 @@ msgstr "Feedback van leidinggevende"
 
 msgid "Direct report review"
 msgstr "Feedback van medewerker"
+
+#, python-format
+msgid "Invalid category '%(code)s'. Must be one of: %(codes)s"
+msgstr "Ongeldige categorie '%(code)s'. Moet een van deze zijn: %(codes)s"
+
+#, python-format
+msgid "\"include\" and \"include_%(code)s\" disagree."
+msgstr "\"include\" en \"include_%(code)s\" spreken elkaar tegen."
 
 msgid "List every section and question of the questionnaire once, by UUID."
 msgstr "Vermeld elke sectie en elke vraag van de vragenlijst precies één keer, met de UUID."
@@ -1610,6 +1640,18 @@ msgstr "De e-mail gebruikt weer de tekst van Blik."
 
 msgid "The email text is saved."
 msgstr "De tekst van de e-mail is opgeslagen."
+
+msgid "Group added."
+msgstr "Groep toegevoegd."
+
+msgid "Group updated."
+msgstr "Groep bijgewerkt."
+
+msgid "Group deleted."
+msgstr "Groep verwijderd."
+
+msgid "The order must contain each group once."
+msgstr "De volgorde moet elke groep precies één keer bevatten."
 
 #, python-format
 msgid "%(count)s credits left"
@@ -3338,6 +3380,43 @@ msgstr "Deze tekst moet op één regel staan."
 msgid "%(name)s is not a placeholder of this email. Use %(allowed)s."
 msgstr "%(name)s is geen placeholder van deze e-mail. Gebruik %(allowed)s."
 
+msgid "Choose a valid language."
+msgstr "Kies een geldige taal."
+
+msgid "A group name must have 1 to 40 characters."
+msgstr "Een groepsnaam moet 1 tot 40 tekens hebben."
+
+msgid "A group with this name exists already."
+msgstr "Er bestaat al een groep met deze naam."
+
+msgid "Choose a valid group kind."
+msgstr "Kies een geldig soort groep."
+
+msgid "Choose a valid colour."
+msgstr "Kies een geldige kleur."
+
+msgid "A group with this colour is on already."
+msgstr "Een groep die aan staat, heeft deze kleur al."
+
+msgid "The kind of a built-in group cannot change."
+msgstr "Het soort van een standaardgroep kan niet worden gewijzigd."
+
+msgid "At least one group must stay on."
+msgstr "Er moet minstens één groep aan blijven staan."
+
+msgid "A built-in group cannot be deleted."
+msgstr "Een standaardgroep kan niet worden verwijderd."
+
+msgid "Search for a person…"
+msgstr "Zoek een persoon…"
+
+#, python-format
+msgid "group: %(name)s"
+msgstr "groep: %(name)s"
+
+msgid "For the people of this group. Each person who opens it gets their own review."
+msgstr "Voor de mensen van deze groep. Iedereen die de link opent, krijgt een eigen feedbackformulier."
+
 msgid "Self Assessment"
 msgstr "Zelfevaluatie"
 
@@ -3572,6 +3651,45 @@ msgstr "Controleer je feedbackronde: %(questionnaire)s"
 #, python-format
 msgid "Check the feedback cycle of %(name)s: %(questionnaire)s"
 msgstr "Controleer de feedbackronde van %(name)s: %(questionnaire)s"
+
+msgid "The answers of this group are shown also when one person answers. The org chart fills it with the managers."
+msgstr "De antwoorden van deze groep worden ook getoond als één persoon antwoordt. Het organogram vult de groep met de leidinggevenden."
+
+msgid "Hidden below the anonymity threshold. The org chart fills it with the peers."
+msgstr "Verborgen onder de anonimiteitsdrempel. Het organogram vult de groep met de collega's."
+
+msgid "Hidden below the anonymity threshold. The org chart fills it with the direct reports."
+msgstr "Verborgen onder de anonimiteitsdrempel. Het organogram vult de groep met de medewerkers."
+
+msgid "Other"
+msgstr "Overig"
+
+msgid "Hidden below the anonymity threshold. You add the reviewers by hand."
+msgstr "Verborgen onder de anonimiteitsdrempel. Je voegt de feedbackgevers zelf toe."
+
+msgid "Green"
+msgstr "Groen"
+
+msgid "Amber"
+msgstr "Amber"
+
+msgid "Blue"
+msgstr "Blauw"
+
+msgid "Berry"
+msgstr "Bes"
+
+msgid "Olive"
+msgstr "Olijf"
+
+msgid "Purple"
+msgstr "Paars"
+
+msgid "Brown"
+msgstr "Bruin"
+
+msgid "Sky"
+msgstr "Hemelsblauw"
 
 msgid "Invalid or expired invitation link."
 msgstr "Ongeldige of verlopen uitnodigingslink."
@@ -5028,6 +5146,12 @@ msgstr[0] "Bij weinig antwoorden is makkelijk te raden wie wat heeft geschreven.
 msgstr[1] "Bij weinig antwoorden is makkelijk te raden wie wat heeft geschreven. Daarom toont het rapport collega's en medewerkers pas vanaf %(counter)s antwoorden."
 
 #, python-format
+msgid "With few answers it is easy to guess who wrote what. So the report shows a group only from %(counter)s answer."
+msgid_plural "With few answers it is easy to guess who wrote what. So the report shows a group only from %(counter)s answers."
+msgstr[0] "Bij weinig antwoorden is makkelijk te raden wie wat heeft geschreven. Daarom toont het rapport een groep pas vanaf %(counter)s antwoord."
+msgstr[1] "Bij weinig antwoorden is makkelijk te raden wie wat heeft geschreven. Daarom toont het rapport een groep pas vanaf %(counter)s antwoorden."
+
+#, python-format
 msgid "You change this number on <a href=\"%(settings_url)s\">Organization → Settings</a>, under Report Settings."
 msgstr "Je wijzigt dit aantal bij <a href=\"%(settings_url)s\">Organisatie → Instellingen</a>, onder Rapportinstellingen."
 
@@ -5039,6 +5163,13 @@ msgstr "Een lager aantal toont meer feedback, maar dan is makkelijker te raden w
 
 msgid "The answers of the manager and the self-assessment are always in the report, when the cycle has them: there is only one of each."
 msgstr "De antwoorden van de leidinggevende en de zelfevaluatie staan altijd in het rapport, als de feedbackronde ze heeft: van elk is er maar één."
+
+#, python-format
+msgid "The self-assessment and these groups are always in the report, when the cycle has them: %(groups)s."
+msgstr "De zelfevaluatie en deze groepen staan altijd in het rapport, als de feedbackronde ze heeft: %(groups)s."
+
+msgid "The self-assessment is always in the report, when the cycle has it."
+msgstr "De zelfevaluatie staat altijd in het rapport, als de feedbackronde die heeft."
 
 msgid "A person who leaves is deactivated, not deleted. Their feedback and their reports stay."
 msgstr "Wie vertrekt, wordt gedeactiveerd, niet verwijderd. De feedback en de rapporten van die persoon blijven bewaard."
@@ -6587,6 +6718,59 @@ msgstr "Wordt verzonden"
 msgid "Email the reviewee the links to share"
 msgstr "E-mail met de links om te delen naar de feedbackontvanger verzenden"
 
+#, python-format
+msgid "Delete the group \"%(name)s\"? The reviews that exist keep it."
+msgstr "De groep \"%(name)s\" verwijderen? Bestaande feedbackrondes behouden de groep."
+
+msgid "The order was not saved. Try again."
+msgstr "De volgorde is niet opgeslagen. Probeer het opnieuw."
+
+msgid "Reviewer groups"
+msgstr "Groepen feedbackgevers"
+
+msgid "Add group"
+msgstr "Groep toevoegen"
+
+msgid "Keep the groups few and broad. A group of one person has no anonymity."
+msgstr "Houd het bij een paar brede groepen. Een groep van één persoon is niet anoniem."
+
+msgid "always there"
+msgstr "altijd aanwezig"
+
+msgid "Move group up"
+msgstr "Groep omhoog verplaatsen"
+
+msgid "Move group down"
+msgstr "Groep omlaag verplaatsen"
+
+#, python-format
+msgid "behaves as: %(kind)s"
+msgstr "gedraagt zich als: %(kind)s"
+
+msgid "filled from the org chart"
+msgstr "gevuld vanuit het organogram"
+
+msgid "On"
+msgstr "Aan"
+
+msgid "Delete"
+msgstr "Verwijderen"
+
+msgid "Edit group"
+msgstr "Groep bewerken"
+
+msgid "Names in other languages"
+msgstr "Namen in andere talen"
+
+msgid "Without a name for a language, the group shows the name above."
+msgstr "Zonder naam voor een taal toont de groep de naam hierboven."
+
+msgid "Behaves as"
+msgstr "Gedraagt zich als"
+
+msgid "Colour"
+msgstr "Kleur"
+
 msgid "Before the emails go out"
 msgstr "Voordat de e-mails worden verzonden"
 
@@ -6629,6 +6813,14 @@ msgstr "Nee: te weinig mensen uitgenodigd, dus het rapport toont deze groep niet
 #, python-format
 msgid "The report shows peers and direct reports only when %(threshold)s or more of them answered."
 msgstr "Het rapport toont collega's en medewerkers alleen als %(threshold)s of meer van hen hebben geantwoord."
+
+#, python-format
+msgid "The report shows a group only when %(threshold)s or more of its reviewers answered."
+msgstr "Het rapport toont een groep alleen als %(threshold)s of meer van de feedbackgevers in die groep hebben geantwoord."
+
+#, python-format
+msgid "These groups are always in the report: %(groups)s."
+msgstr "Deze groepen staan altijd in het rapport: %(groups)s."
 
 #, python-format
 msgid "€%(amount)s"
@@ -6746,9 +6938,6 @@ msgstr "Vragen bekijken"
 msgid "Archive"
 msgstr "Archiveren"
 
-msgid "Delete"
-msgstr "Verwijderen"
-
 #. Translators: names is a list of names that is already joined, for example "Dana Visser and Eli Jansen".
 #, python-format
 msgid "%(names)s also manages the unit %(unit)s and can read the reports of %(person)s too."
@@ -6799,6 +6988,10 @@ msgstr "%(manager)s kan dan de rapporten van %(person)s lezen."
 
 msgid "Do not change the org chart."
 msgstr "Het organogram niet wijzigen."
+
+#, python-format
+msgid "%(name)s gets an invitation in the group %(group)s in this list only."
+msgstr "%(name)s krijgt alleen in deze lijst een uitnodiging in de groep %(group)s."
 
 #, python-format
 msgid "%(name)s gets an invitation as a manager in this list only."
@@ -6934,6 +7127,9 @@ msgstr "De feedbackgevers worden overgenomen uit de vorige feedbackronde. Feedba
 
 msgid "The cycle starts with space for a self-assessment, three peers and one manager. You can assign reviewers in the next step."
 msgstr "De feedbackronde begint met ruimte voor een zelfevaluatie, drie collega's en één leidinggevende. In de volgende stap kun je feedbackgevers toewijzen."
+
+msgid "The cycle starts with space for a self-assessment and for reviewers. You can assign reviewers in the next step."
+msgstr "De feedbackronde begint met ruimte voor een zelfevaluatie en voor feedbackgevers. In de volgende stap kun je feedbackgevers toewijzen."
 
 msgid "The reviewee is notified by email right away."
 msgstr "De feedbackontvanger krijgt direct bericht per e-mail."
@@ -10188,6 +10384,10 @@ msgstr[1] "%(selected)s van %(counter)s respondenten"
 
 msgid "Based on feedback from peers, managers, and direct reports"
 msgstr "Gebaseerd op feedback van collega's, leidinggevenden en medewerkers"
+
+#, python-format
+msgid "Based on feedback from %(groups)s"
+msgstr "Gebaseerd op feedback van: %(groups)s"
 
 #, python-format
 msgid "Compared to %(date)s"

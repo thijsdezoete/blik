@@ -15,7 +15,7 @@ Guide for reviewees and reviewers participating in the 360-degree feedback proce
 
 ## For Reviewees
 
-You are receiving 360-degree feedback from your peers, manager, and direct reports to support your professional development.
+You receive 360-degree feedback to support your professional development. Peers, manager and direct reports are the default groups. Your organization can use its own groups.
 
 ### What to Expect
 
@@ -27,7 +27,7 @@ When a feedback cycle is created for you, you'll receive **two emails**:
    - Your self-assessment will be clearly labeled in the final report
 
 2. **Invitation Links Email**
-   - Contains links to share with others:
+   - Contains links for the groups of your review. Your organization can use its own groups. The default links are:
      - **Peer Review Link** - Share with colleagues
      - **Manager Review Link** - Share with your manager
      - **Direct Report Link** - Share with your team members
@@ -56,6 +56,8 @@ When a feedback cycle is created for you, you'll receive **two emails**:
 ### Sharing Invitation Links
 
 **Who should you ask for feedback?**
+
+Use the groups in your invitation email. Your organization can use its own groups. For the default groups:
 
 - **Peers** (3-5 people) - Colleagues who work with you regularly
 - **Manager** (1-2 people) - Your direct manager or supervisor
@@ -107,8 +109,8 @@ Every reviewee has a page in the dashboard. Click the name of the person in **Re
 The page shows:
 
 - **Details** - email, department, language and the date the person was added.
-- **Reviewers** - the people who get an invitation when you start the next review, per category.
-- **Current review** - for each active cycle, how many reviewers were invited and how many answered, per category, and whether the category will show in the report. The page never shows who answered.
+- **Reviewers** - the people who get an invitation when you start the next review, per group of your organization. Peers, manager and direct reports are the defaults. Your organization can use its own groups.
+- **Current review** - for each active cycle, how many reviewers were invited and how many answered, per group of that review, and whether the group appears in the report. The page never shows who answered.
 - **Results** - the score of the latest report, the change since the review before it, the gap between the self-assessment and the others, and a list of all reviews with a link to each report.
 
 Until the person has a report, four steps at the top of the page show what is done and what comes next: details, reviewers, start review, report.
@@ -123,7 +125,7 @@ The reviewer list comes from the first source that has it:
 
 A line under the text of the card says when the list comes from the org chart or from the previous review. Two buttons fill the list again: **Fill from org chart**, and **Fill from the previous review** when the person had a review with reviewers before (for the same users as in point 3). Nothing is saved until you click **Save reviewers**. A change in the list applies to the next review. A review in progress keeps its reviewers.
 
-The card warns when there are fewer peers or direct reports than the anonymity threshold: the report does not show such a group.
+The card warns when a group has fewer reviewers than the anonymity threshold. The report hides groups with too few responses. The self-assessment and every group that behaves as manager are exempt from this threshold.
 
 ### Start a review
 
@@ -172,7 +174,7 @@ You'll receive one of these:
 The bundled email contains a link to your personal overview page. The page lists every form you were asked to fill in for this organization, in two groups:
 
 - **About you** - your own self-assessments
-- **About others** - the reviews you give to colleagues, with the person's name, your relation to them (manager, peer, direct report) and the questionnaire
+- **About others** - the reviews you give to colleagues, with the person's name, your relation to them or your group name, and the questionnaire. Manager, peer and direct report are the defaults. Your organization can use its own groups.
 
 At the top, the page shows how many forms are done and about how many minutes the open forms take. Each form has a button or a state:
 
@@ -230,7 +232,7 @@ Most questions use a 1-5 scale:
 ### How the System Works
 
 **Invitation Links:**
-- Each category (peer/manager/direct report) has a unique secure link
+- Each reviewer group has a unique secure link. Peers, manager and direct reports are the defaults. Your organization can use its own groups.
 - When you click a link, you're assigned a random anonymous token
 - Your token is saved in your browser (localStorage)
 - You can bookmark or return to the same link
@@ -280,7 +282,7 @@ Most questions use a 1-5 scale:
 ### For Reviewees
 
 **What you'll see in your report:**
-- Aggregated ratings by category (Self, Peer, Manager, Direct Report)
+- Aggregated ratings by group of your review. The defaults are Self, Peer, Manager and Direct Report. Your organization can use its own reviewer groups.
 - Anonymous text feedback (no names attached)
 - Your own self-assessment (clearly labeled)
 
@@ -290,20 +292,22 @@ Most questions use a 1-5 scale:
 - Individual responses if below the anonymity threshold
 
 **Anonymity Protection:**
-- Minimum response threshold (usually 3) for each category
-- If fewer responses, data may be hidden or combined
+- The anonymity threshold (usually 3) applies to each reviewer group, except groups that behave as manager.
+- The report hides a group with fewer responses than the threshold.
+- The report shows every group that behaves as manager with one response: its answers appear as the answers of the group, also when one person is in it.
 - Self-assessments always shown (you know it's yours)
 
 ### For Reviewers
 
 **Your responses are anonymous:**
 - Your name is never stored with your feedback
-- Reviewee sees aggregated data only
+- The reviewee sees aggregated data only, except for a group that behaves as manager. The report shows its answers as the answers of the group, also with one reviewer.
 - System uses random tokens, not user accounts
 
 **However:**
 - Very specific details in text responses might reveal your identity
-- If you're the only manager or direct report, category might reveal you
+- If your group behaves as manager, your answers appear as the answers of that group, also when you are the only person in it.
+- If you are the only person in another group, the anonymity threshold of your organization decides if the report shows the answers of that group.
 - Administrator can technically view individual responses (but shouldn't)
 
 **Best practice:**
@@ -318,10 +322,10 @@ Most questions use a 1-5 scale:
 ### For Reviewees
 
 **Q: How do I know who to ask for feedback?**
-A: Choose people who have worked closely with you in the past 6-12 months. Aim for 3-5 peers, your manager, and any direct reports. Diversity of perspective is valuable.
+A: Choose people who have worked closely with you in the past 6-12 months. With the default groups, aim for 3-5 peers, your manager, and any direct reports. Your organization can use its own groups. Diversity of perspective is valuable.
 
 **Q: What if someone doesn't complete their feedback?**
-A: The system allows partial reporting. Your cycle can be closed once you have enough responses for meaningful insights (usually 1-2 per category minimum).
+A: Your administrator can close the cycle with partial responses. The report applies the anonymity threshold to each group. The self-assessment and groups that behave as manager appear with one response. Other groups need at least two valid answers for an average, even if the threshold is lower.
 
 **Q: Can I see who hasn't completed their feedback?**
 A: No, to preserve anonymity. You can ask your administrator to send reminders to pending reviewers.
@@ -335,7 +339,7 @@ A: Typically annually or bi-annually. This allows time to work on development ar
 ### For Reviewers
 
 **Q: Will the reviewee know I gave low ratings?**
-A: No, your responses are anonymous and aggregated. They'll see average ratings by category, not individual responses.
+A: No, except when your group behaves as manager and you are its only reviewer. In that case, the reviewee sees your answers as the answers of that group. Otherwise, the reviewee sees average ratings for your group.
 
 **Q: What if I don't feel qualified to rate someone on a topic?**
 A: Rate based on your observations and interactions. It's okay to give middle scores (3) if you haven't observed exceptional or poor performance in that area.

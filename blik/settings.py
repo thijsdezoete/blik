@@ -425,6 +425,7 @@ SPECTACULAR_SETTINGS = {
     'TAGS': [
         {'name': 'reviewees', 'description': 'Manage reviewees (people being reviewed)'},
         {'name': 'cycles', 'description': 'Manage review cycles'},
+        {'name': 'groups', 'description': 'View reviewer groups'},
         {'name': 'questionnaires', 'description': 'View available questionnaires'},
         {'name': 'reports', 'description': 'Access feedback reports'},
         {'name': 'webhooks', 'description': 'Manage webhook endpoints'},

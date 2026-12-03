@@ -36,6 +36,9 @@ def export_organization_data(organization):
         'questionnaires': [],
         'review_cycles': [],
         'reports': [],
+        'reviewer_groups': list(organization.reviewer_groups.values(
+            'code', 'name', 'names', 'kind', 'colour', 'position', 'is_on',
+        )),
     }
 
     # Export users
@@ -105,6 +108,9 @@ def export_organization_data(organization):
             'created_at': cycle.created_at.isoformat(),
             'tokens': [],
             'responses': [],
+            'groups': list(cycle.groups.values(
+                'code', 'name', 'names', 'kind', 'colour', 'position', 'collected',
+            )),
         }
 
         # Export tokens (anonymized)

@@ -1,7 +1,7 @@
 {% extends "admin_dashboard/base.html" %}
 {% load i18n %}
 {% load static %}
-{% load feedback_tags %}
+{% load feedback_tags group_texts report_charts %}
 
 {% block title %}{% blocktrans trimmed with name=questionnaire.name %}Sample Report — {{ name }}{% endblocktrans %}{% endblock %}
 
@@ -12,6 +12,7 @@
 {% block content %}
 <script src="{% static 'js/chart.min.js' %}"></script>
 <script src="{% url 'javascript-catalog' %}?language={{ LANGUAGE_CODE }}"></script>
+{% built_in_report_groups as chart_groups %}{{ chart_groups|report_group_data|json_script:"report-groups" }}
 <script src="{% static 'js/report-charts.js' %}"></script>
 
 <div class="page-header">
@@ -105,7 +106,7 @@
             <div class="section-performance-categories">
                 {% for category, value in section.category_scores %}
                 <div class="category-score-item">
-                    <span class="badge badge-{{ category }}">{{ category|category_label:report_groups_list }}</span>
+                    <span class="badge badge-group {{ category|group_class:chart_groups }}">{{ category|category_label:report_groups_list }}</span>
                     <span class="category-score-value">{{ value|floatformat:1 }}</span>
                 </div>
                 {% endfor %}

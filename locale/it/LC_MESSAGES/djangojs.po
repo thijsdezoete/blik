@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Blik\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 20:23+0000\n"
+"POT-Creation-Date: 2026-12-03 22:53+0000\n"
 "Language-Team: Italian\n"
 "Language: it\n"
 "MIME-Version: 1.0\n"
@@ -45,18 +45,6 @@ msgstr "Errore di rete. Controlla la connessione e riprova."
 
 msgid "Please fix the following:"
 msgstr "Correggi quanto segue:"
-
-msgid "Self"
-msgstr "Autovalutazione"
-
-msgid "Peers"
-msgstr "Pari"
-
-msgid "Manager"
-msgstr "Manager"
-
-msgid "Direct Reports"
-msgstr "Collaboratori diretti"
 
 msgid "Others Average"
 msgstr "Media degli altri"

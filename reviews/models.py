@@ -17,6 +17,7 @@ class ReviewerGroup(TimeStampedModel):
     organization = models.ForeignKey('core.Organization', on_delete=models.CASCADE, related_name='reviewer_groups')
     code = models.CharField(max_length=20)
     name = models.CharField(max_length=40, blank=True)
+    names = models.JSONField(default=dict, blank=True)
     kind = models.CharField(max_length=20)
     colour = models.CharField(max_length=20)
     position = models.PositiveSmallIntegerField()
@@ -178,7 +179,7 @@ class ReviewCycle(TimeStampedModel):
             super().save(*args, **kwargs)
             rows = [
                 CycleGroup(
-                    cycle=self, code=group.code, name=group.name, kind=group.kind,
+                    cycle=self, code=group.code, name=group.name, names=dict(group.names), kind=group.kind,
                     colour='' if group.is_self else colours[group.code],
                     position=0 if group.is_self else positions[group.code],
                     collected=flags.get(f'include_{group.code}', True),
@@ -243,6 +244,7 @@ class CycleGroup(models.Model):
     cycle = models.ForeignKey(ReviewCycle, on_delete=models.CASCADE, related_name='groups')
     code = models.CharField(max_length=20)
     name = models.CharField(max_length=40, blank=True)
+    names = models.JSONField(default=dict, blank=True)
     kind = models.CharField(max_length=20)
     colour = models.CharField(max_length=20)
     position = models.PositiveSmallIntegerField()

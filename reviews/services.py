@@ -482,10 +482,12 @@ def reviewer_invitation_example(organization, user):
     name = user.get_full_name() or EXAMPLE_NAME
     language = translation.get_language()
     questionnaire_name = example_questionnaire_name(organization)
+    groups = groups_for(organization)
+    # The peers when the organization has them, else its first group, else the built-in peers
+    group = by_code(groups).get(PEER) or next(iter(others(groups)), by_code(groups_for())[PEER])
     subject, _text, html = review_email(
         'invitation', language, email_texts(organization, 'invitation', language),
-        reviewee_values(
-            organization, name, questionnaire_name, by_code(groups_for(organization))[PEER].text('review')),
+        reviewee_values(organization, name, questionnaire_name, group.text('review')),
         {
             'reviewee_name': name,
             'feedback_url': '#',
@@ -496,13 +498,13 @@ def reviewer_invitation_example(organization, user):
     return subject, html
 
 
-def reviewer_relation(category):
+def reviewer_relation(category, groups=None):
     """What the reviewee is to the reviewer: 'your manager', 'your colleague' or 'your direct report'.
 
     The token category names the reviewer's role ("direct report review" = a direct report reviews),
     which reads backwards to the reviewer. Empty for the self-assessment and for an unknown code.
     """
-    group = by_code(groups_for()).get(category)
+    group = by_code(groups_for() if groups is None else groups).get(category)
     return group.text('relation') if group else ''
 
 
@@ -557,7 +559,7 @@ def send_bundle_email(email, tokens, reminder=False, connection=None):
             cycle = token.cycle
             items.append({
                 'reviewee_name': cycle.reviewee.name,
-                'relation': reviewer_relation(token.category),
+                'relation': reviewer_relation(token.category, groups_for(token.cycle)),
                 'is_self': is_self_token(token),
                 'questionnaire_name': cycle.questionnaire.translated().name,
                 'feedback_url': get_absolute_url('reviews:feedback_form', token.token),

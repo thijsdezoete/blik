@@ -26,6 +26,9 @@ Your 360 report contains several sections designed to provide comprehensive feed
 - **Completion status** - Review cycle timeline
 
 ### 2. Category Breakdown
+
+The report uses the groups of its review, with their names, colours and order. Your organization can define its own reviewer groups. The defaults are:
+
 - **Self-Assessment** - How you rated yourself
 - **Peer Feedback** - Aggregated feedback from colleagues
 - **Manager Feedback** - Your supervisor's perspective
@@ -78,7 +81,7 @@ Your report is also available as a PDF. When your organization has this enabled,
 
 The PDF condenses the web report onto A4 pages:
 
-1. **Cover** - your name, the questionnaire, the organization, the review date and who gave feedback (for example "3 peers" and "1 manager"). A group below the anonymity threshold shows "Insufficient responses" instead of a count.
+1. **Cover** - your name, the questionnaire, the organization, the review date and who gave feedback. It uses the groups of the review (for example "3 peers" and "1 manager" with the default groups). A group below the anonymity threshold shows "Insufficient responses" instead of a count. Groups that behave as manager are exempt from this threshold.
 2. **Summary** - your overall rating, your self-assessment with its gap to the others, your skill level and your agency level. Then the key points: perception gaps, self vs others, strengths, areas to grow and the next step. Then a table with your score per section.
 3. **Your Development Path** - your Dreyfus skill level with the steps to the next level, and your agency level and performance matrix when the questionnaire measures them.
 4. **Performance Overview** - a radar chart with one line per reviewer group and your self-assessment as a dashed line, plus one small radar per group. This page appears when two or more sections have a score. With two sections, the radar has a third axis, "Overall": the average of the two sections.
@@ -99,7 +102,7 @@ A report can exist without your self-assessment: your administrator can close th
 - the "You see yourself" and "Others see you" numbers
 - the gap marker per question that compares your answer with the others' average
 
-Your self-assessment is exempt from the anonymity threshold: the report shows it with one response. The manager group is exempt too.
+Your self-assessment is exempt from the anonymity threshold: the report shows it with one response. Every group that behaves as manager is exempt too. The report shows each of these groups with one response.
 
 ---
 
@@ -131,6 +134,8 @@ The standard 1-5 scale corresponds to the **Dreyfus Model**:
 - Above 4.5 - Exceptional performance
 
 ### Comparing Across Categories
+
+Compare the groups in your review. The report keeps the names, colours and order from the start of the review. The comparisons below use the default groups. Your organization can use other groups, such as "Customers" or "Project leads".
 
 **Self vs. Others:**
 - Small differences (±0.5) are normal

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 20:33+0000\n"
+"POT-Creation-Date: 2026-12-03 21:19+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -831,6 +831,21 @@ msgstr "Geef de beschrijvingen op als teksten per scorewaarde."
 msgid "Unknown rating values: %(values)s"
 msgstr "Onbekende scorewaarden: %(values)s"
 
+msgid "feedback category"
+msgstr "feedbackcategorie"
+
+msgid "Self assessment"
+msgstr "Zelfevaluatie"
+
+msgid "Peer review"
+msgstr "Feedback van collega"
+
+msgid "Manager review"
+msgstr "Feedback van leidinggevende"
+
+msgid "Direct report review"
+msgstr "Feedback van medewerker"
+
 msgid "List every section and question of the questionnaire once, by UUID."
 msgstr "Vermeld elke sectie en elke vraag van de vragenlijst precies één keer, met de UUID."
 
@@ -1016,48 +1031,6 @@ msgstr "Je hebt geen toestemming om feedbackontvangers te verwijderen. Alleen or
 #, python-format
 msgid "Reviewee \"%(name)s\" deactivated."
 msgstr "Feedbackontvanger \"%(name)s\" gedeactiveerd."
-
-msgid "Self assessment"
-msgstr "Zelfevaluatie"
-
-msgid "The reviewee rates themselves"
-msgstr "De feedbackontvanger beoordeelt zichzelf"
-
-msgid "Manager review"
-msgstr "Feedback van leidinggevende"
-
-msgid "Direct manager or supervisor"
-msgstr "Directe leidinggevende"
-
-msgid "Search for a manager…"
-msgstr "Zoek een leidinggevende…"
-
-msgid "Manager"
-msgstr "Leidinggevende"
-
-msgid "Peer review"
-msgstr "Feedback van collega"
-
-msgid "Colleagues at the same level"
-msgstr "Collega's op hetzelfde niveau"
-
-msgid "Search for a peer…"
-msgstr "Zoek een collega…"
-
-msgid "Peers"
-msgstr "Collega's"
-
-msgid "Direct report review"
-msgstr "Feedback van medewerker"
-
-msgid "People who report to this reviewee"
-msgstr "Personen die aan deze feedbackontvanger rapporteren"
-
-msgid "Search for a direct report…"
-msgstr "Zoek een medewerker…"
-
-msgid "Direct Reports"
-msgstr "Medewerkers"
 
 #. Translators: the word between the last two names of a list, as in "Sara Koster, Tom Bakker and Lena Visser".
 msgctxt "joins the last two names of a list"
@@ -3089,27 +3062,6 @@ msgstr "Leg vast hoe je tot je beslissingen komt, zodat anderen ervan kunnen ler
 msgid "Insufficient responses (minimum %(count)s required)"
 msgstr "Te weinig antwoorden (minimaal %(count)s nodig)"
 
-#, python-format
-msgid "%(count)s peer"
-msgid_plural "%(count)s peers"
-msgstr[0] "%(count)s collega"
-msgstr[1] "%(count)s collega's"
-
-#, python-format
-msgid "%(count)s manager"
-msgid_plural "%(count)s managers"
-msgstr[0] "%(count)s leidinggevende"
-msgstr[1] "%(count)s leidinggevenden"
-
-#, python-format
-msgid "%(count)s direct report"
-msgid_plural "%(count)s direct reports"
-msgstr[0] "%(count)s medewerker"
-msgstr[1] "%(count)s medewerkers"
-
-msgid "Self-assessment"
-msgstr "Zelfevaluatie"
-
 msgid "Improved"
 msgstr "Verbeterd"
 
@@ -3226,6 +3178,9 @@ msgstr "de naam van je organisatie"
 msgid "the name of the questionnaire"
 msgstr "de naam van de vragenlijst"
 
+msgid "the name of the group of the reviewer, for example \"Peer Review\""
+msgstr "de naam van de groep van de feedbackgever, bijvoorbeeld \"Feedback van collega\""
+
 #, python-format
 msgid "Your links to share with reviewers: %(questionnaire)s"
 msgstr "Je links om met feedbackgevers te delen: %(questionnaire)s"
@@ -3246,6 +3201,72 @@ msgstr "Het helpt om een paar collega's persoonlijk te vragen voordat je de link
 msgid "You can share each link with more than one person. They can stop and continue later."
 msgstr "Je kunt elke link met meerdere mensen delen. Ze kunnen stoppen en later verdergaan."
 
+#, python-format
+msgid "Your self-assessment is still open: %(questionnaire)s"
+msgstr "Je zelfevaluatie staat nog open: %(questionnaire)s"
+
+msgid "Your self-assessment is still open"
+msgstr "Je zelfevaluatie staat nog open"
+
+msgid "Your self-assessment is still open."
+msgstr "Je zelfevaluatie staat nog open."
+
+#, python-format
+msgid "Your self-assessment: %(questionnaire)s"
+msgstr "Je zelfevaluatie: %(questionnaire)s"
+
+msgid "Your self-assessment"
+msgstr "Je zelfevaluatie"
+
+msgid "Your 360 feedback cycle has started."
+msgstr "Je 360-gradenfeedbackronde is gestart."
+
+msgid "Write down how you see yourself before you see what others think."
+msgstr "Schrijf op hoe je jezelf ziet voordat je ziet wat anderen vinden."
+
+msgid "Your report puts your view next to theirs. The differences are often the most useful part."
+msgstr "Je rapport zet jouw beeld naast dat van de anderen. De verschillen zijn vaak het nuttigste deel."
+
+#, python-format
+msgid "Your feedback for %(name)s"
+msgstr "Je feedback voor %(name)s"
+
+msgid "Hello,"
+msgstr "Hallo,"
+
+#, python-format
+msgid "%(organization_name)s asks for your honest feedback about %(reviewee_name)s. This is a %(category)s."
+msgstr "%(organization_name)s vraagt om je eerlijke feedback over %(reviewee_name)s (%(category)s)."
+
+msgid "Thank you."
+msgstr "Bedankt."
+
+#, python-format
+msgid "Your feedback for %(name)s is still open"
+msgstr "Je feedback voor %(name)s staat nog open"
+
+#, python-format
+msgid "Your %(category)s for %(reviewee_name)s is still open."
+msgstr "Je feedback voor %(reviewee_name)s staat nog open (%(category)s)."
+
+#, python-format
+msgid "Your feedback forms for %(organization)s are still open"
+msgstr "Je feedbackformulieren voor %(organization)s staan nog open"
+
+msgid "Your feedback forms are still open"
+msgstr "Je feedbackformulieren staan nog open"
+
+#, python-format
+msgid "Your feedback forms for %(organization)s"
+msgstr "Je feedbackformulieren voor %(organization)s"
+
+msgid "Your feedback forms"
+msgstr "Je feedbackformulieren"
+
+#, python-format
+msgid "%(organization)s asks for your honest feedback."
+msgstr "%(organization)s vraagt om je eerlijke feedback."
+
 msgid "Links to share"
 msgstr "Links om te delen"
 
@@ -3254,6 +3275,54 @@ msgstr "Gaat naar de feedbackontvanger wanneer een feedbackronde start."
 
 msgid "Here the email shows the links of the review and the line \"Reviewers stay anonymous.\" You cannot change this part."
 msgstr "Hier toont de e-mail de links van de feedbackronde en de regel \"Feedbackgevers blijven anoniem.\" Dit deel kun je niet wijzigen."
+
+msgid "Self-assessment"
+msgstr "Zelfevaluatie"
+
+msgid "Goes to the reviewee when a review with a self-assessment starts."
+msgstr "Gaat naar de feedbackontvanger wanneer een feedbackronde met een zelfevaluatie start."
+
+msgid "Here the email shows the time that the form takes and the button to the form. You cannot change this part."
+msgstr "Hier toont de e-mail hoe lang het formulier duurt en de knop naar het formulier. Dit deel kun je niet wijzigen."
+
+msgid "Self-assessment reminder"
+msgstr "Herinnering voor de zelfevaluatie"
+
+msgid "Goes to a reviewee whose self-assessment is still open."
+msgstr "Gaat naar een feedbackontvanger van wie de zelfevaluatie nog openstaat."
+
+msgid "Reviewer invitation"
+msgstr "Uitnodiging voor feedbackgevers"
+
+msgid "Goes to a reviewer who has one form to fill in."
+msgstr "Gaat naar een feedbackgever die één formulier moet invullen."
+
+msgid "Here the email shows the time that the form takes, the paragraph about anonymity and the button to the form. You cannot change this part."
+msgstr "Hier toont de e-mail hoe lang het formulier duurt, de alinea over anonimiteit en de knop naar het formulier. Dit deel kun je niet wijzigen."
+
+msgid "Reviewer reminder"
+msgstr "Herinnering voor feedbackgevers"
+
+msgid "Goes to a reviewer whose form is still open."
+msgstr "Gaat naar een feedbackgever van wie het formulier nog openstaat."
+
+msgid "Here the email shows how many colleagues responded, the time that the form takes, the line \"Your answers are anonymous.\" and the button to the form. You cannot change this part."
+msgstr "Hier toont de e-mail hoeveel collega's hebben gereageerd, hoe lang het formulier duurt, de regel \"Je antwoorden zijn anoniem.\" en de knop naar het formulier. Dit deel kun je niet wijzigen."
+
+msgid "Invitation with several forms"
+msgstr "Uitnodiging met meerdere formulieren"
+
+msgid "Goes to a reviewer who has more than one form to fill in."
+msgstr "Gaat naar een feedbackgever die meer dan één formulier moet invullen."
+
+msgid "Here the email shows the number of forms, the paragraph about anonymity, the list of the forms with their buttons and the link to the overview. You cannot change this part."
+msgstr "Hier toont de e-mail het aantal formulieren, de alinea over anonimiteit, de lijst van de formulieren met hun knoppen en de link naar het overzicht. Dit deel kun je niet wijzigen."
+
+msgid "Reminder with several forms"
+msgstr "Herinnering met meerdere formulieren"
+
+msgid "Goes to a reviewer who has more than one form still open."
+msgstr "Gaat naar een feedbackgever die nog meer dan één formulier open heeft staan."
 
 msgid "This text cannot be empty."
 msgstr "Deze tekst mag niet leeg zijn."
@@ -3268,6 +3337,108 @@ msgstr "Deze tekst moet op één regel staan."
 #, python-format
 msgid "%(name)s is not a placeholder of this email. Use %(allowed)s."
 msgstr "%(name)s is geen placeholder van deze e-mail. Gebruik %(allowed)s."
+
+msgid "Self Assessment"
+msgstr "Zelfevaluatie"
+
+msgid "Self"
+msgstr "Zelf"
+
+msgid "The reviewee rates themselves"
+msgstr "De feedbackontvanger beoordeelt zichzelf"
+
+msgid "Usually the reviewee themselves"
+msgstr "Meestal de feedbackontvanger zelf"
+
+msgid "Peer Review"
+msgstr "Feedback van collega"
+
+msgid "Peer"
+msgstr "Collega"
+
+msgid "Peers"
+msgstr "Collega's"
+
+msgid "Colleagues at the same level"
+msgstr "Collega's op hetzelfde niveau"
+
+msgid "Search for a peer…"
+msgstr "Zoek een collega…"
+
+msgid "your colleague"
+msgstr "je collega"
+
+msgid "Peer Reviews"
+msgstr "Feedback van collega's"
+
+msgid "For your colleagues. Each person who opens it gets their own review."
+msgstr "Voor je collega's. Iedereen die de link opent, krijgt een eigen feedbackformulier."
+
+#, python-format
+msgid "%(count)s peer"
+msgid_plural "%(count)s peers"
+msgstr[0] "%(count)s collega"
+msgstr[1] "%(count)s collega's"
+
+msgid "Manager Review"
+msgstr "Feedback van leidinggevende"
+
+msgid "Manager"
+msgstr "Leidinggevende"
+
+msgid "Direct manager or supervisor"
+msgstr "Directe leidinggevende"
+
+msgid "Search for a manager…"
+msgstr "Zoek een leidinggevende…"
+
+msgid "Manager/Supervisor"
+msgstr "Leidinggevende"
+
+msgid "your direct report"
+msgstr "een medewerker die aan je rapporteert"
+
+msgid "For your manager."
+msgstr "Voor je leidinggevende."
+
+#, python-format
+msgid "%(count)s manager"
+msgid_plural "%(count)s managers"
+msgstr[0] "%(count)s leidinggevende"
+msgstr[1] "%(count)s leidinggevenden"
+
+msgid "Direct Report Review"
+msgstr "Feedback van medewerker"
+
+msgid "Direct Report"
+msgstr "Medewerker"
+
+msgid "Direct Reports"
+msgstr "Medewerkers"
+
+msgid "People who report to this reviewee"
+msgstr "Personen die aan deze feedbackontvanger rapporteren"
+
+msgid "Search for a direct report…"
+msgstr "Zoek een medewerker…"
+
+msgid "your manager"
+msgstr "je leidinggevende"
+
+msgid "Direct Report Reviews"
+msgstr "Feedback van medewerkers"
+
+msgid "For the people who report to you. Each person who opens it gets their own review."
+msgstr "Voor de medewerkers die aan je rapporteren. Iedereen die de link opent, krijgt een eigen feedbackformulier."
+
+msgid "Direct reports"
+msgstr "Medewerkers"
+
+#, python-format
+msgid "%(count)s direct report"
+msgid_plural "%(count)s direct reports"
+msgstr[0] "%(count)s medewerker"
+msgstr[1] "%(count)s medewerkers"
 
 msgid "Active"
 msgstr "Actief"
@@ -3308,35 +3479,8 @@ msgstr "Mislukte pogingen om de e-mail met de links om te delen te verzenden"
 msgid "links email attempts"
 msgstr "pogingen voor e-mail met links"
 
-msgid "self assessment invitation token"
-msgstr "uitnodigingstoken voor zelfevaluatie"
-
-msgid "peer review invitation token"
-msgstr "uitnodigingstoken voor feedback van collega's"
-
-msgid "manager review invitation token"
-msgstr "uitnodigingstoken voor feedback van leidinggevende"
-
-msgid "direct report review invitation token"
-msgstr "uitnodigingstoken voor feedback van medewerkers"
-
 msgid "review cycles"
 msgstr "feedbackrondes"
-
-msgid "Self Assessment"
-msgstr "Zelfevaluatie"
-
-msgid "Peer Review"
-msgstr "Feedback van collega"
-
-msgid "Manager Review"
-msgstr "Feedback van leidinggevende"
-
-msgid "Direct Report Review"
-msgstr "Feedback van medewerker"
-
-msgid "feedback category"
-msgstr "feedbackcategorie"
 
 msgid "Email to send invitation to (not stored with responses for anonymity)"
 msgstr "E-mailadres waar de uitnodiging naartoe gaat (wordt voor de anonimiteit niet bij de antwoorden opgeslagen)"
@@ -3422,54 +3566,12 @@ msgid "Not enough tokens for %(category)s: need %(needed)s, have %(available)s"
 msgstr "Niet genoeg tokens voor %(category)s: %(needed)s nodig, %(available)s beschikbaar"
 
 #, python-format
-msgid "Your self-assessment is still open: %(questionnaire)s"
-msgstr "Je zelfevaluatie staat nog open: %(questionnaire)s"
-
-#, python-format
-msgid "Your self-assessment: %(questionnaire)s"
-msgstr "Je zelfevaluatie: %(questionnaire)s"
-
-#, python-format
-msgid "Your feedback for %(name)s is still open"
-msgstr "Je feedback voor %(name)s staat nog open"
-
-#, python-format
-msgid "Your feedback for %(name)s"
-msgstr "Je feedback voor %(name)s"
-
-msgid "your colleague"
-msgstr "je collega"
-
-msgid "your direct report"
-msgstr "een medewerker die aan je rapporteert"
-
-msgid "your manager"
-msgstr "je leidinggevende"
-
-#, python-format
-msgid "Your feedback forms for %(organization)s"
-msgstr "Je feedbackformulieren voor %(organization)s"
-
-#, python-format
-msgid "Your feedback forms for %(organization)s are still open"
-msgstr "Je feedbackformulieren voor %(organization)s staan nog open"
-
-#, python-format
 msgid "Check your feedback cycle: %(questionnaire)s"
 msgstr "Controleer je feedbackronde: %(questionnaire)s"
 
 #, python-format
 msgid "Check the feedback cycle of %(name)s: %(questionnaire)s"
 msgstr "Controleer de feedbackronde van %(name)s: %(questionnaire)s"
-
-msgid "Self"
-msgstr "Zelf"
-
-msgid "Peer"
-msgstr "Collega"
-
-msgid "Direct Report"
-msgstr "Medewerker"
 
 msgid "Invalid or expired invitation link."
 msgstr "Ongeldige of verlopen uitnodigingslink."
@@ -4399,9 +4501,6 @@ msgstr "Je kunt dit nu ook overslaan en later losse uitnodigingen verzenden vanu
 
 msgid "Reviewee"
 msgstr "Feedbackontvanger"
-
-msgid "Direct reports"
-msgstr "Medewerkers"
 
 msgid "Created"
 msgstr "Aangemaakt"
@@ -5733,6 +5832,10 @@ msgstr "Deze taal heeft een eigen tekst"
 msgid "This text is for people who read %(language)s. People who read another language get the text of that language."
 msgstr "Deze tekst is voor mensen die %(language)s lezen. Mensen die een andere taal lezen, krijgen de tekst van die taal."
 
+#, python-format
+msgid "%(email)s (own text)"
+msgstr "%(email)s (eigen tekst)"
+
 msgid "You have text for this email that was not saved."
 msgstr "Je hebt tekst voor deze e-mail die niet is opgeslagen."
 
@@ -5930,14 +6033,8 @@ msgstr "De zelfevaluatie gaat naar dit adres. Verzend de uitnodiging of een heri
 msgid "Your email is automatically assigned for self-assessment"
 msgstr "Je e-mailadres wordt automatisch gebruikt voor de zelfevaluatie"
 
-msgid "Usually the reviewee themselves"
-msgstr "Meestal de feedbackontvanger zelf"
-
 msgid "Usually the reviewee's own record"
 msgstr "Meestal de eigen vermelding van de feedbackontvanger"
-
-msgid "Manager/Supervisor"
-msgstr "Leidinggevende"
 
 #, python-format
 msgid "Organization default (%(language)s)"
@@ -8831,9 +8928,6 @@ msgstr "Je account is verwijderd"
 msgid "We have deleted the data, as you asked."
 msgstr "We hebben de gegevens verwijderd, zoals je hebt gevraagd."
 
-msgid "Hello,"
-msgstr "Hallo,"
-
 #, python-format
 msgid "On %(date)s, we deleted <strong>%(organization)s</strong> from %(site_name)s, as you asked."
 msgstr "Op %(date)s hebben we <strong>%(organization)s</strong> uit %(site_name)s verwijderd, zoals je hebt gevraagd."
@@ -9110,9 +9204,6 @@ msgstr "Tip:"
 msgid "Open the report:"
 msgstr "Open het rapport:"
 
-msgid "Your feedback forms"
-msgstr "Je feedbackformulieren"
-
 #, python-format
 msgid "Here is a new link to your personal overview of the feedback forms for %(organization_name)s."
 msgstr "Hier is een nieuwe link naar je persoonlijke overzicht van de feedbackformulieren voor %(organization_name)s."
@@ -9123,9 +9214,6 @@ msgstr "Deze link werkt %(days)s dagen."
 
 msgid "Show my forms"
 msgstr "Mijn formulieren bekijken"
-
-msgid "Thank you."
-msgstr "Bedankt."
 
 msgid "Time for the next round"
 msgstr "Tijd voor de volgende ronde"
@@ -9408,35 +9496,8 @@ msgstr "Bekijk je rapport:"
 msgid "Share these links with the people you want feedback from."
 msgstr "Deel deze links met de mensen van wie je feedback wilt."
 
-msgid "Peer Reviews"
-msgstr "Feedback van collega's"
-
-msgid "For your colleagues. Each person who opens it gets their own review."
-msgstr "Voor je collega's. Iedereen die de link opent, krijgt een eigen feedbackformulier."
-
-msgid "For your manager."
-msgstr "Voor je leidinggevende."
-
-msgid "Direct Report Reviews"
-msgstr "Feedback van medewerkers"
-
-msgid "For the people who report to you. Each person who opens it gets their own review."
-msgstr "Voor de medewerkers die aan je rapporteren. Iedereen die de link opent, krijgt een eigen feedbackformulier."
-
 msgid "Reviewers stay anonymous."
 msgstr "Feedbackgevers blijven anoniem."
-
-msgid "Your self-assessment is still open"
-msgstr "Je zelfevaluatie staat nog open"
-
-msgid "Your self-assessment"
-msgstr "Je zelfevaluatie"
-
-msgid "Write down how you see yourself before you see what others think."
-msgstr "Schrijf op hoe je jezelf ziet voordat je ziet wat anderen vinden."
-
-msgid "Your 360 feedback cycle has started."
-msgstr "Je 360-gradenfeedbackronde is gestart."
 
 #, python-format
 msgid "It takes about %(minutes)s minute."
@@ -9444,29 +9505,15 @@ msgid_plural "It takes about %(minutes)s minutes."
 msgstr[0] "Het kost ongeveer %(minutes)s minuut."
 msgstr[1] "Het kost ongeveer %(minutes)s minuten."
 
-msgid "Your report puts your view next to theirs. The differences are often the most useful part."
-msgstr "Je rapport zet jouw beeld naast dat van de anderen. De verschillen zijn vaak het nuttigste deel."
-
 msgid "Start the self-assessment"
 msgstr "Zelfevaluatie starten"
-
-msgid "Your self-assessment is still open."
-msgstr "Je zelfevaluatie staat nog open."
 
 msgid "Start the self-assessment:"
 msgstr "Start de zelfevaluatie:"
 
 #, python-format
-msgid "Your feedback for %(reviewee_name)s"
-msgstr "Je feedback voor %(reviewee_name)s"
-
-#, python-format
 msgid "%(organization_name)s asks for your honest feedback about %(reviewee_name)s. Your answers are anonymous."
 msgstr "%(organization_name)s vraagt om je eerlijke feedback over %(reviewee_name)s. Je antwoorden zijn anoniem."
-
-#, python-format
-msgid "%(organization_name)s asks for your honest feedback about <strong>%(reviewee_name)s</strong>. This is a <strong>%(category)s</strong>."
-msgstr "%(organization_name)s vraagt om je eerlijke feedback over <strong>%(reviewee_name)s</strong> (<strong>%(category)s</strong>)."
 
 #, python-format
 msgid "Your answers are anonymous. %(reviewee_name)s never sees your name with them. So you can be honest."
@@ -9478,31 +9525,24 @@ msgstr "Feedback geven"
 msgid "You can stop and continue later in the same browser. Your answers stay there until you submit them."
 msgstr "Je kunt stoppen en later in dezelfde browser verdergaan. Je antwoorden blijven daar bewaard totdat je ze verstuurt."
 
-#, python-format
-msgid "%(organization_name)s asks for your honest feedback about %(reviewee_name)s. This is a %(category)s."
-msgstr "%(organization_name)s vraagt om je eerlijke feedback over %(reviewee_name)s (%(category)s)."
-
 msgid "Start the review:"
 msgstr "Geef je feedback:"
-
-msgid "Your feedback forms are still open"
-msgstr "Je feedbackformulieren staan nog open"
 
 #, python-format
 msgid "%(organization_name)s asks for your honest feedback. Your answers are anonymous."
 msgstr "%(organization_name)s vraagt om je eerlijke feedback. Je antwoorden zijn anoniem."
 
 #, python-format
-msgid "%(organization_name)s asks for your honest feedback. You still have %(count)s form to fill in."
-msgid_plural "%(organization_name)s asks for your honest feedback. You still have %(count)s forms to fill in."
-msgstr[0] "%(organization_name)s vraagt om je eerlijke feedback. Je moet nog %(count)s formulier invullen."
-msgstr[1] "%(organization_name)s vraagt om je eerlijke feedback. Je moet nog %(count)s formulieren invullen."
+msgid "You still have %(count)s form to fill in."
+msgid_plural "You still have %(count)s forms to fill in."
+msgstr[0] "Je moet nog %(count)s formulier invullen."
+msgstr[1] "Je moet nog %(count)s formulieren invullen."
 
 #, python-format
-msgid "%(organization_name)s asks for your honest feedback. You have %(count)s form to fill in."
-msgid_plural "%(organization_name)s asks for your honest feedback. You have %(count)s forms to fill in."
-msgstr[0] "%(organization_name)s vraagt om je eerlijke feedback. Je hebt %(count)s formulier om in te vullen."
-msgstr[1] "%(organization_name)s vraagt om je eerlijke feedback. Je hebt %(count)s formulieren om in te vullen."
+msgid "You have %(count)s form to fill in."
+msgid_plural "You have %(count)s forms to fill in."
+msgstr[0] "Je hebt %(count)s formulier om in te vullen."
+msgstr[1] "Je hebt %(count)s formulieren om in te vullen."
 
 #, python-format
 msgid "Together they take about %(minutes)s minute."
@@ -9550,16 +9590,8 @@ msgstr[1] "ongeveer %(minutes)s minuten"
 msgid "You can stop and continue later. Your personal overview shows which forms are still open:"
 msgstr "Je kunt stoppen en later verdergaan. Je persoonlijke overzicht laat zien welke formulieren nog openstaan:"
 
-#, python-format
-msgid "Your feedback for %(reviewee_name)s is still open"
-msgstr "Je feedback voor %(reviewee_name)s staat nog open"
-
 msgid "Your answers are anonymous."
 msgstr "Je antwoorden zijn anoniem."
-
-#, python-format
-msgid "Your <strong>%(category)s</strong> for <strong>%(reviewee_name)s</strong> is still open."
-msgstr "Je feedback voor <strong>%(reviewee_name)s</strong> staat nog open (<strong>%(category)s</strong>)."
 
 #, python-format
 msgid "%(counter)s colleague already responded."
@@ -9569,10 +9601,6 @@ msgstr[1] "%(counter)s collega's hebben al gereageerd."
 
 msgid "If you started in this browser, your answers are still there."
 msgstr "Als je in deze browser bent begonnen, staan je antwoorden er nog."
-
-#, python-format
-msgid "Your %(category)s for %(reviewee_name)s is still open."
-msgstr "Je feedback voor %(reviewee_name)s staat nog open (%(category)s)."
 
 msgid "Open the review:"
 msgstr "Open de feedback:"

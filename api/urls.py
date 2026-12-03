@@ -12,6 +12,7 @@ from drf_spectacular.views import (
 from .viewsets import (
     RevieweeViewSet,
     ReviewCycleViewSet,
+    GroupViewSet,
     QuestionnaireViewSet,
     ReportViewSet,
     WebhookEndpointViewSet,
@@ -22,6 +23,7 @@ from .viewsets import (
 router = DefaultRouter()
 router.register(r"reviewees", RevieweeViewSet, basename="reviewee")
 router.register(r"cycles", ReviewCycleViewSet, basename="cycle")
+router.register(r"groups", GroupViewSet, basename="group")
 router.register(r"questionnaires", QuestionnaireViewSet, basename="questionnaire")
 router.register(r"reports", ReportViewSet, basename="report")
 router.register(r"webhooks", WebhookEndpointViewSet, basename="webhook")

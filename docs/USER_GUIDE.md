@@ -307,6 +307,7 @@ Most questions use a 1-5 scale:
 **However:**
 - Very specific details in text responses might reveal your identity
 - If your group behaves as manager, your answers appear as the answers of that group, also when you are the only person in it.
+- If you are the only person in another group, the anonymity threshold of your organization decides if the report shows the answers of that group.
 - Administrator can technically view individual responses (but shouldn't)
 
 **Best practice:**

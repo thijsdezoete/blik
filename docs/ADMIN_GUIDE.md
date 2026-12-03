@@ -95,7 +95,7 @@ Open **Reviewer groups** under **Organization > Settings**.
 - **Rename a group:** Click **Edit**. Change **Name**. Click **Save Changes**. You can also change **Colour** in this dialog.
 - **Reorder groups:** Use **Move group up** or **Move group down**. You can also use the **Drag to move** handle. Lists, forms, reports and charts follow this order.
 - **Switch a group off:** Clear **On**. New reviews do not offer the group. Select **On** to use it again.
-- **Delete a group:** Click **Delete**. Confirm the deletion. You can delete only a group that your organization added.
+- **Delete a group:** Click **Delete**. Confirm the deletion. You can delete only a group that your organization added. The group also leaves the saved reviewer lists. The reviews that exist keep it.
 
 **Behaves as** sets the rules of the group. The name does not set these rules.
 

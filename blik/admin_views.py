@@ -97,7 +97,7 @@ from reports.finalize import finalize_cycle
 from reports.services import generate_report, self_vs_others_gap
 from reports.summary import reviewee_summary
 from reviews.groups import (
-    MANAGER, PEER, by_code, chart_group, collected, collected_codes, exempt_codes, groups_for,
+    MANAGER, PEER, by_code, chart_group, chart_places, collected, collected_codes, exempt_codes, groups_for,
     label_of, others, sorted_codes)
 from reviews.models import CATEGORY_ORDER, ReviewCycle, ReviewerToken
 from reviews.outbox import addressed, queue_invitations, queue_reminders, queue_reviewee_notifications
@@ -481,7 +481,7 @@ def reviewer_state(person, counts_by_source, groups):
             counts = {g.code: counts[g.code] for g in others(groups) if g.code in counts}
         if counts is not None and any(counts.values()):
             return {'source': source,
-                    'counts': [(label_of(groups, code, 'plural'), n) for code, n in counts.items()]}
+                    'counts': [(g.label, counts[g.code]) for g in others(groups) if g.code in counts]}
         if counts is not None:
             break
     return {'source': 'none'}
@@ -633,8 +633,6 @@ def reviewee_list(request):
     return render(request, 'admin_dashboard/reviewee_list.html', {
         'reviewees_with_latest': reviewees_with_latest,
         'shows_reviewers': shows_reviewers,
-        # For the names behind the numbers of the Reviewers column (reviewees.js): data-label-<code> per group
-        'reviewer_labels': [(g.code.replace('_', '-'), g.label) for g in others(groups)],
         'reviewees': reviewees,
         'questionnaires': questionnaires,
         'subscription_status': get_subscription_status(org) if org else None,
@@ -823,6 +821,7 @@ def chart_choice(request, reviewee, picked, category):
     last_join = pgettext('joins the last two names of a list', 'and')
     return relation, render_to_string(
         'admin_dashboard/partials/reviewee_chart_choice.html', {
+            'group': group,
             'in_manager_group': group.kind == MANAGER,
             'picked': picked, 'manager': manager, 'person': person,
             'relation': relation, 'field': f'chart_{category}_{picked.uuid}',
@@ -844,9 +843,7 @@ def apply_posted_chart_choices(request, reviewee):
     # `place` on a person who has a manager by then adds a membership, as `both` does.
     fitting = []
     refused = {}
-    for group in groups_for(request.organization):
-        if not group.offers_chart_place:
-            continue
+    for group in chart_places(groups_for(request.organization)):
         category = group.code
         for picked in saved.people[category]:
             action = request.POST.get(f'chart_{category}_{picked.uuid}')
@@ -973,17 +970,18 @@ def reviewee_detail(request, reviewee_uuid):
     categories = []
     # The rows of the reviewers card: the self-assessment, then the others in the order of the forms.
     groups = groups_for(org)
+    chart_groups = chart_places(groups)
     for group in groups:
         code = group.code
         people = [reviewee] if group.is_self else setup.people[code]
         emails = [] if group.is_self else setup.emails[code]
         chart_questions = [chart_choice(request, reviewee, person, code)[1] for person in people
-                           if str(person.uuid) in ask_again.get(code, ())]
+                           if group in chart_groups and str(person.uuid) in ask_again.get(code, ())]
         categories.append({
             'code': code, 'label': group.text('card'), 'description': group.text('description'),
             'placeholder': group.text('placeholder'), 'email_label': group.text('plural'),
             'is_self': group.is_self, 'shows_threshold': not group.exempt,
-            'offers_chart_place': group.offers_chart_place,
+            'offers_chart_place': group in chart_groups,
             'checked': setup.flags.get(f'include_{code}', True),
             'people': people, 'emails': emails,
             'initial': json.dumps([{'uuid': str(p.uuid), 'name': p.name, 'email': p.email} for p in people]),
@@ -1036,7 +1034,7 @@ def reviewee_chart_relation(request, reviewee_uuid):
     org = request.organization
     reviewee = get_object_or_404(Reviewee.objects.for_organization(org), uuid=reviewee_uuid)
     category = request.GET.get('category')
-    chart_codes = [g.code for g in groups_for(org) if g.offers_chart_place]
+    chart_codes = [g.code for g in chart_places(groups_for(org))]
     if category not in chart_codes:
         return JsonResponse({'error': f"category must be {' or '.join(chart_codes)}."}, status=400)
     try:
@@ -4894,6 +4892,7 @@ def derive_reviewers_for_cycle(request):
             'source':         'saved' | 'chart' | 'previous' | 'empty',
             'flags':          {'include_self': bool, ...},
             'questionnaire':  id or null,
+            'groups':         [{'code', 'label'}, ...],
         }
     """
     org = request.organization
@@ -4935,4 +4934,5 @@ def derive_reviewers_for_cycle(request):
         'source': source,
         'flags': flags,
         'questionnaire': questionnaire,
+        'groups': [{'code': g.code, 'label': g.label} for g in others(groups)],
     })

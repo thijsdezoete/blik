@@ -141,7 +141,10 @@ def unplaced_with_manager(organization):
     from reviews.setup import review_setup
 
     # The group the chart fills with the managers of a person.
-    managers_code = chart_group(groups_for(organization), MANAGER).code
+    managers_group = chart_group(groups_for(organization), MANAGER)
+    if managers_group is None:
+        return []
+    managers_code = managers_group.code
     found = []
     # Only a saved list or a previous review can name a manager for someone in no unit:
     # an organization without a chart has everyone unplaced, and most of them have neither.

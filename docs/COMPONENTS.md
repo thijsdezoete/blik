@@ -10,18 +10,22 @@ new page uses what exists. Every class below is in a stylesheet today.
 3. Colours, borders and shadows come from the variables of `:root` and `[data-theme="dark"]` in `static/css/main.css`, never from a literal colour.
 4. A piece that is missing is added to a stylesheet and to this document in the same change.
 
+Some old templates still break these rules (inline `style=""`, literal colours). They are not
+examples to copy.
+
 ## Stylesheets
 
 | File | What it holds |
 |---|---|
 | `static/css/main.css` | The base of all dashboard pages: the variables, cards, buttons, badges, tables, alerts, forms, dialogs, the person picker, filters and pagination |
-| `static/css/dashboard.css` | The home page of the dashboard: the steps, the sub headings, the `sr-only` class |
+| `static/css/dashboard.css` | The home page of the dashboard: the steps, the sub headings, the `sr-only` class. The page of a person loads it too. `reviewees.css` adjusts `.dash-subhead` in `.rv-figures` |
 | `static/css/reviewees.css` | The pages of a person and the list of people |
 | `static/css/org_chart.css` | The org chart pages |
 | `static/css/reports.css` | The report pages and the questionnaire editor |
 
 `templates/admin_dashboard/base.html` loads `main.css` and sets the theme (light or dark) on the
-`html` element. A template loads any other stylesheet in `{% block extra_css %}`. For example,
+`html` element. `reports.css` and `org_chart.css` have components of their own pages that this
+document does not list. A template loads any other stylesheet in `{% block extra_css %}`. For example,
 `reviewee_detail.html` loads `dashboard.css` and `reviewees.css`.
 
 ## Components
@@ -88,8 +92,9 @@ A button or a link that looks like a button. `.btn-primary` is the main action o
 
 A short label for a status or a category. A status badge uses `.badge-success`, `.badge-info`,
 `.badge-warning` or `.badge-secondary`. The badge of a reviewer group is `badge-` followed by the
-code of the category, built in the template. `main.css` has a colour for the codes `self`,
-`peer`, `manager` and `direct_report`.
+code of the group, built in the template. A review can have any groups. Today `main.css` has a
+colour for the codes `self`, `peer`, `manager` and `direct_report`. A group with another code gets
+the plain `.badge`, with no colour.
 
 - Classes: `.badge`, `.badge-success`, `.badge-info`, `.badge-warning`, `.badge-secondary`, `.badge-self`, `.badge-peer`, `.badge-manager`, `.badge-direct_report`
 - Stylesheet: `main.css`
@@ -281,7 +286,7 @@ from screen readers, because the sentence tells them. The width of the bar is th
 - Template: `templates/admin_dashboard/partials/reviewee_current_review.html`
 
 ```html
-<p class="rv-answered">{{ answered }} of {{ invited }} invited reviewers answered</p>
+<p class="rv-answered">{% blocktrans trimmed with answered=review.answered invited=review.invited %}{{ answered }} of {{ invited }} invited reviewers answered{% endblocktrans %}</p>
 <div class="progress" aria-hidden="true"><div class="progress-bar" style="width: {% widthratio review.answered review.invited 100 %}%"></div></div>
 ```
 
@@ -292,7 +297,7 @@ from screen readers, because the sentence tells them. The width of the bar is th
 the rest of a long list.
 
 - Classes: `.dash-steps`, `.dash-subhead`, `.dash-more`
-- Stylesheet: `dashboard.css`
+- Stylesheet: `dashboard.css`; `reviewees.css` also styles `.dash-subhead` inside `.rv-figures`. The page of a person loads both files.
 - Template: `templates/admin_dashboard/reviewee_detail.html` (the steps), `templates/admin_dashboard/dashboard.html` (the sub headings and the list)
 
 ```html

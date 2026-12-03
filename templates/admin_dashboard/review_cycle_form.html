@@ -302,7 +302,7 @@
                     {% trans 'Select at least one category.' %}
                 </div>
 
-                <div id="linksEmailChoice" style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+                <div id="linksEmailChoice" style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border);"{% if not perms.accounts.can_view_all_reports and not perms.accounts.can_manage_organization %} hidden{% endif %}>
                     {% include 'admin_dashboard/partials/_links_email_choice.html' %}
                 </div>
             </div>

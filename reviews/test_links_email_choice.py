@@ -1,10 +1,13 @@
 """The switch for the reviewee's "links to share" email: a default per organization, a choice per review."""
 from unittest.mock import patch
 
+from django.contrib.auth.models import User
 from django.contrib.messages import get_messages
-from django.test import RequestFactory, SimpleTestCase
+from django.test import RequestFactory
 from django.urls import reverse
 
+from accounts.models import UserProfile
+from accounts.permissions import set_user_permission
 from reviews.models import ReviewCycle, ReviewerToken
 from reviews.outbox import queue_reviewee_notifications
 from reviews.test_cycle_categories import CycleCategoryTestCase
@@ -63,10 +66,17 @@ class QueueTests(CycleCategoryTestCase):
         self.assertIsNone(cycle.links_email_queued_at)
 
 
-class ChoiceHelperTests(SimpleTestCase):
-    def choice(self, data):
+class ChoiceHelperTests(CycleCategoryTestCase):
+    def choice(self, data, user=None):
         from blik.admin_views import links_email_choice
-        return links_email_choice(RequestFactory().post('/', data))
+        request = RequestFactory().post('/', data)
+        request.user = user or self.admin
+        return links_email_choice(request)
+
+    def person(self, email):
+        user = User.objects.create_user(username=email, email=email, password='pw')
+        UserProfile.objects.create(user=user, organization=self.org)
+        return user
 
     def test_a_form_without_the_checkbox_gives_no_choice(self):
         self.assertIsNone(self.choice({}))
@@ -74,6 +84,15 @@ class ChoiceHelperTests(SimpleTestCase):
     def test_the_checkbox_decides(self):
         self.assertIs(self.choice(OFF), False)
         self.assertIs(self.choice({**OFF, 'send_links_email': 'on'}), True)
+
+    def test_hr_chooses_too(self):
+        hr = self.person('hr@acme.example')
+        set_user_permission(hr, 'can_view_all_reports', True)
+
+        self.assertIs(self.choice(OFF, hr), False)
+
+    def test_another_person_gets_the_default_of_the_organization(self):
+        self.assertIsNone(self.choice(OFF, self.person('dana@acme.example')))
 
 
 class StartFormTests(CycleCategoryTestCase):

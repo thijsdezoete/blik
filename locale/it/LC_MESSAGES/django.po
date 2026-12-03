@@ -1638,20 +1638,16 @@ msgid "Cycles without reviewers"
 msgstr "Tutti i cicli di questa persona valutata"
 
 msgid "Group added."
-msgstr ""
+msgstr "Gruppo aggiunto."
 
-#, fuzzy
-#| msgid "%(count)s updated"
 msgid "Group updated."
-msgstr "%(count)s aggiornato"
+msgstr "Gruppo aggiornato."
 
-#, fuzzy
-#| msgid "Question deleted."
 msgid "Group deleted."
-msgstr "Domanda eliminata."
+msgstr "Gruppo eliminato."
 
 msgid "The order must contain each group once."
-msgstr ""
+msgstr "L'ordine deve contenere ogni gruppo una sola volta."
 
 #, python-format
 msgid "%(count)s credits left"
@@ -3255,50 +3251,41 @@ msgid "Reviews"
 msgstr "Recensioni"
 
 msgid "A group name must have 1 to 40 characters."
-msgstr ""
+msgstr "Il nome di un gruppo deve avere da 1 a 40 caratteri."
 
 msgid "A group with this name exists already."
-msgstr ""
+msgstr "Esiste già un gruppo con questo nome."
 
 msgid "Choose a valid group kind."
-msgstr ""
+msgstr "Scegli un tipo di gruppo valido."
 
 msgid "At most 8 groups can be on."
-msgstr ""
+msgstr "Al massimo 8 gruppi possono essere attivi."
 
-#, fuzzy
-#| msgid "Choose a CSV file."
 msgid "Choose a valid colour."
-msgstr "Scegli un file CSV."
+msgstr "Scegli un colore valido."
 
 msgid "A group with this colour is on already."
-msgstr ""
+msgstr "Un gruppo attivo ha già questo colore."
 
 msgid "The kind of a built-in group cannot change."
-msgstr ""
+msgstr "Il tipo di un gruppo predefinito non può essere modificato."
 
 msgid "At least one group must stay on."
-msgstr ""
+msgstr "Almeno un gruppo deve restare attivo."
 
-#, fuzzy
-#| msgid "This questionnaire is in use and cannot be deleted."
 msgid "A built-in group cannot be deleted."
-msgstr "Questo questionario è in uso e non può essere cancellato."
+msgstr "Un gruppo predefinito non può essere eliminato."
 
-#, fuzzy
-#| msgid "Search for a peer…"
 msgid "Search for a person…"
-msgstr "Cerca un collega…"
+msgstr "Cerca una persona…"
 
-#, fuzzy, python-format
-#| msgid "Join %(name)s"
+#, python-format
 msgid "group: %(name)s"
-msgstr "Unisciti %(name)s"
+msgstr "gruppo: %(name)s"
 
-#, fuzzy
-#| msgid "For the people who report to you. Each person who opens it gets their own review."
 msgid "For the people of this group. Each person who opens it gets their own review."
-msgstr "Per le persone che ti rispondono. Ogni persona che lo apre riceve la propria recensione."
+msgstr "Per le persone di questo gruppo. Ogni persona che apre il link riceve la propria valutazione."
 
 msgid "Self Assessment"
 msgstr "Autovalutazione"
@@ -3407,7 +3394,7 @@ msgstr[1] "%(count)s collaboratori diretti"
 
 #, python-format
 msgid "Your answers are shown as the answers of the group %(group)s, also when you are the only one in it."
-msgstr ""
+msgstr "Le tue risposte sono mostrate come le risposte del gruppo %(group)s, anche quando sei l'unica persona del gruppo."
 
 msgid "Active"
 msgstr "Attivo"
@@ -3566,47 +3553,43 @@ msgid "Check your feedback cycle: %(questionnaire)s"
 msgstr "Controlla il tuo ciclo di feedback: %(questionnaire)s"
 
 msgid "The answers of this group are shown also when one person answers. The org chart fills it with the managers."
-msgstr ""
+msgstr "Le risposte di questo gruppo sono mostrate anche quando risponde una sola persona. L'organigramma lo riempie con i manager."
 
 msgid "Hidden below the anonymity threshold. The org chart fills it with the peers."
-msgstr ""
+msgstr "Nascosto sotto la soglia di anonimato. L'organigramma lo riempie con i colleghi."
 
 msgid "Hidden below the anonymity threshold. The org chart fills it with the direct reports."
-msgstr ""
+msgstr "Nascosto sotto la soglia di anonimato. L'organigramma lo riempie con i collaboratori diretti."
 
-#, fuzzy
-#| msgid "Others"
 msgid "Other"
-msgstr "Altri"
+msgstr "Altro"
 
 msgid "Hidden below the anonymity threshold. You add the reviewers by hand."
-msgstr ""
+msgstr "Nascosto sotto la soglia di anonimato. Aggiungi i valutatori a mano."
 
 msgid "Green"
-msgstr ""
+msgstr "Verde"
 
-#, fuzzy
-#| msgid "Number"
 msgid "Amber"
-msgstr "Numero"
+msgstr "Ambra"
 
 msgid "Blue"
-msgstr ""
+msgstr "Blu"
 
 msgid "Berry"
-msgstr ""
+msgstr "Bacca"
 
 msgid "Olive"
-msgstr ""
+msgstr "Oliva"
 
 msgid "Purple"
-msgstr ""
+msgstr "Viola"
 
 msgid "Brown"
-msgstr ""
+msgstr "Marrone"
 
 msgid "Sky"
-msgstr ""
+msgstr "Celeste"
 
 msgid "Invalid or expired invitation link."
 msgstr "Link d'invito invalido o scaduto."
@@ -5224,8 +5207,8 @@ msgstr[1] ""
 #, python-format
 msgid "With few answers it is easy to guess who wrote what. So the report shows a group only from %(counter)s answer."
 msgid_plural "With few answers it is easy to guess who wrote what. So the report shows a group only from %(counter)s answers."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Con poche risposte è facile capire chi ha scritto cosa. Per questo il report mostra un gruppo solo a partire da %(counter)s risposta."
+msgstr[1] "Con poche risposte è facile capire chi ha scritto cosa. Per questo il report mostra un gruppo solo a partire da %(counter)s risposte."
 
 #, python-format
 msgid "You change this number on <a href=\"%(settings_url)s\">Organization → Settings</a>, under Report Settings."
@@ -5244,12 +5227,10 @@ msgstr ""
 
 #, python-format
 msgid "The self-assessment and these groups are always in the report, when the cycle has them: %(groups)s."
-msgstr ""
+msgstr "L'autovalutazione e questi gruppi sono sempre nel report, quando il ciclo li contiene: %(groups)s."
 
-#, fuzzy
-#| msgid "The self-assessment goes to this address. Send the invitation or a reminder from the cycle page."
 msgid "The self-assessment is always in the report, when the cycle has it."
-msgstr "L'autovalutazione va a questo indirizzo. Invia l'invito o un promemoria dalla pagina della bicicletta."
+msgstr "L'autovalutazione è sempre nel report, quando il ciclo la contiene."
 
 msgid "A person who leaves is deactivated, not deleted. Their feedback and their reports stay."
 msgstr ""
@@ -6962,65 +6943,50 @@ msgstr "Di solito la persona valutata stessa"
 
 #, python-format
 msgid "Delete the group \"%(name)s\"? The reviews that exist keep it."
-msgstr ""
+msgstr "Eliminare il gruppo \"%(name)s\"? I cicli di valutazione esistenti lo mantengono."
 
-#, fuzzy
-#| msgid "The new order could not be saved. Reload the page and try again."
 msgid "The order was not saved. Try again."
-msgstr "Il nuovo ordine non poteva essere salvato. Ricarica la pagina e riprova."
+msgstr "L'ordine non è stato salvato. Riprova."
 
-#, fuzzy
-#| msgid "Review Rounds"
 msgid "Reviewer groups"
-msgstr "Cicli di valutazione"
+msgstr "Gruppi di valutatori"
 
-#, fuzzy
-#| msgid "Add option"
 msgid "Add group"
-msgstr "Aggiungi opzione"
+msgstr "Aggiungi gruppo"
 
 msgid "Keep the groups few and broad. A group of one person has no anonymity."
-msgstr ""
+msgstr "Mantieni pochi gruppi e ampi. Un gruppo di una sola persona non ha anonimato."
 
-#, fuzzy
-#| msgid "Same as others"
 msgid "always there"
-msgstr "Come gli altri"
+msgstr "sempre presente"
 
-#, fuzzy
-#| msgid "Move up"
 msgid "Move group up"
-msgstr "Avanza"
+msgstr "Sposta il gruppo in alto"
 
-#, fuzzy
-#| msgid "Move down"
 msgid "Move group down"
-msgstr "Scenditi"
+msgstr "Sposta il gruppo in basso"
 
-#, fuzzy, python-format
-#| msgid "New address: %(new)s"
+#, python-format
 msgid "behaves as: %(kind)s"
-msgstr "Nuovo indirizzo: %(new)s"
+msgstr "si comporta come: %(kind)s"
 
 msgid "filled from the org chart"
-msgstr ""
+msgstr "riempito dall'organigramma"
 
-#, fuzzy
-#| msgid "Open"
 msgid "On"
-msgstr "Aperta"
+msgstr "Attivo"
 
 msgid "Delete"
 msgstr "Elimina"
 
 msgid "Edit group"
-msgstr ""
+msgstr "Modifica gruppo"
 
 msgid "Behaves as"
-msgstr ""
+msgstr "Si comporta come"
 
 msgid "Colour"
-msgstr ""
+msgstr "Colore"
 
 msgid "Before the emails go out"
 msgstr ""
@@ -7083,11 +7049,11 @@ msgstr ""
 
 #, python-format
 msgid "The report shows a group only when %(threshold)s or more of its reviewers answered."
-msgstr ""
+msgstr "Il report mostra un gruppo solo quando hanno risposto %(threshold)s o più dei suoi valutatori."
 
 #, python-format
 msgid "These groups are always in the report: %(groups)s."
-msgstr ""
+msgstr "Questi gruppi sono sempre nel report: %(groups)s."
 
 #, python-format
 msgid "€%(amount)s"
@@ -7267,7 +7233,7 @@ msgstr "Non hai il permesso di modificare l’organigramma."
 
 #, python-format
 msgid "%(name)s gets an invitation in the group %(group)s in this list only."
-msgstr ""
+msgstr "%(name)s riceve un invito nel gruppo %(group)s solo in questa lista."
 
 #, python-format
 msgid "%(name)s gets an invitation as a manager in this list only."
@@ -7426,10 +7392,8 @@ msgstr "I valutatori vengono copiati dal ciclo di valutazione precedente. I valu
 msgid "The cycle starts with space for a self-assessment, three peers and one manager. You can assign reviewers in the next step."
 msgstr "Il ciclo inizia con spazio per un'autovalutazione, tre colleghi e un manager. Puoi assegnare i valutatori nella fase successiva."
 
-#, fuzzy
-#| msgid "The cycle starts with space for a self-assessment, three peers and one manager. You can assign reviewers in the next step."
 msgid "The cycle starts with space for a self-assessment and for reviewers. You can assign reviewers in the next step."
-msgstr "Il ciclo inizia con spazio per un'autovalutazione, tre colleghi e un manager. Puoi assegnare i valutatori nella fase successiva."
+msgstr "Il ciclo inizia con spazio per un'autovalutazione e per i valutatori. Puoi assegnare i valutatori nella fase successiva."
 
 msgid "The reviewee is notified by email right away."
 msgstr "La persona valutata viene avvisata immediatamente via e-mail."
@@ -10100,10 +10064,9 @@ msgstr "Inizia l'autovalutazione:"
 msgid "Your feedback for %(reviewee_name)s"
 msgstr "Il vostro feedback per %(reviewee_name)s"
 
-#, fuzzy, python-format
-#| msgid "%(organization_name)s asks for your honest feedback about %(reviewee_name)s. This is a %(category)s."
+#, python-format
 msgid "%(organization_name)s asks for your honest feedback about %(reviewee_name)s."
-msgstr "%(organization_name)s chiede un vostro feedback onesto su %(reviewee_name)s. Questo è un %(category)s."
+msgstr "%(organization_name)s chiede un feedback onesto su %(reviewee_name)s."
 
 #, python-format
 msgid "%(organization_name)s asks for your honest feedback about %(reviewee_name)s. Your answers are anonymous."
@@ -10133,10 +10096,9 @@ msgstr "Avvia la valutazione:"
 msgid "Your feedback forms are still open"
 msgstr "I tuoi moduli di feedback sono ancora aperti"
 
-#, fuzzy, python-format
-#| msgid "%(organization_name)s asks for your honest feedback. Your answers are anonymous."
+#, python-format
 msgid "%(organization_name)s asks for your honest feedback."
-msgstr "%(organization_name)s ti chiede un feedback sincero. Le tue risposte sono anonime."
+msgstr "%(organization_name)s chiede un feedback onesto."
 
 #, python-format
 msgid "%(organization_name)s asks for your honest feedback. Your answers are anonymous."
@@ -10836,10 +10798,9 @@ msgstr[1] "%(selected)s dei %(counter)s intervistati"
 msgid "Based on feedback from peers, managers, and direct reports"
 msgstr "Basato sui feedback di colleghi, manager e diretti collaboratori"
 
-#, fuzzy, python-format
-#| msgid "Your feedback for %(name)s"
+#, python-format
 msgid "Based on feedback from %(groups)s"
-msgstr "Il vostro feedback per %(name)s"
+msgstr "Basato sui feedback di: %(groups)s"
 
 #, python-format
 msgid "Compared to %(date)s"
@@ -11137,10 +11098,8 @@ msgstr "Attendiamo mentre individuiamo la vostra sessione di feedback."
 msgid "Thank you for completing the 360 degree feedback for %(name)s."
 msgstr "Grazie per aver completato il feedback a 360 gradi per %(name)s."
 
-#, fuzzy
-#| msgid "Your feedback report is ready"
 msgid "Your feedback has been recorded."
-msgstr "Il tuo rapporto di feedback è pronto"
+msgstr "Il tuo feedback è stato registrato."
 
 msgid "Your anonymous feedback has been recorded and will contribute to their performance review."
 msgstr "Il tuo feedback anonimo è stato registrato e contribuirà alla loro valutazione delle prestazioni."

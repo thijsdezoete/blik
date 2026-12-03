@@ -76,8 +76,7 @@ class WordingTests(SimpleTestCase):
     def test_the_sentence_about_anonymity_is_translated_with_its_group(self):
         with translation.override(None):
             msgid = str(anonymity_text(Group('g1', MANAGER, name='Project leads'))).replace('Project leads', '%(group)s')
-        # fr, es and it are not here: their catalogues are not updated in this stage
-        for locale in ('de', 'de_Informal', 'nl'):
+        for locale in ('de', 'de_Informal', 'nl', 'fr', 'es', 'it'):
             with open(settings.LOCALE_PATHS[0] / locale / 'LC_MESSAGES' / 'django.mo', 'rb') as file:
                 text = gettext.GNUTranslations(file)._catalog.get(msgid, '')
             self.assertIn('%(group)s', text, locale)

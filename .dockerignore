@@ -8,11 +8,9 @@ venv/
 .venv/
 *.sqlite3
 db.sqlite3
-.env
-.env.local
 *.log
-# Note: .git is NOT ignored - needed for metadata generation in multi-stage builds
-# The .git folder only exists in the builder stage, not the final image
+# Note: .git is NOT ignored - the build stages read it to generate the landing page metadata.
+# The .git folder only exists in the build stage, not the final image
 .gitignore
 .DS_Store
 docs/
@@ -23,3 +21,25 @@ htmlcov/
 staticfiles/
 mediafiles/
 node_modules/
+
+# Secrets and data. The image takes its configuration from environment variables.
+.env*
+.aws/
+privatefiles/
+
+# Local tools and notes
+.claude/
+.superpowers/
+.python-version
+research/
+gunicorn.ctl
+uv.lock
+/*.pdf
+/*.txt
+
+# Deploy files that the running app does not read
+.do/
+Dockerfile*
+docker-compose*.yml
+docker-entrypoint-nginx.sh
+nginx.conf.template

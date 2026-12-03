@@ -1,71 +1,59 @@
 # Lightweight container for landing/marketing pages
-# Multi-stage build: first stage generates git metadata, second stage runs the app
 
 # =============================================================================
-# Stage 1: Generate git metadata (requires git)
+# Stage 1: build. Has git and uv; none of it reaches the final image.
+# Keep it the same as the build stage of Dockerfile: Docker then builds it once for both.
 # =============================================================================
-FROM python:3.11-slim AS metadata-builder
+FROM python:3.13-alpine AS build
 
-RUN apt-get update && apt-get install -y git && rm -rf /var/lib/apt/lists/*
+RUN apk add --no-cache git
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
 
+# Python dependencies, in their own virtualenv. Only pyproject.toml is copied first,
+# so this layer is rebuilt when the dependencies change, not on each code change.
+# The project itself is not installed: the app runs from /app.
+RUN python -m venv --without-pip /opt/venv
+COPY pyproject.toml /tmp/pyproject.toml
+RUN uv pip install --no-cache --python /opt/venv/bin/python -r /tmp/pyproject.toml
+
+# The code. Git history becomes one small JSON file for the landing pages
+# (landing/git_metadata.py reads it), then .git is removed.
 WORKDIR /app
 COPY . .
-
-# Generate git metadata JSON for all landing templates
-RUN python scripts/generate_git_metadata.py
+RUN python scripts/generate_git_metadata.py \
+    && rm -rf .git \
+    && mkdir -p staticfiles \
+    && chmod +x docker-entrypoint*.sh
 
 # =============================================================================
-# Stage 2: Runtime (no git needed)
+# Stage 2: ship. Runtime libraries, the virtualenv and the code.
 # =============================================================================
-FROM python:3.11-slim
+FROM python:3.13-alpine
 
-# Set environment variables
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
-    UV_SYSTEM_PYTHON=1
+    PATH="/opt/venv/bin:${PATH}"
 
-# System dependencies: fonts for the OG image, Pango for the sample report PDF (WeasyPrint)
-RUN apt-get update && apt-get install -y \
-    curl \
-    git \
-    fonts-liberation \
-    fonts-dejavu-core \
-    libpango-1.0-0 \
-    libpangoft2-1.0-0 \
-    libharfbuzz0b \
-    libharfbuzz-subset0 \
-    && rm -rf /var/lib/apt/lists/*
+# bash: the entrypoint script; tzdata: time zones for Django
+# fonts: OG image generation; Pango and HarfBuzz: the sample report PDF (WeasyPrint)
+RUN apk add --no-cache \
+    bash \
+    tzdata \
+    font-liberation \
+    font-dejavu \
+    pango \
+    harfbuzz \
+    harfbuzz-subset
 
-# Install uv
-RUN curl -LsSf https://astral.sh/uv/install.sh | sh
-ENV PATH="/root/.local/bin:${PATH}"
+COPY --from=build /opt/venv /opt/venv
+COPY --from=build /app /app
+COPY --from=build /app/docker-entrypoint-landing.sh /docker-entrypoint-landing.sh
+# A second copy outside /app: the entrypoint puts it back when a bind mount hides /app
+COPY --from=build /app/landing/git_metadata_cache.json /opt/git_metadata_cache.json
 
-# Set work directory
+# Static files are collected by the entrypoint at each start, not at build.
 WORKDIR /app
-
-# Copy project files
-COPY . .
-
-# Copy generated git metadata from builder stage
-COPY --from=metadata-builder /app/landing/git_metadata_cache.json /app/landing/git_metadata_cache.json
-
-# Install Python dependencies using uv
-RUN uv pip install --system -e .
-
-# Create directory for static files
-RUN mkdir -p /app/staticfiles
-
-# Collect static files (landing pages only need static assets).
-# landing_settings refuses to load without SECRET_KEY; collectstatic signs nothing,
-# so this build step gets a throwaway key that is not kept in the image.
-RUN SECRET_KEY=collectstatic-only DJANGO_SETTINGS_MODULE=landing_settings python manage.py collectstatic --noinput --clear
-
-# Expose port (configurable via environment)
 EXPOSE 8001
-
-# Run entrypoint script
-COPY docker-entrypoint-landing.sh /docker-entrypoint-landing.sh
-RUN chmod +x /docker-entrypoint-landing.sh
 
 ENTRYPOINT ["/docker-entrypoint-landing.sh"]
 CMD ["gunicorn", "--bind", "0.0.0.0:8001", "--workers", "2", "--timeout", "60", "--access-logfile", "-", "--error-logfile", "-", "--log-level", "info", "landing_wsgi:application"]

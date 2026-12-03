@@ -1,6 +1,10 @@
 #!/bin/bash
 set -e
 
+# The image build turned the git history into landing/git_metadata_cache.json.
+# A bind mount over /app hides that file, and the image has no git: put the copy back.
+cp /opt/git_metadata_cache.json /app/landing/git_metadata_cache.json 2>/dev/null || true
+
 # Generate a secure SECRET_KEY if not set
 if [ -z "$SECRET_KEY" ] || [ "$SECRET_KEY" = "your-secret-key-here-change-in-production" ] || [ "$SECRET_KEY" = "django-insecure-)32-g7%2_@jy@ycdh1lh2*)2pg8y$ftwd88j*vuc%ev%%t(@-f" ]; then
   echo "Generating secure SECRET_KEY..."
@@ -93,7 +97,7 @@ crontab - <<'EOF'
 */5 * * * * . /app/.env.cron && cd /app && flock -n /tmp/finalize_reports.lock python manage.py finalize_reports >> /var/log/cron.log 2>&1
 */5 * * * * . /app/.env.cron && cd /app && flock -n /tmp/send_queued_invitations.lock python manage.py send_queued_invitations >> /var/log/cron.log 2>&1
 EOF
-service cron start
+crond
 echo "Cron started (queued invitation emails and report finalisation every 5 minutes; cycle reminders, trial reminders and lifecycle emails daily from 09:00 UTC)"
 
 exec "$@"

@@ -1,6 +1,10 @@
 #!/bin/bash
 set -e
 
+# The image build turned the git history into landing/git_metadata_cache.json.
+# A bind mount over /app hides that file, and the image has no git: put the copy back.
+cp /opt/git_metadata_cache.json /app/landing/git_metadata_cache.json 2>/dev/null || true
+
 echo "Collecting static files for landing container..."
 python manage.py collectstatic --noinput --clear --settings=landing_settings
 

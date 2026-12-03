@@ -9,6 +9,15 @@
 ./test.sh -v           # Verbose
 ```
 
+## Test the Image
+
+```bash
+scripts/test_image.sh  # After a change to Dockerfile or docker-entrypoint.sh
+```
+
+Builds the image, starts it, and checks that cron runs the scheduled commands and that a PDF renders.
+Not part of `./test.sh`. It waits for the next 5-minute mark of the clock: up to 6 minutes.
+
 ## Utilities
 
 ```bash

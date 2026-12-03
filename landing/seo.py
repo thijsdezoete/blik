@@ -64,6 +64,7 @@ def generate_og_image(title, subtitle=None):
         ("/System/Library/Fonts/SF-Pro-Display-Bold.otf", 76, 42, 38),
         # Linux fonts (Debian/Ubuntu)
         ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 76, 42, 38),
+        ("/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf", 76, 42, 38),  # Alpine
         ("/usr/share/fonts/liberation/LiberationSans-Bold.ttf", 76, 42, 38),
         # Docker Alpine fonts
         ("/usr/share/fonts/liberation-fonts/LiberationSans-Bold.ttf", 76, 42, 38),

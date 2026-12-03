@@ -1,41 +1,35 @@
-# Use Python 3.11 slim image
-FROM python:3.11-slim
+# Test image: the same base as the shipped image (Dockerfile), plus the dev dependencies.
+# Used by ./test.sh through docker-compose.test.yml.
+FROM python:3.13-alpine
 
-# Set environment variables
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
-    UV_SYSTEM_PYTHON=1 \
     DATABASE_TYPE=postgres \
     DEBUG=True \
     ALLOWED_HOSTS=*
 
-# Install system dependencies
-RUN apt-get update && apt-get install -y \
-    curl \
-    fonts-dejavu-core \
-    libpango-1.0-0 \
-    libpangoft2-1.0-0 \
-    libharfbuzz0b \
-    libharfbuzz-subset0 \
-    && rm -rf /var/lib/apt/lists/*
+# bash: ./test.sh shell; tzdata: time zones for Django
+# font, Pango and HarfBuzz: report PDFs (WeasyPrint)
+RUN apk add --no-cache \
+    bash \
+    tzdata \
+    font-dejavu \
+    pango \
+    harfbuzz \
+    harfbuzz-subset
 
-# Install uv
-RUN curl -LsSf https://astral.sh/uv/install.sh | sh
-ENV PATH="/root/.local/bin:${PATH}"
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
 
-# Set work directory
 WORKDIR /app
 
-# Copy project files
+# Dependencies first (with the dev extra, for factory-boy), so a code change does not install them again.
+# The project itself is not installed: the tests run from /app.
+COPY pyproject.toml .
+RUN uv pip install --system --no-cache -r pyproject.toml --extra dev
+
 COPY . .
-
-# Install Python dependencies including dev dependencies (factory-boy)
-RUN uv pip install --system -e ".[dev]"
-
-# Create directory for static files
 RUN mkdir -p /app/staticfiles
 
-# Expose port
 EXPOSE 8000
 
 # Default command (can be overridden)

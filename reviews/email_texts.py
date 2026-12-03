@@ -11,6 +11,7 @@ a text of an organization never goes through the template engine or through % fo
 """
 import re
 from dataclasses import dataclass
+from functools import partial
 from typing import Callable
 
 from django.utils import translation
@@ -102,6 +103,23 @@ def reminder_texts():
     }
 
 
+def forms_texts(reminder=False):
+    if reminder:
+        subject, heading = _('Your feedback forms for %(organization)s are still open'), _('Your feedback forms are still open')
+    else:
+        subject, heading = _('Your feedback forms for %(organization)s'), _('Your feedback forms')
+
+    return {
+        'subject': subject % {'organization': '{organization}'},
+        'heading': heading,
+        'opening': '\n\n'.join([
+            _('Hello,'),
+            _('%(organization)s asks for your honest feedback.') % {'organization': '{organization}'},
+        ]),
+        'closing': _('Thank you.'),
+    }
+
+
 # The placeholders of an email about one reviewee
 REVIEWEE = ('name', 'full_name', 'organization', 'questionnaire')
 
@@ -139,6 +157,29 @@ EMAILS = {
             '"Your answers are anonymous." and the button to the form. You cannot change this part.'),
         placeholders=REVIEWEE + ('group',),
         blik=reminder_texts,
+    ),
+    # One email for a reviewer with forms in several reviews: it has no single reviewee.
+    'forms': Email(
+        key='forms',
+        template='emails/reviewer_invitation_bundle',
+        label=gettext_lazy('Invitation with several forms'),
+        note=gettext_lazy('Goes to a reviewer who has more than one form to fill in.'),
+        fixed_note=gettext_lazy(
+            'Here the email shows the number of forms, the paragraph about anonymity, the list of the forms '
+            'with their buttons and the link to the overview. You cannot change this part.'),
+        placeholders=('organization',),
+        blik=forms_texts,
+    ),
+    'forms_reminder': Email(
+        key='forms_reminder',
+        template='emails/reviewer_invitation_bundle',
+        label=gettext_lazy('Reminder with several forms'),
+        note=gettext_lazy('Goes to a reviewer who has more than one form still open.'),
+        fixed_note=gettext_lazy(
+            'Here the email shows the number of forms, the paragraph about anonymity, the list of the forms '
+            'with their buttons and the link to the overview. You cannot change this part.'),
+        placeholders=('organization',),
+        blik=partial(forms_texts, reminder=True),
     ),
 }
 

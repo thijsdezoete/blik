@@ -5,7 +5,7 @@ from django.contrib.auth.models import User
 from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 
-from accounts.models import UserProfile
+from accounts.models import Reviewee, UserProfile
 from core.models import Organization
 from core.url import get_absolute_url
 from reviews.email_texts import (
@@ -13,7 +13,7 @@ from reviews.email_texts import (
     save_texts,
 )
 from reviews.models import EmailText, ReviewCycle, ReviewerToken
-from reviews.services import email_example, send_links_email, send_token_email
+from reviews.services import email_example, send_bundle_email, send_links_email, send_token_email
 from reviews.test_cycle_categories import CycleCategoryTestCase
 
 
@@ -120,6 +120,12 @@ class ProblemTests(SimpleTestCase):
 
         self.assertIn('{naam}', message)
         self.assertIn('{name}', message)
+
+    def test_the_forms_email_has_no_reviewee(self):
+        message = problems('forms', {**self.GOOD, 'subject': 'Your forms', 'opening': 'Hi {name},'})['opening']
+
+        self.assertIn('{organization}', message)
+        self.assertNotIn('{full_name}', message)
 
     def test_a_placeholder_of_another_email_is_refused(self):
         self.assertIn('opening', problems('links', {**self.GOOD, 'opening': 'Your {group}'}))
@@ -287,6 +293,54 @@ class ReviewerEmailTests(CycleCategoryTestCase):
             with self.subTest(email=key):
                 for part in email_example(key, self.org, 'en', blik_texts(key, 'en')):
                     self.assertNotRegex(part, r'\{\w+\}')
+
+
+class FormsEmailTests(CycleCategoryTestCase):
+    """One reviewer with forms in two reviews gets one email, with Blik's texts or the organization's."""
+
+    def setUp(self):
+        super().setUp()
+        other = Reviewee.objects.create(organization=self.org, name='Evan Eck', email='evan@acme.example')
+        self.tokens = [
+            ReviewerToken.objects.create(
+                cycle=ReviewCycle.objects.create(reviewee=reviewee, questionnaire=self.questionnaire),
+                category='peer', reviewer_email='pat@acme.example')
+            for reviewee in (self.reviewee, other)
+        ]
+
+    def sent(self, reminder=False):
+        with patch('reviews.services.send_email') as send:
+            send_bundle_email('pat@acme.example', self.tokens, reminder=reminder)
+
+        return send.call_args.kwargs
+
+    def test_without_own_text_the_forms_email_counts_the_forms(self):
+        email = self.sent()
+
+        self.assertEqual(email['subject'], 'Your feedback forms for Acme')
+        self.assertIn('<p>Acme asks for your honest feedback.</p>', email['html_message'])
+        self.assertIn('You have 2 forms to fill in.', email['html_message'])
+        self.assertIn('You have 2 forms to fill in.', email['message'])
+
+    def test_the_reminder_has_texts_of_its_own(self):
+        save_texts(self.org, 'forms', 'en', {**blik_texts('forms', 'en'), 'heading': 'Forms from {organization}'})
+
+        email = self.sent(reminder=True)
+
+        self.assertEqual(email['subject'], 'Your feedback forms for Acme are still open')
+        self.assertIn('Your feedback forms are still open</h1>', email['html_message'])
+        self.assertIn('You still have 2 forms to fill in.', email['html_message'])
+
+    def test_the_reader_of_another_language_gets_the_texts_of_that_language(self):
+        save_texts(self.org, 'forms', 'en', {**blik_texts('forms', 'en'), 'opening': 'Dear colleague of {organization},'})
+        for token in self.tokens:
+            token.language = 'nl'
+            token.save()
+
+        email = self.sent()
+
+        self.assertNotIn('Dear colleague', email['message'])
+        self.assertTrue(email['message'].startswith(blik_texts('forms', 'nl')['heading']))
 
 
 class PreviewTests(CycleCategoryTestCase):

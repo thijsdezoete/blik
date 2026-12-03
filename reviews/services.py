@@ -481,21 +481,41 @@ def email_example(email, organization, language, texts):
 
     questionnaire = example_questionnaire(organization)
     questionnaire_name = questionnaire.translated().name if questionnaire else ''
-    # The first group that the organization asks for feedback; the peers when it has none.
-    group = next(iter(others(groups_for(organization))), by_code(groups_for())[PEER])
+    minutes = estimated_minutes(questionnaire) if questionnaire else None
+    # The plain-text email shows the link as text, so the example has the form of a real link. It leads nowhere.
+    feedback_url = get_absolute_url('reviews:feedback_form', uuid.UUID(int=0))
+    # The groups that the organization asks for feedback; the peers when it has none.
+    groups = others(groups_for(organization)) or (by_code(groups_for())[PEER],)
+
+    if email in ('forms', 'forms_reminder'):
+        items = [
+            {
+                'reviewee_name': name, 'relation': group.text('relation'), 'is_self': False,
+                'questionnaire_name': questionnaire_name, 'feedback_url': feedback_url, 'estimated_minutes': minutes,
+            }
+            for name, group in zip((EXAMPLE_NAME, 'Sam Bakker'), (groups[0], groups[-1]))
+        ]
+        return review_email(email, language, texts, {'organization': organization.name}, {
+            'organization_name': organization.name,
+            'items': items,
+            'total_minutes': (minutes or 0) * len(items) or None,
+            'overview_url': get_absolute_url('reviews:feedback_overview', 'example'),
+            'days': OVERVIEW_LINK_MAX_AGE.days,
+            'is_reminder': email == 'forms_reminder',
+        })
+
     context = {
         'reviewee_name': EXAMPLE_NAME,
-        # The plain-text email shows the link as text, so the example has the form of a real link. It leads nowhere.
-        'feedback_url': get_absolute_url('reviews:feedback_form', uuid.UUID(int=0)),
+        'feedback_url': feedback_url,
         'questionnaire_name': questionnaire_name,
         'organization_name': organization.name,
-        'estimated_minutes': estimated_minutes(questionnaire) if questionnaire else None,
+        'estimated_minutes': minutes,
         'responded_count': 3,
     }
 
     return review_email(
         email, language, texts,
-        reviewee_values(organization, EXAMPLE_NAME, questionnaire_name, group.text('review')), context)
+        reviewee_values(organization, EXAMPLE_NAME, questionnaire_name, groups[0].text('review')), context)
 
 
 def reviewer_invitation_example(organization, user):
@@ -574,7 +594,10 @@ def send_bundle_email(email, tokens, reminder=False, connection=None):
     # Per questionnaire, the person's own self-assessment first, then the colleagues by name.
     tokens = sorted(tokens, key=lambda t: (t.cycle.questionnaire.name, not is_self_token(t), t.cycle.reviewee.name))
 
-    with translation.override(token_language(tokens[0])):
+    language = token_language(tokens[0])
+    key = 'forms_reminder' if reminder else 'forms'
+
+    with translation.override(language):
         items = []
         for token in tokens:
             cycle = token.cycle
@@ -596,17 +619,10 @@ def send_bundle_email(email, tokens, reminder=False, connection=None):
             'is_reminder': reminder,
         }
 
-        if reminder:
-            subject = _('Your feedback forms for %(organization)s are still open')
-        else:
-            subject = _('Your feedback forms for %(organization)s')
-
+        subject, text, html = review_email(
+            key, language, email_texts(organization, key, language), {'organization': organization.name}, context)
         send_email(
-            subject=subject % {'organization': organization.name},
-            message=render_to_string('emails/reviewer_invitation_bundle.txt', context),
-            recipient_list=[email],
-            html_message=render_to_string('emails/reviewer_invitation_bundle.html', context),
-            connection=connection,
+            subject=subject, message=text, recipient_list=[email], html_message=html, connection=connection,
         )
 
 

@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 08:32+0000\n"
+"POT-Creation-Date: 2026-12-03 19:23+0000\n"
 "Language: de_Informal\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -1391,6 +1391,9 @@ msgstr ""
 msgid "Report settings updated successfully."
 msgstr ""
 
+msgid "Review email settings updated successfully."
+msgstr ""
+
 msgid "Email settings updated successfully."
 msgstr ""
 
@@ -1789,6 +1792,12 @@ msgid "Hide the answers of groups below the anonymity threshold in the manager v
 msgstr ""
 
 msgid "hide answers below the threshold from managers"
+msgstr ""
+
+msgid "Send the reviewee an email with the links to share when a review cycle starts"
+msgstr ""
+
+msgid "email the reviewee the links to share"
 msgstr ""
 
 msgid "Automatically send email to reviewee when their report is generated"
@@ -3185,6 +3194,12 @@ msgid "When the cycle was finalised and its report emailed"
 msgstr ""
 
 msgid "report finalized at"
+msgstr ""
+
+msgid "Whether the reviewee gets the links-to-share email when the cycle starts"
+msgstr ""
+
+msgid "send links email"
 msgstr ""
 
 msgid "When the links-to-share email to the reviewee was put in the outbox. Empty once it is sent."
@@ -6334,6 +6349,9 @@ msgstr ""
 msgid "Queued"
 msgstr ""
 
+msgid "Email the reviewee the links to share"
+msgstr ""
+
 msgid "Before the emails go out"
 msgstr ""
 
@@ -7309,7 +7327,13 @@ msgstr ""
 msgid "The email with these links to %(email)s is queued and goes out within about five minutes."
 msgstr ""
 
+msgid "The reviewee did not get an email with these links."
+msgstr ""
+
 msgid "Resend the links to the reviewee"
+msgstr ""
+
+msgid "Send the links to the reviewee"
 msgstr ""
 
 msgid "Answers per category"
@@ -7952,6 +7976,12 @@ msgid "Report PDF Retention (days)"
 msgstr ""
 
 msgid "How long a report PDF is kept before it is deleted. Leave empty to use the default."
+msgstr ""
+
+msgid "Review emails"
+msgstr ""
+
+msgid "The reviewee gets an email with a link for each group and shares the links with reviewers. Switch this off if you invite all reviewers yourself. You can change it for each review when you start it."
 msgstr ""
 
 msgid "New Users"

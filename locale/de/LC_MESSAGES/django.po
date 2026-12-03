@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 08:32+0000\n"
+"POT-Creation-Date: 2026-12-03 19:23+0000\n"
 "Language: de\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -1391,6 +1391,9 @@ msgstr "Aufbewahrung des Berichts-PDF: eine Anzahl Tage zwischen 1 und 3650 eing
 msgid "Report settings updated successfully."
 msgstr "Die Berichtseinstellungen wurden aktualisiert."
 
+msgid "Review email settings updated successfully."
+msgstr "Die Einstellungen für die E-Mails der Feedbackrunden wurden aktualisiert."
+
 msgid "Email settings updated successfully."
 msgstr "Die E-Mail-Einstellungen wurden aktualisiert."
 
@@ -1790,6 +1793,12 @@ msgstr "Die Antworten von Gruppen unter dem Anonymitäts-Schwellenwert in der An
 
 msgid "hide answers below the threshold from managers"
 msgstr "Antworten unter dem Schwellenwert vor Führungskräften verbergen"
+
+msgid "Send the reviewee an email with the links to share when a review cycle starts"
+msgstr "Der feedbacknehmenden Person beim Start einer Feedbackrunde eine E-Mail mit den Links zum Teilen senden"
+
+msgid "email the reviewee the links to share"
+msgstr "Links zum Teilen per E-Mail an die feedbacknehmende Person senden"
 
 msgid "Automatically send email to reviewee when their report is generated"
 msgstr "Der feedbacknehmenden Person automatisch eine E-Mail senden, sobald ihr Bericht erstellt ist"
@@ -3186,6 +3195,12 @@ msgstr "Zeitpunkt, zu dem die Feedbackrunde abgeschlossen und ihr Bericht per E-
 
 msgid "report finalized at"
 msgstr "Bericht abgeschlossen am"
+
+msgid "Whether the reviewee gets the links-to-share email when the cycle starts"
+msgstr "Ob die feedbacknehmende Person beim Start der Feedbackrunde die E-Mail mit den Links zum Teilen erhält"
+
+msgid "send links email"
+msgstr "E-Mail mit Links senden"
 
 msgid "When the links-to-share email to the reviewee was put in the outbox. Empty once it is sent."
 msgstr "Wann die E-Mail mit den Links zum Teilen an die feedbacknehmende Person in den Postausgang gestellt wurde. Leer, sobald sie gesendet ist."
@@ -6333,6 +6348,9 @@ msgstr "Nicht gesendet"
 msgid "Queued"
 msgstr "Im Postausgang"
 
+msgid "Email the reviewee the links to share"
+msgstr "Links zum Teilen per E-Mail an die feedbacknehmende Person senden"
+
 msgid "Before the emails go out"
 msgstr "Bevor die E-Mails verschickt werden"
 
@@ -7308,8 +7326,14 @@ msgstr "Blik versucht es in etwa fünf Minuten erneut. Die Links lassen sich auc
 msgid "The email with these links to %(email)s is queued and goes out within about five minutes."
 msgstr "Die E-Mail mit diesen Links an %(email)s steht im Postausgang und wird in etwa fünf Minuten versendet."
 
+msgid "The reviewee did not get an email with these links."
+msgstr "Die feedbacknehmende Person hat keine E-Mail mit diesen Links erhalten."
+
 msgid "Resend the links to the reviewee"
 msgstr "Links erneut an die feedbacknehmende Person senden"
+
+msgid "Send the links to the reviewee"
+msgstr "Links an die feedbacknehmende Person senden"
 
 msgid "Answers per category"
 msgstr "Antworten pro Kategorie"
@@ -7952,6 +7976,12 @@ msgstr "Aufbewahrung des Berichts-PDF (Tage)"
 
 msgid "How long a report PDF is kept before it is deleted. Leave empty to use the default."
 msgstr "Wie lange ein Berichts-PDF gespeichert bleibt, bevor es gelöscht wird. Leer lassen, um den Standardwert zu verwenden."
+
+msgid "Review emails"
+msgstr "E-Mails der Feedbackrunden"
+
+msgid "The reviewee gets an email with a link for each group and shares the links with reviewers. Switch this off if you invite all reviewers yourself. You can change it for each review when you start it."
+msgstr "Die feedbacknehmende Person erhält eine E-Mail mit einem Link pro Gruppe und teilt die Links mit den Feedbackgebenden. Ausschalten, wenn alle Feedbackgebenden direkt eingeladen werden. Beim Start jeder Feedbackrunde lässt sich das ändern."
 
 msgid "New Users"
 msgstr "Neue Benutzer:innen"

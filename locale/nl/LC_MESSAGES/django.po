@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 08:32+0000\n"
+"POT-Creation-Date: 2026-12-03 19:23+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1402,6 +1402,9 @@ msgstr "De bewaartermijn van de rapport-PDF moet een aantal dagen van 1 tot en m
 msgid "Report settings updated successfully."
 msgstr "De rapportinstellingen zijn bijgewerkt."
 
+msgid "Review email settings updated successfully."
+msgstr "De instellingen voor e-mails van feedbackrondes zijn bijgewerkt."
+
 msgid "Email settings updated successfully."
 msgstr "De e-mailinstellingen zijn bijgewerkt."
 
@@ -1801,6 +1804,12 @@ msgstr "De antwoorden van groepen onder de anonimiteitsdrempel verbergen in de w
 
 msgid "hide answers below the threshold from managers"
 msgstr "antwoorden onder de drempel verbergen voor leidinggevenden"
+
+msgid "Send the reviewee an email with the links to share when a review cycle starts"
+msgstr "De feedbackontvanger een e-mail met de links om te delen sturen zodra een feedbackronde start"
+
+msgid "email the reviewee the links to share"
+msgstr "e-mail met de links om te delen naar de feedbackontvanger verzenden"
 
 msgid "Automatically send email to reviewee when their report is generated"
 msgstr "De feedbackontvanger automatisch een e-mail sturen zodra het rapport is gegenereerd"
@@ -3197,6 +3206,12 @@ msgstr "Wanneer de feedbackronde is afgerond en het rapport per e-mail is verzon
 
 msgid "report finalized at"
 msgstr "rapport afgerond op"
+
+msgid "Whether the reviewee gets the links-to-share email when the cycle starts"
+msgstr "Of de feedbackontvanger de e-mail met de links om te delen krijgt wanneer de feedbackronde start"
+
+msgid "send links email"
+msgstr "e-mail met links verzenden"
 
 msgid "When the links-to-share email to the reviewee was put in the outbox. Empty once it is sent."
 msgstr "Sinds wanneer de e-mail met de links om te delen voor de feedbackontvanger op verzending wacht. Leeg zodra die is verzonden."
@@ -6342,6 +6357,9 @@ msgstr "Niet verzonden"
 msgid "Queued"
 msgstr "Wordt verzonden"
 
+msgid "Email the reviewee the links to share"
+msgstr "E-mail met de links om te delen naar de feedbackontvanger verzenden"
+
 msgid "Before the emails go out"
 msgstr "Voordat de e-mails worden verzonden"
 
@@ -7316,8 +7334,14 @@ msgstr "Blik probeert het binnen enkele minuten opnieuw. Je kunt de links hieron
 msgid "The email with these links to %(email)s is queued and goes out within about five minutes."
 msgstr "De e-mail met deze links aan %(email)s wordt binnen enkele minuten verzonden."
 
+msgid "The reviewee did not get an email with these links."
+msgstr "De feedbackontvanger heeft geen e-mail met deze links gekregen."
+
 msgid "Resend the links to the reviewee"
 msgstr "Links opnieuw naar de feedbackontvanger verzenden"
+
+msgid "Send the links to the reviewee"
+msgstr "Links naar de feedbackontvanger verzenden"
 
 msgid "Answers per category"
 msgstr "Antwoorden per categorie"
@@ -7959,6 +7983,12 @@ msgstr "Bewaartermijn van rapport-PDF's (dagen)"
 
 msgid "How long a report PDF is kept before it is deleted. Leave empty to use the default."
 msgstr "Hoe lang de PDF van een rapport wordt bewaard voordat die wordt verwijderd. Laat leeg om de standaardwaarde te gebruiken."
+
+msgid "Review emails"
+msgstr "E-mails van feedbackrondes"
+
+msgid "The reviewee gets an email with a link for each group and shares the links with reviewers. Switch this off if you invite all reviewers yourself. You can change it for each review when you start it."
+msgstr "De feedbackontvanger krijgt een e-mail met een link per groep en deelt de links met feedbackgevers. Zet dit uit als je alle feedbackgevers zelf uitnodigt. Je kunt het per feedbackronde wijzigen wanneer je die start."
 
 msgid "New Users"
 msgstr "Nieuwe gebruikers"

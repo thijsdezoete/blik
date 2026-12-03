@@ -1,6 +1,7 @@
 from django.core import mail
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import translation
 from django.utils.html import escape
 
 from accounts.factories import UserProfileFactory
@@ -65,6 +66,18 @@ class AnonymitySentenceTests(TestCase):
     def test_added_manager_group_uses_its_name_and_kind(self):
         send_token_email(self.token('leads'))
         self.assert_manager_email('Project leads')
+
+    def test_invitation_uses_the_group_name_in_the_reviewers_language(self):
+        self.cycle.groups.filter(code='leads').update(names={'de': 'Projektleitung'})
+        forget_groups(self.cycle)
+        token = self.token('leads')
+        token.language = 'de'
+        token.save(update_fields=['language'])
+        with translation.override('en'):
+            send_token_email(token)
+        for part in self.parts():
+            self.assertIn('Projektleitung', part)
+            self.assertNotIn('Project leads', part)
 
     def test_manager_reminder_replaces_all_anonymous_claims(self):
         send_token_email(self.token('manager'), reminder=True)

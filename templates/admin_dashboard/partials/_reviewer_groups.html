@@ -46,6 +46,7 @@
                 data-label="{{ item.group.label }}" data-kind="{{ item.row.kind }}" data-kind-label="{{ item.kind_label }}"
                 data-colour="{{ item.row.colour }}" data-built-in="{{ item.built_in|yesno:'1,0' }}"
                 data-change-url="{% url 'reviewer_group_change' item.row.code %}" data-free-colours="{{ item.free_colours|join:',' }}">
+                {{ item.row.names|json_script }}
                 {% if perms.accounts.can_manage_organization %}
                 <div class="move-controls">
                     <button type="button" class="move-button" data-move="up" aria-label="{% trans 'Move group up' %}" {% if forloop.first %}disabled{% endif %}>↑</button>
@@ -87,6 +88,17 @@
                     <label class="form-label" for="reviewerGroupName">{% trans 'Name' %}</label>
                     <input type="text" class="form-control" id="reviewerGroupName" name="name" maxlength="40" required>
                 </div>
+                <details data-group-names>
+                    <summary>{% trans 'Names in other languages' %}</summary>
+                    <p class="help-text">{% trans 'Without a name for a language, the group shows the name above.' %}</p>
+                    {% get_available_languages as group_languages %}
+                    {% for code, label in group_languages %}
+                    <div class="form-group">
+                        <label class="form-label" for="reviewerGroupName_{{ code }}">{{ label }}</label>
+                        <input type="text" class="form-control" id="reviewerGroupName_{{ code }}" name="name_{{ code }}" maxlength="40" data-language="{{ code }}">
+                    </div>
+                    {% endfor %}
+                </details>
                 <fieldset data-group-kinds>
                     <legend class="form-label">{% trans 'Behaves as' %}</legend>
                     {% for code, label, description in kinds %}

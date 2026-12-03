@@ -1,5 +1,6 @@
 import json
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import Http404, JsonResponse
@@ -12,6 +13,12 @@ from reviews.group_settings import GroupError, add_group, change_group, delete_g
 from reviews.models import ReviewerGroup
 
 
+def _posted_names(request):
+    names = {code: request.POST[f'name_{code}'] for code, label in settings.LANGUAGES
+             if f'name_{code}' in request.POST}
+    return names or None
+
+
 @login_required
 @can_manage_organization_required
 @require_POST
@@ -20,7 +27,7 @@ def reviewer_group_add(request):
         raise Http404
     try:
         add_group(request.organization, request.POST.get('name', ''),
-                  request.POST.get('kind', ''), request.POST.get('colour', ''))
+                  request.POST.get('kind', ''), request.POST.get('colour', ''), names=_posted_names(request))
     except GroupError as error:
         messages.error(request, str(error))
     else:
@@ -38,7 +45,7 @@ def reviewer_group_change(request, code):
     if 'is_on' in request.POST:
         fields['is_on'] = request.POST['is_on'] == '1'
     try:
-        change_group(request.organization, code, **fields)
+        change_group(request.organization, code, names=_posted_names(request), **fields)
     except ReviewerGroup.DoesNotExist as error:
         raise Http404 from error
     except GroupError as error:

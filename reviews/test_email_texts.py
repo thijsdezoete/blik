@@ -343,6 +343,39 @@ class FormsEmailTests(CycleCategoryTestCase):
         self.assertTrue(email['message'].startswith(blik_texts('forms', 'nl')['heading']))
 
 
+class SelfAssessmentEmailTests(CycleCategoryTestCase):
+    """The self-assessment email and its reminder go out with Blik's texts, or with the organization's."""
+
+    def setUp(self):
+        super().setUp()
+        self.cycle = ReviewCycle.objects.create(reviewee=self.reviewee, questionnaire=self.questionnaire)
+        self.token = ReviewerToken.objects.create(
+            cycle=self.cycle, category='self', reviewer_email='dana@acme.example')
+        self.url = get_absolute_url('reviews:feedback_form', self.token.token)
+
+    def sent(self, reminder=False):
+        with patch('reviews.services.send_email') as send:
+            send_token_email(self.token, reminder=reminder)
+
+        return send.call_args.kwargs
+
+    def test_without_own_text_the_closing_comes_after_the_button(self):
+        email = self.sent()
+        html = email['html_message']
+
+        self.assertEqual(email['subject'], 'Your self-assessment: Professional Skills')
+        self.assertIn('Hi <strong>Dana Doe</strong>,', html)
+        self.assertLess(html.index(f'href="{self.url}"'), html.index('Your report puts your view next to theirs.'))
+        self.assertIn(self.url, email['message'])
+
+    def test_own_texts_go_out_filled_and_the_reminder_keeps_its_own(self):
+        save_texts(self.org, 'self_assessment', 'en', {
+            **blik_texts('self_assessment', 'en'), 'heading': 'Start with yourself, {name}'})
+
+        self.assertIn('Start with yourself, Dana</h1>', self.sent()['html_message'])
+        self.assertIn('Your self-assessment is still open</h1>', self.sent(reminder=True)['html_message'])
+
+
 class PreviewTests(CycleCategoryTestCase):
     """The preview of the Emails page: the email with the texts of the fields, saved or not."""
 

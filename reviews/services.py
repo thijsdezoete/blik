@@ -419,32 +419,15 @@ def send_token_email(token, reminder=False, connection=None):
         }
 
         if is_self_token(token):
-            context |= {
-                'reviewee': cycle.reviewee,
-                'cycle': cycle,
-                'self_assessment_url': feedback_url,
-                'is_reminder': reminder,
-            }
-
-            if reminder:
-                subject = _('Your self-assessment is still open: %(questionnaire)s')
-            else:
-                subject = _('Your self-assessment: %(questionnaire)s')
-
-            subject = subject % {'questionnaire': questionnaire.name}
-            text = render_to_string('emails/reviewee_self_assessment.txt', context)
-            html = render_to_string('emails/reviewee_self_assessment.html', context)
-
+            email, group = 'self_assessment_reminder' if reminder else 'self_assessment', ''
         else:
-            email = 'reminder' if reminder else 'invitation'
+            email, group = 'reminder' if reminder else 'invitation', token.category_label
             if reminder:
                 context['responded_count'] = responded_count(token)
 
-            subject, text, html = review_email(
-                email, language, email_texts(organization, email, language),
-                reviewee_values(organization, cycle.reviewee.name, questionnaire.name, token.category_label),
-                context)
-
+        subject, text, html = review_email(
+            email, language, email_texts(organization, email, language),
+            reviewee_values(organization, cycle.reviewee.name, questionnaire.name, group), context)
         send_email(
             subject=subject, message=text, recipient_list=[token.reviewer_email], html_message=html,
             connection=connection,

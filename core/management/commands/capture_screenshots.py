@@ -47,6 +47,7 @@ REVIEWER_CONTEXT = {
     'reviewee_name': SAMPLE_REVIEWEE.name, 'feedback_url': SAMPLE_FEEDBACK, 'organization_name': 'Acme',
     'estimated_minutes': 15}
 INVITATION = sample_email('invitation', REVIEWER_CONTEXT)
+SELF_ASSESSMENT = sample_email('self_assessment', {'feedback_url': SAMPLE_INVITE})
 REMINDER = sample_email('reminder', REVIEWER_CONTEXT)
 
 # (name, template, subject, recipient, context). Subjects match the senders in
@@ -57,9 +58,8 @@ EMAIL_PREVIEWS = [
      {'user': SimpleNamespace(email='admin@acme.example.com', username='admin@acme.example.com'),
       'password': 'kT7#mQ2v', 'login_url': f'{SAMPLE_URL}/accounts/login/',
       'site_name': settings.SITE_NAME}),
-    ('email_reviewee_self_assessment', 'emails/reviewee_self_assessment',
-     'Your self-assessment: Software Engineering 360 Review', SAMPLE_REVIEWEE.email,
-     {'reviewee': SAMPLE_REVIEWEE, 'cycle': SAMPLE_CYCLE, 'self_assessment_url': SAMPLE_INVITE}),
+    ('email_reviewee_self_assessment', 'emails/reviewee_self_assessment', *SELF_ASSESSMENT[:1],
+     SAMPLE_REVIEWEE.email, SELF_ASSESSMENT[1]),
     ('email_reviewee_invitation_links', 'emails/reviewee_invitation_links',
      LINKS_SUBJECT, SAMPLE_REVIEWEE.email, LINKS_CONTEXT),
     ('email_reviewer_invitation', 'emails/reviewer_invitation', *INVITATION[:1], 'michael.chen@acme.example.com',

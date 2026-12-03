@@ -72,6 +72,25 @@ def links_texts():
     }
 
 
+def self_assessment_texts(reminder=False):
+    if reminder:
+        subject, heading = _('Your self-assessment is still open: %(questionnaire)s'), _('Your self-assessment is still open')
+        start = _('Your self-assessment is still open.')
+    else:
+        subject, heading = _('Your self-assessment: %(questionnaire)s'), _('Your self-assessment')
+        start = _('Your 360 feedback cycle has started.')
+
+    return {
+        'subject': subject % {'questionnaire': '{questionnaire}'},
+        'heading': heading,
+        'opening': '\n\n'.join([
+            _('Hi %(name)s,') % {'name': '{full_name}'},
+            start + ' ' + _('Write down how you see yourself before you see what others think.'),
+        ]),
+        'closing': _('Your report puts your view next to theirs. The differences are often the most useful part.'),
+    }
+
+
 def invitation_texts():
     title = _('Your feedback for %(name)s') % {'name': '{full_name}'}
 
@@ -135,6 +154,28 @@ EMAILS = {
             'You cannot change this part.'),
         placeholders=REVIEWEE,
         blik=links_texts,
+    ),
+    'self_assessment': Email(
+        key='self_assessment',
+        template='emails/reviewee_self_assessment',
+        label=gettext_lazy('Self-assessment'),
+        note=gettext_lazy('Goes to the reviewee when a review with a self-assessment starts.'),
+        fixed_note=gettext_lazy(
+            'Here the email shows the time that the form takes and the button to the form. '
+            'You cannot change this part.'),
+        placeholders=REVIEWEE,
+        blik=self_assessment_texts,
+    ),
+    'self_assessment_reminder': Email(
+        key='self_assessment_reminder',
+        template='emails/reviewee_self_assessment',
+        label=gettext_lazy('Self-assessment reminder'),
+        note=gettext_lazy('Goes to a reviewee whose self-assessment is still open.'),
+        fixed_note=gettext_lazy(
+            'Here the email shows the time that the form takes and the button to the form. '
+            'You cannot change this part.'),
+        placeholders=REVIEWEE,
+        blik=partial(self_assessment_texts, reminder=True),
     ),
     'invitation': Email(
         key='invitation',

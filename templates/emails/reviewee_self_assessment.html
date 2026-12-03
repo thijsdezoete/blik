@@ -1,12 +1,14 @@
 {% extends 'emails/_base.html' %}
 {% load i18n %}
-{% block title %}{% if is_reminder %}{% trans 'Your self-assessment is still open' %}{% else %}{% trans 'Your self-assessment' %}{% endif %}{% endblock %}
-{% block preheader %}{% trans 'Write down how you see yourself before you see what others think.' %}{% endblock %}
+{# The heading, the opening and the closing are texts that an organization can change: reviews/email_texts.py. #}
+{% block title %}{{ heading }}{% endblock %}
+{# The line for the inbox list repeats Blik's opening, so it goes when the opening is the organization's. #}
+{% block preheader %}{% if blik_opening %}{% trans 'Write down how you see yourself before you see what others think.' %}{% endif %}{% endblock %}
 {% block eyebrow %}<div style="font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:0.05em; color:#64748b; margin-bottom:8px;">{{ questionnaire_name }}</div>{% endblock %}
-{% block heading %}{% if is_reminder %}{% trans 'Your self-assessment is still open' %}{% else %}{% trans 'Your self-assessment' %}{% endif %}{% endblock %}
+{% block heading %}{{ heading }}{% endblock %}
 {% block content %}
-<p>{% blocktrans trimmed with name=reviewee.name %}Hi <strong>{{ name }}</strong>,{% endblocktrans %}</p>
-<p>{% if not is_reminder %}{% trans 'Your 360 feedback cycle has started.' %} {% endif %}{% trans 'Write down how you see yourself before you see what others think.' %}{% if estimated_minutes %} {% blocktrans trimmed count minutes=estimated_minutes %}It takes about {{ minutes }} minute.{% plural %}It takes about {{ minutes }} minutes.{% endblocktrans %}{% endif %}</p>
-<p>{% trans 'Your report puts your view next to theirs. The differences are often the most useful part.' %}</p>
-{% trans 'Start the self-assessment' as cta %}{% include 'emails/_button.html' with url=self_assessment_url label=cta %}
+{{ opening_html }}
+{% if estimated_minutes %}<p>{% blocktrans trimmed count minutes=estimated_minutes %}It takes about {{ minutes }} minute.{% plural %}It takes about {{ minutes }} minutes.{% endblocktrans %}</p>{% endif %}
+{% trans 'Start the self-assessment' as cta %}{% include 'emails/_button.html' with url=feedback_url label=cta %}
+{{ closing_html }}
 {% endblock %}

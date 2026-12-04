@@ -195,6 +195,10 @@
     personForm.addEventListener('reviewee-picker:change', e => {
         if (e.detail.selected.length === 1) personForm.requestSubmit();
     });
+    // The back button can bring the page back with the old chip: a new pick would then make two.
+    window.addEventListener('pageshow', e => {
+        if (e.persisted) personForm.querySelector('[data-reviewee-picker]')?._pickerInstance?.clear();
+    });
 
     const form = document.getElementById('cycleForm');
     const box = document.getElementById('bulkCount');

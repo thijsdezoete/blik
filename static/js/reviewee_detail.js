@@ -164,7 +164,13 @@
     const email = document.querySelector('[data-start-email]');
     const showEmail = () => { email.hidden = !sendNow.checked; };
     sendNow?.addEventListener('change', showEmail);
-    start?.addEventListener('click', () => {
+    start?.addEventListener('click', event => {
+        // An address left in a field becomes a chip; other text keeps the dialog closed (reviewees.js opens it).
+        const pickers = [...form.querySelectorAll('[data-reviewee-picker]')].map(el => el._pickerInstance);
+        if (!pickers.every(chips => chips.takeTyped())) {
+            event.stopPropagation();
+            return;
+        }
         listGroups();
         listChartChanges();
         showEmail();

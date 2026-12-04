@@ -59,9 +59,10 @@
         constructor(root) {
             this.root = root;
             this.fieldName = root.dataset.fieldName || 'reviewees';
-            this.placeholder = root.dataset.placeholder || gettext('Add a person…');
             this.emailFieldName = root.dataset.emailFieldName || null;
             this.searchOff = root.dataset.search === 'off';
+            this.placeholder = this.searchOff ? gettext('Type an email address')
+                : root.dataset.placeholder || gettext('Add a person…');
             this.selected = new Map(); // key (uuid, or the lower case address) -> {uuid, name, email} or {email}
             this._searchId = 0;  // each search takes the next number; a chip drops the ones still waiting
 
@@ -95,6 +96,7 @@
 
         _bind() {
             this.$input.addEventListener('input', () => {
+                this.$input.setCustomValidity('');
                 clearTimeout(this._timer);
                 this._timer = setTimeout(() => this._search(), DEBOUNCE_MS);
             });
@@ -119,6 +121,11 @@
                 if (this.$dropdown.querySelector('.rp-create-form')) return;
                 this._stopSearch();
                 this._closeDropdown();
+                if (this.emailFieldName) this._addTyped();
+            });
+            // A click on a button does not move the focus in Safari: the address left in the field is taken here.
+            if (this.emailFieldName) this.root.closest('form')?.addEventListener('submit', e => {
+                if (!e.defaultPrevented && !this.takeTyped()) e.preventDefault();
             });
             this.$chips.addEventListener('click', e => {
                 const btn = e.target.closest('.rp-chip-remove');
@@ -138,23 +145,19 @@
                 e.preventDefault();
                 this._moveActive(items, current, -1);
             } else if (e.key === 'Enter') {
+                // Enter never sends the form of an email picker, nor any form while a list is open.
+                if (this.emailFieldName || current) e.preventDefault();
                 const typed = this.$input.value.trim();
                 if (this._isListed(typed)) {
-                    // The address is a chip already: nothing to add, and the form does not submit.
-                    e.preventDefault();
+                    // The address is a chip already: nothing to add.
                     this._setInput('');
                     this._closeDropdown();
                     return;
                 }
                 // The list belongs to what was typed when it was drawn: a stale one is not Enter's to use.
-                const fresh = current && (!this.emailFieldName || this._renderedFor === typed);
-                if (fresh) { e.preventDefault(); current.click(); }
-                else if (this.emailFieldName && typed) {
-                    // The list has not caught up yet, or there is none: an address becomes a chip,
-                    // other text stays in the field and does not submit the form.
-                    e.preventDefault();
-                    this._addTyped();
-                }
+                if (current && this._renderedFor === typed) current.click();
+                // The list has not caught up yet, or there is none: an address becomes a chip, other text stays.
+                else if (this.emailFieldName) this._addTyped();
             } else if (e.key === ',' && this.emailFieldName && looksLikeEmail(this.$input.value.trim())) {
                 e.preventDefault();
                 this._addTyped();
@@ -175,6 +178,17 @@
             this._setInput('');
             this._closeDropdown();
             return true;
+        }
+
+        // Before the form goes on: an address left in the field becomes a chip, and any other text
+        // stops the form with a message (false). A name typed in the search is no choice yet.
+        takeTyped() {
+            if (!this.emailFieldName || this._addTyped() || !this.$input.value.trim()) return true;
+            this.$input.setCustomValidity(this.searchOff ? gettext('This is not an email address.')
+                : gettext('Choose a person from the list, or type an email address.'));
+            this.$input.focus();
+            this.$input.reportValidity();
+            return false;
         }
 
         // Pasted text: each part with the form of an address becomes a chip, the rest stays in the field.
@@ -203,6 +217,7 @@
         // The field is set by code: a search that waits for the old text must not run on the new one.
         _setInput(text) {
             this.$input.value = text;
+            this.$input.setCustomValidity('');
             this._stopSearch();
         }
 
@@ -245,23 +260,31 @@
             if (browsing && !results) { this._closeDropdown(); return; }
             if (q !== this.$input.value.trim()) return;  // the user typed on while we waited
 
-            // People already picked in another field of the same form go last (the sort is stable).
+            // People already picked in another field of the same form go last (the sort is stable). An email
+            // picker leaves them out: the server keeps a person in one group only.
             const used = this._usedElsewhere();
-            const filtered = results.filter(r => !this.selected.has(r.uuid))
+            const held = this.emailFieldName ? this._heldElsewhere() : new Set();
+            const filtered = results.filter(r => !this.selected.has(r.uuid) && !held.has(r.uuid))
                 .sort((a, b) => used.has(a.uuid) - used.has(b.uuid));
             this._renderDropdown(q, filtered, used);
         }
 
         _usedElsewhere() {
-            const form = this.root.closest('form');
             // data-picker-used: people the page itself already uses (the reviewee on their own page).
-            const used = new Set((form?.dataset.pickerUsed || '').split(' ').filter(Boolean));
-            if (form) form.querySelectorAll('[data-reviewee-picker]').forEach(el => {
+            const used = new Set((this.root.closest('form')?.dataset.pickerUsed || '').split(' ').filter(Boolean));
+            this._heldElsewhere().forEach(uuid => used.add(uuid));
+            return used;
+        }
+
+        // The people the other pickers of the same form hold as chips.
+        _heldElsewhere() {
+            const held = new Set();
+            this.root.closest('form')?.querySelectorAll('[data-reviewee-picker]').forEach(el => {
                 if (el !== this.root && el._pickerInstance) {
-                    el._pickerInstance.selected.forEach(person => { if (person.uuid) used.add(person.uuid); });
+                    el._pickerInstance.selected.forEach(person => { if (person.uuid) held.add(person.uuid); });
                 }
             });
-            return used;
+            return held;
         }
 
         // The typed text is an address that a chip of an address picker holds already.
@@ -520,7 +543,8 @@
         _renderHidden() {}
 
         _search() {
-            const q = this.$input.value.trim().toLowerCase();
+            this._renderedFor = this.$input.value.trim();
+            const q = this._renderedFor.toLowerCase();
             const hits = this.options.filter(o => o.toLowerCase().includes(q) && o.toLowerCase() !== q);
             if (!hits.length) { this._closeDropdown(); return; }
             this.$dropdown.innerHTML = '';

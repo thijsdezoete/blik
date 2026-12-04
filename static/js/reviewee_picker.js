@@ -52,13 +52,8 @@
     const EMAIL_FORM = /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/;
     const looksLikeEmail = text => EMAIL_FORM.test(text);
 
-    function debounce(fn, ms) {
-        let t;
-        return function (...args) {
-            clearTimeout(t);
-            t = setTimeout(() => fn.apply(this, args), ms);
-        };
-    }
+    // The punctuation that a pasted "Name <address>" or '"Name" <address>;' puts around an address.
+    const PASTE_PUNCTUATION = /^[<>"'(),;]+|[<>"'(),;]+$/g;
 
     class RevieweePicker {
         constructor(root) {
@@ -68,6 +63,7 @@
             this.emailFieldName = root.dataset.emailFieldName || null;
             this.searchOff = root.dataset.search === 'off';
             this.selected = new Map(); // key (uuid, or the lower case address) -> {uuid, name, email} or {email}
+            this._searchId = 0;  // each search takes the next number; a chip drops the ones still waiting
 
             let initial = [];
             if (root.dataset.initial) {
@@ -86,7 +82,7 @@
                 <div class="rp-chips" role="list"></div>
                 <div class="rp-input-row">
                     <input type="text" class="rp-input" placeholder="${escapeHtml(this.placeholder)}"
-                           autocomplete="off" aria-label="${escapeHtml(gettext('Search for a person'))}">
+                           autocomplete="off" aria-label="${escapeHtml(this.searchOff ? gettext('Type an email address') : gettext('Search for a person'))}">
                     <div class="rp-dropdown" hidden></div>
                 </div>
                 <div class="rp-hidden"></div>
@@ -98,14 +94,31 @@
         }
 
         _bind() {
-            const search = debounce(() => this._search(), DEBOUNCE_MS);
-            this.$input.addEventListener('input', search);
+            this.$input.addEventListener('input', () => {
+                clearTimeout(this._timer);
+                this._timer = setTimeout(() => this._search(), DEBOUNCE_MS);
+            });
             this.$input.addEventListener('focus', () => this._search());
             this.$input.addEventListener('keydown', e => this._onKey(e));
             if (this.emailFieldName) this.$input.addEventListener('paste', e => this._onPaste(e));
             document.addEventListener('click', e => {
                 // The path, not the target: a click that re-renders the dropdown has detached its target by now
                 if (!e.composedPath().includes(this.root)) this._closeDropdown();
+            });
+            // A click inside the list (an option, a button) keeps the focus where it is: some browsers do not
+            // focus a button, and the list must not close before the click is handled. Fields keep their default.
+            this.$dropdown.addEventListener('mousedown', e => {
+                if (!e.target.closest('input, select, textarea')) e.preventDefault();
+            });
+            // The focus leaves the picker (the Tab key to the next field): the list closes, and no search
+            // that is still waiting opens it again. The create form is never thrown away this way: it ends
+            // with its Add and Cancel, or with a click outside. Nor does a switch to another window close anything.
+            this.root.addEventListener('focusout', e => {
+                if (e.relatedTarget && this.root.contains(e.relatedTarget)) return;
+                if (!e.relatedTarget && !document.hasFocus()) return;
+                if (this.$dropdown.querySelector('.rp-create-form')) return;
+                this._stopSearch();
+                this._closeDropdown();
             });
             this.$chips.addEventListener('click', e => {
                 const btn = e.target.closest('.rp-chip-remove');
@@ -126,6 +139,13 @@
                 this._moveActive(items, current, -1);
             } else if (e.key === 'Enter') {
                 const typed = this.$input.value.trim();
+                if (this._isListed(typed)) {
+                    // The address is a chip already: nothing to add, and the form does not submit.
+                    e.preventDefault();
+                    this._setInput('');
+                    this._closeDropdown();
+                    return;
+                }
                 // The list belongs to what was typed when it was drawn: a stale one is not Enter's to use.
                 const fresh = current && (!this.emailFieldName || this._renderedFor === typed);
                 if (fresh) { e.preventDefault(); current.click(); }
@@ -152,19 +172,22 @@
             const typed = this.$input.value.trim();
             if (!looksLikeEmail(typed)) return false;
             this.add({ email: typed });
-            this.$input.value = '';
+            this._setInput('');
             this._closeDropdown();
             return true;
         }
 
         // Pasted text: each part with the form of an address becomes a chip, the rest stays in the field.
         _onPaste(e) {
-            const parts = (e.clipboardData?.getData('text') || '').split(/[\s,;]+/).filter(Boolean);
+            const parts = (e.clipboardData?.getData('text') || '').split(/[\s,;]+/)
+                .map(part => part.replace(PASTE_PUNCTUATION, '')).filter(Boolean);
             if (!parts.some(looksLikeEmail)) return;  // nothing to make a chip of: paste as usual
             e.preventDefault();
             parts.filter(looksLikeEmail).forEach(email => this.add({ email }));
-            const rest = [this.$input.value.trim(), ...parts.filter(part => !looksLikeEmail(part))].filter(Boolean);
-            this.$input.value = rest.join(' ');
+            // What has an @ but is no address stays to be corrected; names and words are dropped.
+            const rest = [this.$input.value.trim(), ...parts.filter(part => !looksLikeEmail(part) && part.includes('@'))]
+                .filter(Boolean);
+            this._setInput(rest.join(' '));
             this._closeDropdown();
         }
 
@@ -177,6 +200,18 @@
             items[idx].scrollIntoView({ block: 'nearest' });
         }
 
+        // The field is set by code: a search that waits for the old text must not run on the new one.
+        _setInput(text) {
+            this.$input.value = text;
+            this._stopSearch();
+        }
+
+        // Stop the search that waits for the pause in typing, and drop the answer of the one that runs.
+        _stopSearch() {
+            clearTimeout(this._timer);
+            this._searchId++;
+        }
+
         _closeDropdown() {
             this.$dropdown.hidden = true;
             this.$dropdown.innerHTML = '';
@@ -185,6 +220,7 @@
         async _search() {
             const q = this.$input.value.trim();
             const browsing = q.length < MIN_QUERY;
+            const id = ++this._searchId;
 
             if (this.searchOff) {
                 this._renderDropdown(q, [], new Set());
@@ -204,6 +240,7 @@
             } catch (e) {
                 // Network error — just show the create option.
             }
+            if (id !== this._searchId) return;  // a chip was made, or a newer search began, while we waited
             // Empty field: list everyone, or nothing when there are too many to scan.
             if (browsing && !results) { this._closeDropdown(); return; }
             if (q !== this.$input.value.trim()) return;  // the user typed on while we waited
@@ -227,6 +264,11 @@
             return used;
         }
 
+        // The typed text is an address that a chip of an address picker holds already.
+        _isListed(text) {
+            return Boolean(this.emailFieldName) && looksLikeEmail(text) && this._hasEmail(text.toLowerCase());
+        }
+
         // The typed text is an address that no person of the list has and no chip of this picker holds.
         _offersAddress(query, results) {
             if (!this.emailFieldName || !looksLikeEmail(query)) return false;
@@ -248,7 +290,7 @@
                 `;
                 address.addEventListener('click', () => {
                     this.add({ email: query });
-                    this.$input.value = '';
+                    this._setInput('');
                     this._closeDropdown();
                     this.$input.focus();
                 });
@@ -264,7 +306,7 @@
                 `;
                 opt.addEventListener('click', () => {
                     this.add({ uuid: r.uuid, name: r.name, email: r.email });
-                    this.$input.value = '';
+                    this._setInput('');
                     this._closeDropdown();
                     this.$input.focus();
                 });
@@ -280,7 +322,7 @@
                     : gettext('Create new reviewee'))}</span>
             `;
             create.addEventListener('click', () => this._openCreateForm(query));
-            if (!this.searchOff) frag.appendChild(create);
+            if (!this.searchOff && !this._isListed(query)) frag.appendChild(create);
 
             if (!frag.children.length) { this._closeDropdown(); return; }
             this.$dropdown.innerHTML = '';
@@ -350,7 +392,7 @@
                         return;
                     }
                     this.add({ uuid: data.uuid, name: data.name, email: data.email });
-                    this.$input.value = '';
+                    this._setInput('');
                     this._closeDropdown();
                     this.$input.focus();
                 } catch (err) {
@@ -382,6 +424,11 @@
                 // An address chip: only in a picker that holds addresses, and not twice.
                 if (!this.emailFieldName || !person.email || this._hasEmail(String(person.email).toLowerCase())) return;
             } else if (this.selected.has(person.uuid)) return;
+            else if (this.emailFieldName && person.email) {
+                // A person whose address is a chip already takes its place.
+                this.remove(String(person.email).toLowerCase(), { silent: true });
+            }
+            this._stopSearch();
             this.selected.set(this._keyOf(person), person);
             this._renderChip(person);
             this._renderHidden();

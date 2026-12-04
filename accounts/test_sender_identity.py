@@ -8,6 +8,7 @@ from django.urls import reverse
 
 from accounts import sender_identity
 from accounts.invitation_views import invitation_email
+from accounts.factories import RevieweeFactory
 from accounts.models import UserProfile
 from accounts.permissions import assign_organization_admin, assign_organization_member
 from core.env_config import ENV_ORGANIZATION_ID
@@ -168,3 +169,25 @@ class PreviewTests(TestCase):
 
         self.assertEqual(subject, 'Your feedback for Alex Jansen')
         self.assertIn('This is a <strong>Direct Report Review</strong>.', html)
+
+
+class ReviewerPreviewAboutTests(TestCase):
+    def setUp(self):
+        Organization.objects.create(pk=ENV_ORGANIZATION_ID, name='Blik', email='blik@acme.example')
+        self.organization = Organization.objects.create(name='Acme', email='anna@acme.example')
+        self.alex = RevieweeFactory(organization=self.organization, name='Alex Rivera', email='alex@acme.example')
+
+    def subject(self, user, reviewee):
+        self.client.force_login(user)
+        response = self.client.get(reverse('invitation_preview'), {'kind': 'reviewer', 'reviewee': reviewee.uuid})
+        return response.json()['subject']
+
+    def test_names_the_person_the_user_may_start_a_review_for(self):
+        admin = account('anna@acme.example', self.organization, first_name='Anna')
+
+        self.assertEqual(self.subject(admin, self.alex), 'Your feedback for Alex Rivera')
+
+    def test_does_not_name_a_person_the_user_may_not_start_a_review_for(self):
+        member = account('ben@acme.example', self.organization, admin=False, first_name='Ben')
+
+        self.assertEqual(self.subject(member, self.alex), 'Your feedback for Ben')

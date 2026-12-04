@@ -105,8 +105,8 @@ from blik import dashboard as dashboard_state
 from reviews.services import (
     assign_tokens_to_emails, chart_reviewer_counts, derive_reviewers, free_places, send_links_email)
 from reviews.setup import (
-    differs_from_chart, has_previous_review, previous_cycle_reviewers, previous_reviewer_counts, review_setup, save_review_setup,
-    saved_reviewer_counts)
+    differs_from_chart, has_previous_review, previous_cycle_reviewers, previous_reviewer_counts, review_setup,
+    save_review_setup, saved_reviewer_counts)
 from subscriptions.models import Subscription
 from subscriptions.utils import (
     CREDITS_PER_PACK,
@@ -1005,8 +1005,6 @@ def reviewee_detail(request, reviewee_uuid):
         'is_own_page': bool(request.user.email) and reviewee.email.lower() == request.user.email.lower(),
         'differs_from_chart': differs_from_chart(setup),
         'threshold': threshold,
-        'invited_count': sum(len(c['people']) + len(c['emails']) for c in categories
-                             if not c['is_self'] and c['checked']),
         'has_previous_review': access['setup'] and sees_status and has_previous_review(reviewee),
         'questionnaires': Questionnaire.objects.for_organization(org).filter(
             is_active=True).order_by('-is_default', 'name'),

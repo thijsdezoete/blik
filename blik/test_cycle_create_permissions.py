@@ -91,14 +91,15 @@ class CycleCreatePermissionTests(TestCase):
         self.assertFalse(ReviewCycle.objects.filter(reviewee=self.own).exists())
 
     def test_a_post_for_one_person_makes_no_review(self):
-        # A user who may create for others posts the old one-person form.
+        # A form from before this change, still open in a browser: the org chart gives the report a manager.
         report = self.with_permission_and_a_direct_report()
         self.client.force_login(self.member)
 
         self.client.post(reverse('review_cycle_create'), {
-            'creation_mode': 'single', 'reviewee': report.id, 'questionnaire': self.questionnaire.id})
+            'creation_mode': 'single', 'reviewee': report.id, 'questionnaire': self.questionnaire.id,
+            'bulk_source': 'chart', 'categories_submitted': '1', 'include_manager': 'on'})
 
-        self.assertFalse(ReviewCycle.objects.filter(reviewee=report).exists())
+        self.assertFalse(ReviewCycle.objects.exists())
 
     def test_new_cycle_sends_a_self_only_member_to_their_own_page(self):
         self.client.force_login(self.member)

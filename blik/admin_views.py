@@ -2396,6 +2396,9 @@ def review_cycle_create(request):
     if request.method == 'POST':
         if not may_create_for_others(request.user):
             return redirect('review_cycle_create')
+        if 'reviewee' in request.POST:
+            # A form from before this change, still open in a browser, posts the one-person fields with a checked bulk_source.
+            return redirect('review_cycle_create')
         bulk_source = request.POST.get('bulk_source')
         if bulk_source not in ('chart', 'previous', 'empty'):
             # The form of a run always sends its source. A post of the old one-person form has none.
@@ -2432,7 +2435,6 @@ def review_cycle_create(request):
             # follow-up bulk_send_invitations page. This prevents the
             # request from stalling on SMTP and avoids surprise blasts.
             reviewees = bulk_reviewees(request.user, org, units)
-            derived_count = 0
             planned, unplaced_count = plan_bulk_cycles(reviewees, bulk_source, questionnaire, category_flags)
 
             # Refuse the whole batch up front so the message can say how
@@ -2459,7 +2461,6 @@ def review_cycle_create(request):
                             for _email in emails:
                                 ReviewerToken.objects.create(cycle=cycle, category=cat_code)
                         assign_tokens_to_emails(cycle, email_assignments)
-                        derived_count += 1
 
             # Stash the cycle UUIDs in the session for the send-invitations
             # confirmation step. Session avoids URL-length limits when the

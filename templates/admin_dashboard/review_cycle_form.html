@@ -195,6 +195,11 @@
     personForm.addEventListener('reviewee-picker:change', e => {
         if (e.detail.selected.length === 1) personForm.requestSubmit();
     });
+    // Enter before the list is there would send the form without a person.
+    personForm.addEventListener('submit', e => {
+        const picker = personForm.querySelector('[data-reviewee-picker]')?._pickerInstance;
+        if (picker && !picker.getSelected().length) e.preventDefault();
+    });
     // The back button can bring the page back with the old chip: a new pick would then make two.
     window.addEventListener('pageshow', e => {
         if (e.persisted) personForm.querySelector('[data-reviewee-picker]')?._pickerInstance?.clear();

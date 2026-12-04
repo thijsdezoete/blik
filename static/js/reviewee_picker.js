@@ -55,6 +55,11 @@
     // The punctuation that a pasted "Name <address>" or '"Name" <address>;' puts around an address.
     const PASTE_PUNCTUATION = /^[<>"'(),;]+|[<>"'(),;]+$/g;
 
+    // A pointer is pressed somewhere on the page: a chip made now could move what it presses.
+    let pointerDown = false;
+    document.addEventListener('pointerdown', () => { pointerDown = true; }, true);
+    ['pointerup', 'pointercancel'].forEach(type => document.addEventListener(type, () => { pointerDown = false; }, true));
+
     class RevieweePicker {
         constructor(root) {
             this.root = root;
@@ -121,7 +126,8 @@
                 if (this.$dropdown.querySelector('.rp-create-form')) return;
                 this._stopSearch();
                 this._closeDropdown();
-                if (this.emailFieldName) this._addTyped();
+                if (this.emailFieldName && !pointerDown) this._addTyped();
+                else if (this.emailFieldName) this._addTypedAfterPress();
             });
             // A click on a button does not move the focus in Safari: the address left in the field is taken here.
             if (this.emailFieldName) this.root.closest('form')?.addEventListener('submit', e => {
@@ -178,6 +184,18 @@
             this._setInput('');
             this._closeDropdown();
             return true;
+        }
+
+        // The focus left with a press (a click on a button): the chip waits until the press is over and its
+        // click is delivered, so that the button does not move under the pointer. Nothing when the focus came back.
+        _addTypedAfterPress() {
+            const after = () => {
+                document.removeEventListener('pointerup', after, true);
+                document.removeEventListener('pointercancel', after, true);
+                setTimeout(() => { if (!this.root.contains(document.activeElement)) this._addTyped(); });
+            };
+            document.addEventListener('pointerup', after, true);
+            document.addEventListener('pointercancel', after, true);
         }
 
         // Before the form goes on: an address left in the field becomes a chip, and any other text

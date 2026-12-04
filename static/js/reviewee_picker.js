@@ -105,15 +105,18 @@
                 // The path, not the target: a click that re-renders the dropdown has detached its target by now
                 if (!e.composedPath().includes(this.root)) this._closeDropdown();
             });
-            // A click inside the list (an option, the create form) keeps the focus where it is, unless it
-            // lands on a control: the focus then never leaves the picker before the click is handled.
+            // A click inside the list (an option, a button) keeps the focus where it is: some browsers do not
+            // focus a button, and the list must not close before the click is handled. Fields keep their default.
             this.$dropdown.addEventListener('mousedown', e => {
-                if (!e.target.closest('input, button, select, textarea')) e.preventDefault();
+                if (!e.target.closest('input, select, textarea')) e.preventDefault();
             });
             // The focus leaves the picker (the Tab key to the next field): the list closes, and no search
-            // that is still waiting opens it again.
+            // that is still waiting opens it again. The create form is never thrown away this way: it ends
+            // with its Add and Cancel, or with a click outside. Nor does a switch to another window close anything.
             this.root.addEventListener('focusout', e => {
                 if (e.relatedTarget && this.root.contains(e.relatedTarget)) return;
+                if (!e.relatedTarget && !document.hasFocus()) return;
+                if (this.$dropdown.querySelector('.rp-create-form')) return;
                 this._stopSearch();
                 this._closeDropdown();
             });
@@ -139,7 +142,7 @@
                 if (this._isListed(typed)) {
                     // The address is a chip already: nothing to add, and the form does not submit.
                     e.preventDefault();
-                    this.$input.value = '';
+                    this._setInput('');
                     this._closeDropdown();
                     return;
                 }
@@ -169,7 +172,7 @@
             const typed = this.$input.value.trim();
             if (!looksLikeEmail(typed)) return false;
             this.add({ email: typed });
-            this.$input.value = '';
+            this._setInput('');
             this._closeDropdown();
             return true;
         }
@@ -184,7 +187,7 @@
             // What has an @ but is no address stays to be corrected; names and words are dropped.
             const rest = [this.$input.value.trim(), ...parts.filter(part => !looksLikeEmail(part) && part.includes('@'))]
                 .filter(Boolean);
-            this.$input.value = rest.join(' ');
+            this._setInput(rest.join(' '));
             this._closeDropdown();
         }
 
@@ -195,6 +198,12 @@
             items.forEach(i => i.classList.remove('active'));
             items[idx].classList.add('active');
             items[idx].scrollIntoView({ block: 'nearest' });
+        }
+
+        // The field is set by code: a search that waits for the old text must not run on the new one.
+        _setInput(text) {
+            this.$input.value = text;
+            this._stopSearch();
         }
 
         // Stop the search that waits for the pause in typing, and drop the answer of the one that runs.
@@ -281,7 +290,7 @@
                 `;
                 address.addEventListener('click', () => {
                     this.add({ email: query });
-                    this.$input.value = '';
+                    this._setInput('');
                     this._closeDropdown();
                     this.$input.focus();
                 });
@@ -297,7 +306,7 @@
                 `;
                 opt.addEventListener('click', () => {
                     this.add({ uuid: r.uuid, name: r.name, email: r.email });
-                    this.$input.value = '';
+                    this._setInput('');
                     this._closeDropdown();
                     this.$input.focus();
                 });
@@ -383,7 +392,7 @@
                         return;
                     }
                     this.add({ uuid: data.uuid, name: data.name, email: data.email });
-                    this.$input.value = '';
+                    this._setInput('');
                     this._closeDropdown();
                     this.$input.focus();
                 } catch (err) {

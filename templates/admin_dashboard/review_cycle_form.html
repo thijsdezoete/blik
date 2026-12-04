@@ -5,7 +5,7 @@
 
 {% block content %}
 <div class="page-header">
-    <div><h1>{% trans 'New cycle' %}</h1></div>
+    <div><h1>{% trans 'New cycle' %}</h1><p class="page-description">{% trans 'Who is the review for?' %}</p></div>
 </div>
 
 <div class="new-cycle">
@@ -27,7 +27,7 @@
         <div class="card-header"><h2 class="card-title" id="one-person-title">{% trans 'One person' %}</h2></div>
         <form method="get" action="{% url 'review_cycle_create' %}" id="personForm">
             <div class="card-body">
-                <p class="help-text">{% trans 'Find the person. You see their reviewers and start the review on their page.' %}</p>
+                <p class="help-text form-group">{% trans 'Find the person. You see their reviewers and start the review on their page.' %}</p>
                 {% if perms.accounts.can_manage_organization %}
                 <div data-reviewee-picker data-field-name="person" data-placeholder="{% trans 'Find a person…' %}"></div>
                 {% else %}
@@ -52,7 +52,7 @@
         <form method="post" action="{% url 'review_cycle_create' %}" id="cycleForm" data-sends-mail="reviewer">
             {% csrf_token %}
             <div class="card-body">
-                <p class="help-text">{% if creates_for_whole_organization %}{% trans 'Create for all active reviewees' %}{% else %}{% trans 'Create for you and your direct reports' %}{% endif %}</p>
+                <p class="help-text form-group">{% if creates_for_whole_organization %}{% trans 'Create for all active reviewees' %}{% else %}{% trans 'Create for you and your direct reports' %}{% endif %}</p>
 
                 {% if bulk_units %}
                 <fieldset class="form-group">
@@ -257,7 +257,16 @@
     questionnaire.addEventListener('change', updateQuestionnaireDetails);
     updateSource();
     updateQuestionnaireDetails();
-    updateBulkCount();
+    // The count plans a run for every person: it loads when somebody comes to this card, not when the page opens.
+    const several = form.closest('.card');
+    let countStarted = false;
+    const startCount = () => {
+        if (countStarted) return;
+        countStarted = true;
+        updateBulkCount();
+    };
+    several.addEventListener('pointerenter', startCount);
+    several.addEventListener('focusin', startCount);
 })();
 </script>
 {% endblock %}

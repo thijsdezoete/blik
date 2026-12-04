@@ -109,6 +109,16 @@ class CycleCreatePermissionTests(TestCase):
         self.assertRedirects(response, reverse('reviewee_detail', args=[self.own.uuid]),
                              fetch_redirect_response=False)
 
+    def test_new_cycle_finds_the_own_record_when_the_emails_differ_in_letter_case(self):
+        self.member.email = 'Member@Acme.example'
+        self.member.save()
+        self.client.force_login(self.member)
+
+        response = self.client.get(reverse('review_cycle_create'))
+
+        self.assertRedirects(response, reverse('reviewee_detail', args=[self.own.uuid]),
+                             fetch_redirect_response=False)
+
     def test_new_cycle_tells_a_member_without_a_reviewee_record_and_does_not_fail(self):
         self.member.email = 'nobody@acme.example'
         self.member.save()

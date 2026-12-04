@@ -123,13 +123,15 @@ The reviewer list comes from the first source that has it:
 2. The org chart: the managers, peers and direct reports of the person.
 3. The previous review of the person. Only for organization admins and users with **Can view all reports and cycles**: the reviewers left on a closed review are the ones who opened their form, so this list shows who answered.
 
-A line under the text of the card says when the list comes from the org chart or from the previous review. Two buttons fill the list again: **Fill from org chart**, and **Fill from the previous review** when the person had a review with reviewers before (for the same users as in point 3). Nothing is saved until you click **Save reviewers**. A change in the list applies to the next review. A review in progress keeps its reviewers.
+Each group has one field for names and email addresses. Type a name and pick the person, or type an email address and press Enter. You can paste several addresses at once. If you may not search for people, you can type addresses only. On your own page the card has the title **Who reviews me**.
+
+A line under the text of the card says where the list comes from: the saved list, the org chart or the previous review. When the saved list differs from the org chart, the line says so. Two buttons fill the list again: **Fill from org chart**, and **Fill from the previous review** when the person had a review with reviewers before (for the same users as in point 3). Nothing is saved until you click **Save reviewers**. A change in the list applies to the next review. A review in progress keeps its reviewers.
 
 The card warns when a group has fewer reviewers than the anonymity threshold. The report hides groups with too few responses. The self-assessment and every group that behaves as manager are exempt from this threshold.
 
 ### Start a review
 
-Click **Start review**. The dialog says how many reviewers get an invitation. Click **Start review** in the dialog to save the list and create the cycle from it. When the person already has an active cycle that you run, the button in the header is **Send Reminder**, and **Start review** is in the **⋯** menu.
+Click **Start review**. The dialog shows the names of the reviewers per group and the email as it goes out. Tick **Send invitation emails immediately after creating cycle** to send the invitations at once. It is ticked at first. Click **Start review** in the dialog to save the list and create the cycle from it. When the person already has an active cycle that you run, the button in the header is **Send Reminder**, and **Start review** is in the **⋯** menu.
 
 ### What you see on the page
 

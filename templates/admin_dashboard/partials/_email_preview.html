@@ -1,12 +1,12 @@
 {% load i18n %}{% comment %}
 An email as it goes out: the subject and the HTML. static/js/email_preview.js fills it, and fills it
 again when a field with data-preview-field in the same form or dialog changes.
-Parameters: kind ('team' or 'reviewer'), frame_id, with_message (the email has a personal message), lazy,
+Parameters: kind ('team' or 'reviewer'), reviewee (the UUID of the person a 'reviewer' example is about), frame_id, with_message (the email has a personal message), lazy,
 when_shown (the preview loads the first time it is on the screen, not when the page loads: for a preview in a dialog).
 Or, for another preview: url (the fields are then sent to it as a POST), and with_text (the plain-text
 version of the email can be shown too; the answer of url then has it as "text").
 {% endcomment %}
-<div class="email-preview" data-email-preview="{% if url %}{{ url }}{% else %}{% url 'invitation_preview' %}?kind={{ kind }}{% if with_message %}&amp;message=%E2%80%A6{% endif %}{% endif %}"{% if url %} data-email-preview-post{% endif %}{% if lazy %} data-email-preview-lazy{% endif %}{% if when_shown %} data-email-preview-shown{% endif %}>
+<div class="email-preview" data-email-preview="{% if url %}{{ url }}{% else %}{% url 'invitation_preview' %}?kind={{ kind }}{% if reviewee %}&amp;reviewee={{ reviewee }}{% endif %}{% if with_message %}&amp;message=%E2%80%A6{% endif %}{% endif %}"{% if url %} data-email-preview-post{% endif %}{% if lazy %} data-email-preview-lazy{% endif %}{% if when_shown %} data-email-preview-shown{% endif %}>
     <p class="email-preview-subject"><span class="help-text">{% trans 'Subject:' %}</span> <strong data-email-subject></strong></p>
     {% if with_text %}
     <nav class="stage-tabs email-preview-views" aria-label="{% trans 'Version of the email' %}">

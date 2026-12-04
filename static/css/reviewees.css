@@ -36,8 +36,8 @@
 .reviewee-dialog { margin: auto; padding: 0; width: calc(100% - 2rem); max-width: 34rem; border: 1px solid var(--border); color: var(--text-primary); overflow: hidden; overflow-wrap: anywhere; }
 .reviewee-dialog-wide { max-width: 60rem; }
 .reviewee-dialog .rv-cat { grid-template-columns: minmax(0, 1fr); padding-block: 0.75rem; }
+.reviewee-dialog .rv-cat:last-child { padding-bottom: 0; }
 .reviewee-dialog .rv-cats { margin-top: 0; }
-[data-start-email][hidden] { display: none; }
 .reviewee-dialog[open] { display: flex; flex-direction: column; }
 .reviewee-dialog::backdrop { background: rgba(0,0,0,.6); backdrop-filter: blur(4px); }
 .reviewee-dialog .card-header { flex-shrink: 0; gap: 1rem; }
@@ -117,7 +117,7 @@
 /* The side rail is narrow: each label above its value, so an email breaks only when it is longer than the rail */
 .rv-side .rv-dl { grid-template-columns: minmax(0, 1fr); row-gap: 0.125rem; }
 .rv-side .rv-dl dd + dt { margin-top: 0.5rem; }
-.rv-send-now { margin-top: 1rem; }
+.rv-send-now { margin-bottom: 1rem; }
 @media (max-width: 900px) {
     .rv-cat { grid-template-columns: minmax(0, 1fr); }
 }

@@ -472,14 +472,14 @@ def email_example(email, organization, language, texts):
         reviewee_values(organization, EXAMPLE_NAME, questionnaire_name, groups[0].review_phrase), context)
 
 
-def reviewer_invitation_example(organization, user):
+def reviewer_invitation_example(organization, user, name=None):
     """Subject and HTML of a reviewer invitation with example values, in the active language.
 
     For the preview that shows a user what the reviewers get, with the organization's own texts
     when it has them. send_token_email sends the real one.
     """
-    # The first cycle of a new user is often a test on themselves, so the example is about them.
-    name = user.get_full_name() or EXAMPLE_NAME
+    # Without a name the example is about the user: their first cycle is often a test on themselves.
+    name = name or user.get_full_name() or EXAMPLE_NAME
     language = translation.get_language()
     questionnaire_name = example_questionnaire_name(organization)
     groups = groups_for(organization)

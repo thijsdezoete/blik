@@ -205,6 +205,18 @@ def save_sender_identity(request):
     return HttpResponse(status=204)
 
 
+def reviewee_name(request, org):
+    """The name of the person in the GET parameter `reviewee`, when the user may start a review for them."""
+    from django.core.exceptions import ValidationError
+    from accounts.permissions import creatable_reviewees
+
+    try:
+        person = creatable_reviewees(request.user, org).filter(uuid=request.GET.get('reviewee')).first()
+    except (ValidationError, ValueError):
+        return None
+    return person.name if person else None
+
+
 @login_required
 def invitation_preview(request):
     """
@@ -223,7 +235,7 @@ def invitation_preview(request):
 
     with translation.override(recipient_language(request.GET.get('language'), organization=org)):
         if request.GET.get('kind') == 'reviewer':
-            subject, html = reviewer_invitation_example(preview_org, user)
+            subject, html = reviewer_invitation_example(preview_org, user, name=reviewee_name(request, org))
         else:
             subject, _text, html = invitation_email(
                 preview_org, user, '#', message=request.GET.get('message', '')[:2000])

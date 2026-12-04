@@ -90,17 +90,19 @@
         {% if active_cycles %}<p class="help-text reviewee-start-note">{% trans 'This person already has an active cycle. This will start another review.' %}</p>{% endif %}
         <div class="invite-split">
             <div>
-                <p class="form-label">{% trans 'These people get an invitation:' %}</p>
-                <div class="rv-cats" data-start-groups></div>
+                <p class="form-label" id="start-review-detail-people">{% trans 'These people get an invitation:' %}</p>
+                <div class="rv-cats" role="group" aria-labelledby="start-review-detail-people" data-start-groups></div>
                 {% if access.chart %}<ul class="rv-chart-summary" data-chart-summary-list hidden></ul>{% endif %}
+            </div>
+            <div>
+                <label class="form-check rv-send-now"><input type="checkbox" class="form-check-input" name="send_invitations_now" value="1" form="reviewers-form" data-send-now checked>{% trans 'Send invitation emails immediately after creating cycle' %}</label>
+                <div data-start-email>
+                    <p class="form-label">{% trans 'The email as it goes out' %}</p>
+                    {% include 'admin_dashboard/partials/_email_preview.html' with kind='reviewer' reviewee=reviewee.uuid when_shown=True %}
+                </div>
                 <p class="help-text">{% trans 'The reviewee is notified by email right away.' %}</p>
                 {% include 'admin_dashboard/partials/_links_email_choice.html' with form_id='reviewers-form' %}
                 {% if cycle_credits is not None %}<p class="help-text">{% trans 'A cycle for one reviewee with one questionnaire costs one credit. Reviewers are free.' %} {% blocktrans trimmed count counter=cycle_credits %}{{ counter }} credit left.{% plural %}{{ counter }} credits left.{% endblocktrans %}</p>{% endif %}
-                <label class="form-check rv-send-now"><input type="checkbox" class="form-check-input" name="send_invitations_now" value="1" form="reviewers-form" data-send-now checked>{% trans 'Send invitation emails immediately after creating cycle' %}</label>
-            </div>
-            <div data-start-email>
-                <p class="form-label">{% trans 'The email as it goes out' %}</p>
-                {% include 'admin_dashboard/partials/_email_preview.html' with kind='reviewer' when_shown=True %}
             </div>
         </div>
     </div>

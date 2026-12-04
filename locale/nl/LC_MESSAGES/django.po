@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 23:00+0000\n"
+"POT-Creation-Date: 2026-12-04 00:44+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1244,12 +1244,12 @@ msgstr[1] "%(count)s feedbackrondes aangemaakt, elk met de vragenlijst en de fee
 msgid "Created %(count)s review cycles. No invitations have been sent yet."
 msgstr "%(count)s feedbackrondes aangemaakt. Er zijn nog geen uitnodigingen verzonden."
 
-msgid "Reviewee is required for single cycle creation."
-msgstr "Voor een enkele feedbackronde is een feedbackontvanger verplicht."
-
 #, python-format
 msgid "Error creating review cycle: %(error)s"
 msgstr "Fout bij het aanmaken van de feedbackronde: %(error)s"
+
+msgid "You are not in the list of reviewees, so you cannot start a review for yourself. Ask an administrator of your organization."
+msgstr "Je staat niet in de lijst met feedbackontvangers, dus je kunt geen feedbackronde voor jezelf starten. Vraag het aan een beheerder van je organisatie."
 
 msgid "No pending cycles to send invitations for."
 msgstr "Er zijn geen openstaande feedbackrondes om uitnodigingen voor te verzenden."
@@ -7075,6 +7075,9 @@ msgctxt "the overall score of a review, as a column head"
 msgid "Score"
 msgstr "Score"
 
+msgid "Who reviews me"
+msgstr "Wie geeft mij feedback"
+
 msgid "Fill from org chart"
 msgstr "Overnemen uit het organogram"
 
@@ -7087,11 +7090,20 @@ msgstr "Deze mensen krijgen een uitnodiging als je een feedbackronde start. Niem
 msgid "A change in this list applies to the next review. A review in progress keeps its reviewers."
 msgstr "Een wijziging in deze lijst geldt voor de volgende feedbackronde. Een lopende feedbackronde houdt de feedbackgevers die er al in staan."
 
-msgid "Separate multiple emails with commas or newlines."
-msgstr "Scheid meerdere e-mailadressen met komma's of nieuwe regels."
+msgid "Search for a person, or type an email address and press Enter."
+msgstr "Zoek een persoon, of typ een e-mailadres en druk op Enter."
+
+msgid "Type an email address and press Enter. You can paste several addresses at once."
+msgstr "Typ een e-mailadres en druk op Enter. Je kunt meerdere adressen in één keer plakken."
 
 msgid "From the previous review"
 msgstr "Uit de vorige feedbackronde"
+
+msgid "From the saved list. This list differs from the org chart."
+msgstr "Uit de opgeslagen lijst. Deze lijst wijkt af van het organogram."
+
+msgid "From the saved list"
+msgstr "Uit de opgeslagen lijst"
 
 msgid "The reviewers could not be loaded. Try again."
 msgstr "De feedbackgevers konden niet worden geladen. Probeer het opnieuw."
@@ -7102,9 +7114,6 @@ msgid_plural "Fewer than %(counter)s people. The report does not show this group
 msgstr[0] "Minder dan %(counter)s persoon. Het rapport toont deze groep niet."
 msgstr[1] "Minder dan %(counter)s personen. Het rapport toont deze groep niet."
 
-msgid "Use this only for reviewers who aren't yet in Blik and you don't want to create a profile for. Separate multiple emails with commas or newlines."
-msgstr "Gebruik dit alleen voor feedbackgevers die nog niet in Blik staan en voor wie je geen profiel wilt aanmaken. Scheid meerdere e-mailadressen met komma's of zet elk adres op een nieuwe regel."
-
 msgid "Save reviewers"
 msgstr "Feedbackgevers opslaan"
 
@@ -7114,26 +7123,20 @@ msgstr "Feedbackronde starten"
 msgid "This person already has an active cycle. This will start another review."
 msgstr "Deze persoon heeft al een actieve feedbackronde. Hiermee start je er nog een."
 
-msgid "The previous questionnaire is archived. An active questionnaire has been selected."
-msgstr "De vorige vragenlijst is gearchiveerd. Er is een actieve vragenlijst gekozen."
+msgid "Nobody is named yet. The review starts with empty places, and you assign reviewers in the next step."
+msgstr "Er is nog niemand genoemd. De feedbackronde begint met lege plaatsen en je wijst in de volgende stap feedbackgevers toe."
+
+msgid "Change the reviewers"
+msgstr "Feedbackgevers wijzigen"
+
+msgid "Loading the reviewers…"
+msgstr "Feedbackgevers laden…"
 
 msgid "Feedback Categories"
 msgstr "Feedbackcategorieën"
 
-msgid "Reviewers come from the list on the person's page."
-msgstr "De feedbackgevers komen uit de lijst op de pagina van de persoon."
-
-msgid "Reviewers come from the org chart."
-msgstr "De feedbackgevers komen uit het organogram."
-
-msgid "Reviewers are copied from the previous cycle. Reviewers with an email address get their invitation within about five minutes."
-msgstr "De feedbackgevers worden overgenomen uit de vorige feedbackronde. Feedbackgevers met een e-mailadres krijgen hun uitnodiging binnen enkele minuten."
-
-msgid "The cycle starts with space for a self-assessment, three peers and one manager. You can assign reviewers in the next step."
-msgstr "De feedbackronde begint met ruimte voor een zelfevaluatie, drie collega's en één leidinggevende. In de volgende stap kun je feedbackgevers toewijzen."
-
-msgid "The cycle starts with space for a self-assessment and for reviewers. You can assign reviewers in the next step."
-msgstr "De feedbackronde begint met ruimte voor een zelfevaluatie en voor feedbackgevers. In de volgende stap kun je feedbackgevers toewijzen."
+msgid "The previous questionnaire is archived. An active questionnaire has been selected."
+msgstr "De vorige vragenlijst is gearchiveerd. Er is een actieve vragenlijst gekozen."
 
 msgid "The reviewee is notified by email right away."
 msgstr "De feedbackontvanger krijgt direct bericht per e-mail."
@@ -7845,8 +7848,8 @@ msgstr "UUID gekopieerd naar het klembord"
 msgid "Are you sure you want to remove this reviewer from the cycle?"
 msgstr "Weet je zeker dat je deze feedbackgever uit de feedbackronde wilt verwijderen?"
 
-msgid "Set up a new 360-degree feedback review cycle"
-msgstr "Zet een nieuwe feedbackronde voor 360-gradenfeedback op"
+msgid "Who is the review for?"
+msgstr "Voor wie is de feedbackronde?"
 
 msgid "You have no credits left."
 msgstr "Je hebt geen credits meer."
@@ -7858,17 +7861,20 @@ msgstr "Lopende feedbackrondes gaan door en je rapporten blijven beschikbaar. Ko
 msgid "Credits left: <strong>%(cycle_credits)s</strong>. Each cycle you create uses one credit."
 msgstr "Credits over: <strong>%(cycle_credits)s</strong>. Elke feedbackronde die je aanmaakt, kost één credit."
 
-msgid "Creation Mode"
-msgstr "Manier van aanmaken"
+msgid "One person"
+msgstr "Eén persoon"
 
-msgid "Single Reviewee"
-msgstr "Eén feedbackontvanger"
+msgid "Find the person. You see their reviewers and start the review on their page."
+msgstr "Zoek de persoon. Op de pagina van die persoon zie je de feedbackgevers en start je de feedbackronde."
 
-msgid "Create cycle for one person"
-msgstr "Feedbackronde voor één persoon aanmaken"
+msgid "Find a person…"
+msgstr "Persoon zoeken…"
 
-msgid "Bulk Create"
-msgstr "Meerdere tegelijk aanmaken"
+msgid "Go to the person"
+msgstr "Naar de persoon"
+
+msgid "Several people"
+msgstr "Meerdere personen"
 
 msgid "Create for all active reviewees"
 msgstr "Voor alle actieve feedbackontvangers aanmaken"
@@ -7900,8 +7906,8 @@ msgstr "Heeft iemand een opgeslagen lijst, dan wordt die gebruikt."
 msgid "Reuse previous settings per cycle"
 msgstr "Instellingen van de vorige feedbackronde per persoon overnemen"
 
-msgid "Reuse previous settings per cycle <span style=\"color: var(--text-tertiary); font-weight: normal;\">(no cycles yet)</span>"
-msgstr "Instellingen van de vorige feedbackronde per persoon overnemen <span style=\"color: var(--text-tertiary); font-weight: normal;\">(nog geen feedbackrondes)</span>"
+msgid "Reuse previous settings per cycle <span class=\"help-text\">(no cycles yet)</span>"
+msgstr "Instellingen van de vorige feedbackronde per persoon overnemen <span class=\"help-text\">(nog geen feedbackrondes)</span>"
 
 msgid "Copy the questionnaire, the categories and the reviewer emails of the previous cycle of each person. People without a previous cycle are skipped."
 msgstr "Neem de vragenlijst, de categorieën en de e-mailadressen van de feedbackgevers over uit de vorige feedbackronde van elke persoon. Personen zonder vorige feedbackronde worden overgeslagen."
@@ -7915,42 +7921,6 @@ msgstr "Maak feedbackrondes zonder feedbackgevers aan. Je wijst ze daarna per fe
 #, python-format
 msgid "Build an <a href=\"%(org_chart_url)s\">org chart</a> to unlock one-click bulk cycles in the future."
 msgstr "Maak een <a href=\"%(org_chart_url)s\">organogram</a> om voortaan met één klik meerdere feedbackrondes tegelijk aan te maken."
-
-msgid "Bulk creation does not send any emails yet. You'll review the new cycles and send invitations in the next step."
-msgstr "Bij het aanmaken van meerdere feedbackrondes worden nog geen e-mails verzonden. In de volgende stap controleer je de nieuwe feedbackrondes en verzend je de uitnodigingen."
-
-msgid "You can only create review cycles for yourself. Contact an administrator to create cycles for other team members."
-msgstr "Je kunt alleen feedbackrondes voor jezelf aanmaken. Neem contact op met een beheerder om feedbackrondes voor andere teamleden aan te maken."
-
-msgid "Your manager, your peers and your direct reports in the org chart are the reviewers. You confirm before the invitations go out."
-msgstr "Je leidinggevende, je collega's en de medewerkers die volgens het organogram aan je rapporteren, zijn de feedbackgevers. Je bevestigt voordat de uitnodigingen worden verzonden."
-
-msgid "The org chart gives you no reviewers."
-msgstr "Het organogram levert geen feedbackgevers voor je op."
-
-msgid "Reuse the settings of your previous cycle"
-msgstr "De instellingen van je vorige feedbackronde overnemen"
-
-msgid "Copy the questionnaire, the categories and the reviewer emails of your previous cycle. You confirm before the invitations go out."
-msgstr "Neem de vragenlijst, de categorieën en de e-mailadressen van de feedbackgevers over uit je vorige feedbackronde. Je bevestigt voordat de uitnodigingen worden verzonden."
-
-msgid "You have no previous cycle with reviewers."
-msgstr "Je hebt geen vorige feedbackronde met feedbackgevers."
-
-msgid "Select the reviewers yourself"
-msgstr "De feedbackgevers zelf kiezen"
-
-msgid "Select the questionnaire and the categories, and invite the reviewers below or later."
-msgstr "Kies de vragenlijst en de categorieën, en nodig de feedbackgevers hieronder of later uit."
-
-msgid "Reviewee and questionnaire"
-msgstr "Feedbackontvanger en vragenlijst"
-
-msgid "Select a reviewee..."
-msgstr "Kies een feedbackontvanger..."
-
-msgid "Person who will receive 360-degree feedback"
-msgstr "De persoon die 360-gradenfeedback krijgt"
 
 msgid "Select a questionnaire..."
 msgstr "Kies een vragenlijst..."
@@ -7970,24 +7940,8 @@ msgstr "Wie in deze feedbackronde feedback geeft. Categorieën die je uitvinkt, 
 msgid "Select at least one category."
 msgstr "Kies minstens één categorie."
 
-msgid "Invite Reviewers (Optional)"
-msgstr "Feedbackgevers uitnodigen (optioneel)"
-
-msgid "Pick reviewers from your existing people, or add a new one. You can also enter raw email addresses at the bottom if the person isn't in Blik yet."
-msgstr "Kies feedbackgevers uit de personen die al in Blik staan, of voeg een nieuwe persoon toe. Staat iemand nog niet in Blik? Dan kun je onderaan ook alleen een e-mailadres invullen."
-
-#, python-format
-msgid "This person isn't in the <a href=\"%(org_chart_url)s\">org chart</a> yet, so we can't auto-fill their reviewers. Add them to a unit to make future cycles one-click."
-msgstr "Deze persoon staat nog niet in het <a href=\"%(org_chart_url)s\">organogram</a>, dus we kunnen de feedbackgevers niet automatisch invullen. Voeg de persoon toe aan een afdeling, dan maak je volgende feedbackrondes met één klik aan."
-
-msgid "Auto-filled with the reviewee when you pick one above"
-msgstr "Wordt automatisch ingevuld met de feedbackontvanger die je hierboven kiest"
-
-msgid "Also save these reviewers as the list on the person's page. It replaces the list that is saved there now."
-msgstr "Sla deze feedbackgevers ook op als de lijst op de pagina van de persoon. Deze vervangt de lijst die daar nu is opgeslagen."
-
-msgid "Send invitation emails immediately after creating cycle"
-msgstr "Uitnodigings-e-mails direct na het aanmaken van de feedbackronde verzenden"
+msgid "Bulk creation does not send any emails yet. You'll review the new cycles and send invitations in the next step."
+msgstr "Bij het aanmaken van meerdere feedbackrondes worden nog geen e-mails verzonden. In de volgende stap controleer je de nieuwe feedbackrondes en verzend je de uitnodigingen."
 
 msgid "Create Cycles (no emails yet)"
 msgstr "Feedbackrondes aanmaken (nog geen e-mails)"
@@ -8140,11 +8094,11 @@ msgstr "Lees de gecombineerde resultaten als de feedbackronde is afgesloten."
 msgid "For the next review"
 msgstr "Voor de volgende feedbackronde"
 
-#, python-format
-msgid "%(counter)s reviewer gets an invitation."
-msgid_plural "%(counter)s reviewers get an invitation."
-msgstr[0] "%(counter)s feedbackgever krijgt een uitnodiging."
-msgstr[1] "%(counter)s feedbackgevers krijgen een uitnodiging."
+msgid "These people get an invitation:"
+msgstr "Deze mensen krijgen een uitnodiging:"
+
+msgid "Send invitation emails immediately after creating cycle"
+msgstr "Uitnodigings-e-mails direct na het aanmaken van de feedbackronde verzenden"
 
 msgid "Edit Reviewee"
 msgstr "Feedbackontvanger bewerken"
@@ -8247,9 +8201,6 @@ msgstr "Feedbackstatus"
 
 msgid "About self vs others"
 msgstr "Over zelf vs. anderen"
-
-msgid "From the saved list"
-msgstr "Uit de opgeslagen lijst"
 
 msgid "Not selected yet"
 msgstr "Nog niet gekozen"

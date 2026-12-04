@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 23:00+0000\n"
+"POT-Creation-Date: 2026-12-04 00:44+0000\n"
 "PO-Revision-Date: 2026-11-14 12:05+0000\n"
 "Last-Translator: Chris Maugino <maugino@gmail.com>\n"
 "Language-Team: French\n"
@@ -1278,12 +1278,12 @@ msgstr[1] ""
 msgid "Created %(count)s review cycles. No invitations have been sent yet."
 msgstr "Créé %(count)s cycles de revue. Aucune invitation n’a encore été envoyée."
 
-msgid "Reviewee is required for single cycle creation."
-msgstr "Une personne évaluée est requise pour créer un cycle individuel."
-
 #, python-format
 msgid "Error creating review cycle: %(error)s"
 msgstr "cycle d’évaluation de création d’erreurs : %(error)s"
+
+msgid "You are not in the list of reviewees, so you cannot start a review for yourself. Ask an administrator of your organization."
+msgstr "Vous ne figurez pas dans la liste des personnes évaluées, vous ne pouvez donc pas lancer de cycle d’évaluation pour vous-même. Adressez-vous à un admin de votre organisation."
 
 msgid "No pending cycles to send invitations for."
 msgstr "Aucun cycle en attente pour lequel envoyer des invitations."
@@ -5453,7 +5453,7 @@ msgid "Member who manages a unit"
 msgstr ""
 
 msgid "From the org chart"
-msgstr ""
+msgstr "De l’organigramme"
 
 #, fuzzy
 #| msgid "Can create review cycles for others"
@@ -7703,6 +7703,9 @@ msgctxt "the overall score of a review, as a column head"
 msgid "Score"
 msgstr ""
 
+msgid "Who reviews me"
+msgstr "Qui m’évalue"
+
 msgid "Fill from org chart"
 msgstr ""
 
@@ -7717,13 +7720,20 @@ msgstr "Tous les retours sont anonymes. Personne ne peut voir qui a donné quell
 msgid "A change in this list applies to the next review. A review in progress keeps its reviewers."
 msgstr ""
 
-msgid "Separate multiple emails with commas or newlines."
-msgstr ""
+msgid "Search for a person, or type an email address and press Enter."
+msgstr "Recherchez une personne, ou saisissez une adresse e-mail et appuyez sur Entrée."
 
-#, fuzzy
-#| msgid "Start the review"
+msgid "Type an email address and press Enter. You can paste several addresses at once."
+msgstr "Saisissez une adresse e-mail et appuyez sur Entrée. Vous pouvez coller plusieurs adresses à la fois."
+
 msgid "From the previous review"
-msgstr "Commencez l'évaluation"
+msgstr "Du cycle d’évaluation précédent"
+
+msgid "From the saved list. This list differs from the org chart."
+msgstr "De la liste enregistrée. Cette liste diffère de l’organigramme."
+
+msgid "From the saved list"
+msgstr "De la liste enregistrée"
 
 #, fuzzy
 #| msgid "The questions could not be loaded. Please try again."
@@ -7739,11 +7749,6 @@ msgstr[0] "Moins de %(counter)s évaluateur a répondu. Pour garder les réponse
 msgstr[1] "Moins de %(counter)s évaluateurs ont répondu. Pour garder les réponses anonymes, le rapport ne les montre pas."
 
 #, fuzzy
-#| msgid "Enter email addresses for reviewers now, or skip and add them later. Separate multiple emails with commas or newlines."
-msgid "Use this only for reviewers who aren't yet in Blik and you don't want to create a profile for. Separate multiple emails with commas or newlines."
-msgstr "Saisissez les adresses e-mail des évaluateurs maintenant, ou ignorez cette étape et ajoutez-les plus tard. Séparez plusieurs adresses par des virgules ou des retours à la ligne."
-
-#, fuzzy
 #| msgid "Invite reviewers"
 msgid "Save reviewers"
 msgstr "Invitez les évaluateurs"
@@ -7754,30 +7759,20 @@ msgstr "Commencez une revue"
 msgid "This person already has an active cycle. This will start another review."
 msgstr "Cette personne a déjà un cycle actif. Cette action lancera une nouvelle évaluation."
 
-msgid "The previous questionnaire is archived. An active questionnaire has been selected."
-msgstr "Le questionnaire précédent est archivé. Un questionnaire actif a été sélectionné."
+msgid "Nobody is named yet. The review starts with empty places, and you assign reviewers in the next step."
+msgstr "Personne n’est encore nommé. Le cycle commence avec des places vides, et vous attribuez les évaluateurs à l’étape suivante."
+
+msgid "Change the reviewers"
+msgstr "Modifier les évaluateurs"
+
+msgid "Loading the reviewers…"
+msgstr "Chargement des évaluateurs…"
 
 msgid "Feedback Categories"
 msgstr "Catégories de rétroaction"
 
-#, fuzzy
-#| msgid "Reviewers can open the descriptions below the question."
-msgid "Reviewers come from the list on the person's page."
-msgstr "Les évaluateurs peuvent ouvrir les descriptions ci-dessous de la question."
-
-msgid "Reviewers come from the org chart."
-msgstr ""
-
-#, fuzzy
-#| msgid "Reviewers are copied from the previous cycle. Invitations are sent to reviewers who have an email address."
-msgid "Reviewers are copied from the previous cycle. Reviewers with an email address get their invitation within about five minutes."
-msgstr "Les évaluateurs sont copiés du cycle précédent. Les invitations sont envoyées aux évaluateurs ayant une adresse e-mail."
-
-msgid "The cycle starts with space for a self-assessment, three peers and one manager. You can assign reviewers in the next step."
-msgstr "Le cycle commence par un espace pour une auto-évaluation, trois pairs et un manager. Vous pouvez attribuer les évaluateurs à l’étape suivante."
-
-msgid "The cycle starts with space for a self-assessment and for reviewers. You can assign reviewers in the next step."
-msgstr "Le cycle commence avec de la place pour une auto-évaluation et pour des évaluateurs. Vous pouvez attribuer les évaluateurs à l’étape suivante."
+msgid "The previous questionnaire is archived. An active questionnaire has been selected."
+msgstr "Le questionnaire précédent est archivé. Un questionnaire actif a été sélectionné."
 
 msgid "The reviewee is notified by email right away."
 msgstr "Le personne qui reçoit un avis est informé par e-mail immédiatement."
@@ -8511,8 +8506,8 @@ msgstr "UUID copié sur un clipboard"
 msgid "Are you sure you want to remove this reviewer from the cycle?"
 msgstr "Êtes-vous sûr de vouloir retirer cet évaluateur du cycle ?"
 
-msgid "Set up a new 360-degree feedback review cycle"
-msgstr "Configurer un nouveau cycle d’évaluation à 360°"
+msgid "Who is the review for?"
+msgstr "Pour qui est le cycle d’évaluation ?"
 
 #, fuzzy
 #| msgid "You have no review cycles left."
@@ -8529,17 +8524,20 @@ msgstr "Les cycles en cours continuent et vos rapports restent disponibles. Pour
 msgid "Credits left: <strong>%(cycle_credits)s</strong>. Each cycle you create uses one credit."
 msgstr "cycle d’évaluation restants : <strong>%(cycle_credits)s</strong>. Chaque cycle que vous créez en utilise un."
 
-msgid "Creation Mode"
-msgstr "Mode de création"
+msgid "One person"
+msgstr "Une personne"
 
-msgid "Single Reviewee"
-msgstr "Une personne évaluée"
+msgid "Find the person. You see their reviewers and start the review on their page."
+msgstr "Recherchez la personne. Vous voyez ses évaluateurs et lancez le cycle sur sa page."
 
-msgid "Create cycle for one person"
-msgstr "Créer un cycle pour une personne"
+msgid "Find a person…"
+msgstr "Rechercher une personne…"
 
-msgid "Bulk Create"
-msgstr "Création groupée"
+msgid "Go to the person"
+msgstr "Aller à la personne"
+
+msgid "Several people"
+msgstr "Plusieurs personnes"
 
 msgid "Create for all active reviewees"
 msgstr "Créer pour toutes les personnes évaluées actives"
@@ -8579,8 +8577,8 @@ msgstr ""
 msgid "Reuse previous settings per cycle"
 msgstr ""
 
-msgid "Reuse previous settings per cycle <span style=\"color: var(--text-tertiary); font-weight: normal;\">(no cycles yet)</span>"
-msgstr ""
+msgid "Reuse previous settings per cycle <span class=\"help-text\">(no cycles yet)</span>"
+msgstr "Reprendre les paramètres précédents de chaque cycle <span class=\"help-text\">(aucun cycle pour l’instant)</span>"
 
 msgid "Copy the questionnaire, the categories and the reviewer emails of the previous cycle of each person. People without a previous cycle are skipped."
 msgstr ""
@@ -8594,50 +8592,6 @@ msgstr ""
 #, python-format
 msgid "Build an <a href=\"%(org_chart_url)s\">org chart</a> to unlock one-click bulk cycles in the future."
 msgstr ""
-
-#, fuzzy
-#| msgid "Bulk creation does not send any emails. You'll review the new cycles and send invitations in the next step."
-msgid "Bulk creation does not send any emails yet. You'll review the new cycles and send invitations in the next step."
-msgstr "La création groupée n’envoie aucun e-mail. Vous pourrez vérifier les nouveaux cycles et envoyer les invitations à l’étape suivante."
-
-msgid "You can only create review cycles for yourself. Contact an administrator to create cycles for other team members."
-msgstr "Vous ne pouvez créer des cycles d’évaluation que pour vous-même. Contactez un administrateur pour créer des cycles pour les autres membres de l’équipe."
-
-msgid "Your manager, your peers and your direct reports in the org chart are the reviewers. You confirm before the invitations go out."
-msgstr ""
-
-msgid "The org chart gives you no reviewers."
-msgstr ""
-
-msgid "Reuse the settings of your previous cycle"
-msgstr ""
-
-msgid "Copy the questionnaire, the categories and the reviewer emails of your previous cycle. You confirm before the invitations go out."
-msgstr ""
-
-#, fuzzy
-#| msgid "You have no review cycles left."
-msgid "You have no previous cycle with reviewers."
-msgstr "Il ne vous reste plus de cycles d’évaluation."
-
-#, fuzzy
-#| msgid "Select a reviewee..."
-msgid "Select the reviewers yourself"
-msgstr "Sélectionnez une personne à évaluer…"
-
-msgid "Select the questionnaire and the categories, and invite the reviewers below or later."
-msgstr ""
-
-#, fuzzy
-#| msgid "Select a questionnaire..."
-msgid "Reviewee and questionnaire"
-msgstr "Sélectionnez un questionnaire…"
-
-msgid "Select a reviewee..."
-msgstr "Sélectionnez une personne à évaluer…"
-
-msgid "Person who will receive 360-degree feedback"
-msgstr "Personne qui recevra une évaluation à 360°"
 
 msgid "Select a questionnaire..."
 msgstr "Sélectionnez un questionnaire…"
@@ -8657,26 +8611,10 @@ msgstr "Qui donne son retour lors de ce cycle. Les catégories que vous élimine
 msgid "Select at least one category."
 msgstr "Sélectionnez au moins une catégorie."
 
-msgid "Invite Reviewers (Optional)"
-msgstr "Inviter des évaluateurs (facultatif)"
-
-msgid "Pick reviewers from your existing people, or add a new one. You can also enter raw email addresses at the bottom if the person isn't in Blik yet."
-msgstr ""
-
-#, python-format
-msgid "This person isn't in the <a href=\"%(org_chart_url)s\">org chart</a> yet, so we can't auto-fill their reviewers. Add them to a unit to make future cycles one-click."
-msgstr ""
-
 #, fuzzy
-#| msgid "Automatically send email to reviewee when their report is generated"
-msgid "Auto-filled with the reviewee when you pick one above"
-msgstr "Envoyez automatiquement un e-mail à la personne évaluée lorsque leur rapport est généré"
-
-msgid "Also save these reviewers as the list on the person's page. It replaces the list that is saved there now."
-msgstr ""
-
-msgid "Send invitation emails immediately after creating cycle"
-msgstr "Envoyer les e-mails d’invitation immédiatement après la création du cycle"
+#| msgid "Bulk creation does not send any emails. You'll review the new cycles and send invitations in the next step."
+msgid "Bulk creation does not send any emails yet. You'll review the new cycles and send invitations in the next step."
+msgstr "La création groupée n’envoie aucun e-mail. Vous pourrez vérifier les nouveaux cycles et envoyer les invitations à l’étape suivante."
 
 msgid "Create Cycles (no emails yet)"
 msgstr "Créer des cycles (sans e-mails pour le moment)"
@@ -8842,13 +8780,11 @@ msgstr ""
 msgid "For the next review"
 msgstr "Commencez l'évaluation"
 
-#, fuzzy, python-format
-#| msgid "%(counter)s pending invitation"
-#| msgid_plural "%(counter)s pending invitations"
-msgid "%(counter)s reviewer gets an invitation."
-msgid_plural "%(counter)s reviewers get an invitation."
-msgstr[0] "%(counter)s invitation en attente"
-msgstr[1] "%(counter)s invitations en attente"
+msgid "These people get an invitation:"
+msgstr "Ces personnes reçoivent une invitation :"
+
+msgid "Send invitation emails immediately after creating cycle"
+msgstr "Envoyer les e-mails d’invitation immédiatement après la création du cycle"
 
 msgid "Edit Reviewee"
 msgstr "Modifier la personne évaluée"
@@ -8955,9 +8891,6 @@ msgstr "Statut de la revue"
 
 msgid "About self vs others"
 msgstr "À propos de soi contre les autres"
-
-msgid "From the saved list"
-msgstr ""
 
 msgid "Not selected yet"
 msgstr "Pas encore sélectionné"

@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 21:42+0000\n"
+"POT-Creation-Date: 2026-12-04 00:45+0000\n"
 "Language: de\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -43,16 +43,20 @@ msgstr "Bitte korrigieren Sie Folgendes:"
 msgid "Others Average"
 msgstr "Durchschnitt der anderen"
 
-msgid "%(counter)s reviewer gets an invitation."
-msgid_plural "%(counter)s reviewers get an invitation."
-msgstr[0] "%(counter)s feedbackgebende Person erhält eine Einladung."
-msgstr[1] "%(counter)s Feedbackgebende erhalten eine Einladung."
+msgid "Nobody is named."
+msgstr "Niemand ist benannt."
 
 msgid "Add a person…"
 msgstr "Person hinzufügen…"
 
+msgid "Type an email address"
+msgstr "E-Mail-Adresse eingeben"
+
 msgid "Search for a person"
 msgstr "Person suchen"
+
+msgid "Add “%(email)s” as an email address"
+msgstr "„%(email)s“ als E-Mail-Adresse hinzufügen"
 
 msgid "Create new reviewee “%(name)s”"
 msgstr "Neue feedbacknehmende Person „%(name)s“ anlegen"

@@ -2737,3 +2737,17 @@ body {
 .sender-identity-dialog form { margin: 0; }
 .sender-identity-dialog .card-footer { display: flex; justify-content: flex-end; gap: 0.75rem; }
 @media (max-width: 480px) { .sender-identity-names { grid-template-columns: 1fr; } }
+
+/* New cycle: the page asks for one person or for several people */
+.new-cycle { max-width: 44rem; display: flex; flex-direction: column; gap: 1.5rem; }
+.new-cycle .alert { margin-bottom: 0; }
+.new-cycle [hidden] { display: none; }
+.new-cycle-checks { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; }
+.new-cycle-choices { display: flex; flex-direction: column; gap: 0.5rem; }
+.new-cycle-choice { display: flex; align-items: flex-start; gap: 0.5rem; padding: 0.75rem; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; }
+.new-cycle-choice:has(input:disabled) { opacity: 0.5; cursor: not-allowed; }
+.new-cycle-choice input { margin-top: 0.25rem; }
+.new-cycle-details { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; margin-top: 0.75rem; padding: 0.75rem 1rem; background: var(--bg-light); border: 1px solid var(--border); border-radius: 8px; }
+.new-cycle-details .form-label { margin-bottom: 0.25rem; }
+.new-cycle-links { margin-bottom: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+.new-cycle-actions { display: flex; gap: 1rem; }

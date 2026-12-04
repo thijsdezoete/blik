@@ -82,7 +82,6 @@ class BulkChartDerivationTests(TestCase):
         OrgUnitMembershipFactory(unit=unit, reviewee=bob, row=1, col=1)
 
         resp = self.client.post(reverse('review_cycle_create'), {
-            'creation_mode': 'bulk',
             'bulk_source': 'chart',
             'questionnaire': str(self.questionnaire.id),
         })
@@ -126,7 +125,6 @@ class BulkChartDerivationTests(TestCase):
         t = OrgUnitFactory(organization=self.org)
 
         resp = self.client.post(reverse('review_cycle_create'), {
-            'creation_mode': 'bulk',
             'bulk_source': 'empty',
             'questionnaire': str(self.questionnaire.id),
         })
@@ -151,7 +149,6 @@ class BulkChartDerivationTests(TestCase):
         ReviewerTokenFactory(cycle=latest, category='self', reviewer_email='old-alice@example.com')
 
         resp = self.client.post(reverse('review_cycle_create'), {
-            'creation_mode': 'bulk',
             'bulk_source': 'previous',  # no questionnaire: each cycle brings its own
         })
         self.assertEqual(resp.status_code, 302)
@@ -191,7 +188,7 @@ class BulkChartDerivationTests(TestCase):
         OrgUnitMembershipFactory(unit=sales, reviewee=sam, row=0, col=0)
         OrgUnitMembershipFactory(unit=sales, reviewee=sue, row=1, col=0)
         OrgUnitMembershipFactory(unit=engineering, reviewee=ed, row=1, col=0)
-        form = {'creation_mode': 'bulk', 'bulk_source': 'empty', 'bulk_units': [str(sales.uuid)],
+        form = {'bulk_source': 'empty', 'bulk_units': [str(sales.uuid)],
                 'questionnaire': self.questionnaire.id}
 
         preview = self.client.post(reverse('review_cycle_bulk_preview'), form).json()
@@ -205,7 +202,7 @@ class BulkChartDerivationTests(TestCase):
         # Dropping the unit instead would widen the run to everyone.
         RevieweeFactory(organization=self.org)
         foreign = OrgUnitFactory(organization=OrganizationFactory(), name='Elsewhere')
-        form = {'creation_mode': 'bulk', 'bulk_source': 'empty', 'bulk_units': [str(foreign.uuid)],
+        form = {'bulk_source': 'empty', 'bulk_units': [str(foreign.uuid)],
                 'questionnaire': self.questionnaire.id}
 
         for url in ('review_cycle_bulk_preview', 'review_cycle_create'):
@@ -227,7 +224,6 @@ class BulkChartDerivationTests(TestCase):
         OrgUnitMembershipFactory(unit=unit, reviewee=report, row=1, col=0)
 
         self.client.post(reverse('review_cycle_create'), {
-            'creation_mode': 'bulk',
             'bulk_source': 'chart',
             'questionnaire': str(self.questionnaire.id),
         })
@@ -317,7 +313,6 @@ class BulkPreviewPageTests(TestCase):
 
         # POST creates cycles + redirects to preview
         self.client.post(reverse('review_cycle_create'), {
-            'creation_mode': 'bulk',
             'bulk_source': 'chart',
             'questionnaire': str(self.questionnaire.id),
         })
@@ -333,7 +328,6 @@ class BulkPreviewPageTests(TestCase):
     def test_preview_post_schedules_sends_and_clears_session(self):
         RevieweeFactory(organization=self.org)
         self.client.post(reverse('review_cycle_create'), {
-            'creation_mode': 'bulk',
             'bulk_source': 'empty',
             'questionnaire': str(self.questionnaire.id),
         })

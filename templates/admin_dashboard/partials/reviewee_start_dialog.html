@@ -1,12 +1,11 @@
 {% load i18n reviewer_groups group_texts %}{% firstof dialog_key item.reviewee.uuid as dialog_key %}
-<dialog id="start-review-{{ dialog_key }}" class="modal-content reviewee-dialog" aria-labelledby="start-review-title-{{ dialog_key }}">
+<dialog id="start-review-{{ dialog_key }}" class="modal-content reviewee-dialog" data-names-url="{% url 'derive_reviewers_for_cycle' %}?reviewee={{ item.reviewee.uuid }}" aria-labelledby="start-review-title-{{ dialog_key }}">
     <div class="card-header">
         <div><h2 class="card-title" id="start-review-title-{{ dialog_key }}">{% trans 'Start a review' %}</h2><p class="help-text">{{ item.reviewee.name }}</p></div>
         <form method="dialog"><button class="btn btn-sm btn-secondary" aria-label="{% trans 'Close' %}" autofocus>&times;</button></form>
     </div>
     <form method="post" action="{% url 'quick_cycle_create' item.reviewee.uuid %}" class="reviewee-start-form" data-sends-mail="reviewer">
         {% csrf_token %}
-        {% if item.source_cycle %}<input type="hidden" name="source_cycle_uuid" value="{{ item.source_cycle.uuid }}">{% endif %}
         <input type="hidden" name="categories_submitted" value="1">
         <div class="card-body">
             {% if item.active_cycle %}<p class="help-text reviewee-start-note">{% trans 'This person already has an active cycle. This will start another review.' %}</p>{% endif %}
@@ -20,25 +19,20 @@
             <fieldset class="form-group">
                 <legend class="form-label">{% trans 'Feedback Categories' %}</legend>
                 {% start_groups request.organization as groups %}{% for group in groups %}
-                <label class="form-check"><input type="checkbox" class="form-check-input" name="include_{{ group.code }}"{% if group.code in item.start_categories %} checked{% endif %}>{{ group.card }}</label>
+                <div class="form-group">
+                    <label class="form-check"><input type="checkbox" class="form-check-input" name="include_{{ group.code }}"{% if group.code in item.start_categories %} checked{% endif %}>{{ group.card }}</label>
+                    <div class="rv-people" data-names-for="{{ group.code }}">{% if group.is_self %}<span class="rv-chip">{{ item.reviewee.name }}</span>{% endif %}</div>
+                </div>
                 {% endfor %}
             </fieldset>
-            {% if item.has_saved_list %}
-            <p class="help-text">{% trans "Reviewers come from the list on the person's page." %}</p>
-            {% elif item.from_chart %}
-            <p class="help-text">{% trans 'Reviewers come from the org chart.' %}</p>
-            {% elif item.source_cycle %}
-            <p class="help-text">{% trans 'Reviewers are copied from the previous cycle. Reviewers with an email address get their invitation within about five minutes.' %}</p>
-            {% else %}
-            {% groups_of request.organization as organization_groups %}{% if organization_groups|default_groups %}
-            <p class="help-text">{% trans 'The cycle starts with space for a self-assessment, three peers and one manager. You can assign reviewers in the next step.' %}</p>
-            {% else %}
-            <p class="help-text">{% trans 'The cycle starts with space for a self-assessment and for reviewers. You can assign reviewers in the next step.' %}</p>
-            {% endif %}
-            {% endif %}
+            <p class="help-text" data-names-loading role="status">{% trans 'Loading the reviewers…' %}</p>
+            <p class="help-text rv-fill-error" data-names-error role="alert" hidden>{% trans 'The reviewers could not be loaded. Try again.' %}</p>
+            <p class="rv-note" data-names-note data-saved="{% trans 'From the saved list' %}" data-chart="{% trans 'From the org chart' %}" data-previous="{% trans 'From the previous review' %}" data-empty="{% trans 'Nobody is named yet. The review starts with empty places, and you assign reviewers in the next step.' %}" aria-live="polite" hidden><span data-names-text></span> <a class="rv-link" href="{% url 'reviewee_detail' item.reviewee.uuid %}">{% trans 'Change the reviewers' %}</a></p>
             <p class="help-text">{% trans 'The reviewee is notified by email right away.' %}</p>
             {% include 'admin_dashboard/partials/_links_email_choice.html' %}
+            <p class="form-label">{% trans 'The email as it goes out' %}</p>
+            {% include 'admin_dashboard/partials/_email_preview.html' with kind='reviewer' when_shown=True %}
         </div>
-        <div class="card-footer"><button type="button" class="btn btn-secondary" data-close-reviewee-dialog>{% trans 'Cancel' %}</button><button type="submit" class="btn btn-primary">{% trans 'Create Review Cycle' %}</button></div>
+        <div class="card-footer"><button type="button" class="btn btn-secondary" data-close-reviewee-dialog>{% trans 'Cancel' %}</button><button type="submit" class="btn btn-primary" data-names-submit disabled>{% trans 'Create Review Cycle' %}</button></div>
     </form>
 </dialog>

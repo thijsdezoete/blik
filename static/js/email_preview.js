@@ -53,7 +53,21 @@
                 });
             });
         });
-        if (!box.hasAttribute('data-email-preview-lazy')) refresh(box);
+        if (box.hasAttribute('data-email-preview-shown')) {
+            // A box in a closed dialog or a hidden element is not on the screen: fill it the first time it is.
+            if (!('IntersectionObserver' in window)) {
+                refresh(box);
+            } else {
+                const observer = new IntersectionObserver(function (entries) {
+                    if (!entries.some(function (entry) { return entry.isIntersecting; })) return;
+                    observer.disconnect();
+                    refresh(box);
+                });
+                observer.observe(box);
+            }
+        } else if (!box.hasAttribute('data-email-preview-lazy')) {
+            refresh(box);
+        }
     });
 
     const dialog = document.getElementById('senderIdentityDialog');

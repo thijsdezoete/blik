@@ -120,6 +120,7 @@ class QuickCycleTests(CycleCategoryTestCase):
         previous = ReviewCycle.objects.create(
             reviewee=self.reviewee, questionnaire=self.questionnaire,
             include_self=False, include_direct_report=False)
+        ReviewerToken.objects.create(cycle=previous, category='peer', reviewer_email='pat@acme.example')
 
         self.client.post(
             reverse('quick_cycle_create', args=[self.reviewee.uuid]),
@@ -143,7 +144,7 @@ class QuickCycleTests(CycleCategoryTestCase):
         created = ReviewCycle.objects.exclude(pk=previous.pk).get()
         self.assertCountEqual(
             created.tokens.filter(category='peer').values_list('reviewer_email', flat=True),
-            ['pat@acme.example', 'extern@other.example', None])
+            ['pat@acme.example', 'extern@other.example'])
 
     def test_without_a_previous_cycle_it_collects_everything(self):
         self.client.post(
@@ -158,6 +159,7 @@ class QuickCycleTests(CycleCategoryTestCase):
         previous = ReviewCycle.objects.create(
             reviewee=self.reviewee, questionnaire=self.questionnaire,
             include_peer=False)
+        ReviewerToken.objects.create(cycle=previous, category='manager', reviewer_email='pat@acme.example')
 
         self.client.post(
             reverse('quick_cycle_create', args=[self.reviewee.uuid]),
@@ -216,7 +218,6 @@ class StartDialogTests(CycleCategoryTestCase):
 
         self.assertContains(response, f'data-reviewee-dialog="start-review-{self.previous.uuid}"')
         self.assertContains(response, f'id="start-review-{self.previous.uuid}"')
-        self.assertContains(response, f'name="source_cycle_uuid" value="{self.previous.uuid}"')
         self.assertNotContains(response, 'dropdown-menu')
 
     def test_the_dialog_starts_from_the_categories_of_the_previous_cycle(self):

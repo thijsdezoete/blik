@@ -109,7 +109,7 @@ class GroupCreationPathsTests(TestCase):
         self.saved.delete()
         previous = self.previous_cycle()
 
-        self.post_quick(source_cycle_uuid=previous.uuid)
+        self.post_quick()
 
         cycle = self.alex.review_cycles.first()
         self.assertNotEqual(cycle.pk, previous.pk)

@@ -180,7 +180,9 @@ A `<dialog>` that opens on a button and closes on a button. `static/js/reviewees
 for an element with `data-reviewee-dialog` (the value is the id of the dialog). An element with
 `data-close-reviewee-dialog` closes it. A `<form method="dialog">` closes it too.
 
-- Classes: `.modal-content`, `.reviewee-dialog`, `.reviewee-start-form`
+`.reviewee-dialog-wide` makes the dialog wide enough for two columns (see Email preview).
+
+- Classes: `.modal-content`, `.reviewee-dialog`, `.reviewee-dialog-wide`, `.reviewee-start-form`
 - Attributes: `data-reviewee-dialog`, `data-close-reviewee-dialog`
 - Stylesheet: `main.css` (`.modal-content`), `reviewees.css` (the classes that start with reviewee-)
 - Template: `templates/admin_dashboard/partials/reviewee_start_dialog.html`
@@ -224,17 +226,44 @@ A small menu of actions that opens under a button, with the browser's `popover` 
 A field where a person types a name, picks people from a list and sees them as chips.
 `static/js/reviewee_picker.js` builds the field inside an empty element with the attributes
 below. `data-field-name` is the name of the form field, `data-initial` the people already chosen
-and `data-placeholder` the text of the empty field. The classes `.rp-chips`, `.rp-chip`,
-`.rp-chip-remove`, `.rp-input` and `.rp-dropdown` are made by the script. The template only
-writes the element with the attributes.
+and `data-placeholder` the text of the empty field. An entry of `data-initial` is
+`{"uuid", "name", "email"}` for a person or `{"email"}` for an address. The classes `.rp-chips`,
+`.rp-chip`, `.rp-chip-remove`, `.rp-input` and `.rp-dropdown` are made by the script. The
+template only writes the element with the attributes.
+
+A chip can also be a bare email address. With `data-email-field-name` the picker takes addresses:
+Enter or a comma makes a chip of a typed address, a paste of several addresses makes several
+chips, and the addresses go in one hidden field with that name, joined with `, `. With
+`data-search="off"` the picker has no people search and no "Create new reviewee", so only
+addresses are possible. The list closes when the focus leaves the picker.
 
 - Classes: `.reviewee-picker`, `.rp-chips`, `.rp-chip`, `.rp-chip-remove`, `.rp-input`, `.rp-dropdown`
-- Attributes: `data-reviewee-picker`, `data-field-name`, `data-initial`, `data-placeholder`
+- Attributes: `data-reviewee-picker`, `data-field-name`, `data-email-field-name`, `data-search`, `data-initial`, `data-placeholder`
 - Stylesheet: `main.css`
 - Template: `templates/admin_dashboard/partials/reviewee_reviewers_card.html`
 
 ```html
-<div data-reviewee-picker data-field-name="{{ category.code }}_reviewees" data-initial="{{ category.initial }}" data-placeholder="{{ category.placeholder }}"></div>
+<div data-reviewee-picker data-field-name="{{ category.code }}_reviewees" data-email-field-name="{{ category.code }}_emails" data-initial="{{ category.initial }}" data-placeholder="{{ category.placeholder }}"></div>
+```
+
+### Email preview
+
+An email as it goes out: the subject and the HTML in a frame. `static/js/email_preview.js` loads
+it, and loads it again when a field with `data-preview-field` in the same form or dialog changes.
+The parameters of the partial are in its top comment. `when_shown` loads the preview the first
+time it is on the screen, for a preview in a dialog. `.invite-split` puts a form and its preview
+in two columns, and in one column on a narrow screen. The wrapper has the class email-preview,
+which has no rule of its own.
+
+- Classes: `.email-preview-subject`, `.email-preview-frame`, `.invite-split`
+- Stylesheet: `main.css`
+- Template: `templates/admin_dashboard/partials/_email_preview.html`
+
+```html
+<div class="invite-split">
+    <div>...</div>
+    <div>{% include 'admin_dashboard/partials/_email_preview.html' with kind='reviewer' reviewee=reviewee.uuid when_shown=True %}</div>
+</div>
 ```
 
 ### Reviewers card
@@ -386,8 +415,8 @@ label. It is in `dashboard.css`, so a template that uses it loads that styleshee
 
 - Classes: `.sr-only`
 - Stylesheet: `dashboard.css`
-- Template: `templates/admin_dashboard/partials/reviewee_reviewers_card.html`
+- Template: `templates/admin_dashboard/dashboard.html`
 
 ```html
-<label class="sr-only" for="{{ category.code }}-emails">{{ category.email_label }}</label>
+<td><span class="sr-only">{% trans 'No' %}</span></td>
 ```

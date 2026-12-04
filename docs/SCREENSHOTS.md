@@ -103,7 +103,7 @@ Uses Playwright to capture screenshots of key pages.
 - Questionnaires: `questionnaires_desktop_*`, `questionnaire_edit_desktop_*`
 - Reviewees: `reviewees_desktop_*`; `reviewees_gap_desktop_*` is a slot for the
   self-vs-others gap column (sorted by gap, which shows the column); skipped if the column is hidden
-- New review cycle form (filled in, invite section open): `cycle_create_desktop_*`
+- New cycle page, the form of the card "Several people": `cycle_create_desktop_*`
 - Emails, rendered from `templates/emails/` with sample data in an inbox frame (nothing is sent):
   `email_welcome_desktop_*`, and desktop + mobile for `email_reviewee_self_assessment`,
   `email_reviewee_invitation_links`, `email_reviewer_invitation`, `email_reviewer_reminder`,
@@ -114,7 +114,7 @@ Uses Playwright to capture screenshots of key pages.
   German browser (needs `upgrade` before the demo data, so the questionnaires are translated);
   `questionnaire_translate_desktop_*` is the translation editor
 - Homepage "How it works" cards: `step_people_*`, `step_answer_*`, `step_report_*`. One element
-  each (the cycle form's Basic Information card, the first questionnaire section, the radar
+  each (a card of the cycle form, the first questionnaire section, the radar
   chart), cut to 4:3 at 2x pixel density so the text stays readable at card size
 - Homepage hero: `hero_report_*` (the report's Overall Performance card and development path,
   16:10) in a browser frame, with `hero_phone_*` (the first question at phone width) on top
@@ -131,7 +131,7 @@ drive the page themselves, see `_capture_org_chart_flow()`):
   opened over `file://`; everything after the cover is hidden
 - `bulk_preview_light.png`, `bulk_preview_dark.png`: the bulk send preview after creating cycles for everyone with reviewers
   from the org chart. The page reads the new cycle UUIDs from the admin session, so the script
-  submits the cycle form (`creation_mode=bulk`, `bulk_source=chart`) and lands on
+  submits the form of the card "Several people" (`bulk_source=chart`) and lands on
   `/dashboard/cycles/bulk/send-invitations/`. This creates cycles and tokens, so it runs last:
   rerun `generate_screenshot_data --clear` before capturing anything else again
 

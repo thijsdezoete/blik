@@ -256,24 +256,23 @@ The chart fills the first group that is on for each kind: manager, peers and dir
 
 The reviewee stays in the self-assessment. When another person fits more than one group, the kind decides which group keeps them: manager, direct reports, peers, then other. Within one kind, the first group in the order keeps them. Within a group the names are sorted alphabetically.
 
-In single cycle creation, Blik fills the reviewer pickers from the chart when you select a reviewee who is in a unit. Blik shows a notice when the reviewee is not in the chart. You can change the lists before you create the cycle.
+On the page of a reviewee, Blik fills the reviewer list from the chart when the reviewee has no saved list and is in a unit. When the reviewee is in no unit, has no saved list and has no previous review that Blik may use, the lists are empty and the card shows no line about where the list comes from. **Fill from org chart** then leaves the lists empty. Add the reviewers by hand. You can change the lists before you start the review.
 
 ---
 
 ## Saved Reviewer Lists
 
-Every reviewee can have a saved reviewer list: the people who get an invitation in the next review, and the questionnaire and groups for it. The list uses the organization's groups. The default groups are peers, manager and direct reports. The list is on the page of the reviewee (click the name in **Reviewees**). It holds people of the organization, and email addresses of reviewers who are not in Blik. A person is in one group only. The kind decides which group keeps them: manager, direct reports, peers, then other. Within one kind, the first group in the order keeps them. Deactivated people drop out of the list.
+Every reviewee can have a saved reviewer list: the people who get an invitation in the next review, and the questionnaire and groups for it. The list uses the organization's groups. The default groups are peers, manager and direct reports. The list is on the page of the reviewee (click the name in **Reviewees**). It holds people of the organization, and email addresses of reviewers who are not in Blik. Each group has one field for both: type a name and pick the person, or type an email address and press Enter. You can paste several addresses at once. A user who may set up the review but not manage the organization types addresses only. A person is in one group only. The kind decides which group keeps them: manager, direct reports, peers, then other. Within one kind, the first group in the order keeps them. Deactivated people drop out of the list.
 
 ### Where the list comes from and where it is used
 
-The list is saved when you click **Save reviewers** or **Start review** on the page of the reviewee, and when you create a single cycle with reviewers in the cycle form while **Also save these reviewers as the list on the person's page** is ticked (it is ticked at first). Untick it for a review with other reviewers than usual: the saved list then stays as it is. Before anything is saved, the page fills the list from the org chart, or else from the previous review of the person. The previous review is a source only for organization admins and users with "Can view all reports and cycles": closing a review removes the reviewers who never opened their form, so the reviewers left on it show who answered. Everyone else gets the org chart or an empty list, and no **Fill from the previous review** button.
+The list is saved when you click **Save reviewers** or **Start review** on the page of the reviewee. On the page, a line under the text of the card says where the list comes from: "From the saved list", "From the org chart" or "From the previous review". When the saved list differs from the org chart, the line says so. Before anything is saved, the page fills the list from the org chart, or else from the previous review of the person. The previous review is a source only for organization admins and users with "Can view all reports and cycles": closing a review removes the reviewers who never opened their form, so the reviewers left on it show who answered. Everyone else gets the org chart or an empty list, and no **Fill from the previous review** button.
 
 Blik uses the saved list in these places:
 
-- **Start review** on the page of the reviewee creates the cycle from the list.
-- **Start review** in the reviewee list and **New Cycle** in the cycle list: the cycle gets its reviewers from the saved list. Without a saved list it takes them from the org chart, and without a place in the org chart it copies the previous cycle of the person. The dialog says which of these it uses. For a person with a saved list, the dialog ticks the categories that the list has switched on.
+- **Start review** on the page of the reviewee opens a dialog with the names of the reviewers per group and the email as it goes out. **Send invitation emails immediately after creating cycle** is ticked at first. **Start review** in the dialog creates the cycle from the list.
+- **Start review** in the reviewee list and **New Cycle** in the cycle list open a short dialog. It shows the names of the reviewers per group, says where they come from, and shows the email. The link **Change the reviewers** opens the page of the person. The cycle gets its reviewers from the saved list. Without a saved list it takes them from the org chart, and without a place in the org chart it takes the reviewers of the previous review. The button **Create Review Cycle** works when the names are on the screen. For a person with a saved list, the dialog ticks the categories that the list has switched on.
 - The **Reviewers** column of the reviewee list (for organization admins) shows how many people a review invites per group. Below the numbers it shows where they come from: "From the saved list", "From the org chart" or "From the previous review". Move the pointer over the numbers (or move to them with the Tab key) to see the names. A person with "No reviewers yet" needs reviewers before a review can start with invitations.
-- **Single cycle creation**: the reviewer pickers are filled from the list.
 - **Bulk cycle creation** with **Derive from org chart** or **Reuse previous settings per cycle**: a person's saved list is used instead of the chart or the previous cycle. A person whose saved list has no reviewers for the categories of the cycle is skipped.
 
 ### The org chart question on the reviewers card
@@ -318,25 +317,23 @@ When the data of a reviewee is deleted or anonymized with the GDPR actions, Blik
 
 A review cycle is a 360-degree feedback collection period for a reviewee.
 
-### Single Cycle Creation
+### Review for One Person
 
-1. Navigate to **Dashboard → Review Cycles → Create New**
-2. Select **Single Reviewee** mode
-3. Choose:
-   - **Reviewee** - Person being reviewed
-   - **Questionnaire** - Feedback questionnaire to use
-4. Configure token counts for the groups of your organization (can be set to 0 for dynamic creation). The defaults are:
-   - **Self Assessment** - Usually 1
-   - **Peer Reviews** - Number of colleague reviewers
-   - **Manager Reviews** - Usually 1
-   - **Direct Report Reviews** - Number of team members
-5. Click **Create Review Cycle**
+A review for one person starts on the page of that person.
+
+1. Navigate to **Dashboard → Review Cycles → Create Review Cycle**. The page is called **New cycle**.
+2. In the card **One person**, find the person. Blik opens their page. A user who is not an organization admin picks the person from a list and clicks **Go to the person**.
+3. Check the reviewers and the questionnaire. See [Saved Reviewer Lists](#saved-reviewer-lists).
+4. Click **Start review**. The dialog shows the names per group and the email as it goes out. Tick **Send invitation emails immediately after creating cycle** to send the invitations at once.
+5. Click **Start review** in the dialog
+
+A user who may create a review only for themselves does not see the page **New cycle**. **New cycle** opens their own page.
 
 ### Bulk Cycle Creation
 
-Bulk creation makes one review cycle for every active reviewee. No email is sent until you confirm on the next page.
+Bulk creation makes one review cycle for every active reviewee. No email is sent until you confirm on the next page. It is the card **Several people** on the page **New cycle**.
 
-1. Select **Bulk Create** mode
+1. Optionally select departments, to make cycles for their people only
 2. Choose the questionnaire and the feedback categories
 3. Under **Reviewers per cycle**, choose where the reviewers come from:
    - **Derive from org chart** - Blik fills the first group that is on for each kind from the [org chart](#org-chart): manager, peers and direct reports. It adds the reviewee's own self-assessment. Fill the other groups by hand. This option is available when the chart has at least one unit.
@@ -362,7 +359,7 @@ The success message says how many review cycles the invitations cover, and in ch
 
 ### What Happens After Creation
 
-In single cycle creation, and in bulk creation with **Leave empty**, the reviewee receives two emails within about five minutes (see [How Emails Go Out](#how-emails-go-out)):
+When you start a review for one person, and in bulk creation with **Leave empty**, the reviewee receives two emails within about five minutes (see [How Emails Go Out](#how-emails-go-out)):
 1. **Self-Assessment Email** - Personal link to complete their self-assessment
 2. **Invitation Links Email** - One link per reviewer group of the review to share with others
 

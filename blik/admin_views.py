@@ -2568,11 +2568,31 @@ def review_cycle_create(request):
             messages.error(request, _('Error creating review cycle: %(error)s') % {'error': str(e)})
             return redirect('review_cycle_create')
 
-    # GET request - show form
+    # GET request. A review for one person starts on the page of that person.
     org = request.organization or (request.user.profile.organization if hasattr(request.user, 'profile') else None)
 
     # Filter reviewees based on user permissions
     reviewees = creatable_reviewees(request.user, org).order_by('name')
+
+    person = request.GET.get('person')
+    if person:
+        try:
+            person_uuid = UUID(person)
+        except ValueError:
+            raise Http404
+        return redirect('reviewee_detail', reviewee_uuid=get_object_or_404(reviewees, uuid=person_uuid).uuid)
+
+    can_create_for_others = may_create_for_others(request.user)
+    if not can_create_for_others:
+        # Without the permission the reviewees are the own record only.
+        own = reviewees.filter(email__iexact=request.user.email or '').first()
+        if own is None:
+            messages.error(request, _('You are not in the list of reviewees, so you cannot start a review for yourself. Ask an administrator of your organization.'))
+            return redirect('admin_dashboard')
+        return redirect('reviewee_detail', reviewee_uuid=own.uuid)
+
+    if not reviewees.exists():
+        return redirect('reviewee_create')
 
     # Only show questionnaires from user's organization.
     # Prefetch sections/questions so report_type_label doesn't N+1 per option.
@@ -2582,6 +2602,8 @@ def review_cycle_create(request):
         .prefetch_related('sections__questions')
         .order_by('-is_default', 'name')
     )
+    if not questionnaires:
+        return redirect('questionnaire_list')
 
     # Org chart availability drives the default for the bulk-source radio:
     # if at least one unit exists we pre-select "derive from chart"; otherwise
@@ -2590,14 +2612,9 @@ def review_cycle_create(request):
     has_org_chart = bool(units)
     creates_for_whole_organization = request.user.has_perm('accounts.can_manage_organization')
 
-    can_create_for_others = may_create_for_others(request.user)
     context = {
         'reviewees': reviewees,
         'questionnaires': questionnaires,
-        'can_create_for_others': can_create_for_others,
-        # The reviewer sources that give a self-only member a cycle: the form offers only those.
-        'own_sources': set() if can_create_for_others else {
-            source for source in ('chart', 'previous') if plan_bulk_cycles(reviewees, source, None, {}, saved_lists=False)[0]},
         'creates_for_whole_organization': creates_for_whole_organization,
         **billing_context(org, request.user),
         'has_org_chart': has_org_chart,

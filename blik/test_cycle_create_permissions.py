@@ -1,5 +1,6 @@
 """Who may start a cycle for whom: only themselves, their direct reports too, or everyone."""
 from django.contrib.auth.models import User
+from django.contrib.messages import get_messages
 from django.test import TestCase
 from django.urls import reverse
 
@@ -151,15 +152,6 @@ class CycleCreatePermissionTests(TestCase):
 
         self.assertEqual(self.managers(ReviewCycle.objects.exclude(pk=previous.pk).get()), ['colleague@acme.example'])
 
-    def test_member_with_a_saved_list_and_no_place_in_the_org_chart_cannot_take_the_org_chart(self):
-        from reviews.setup import save_review_setup
-        save_review_setup(self.own, self.questionnaire, {}, {}, {'manager': ['other@acme.example']})
-        self.client.force_login(self.member)
-
-        response = self.client.get(reverse('review_cycle_create'))
-
-        self.assertNotIn('chart', response.context['own_sources'])
-
     def test_member_gets_the_reviewers_of_the_org_chart(self):
         from accounts.factories import OrgUnitFactory, OrgUnitMembershipFactory
         unit = OrgUnitFactory(organization=self.org)
@@ -174,3 +166,55 @@ class CycleCreatePermissionTests(TestCase):
         self.assertEqual(
             list(cycle.tokens.filter(category='manager').values_list('reviewer_email', flat=True)),
             ['colleague@acme.example'])
+
+    def test_new_cycle_sends_a_self_only_member_to_their_own_page(self):
+        self.client.force_login(self.member)
+
+        response = self.client.get(reverse('review_cycle_create'))
+
+        self.assertRedirects(response, reverse('reviewee_detail', args=[self.own.uuid]),
+                             fetch_redirect_response=False)
+
+    def test_new_cycle_tells_a_member_without_a_reviewee_record_and_does_not_fail(self):
+        self.member.email = 'nobody@acme.example'
+        self.member.save()
+        self.client.force_login(self.member)
+
+        response = self.client.get(reverse('review_cycle_create'))
+
+        self.assertRedirects(response, reverse('admin_dashboard'), fetch_redirect_response=False)
+        self.assertIn('You are not in the list of reviewees', str(list(get_messages(response.wsgi_request))[0]))
+
+    def test_new_cycle_with_a_person_leads_to_the_page_of_that_person(self):
+        report = self.with_permission_and_a_direct_report()
+        self.client.force_login(self.member)
+
+        response = self.client.get(reverse('review_cycle_create'), {'person': str(report.uuid)})
+
+        self.assertRedirects(response, reverse('reviewee_detail', args=[report.uuid]),
+                             fetch_redirect_response=False)
+
+    def test_new_cycle_refuses_a_person_the_user_may_not_start_a_review_for(self):
+        self.with_permission_and_a_direct_report()
+        self.client.force_login(self.member)
+
+        response = self.client.get(reverse('review_cycle_create'), {'person': str(self.colleague.uuid)})
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_new_cycle_refuses_a_value_that_is_no_uuid(self):
+        self.with_permission_and_a_direct_report()
+        self.client.force_login(self.member)
+
+        response = self.client.get(reverse('review_cycle_create'), {'person': 'not-a-uuid'})
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_new_cycle_shows_the_page_to_a_user_who_may_create_for_others(self):
+        self.with_permission_and_a_direct_report()
+        self.client.force_login(self.member)
+
+        response = self.client.get(reverse('review_cycle_create'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn('own_sources', response.context)

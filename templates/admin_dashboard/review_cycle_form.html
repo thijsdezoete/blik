@@ -1,213 +1,122 @@
 {% extends "admin_dashboard/base.html" %}
 {% load i18n static %}
 
-{% block title %}{% trans 'Create Review Cycle' %}{% endblock %}
+{% block title %}{% trans 'New cycle' %}{% endblock %}
 
 {% block content %}
-<div style="margin-bottom: 2rem;">
-    <h1 style="font-size: 2rem; font-weight: 700; margin-bottom: 0.5rem;">{% trans 'Create Review Cycle' %}</h1>
-    <p style="color: #64748b;">{% trans 'Set up a new 360-degree feedback review cycle' %}</p>
+<div class="page-header">
+    <div><h1>{% trans 'New cycle' %}</h1></div>
 </div>
 
-<div style="max-width: 700px;">
+<div class="new-cycle">
     {% if cycle_credits is not None %}
-    <div class="card" style="margin-bottom: 1.5rem;">
-        <div class="card-body">
+    <div class="alert alert-info">
+        <div>
             {% if cycle_credits == 0 %}
-            <p style="margin: 0 0 1rem; font-weight: 600;">{% trans 'You have no credits left.' %}</p>
-            <p style="margin: 0 0 1rem; font-size: 0.875rem; color: #64748b;">{% trans 'Cycles in progress continue and your reports stay available. To start a new cycle, buy credits or start a subscription.' %}</p>
+            <p><strong>{% trans 'You have no credits left.' %}</strong></p>
+            <p class="help-text">{% trans 'Cycles in progress continue and your reports stay available. To start a new cycle, buy credits or start a subscription.' %}</p>
             {% include "admin_dashboard/partials/billing_actions.html" %}
             {% else %}
-            <p style="margin: 0; font-size: 0.875rem;">{% blocktrans trimmed %}Credits left: <strong>{{ cycle_credits }}</strong>. Each cycle you create uses one credit.{% endblocktrans %}</p>
+            <p>{% blocktrans trimmed %}Credits left: <strong>{{ cycle_credits }}</strong>. Each cycle you create uses one credit.{% endblocktrans %}</p>
             {% endif %}
         </div>
     </div>
     {% endif %}
-    <form method="post" id="cycleForm" data-sends-mail="reviewer">
-        {% csrf_token %}
 
-        {% if can_create_for_others %}
-        <div class="card" style="margin-bottom: 1.5rem;">
-            <div class="card-header">
-                <h2 class="card-title">{% trans 'Creation Mode' %}</h2>
-            </div>
+    <section class="card" aria-labelledby="one-person-title">
+        <div class="card-header"><h2 class="card-title" id="one-person-title">{% trans 'One person' %}</h2></div>
+        <form method="get" action="{% url 'review_cycle_create' %}" id="personForm">
             <div class="card-body">
-                <div style="display: flex; gap: 1rem; margin-bottom: 1rem;">
-                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; padding: 1rem; border: 2px solid #e2e8f0; border-radius: 8px; flex: 1;">
-                        <input type="radio" name="creation_mode" value="single" checked onchange="toggleRevieweeSelect()">
-                        <div>
-                            <div style="font-weight: 600;">{% trans 'Single Reviewee' %}</div>
-                            <div style="font-size: 0.875rem; color: #64748b;">{% trans 'Create cycle for one person' %}</div>
-                        </div>
-                    </label>
-                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; padding: 1rem; border: 2px solid #e2e8f0; border-radius: 8px; flex: 1;">
-                        <input type="radio" name="creation_mode" value="bulk" onchange="toggleRevieweeSelect()">
-                        <div>
-                            <div style="font-weight: 600;">{% trans 'Bulk Create' %}</div>
-                            <div style="font-size: 0.875rem; color: #64748b;">{% if creates_for_whole_organization %}{% trans 'Create for all active reviewees' %}{% else %}{% trans 'Create for you and your direct reports' %}{% endif %}</div>
-                        </div>
-                    </label>
-                </div>
-                <div id="bulkModeNote" style="display: none;">
-                    {% if bulk_units %}
-                    <fieldset class="form-group" style="margin-bottom: 1rem; border: 0; padding: 0;">
-                        <legend class="form-label">{% trans 'Departments' %}</legend>
-                        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem;">
-                            {% for unit in bulk_units %}
-                            <label style="display: flex; align-items: center; gap: 0.4rem; cursor: pointer; font-weight: normal;">
-                                <input type="checkbox" name="bulk_units" value="{{ unit.uuid }}"> {{ unit.name }}
-                            </label>
-                            {% endfor %}
-                        </div>
-                        <div style="font-size: 0.875rem; color: var(--text-secondary); margin-top: 0.5rem;">
-                            {% trans 'Only the managers and members of the selected departments get a cycle. Select none to create cycles for everyone.' %}
-                        </div>
-                    </fieldset>
-                    {% endif %}
-                    <div class="form-group" style="margin-bottom: 1rem;">
-                        <label class="form-label">{% trans 'Reviewers per cycle' %}</label>
-                        <div style="display: flex; flex-direction: column; gap: 0.5rem;">
-                            <label style="display: flex; align-items: flex-start; gap: 0.5rem; padding: 0.75rem; border: 1px solid var(--border); border-radius: 8px; cursor: {% if has_org_chart %}pointer{% else %}not-allowed{% endif %}; {% if not has_org_chart %}opacity: 0.5;{% endif %}">
-                                <input type="radio" name="bulk_source" value="chart"
-                                       {% if has_org_chart %}checked{% else %}disabled{% endif %}
-                                       style="margin-top: 0.25rem;">
-                                <div>
-                                    <div style="font-weight: 600;">
-                                        {% trans 'Derive from org chart' %}
-                                        {% if not has_org_chart %}
-                                        <span style="color: var(--text-tertiary); font-weight: normal;">
-                                            {% trans '(no units yet)' %}
-                                        </span>
-                                        {% endif %}
-                                    </div>
-                                    <div style="font-size: 0.875rem; color: var(--text-secondary);">
-                                        {% blocktrans trimmed %}
-                                            Auto-assign managers, peers, and direct reports based on each reviewee's
-                                            team memberships. You'll confirm before invitations send.
-                                        {% endblocktrans %}
-                                        {% trans "A person's saved list is used when there is one." %}
-                                    </div>
-                                </div>
-                            </label>
-                            <label style="display: flex; align-items: flex-start; gap: 0.5rem; padding: 0.75rem; border: 1px solid var(--border); border-radius: 8px; cursor: {% if has_previous_cycles %}pointer{% else %}not-allowed; opacity: 0.5{% endif %};">
-                                <input type="radio" name="bulk_source" value="previous"
-                                       {% if not has_previous_cycles %}disabled{% endif %}
-                                       style="margin-top: 0.25rem;">
-                                <div>
-                                    <div style="font-weight: 600;">{% if has_previous_cycles %}{% trans 'Reuse previous settings per cycle' %}{% else %}{% blocktrans trimmed %}Reuse previous settings per cycle <span style="color: var(--text-tertiary); font-weight: normal;">(no cycles yet)</span>{% endblocktrans %}{% endif %}</div>
-                                    <div style="font-size: 0.875rem; color: var(--text-secondary);">
-                                        {% trans 'Copy the questionnaire, the categories and the reviewer emails of the previous cycle of each person. People without a previous cycle are skipped.' %}
-                                        {% trans "A person's saved list is used when there is one." %}
-                                    </div>
-                                </div>
-                            </label>
-                            <label style="display: flex; align-items: flex-start; gap: 0.5rem; padding: 0.75rem; border: 1px solid var(--border); border-radius: 8px; cursor: pointer;">
-                                <input type="radio" name="bulk_source" value="empty"
-                                       {% if not has_org_chart %}checked{% endif %}
-                                       style="margin-top: 0.25rem;">
-                                <div>
-                                    <div style="font-weight: 600;">{% trans 'Leave empty' %}</div>
-                                    <div style="font-size: 0.875rem; color: var(--text-secondary);">
-                                        {% blocktrans trimmed %}
-                                            Create cycles with no reviewers. You'll assign them per-cycle afterwards.
-                                        {% endblocktrans %}
-                                    </div>
-                                </div>
-                            </label>
-                        </div>
-                        {% if not has_org_chart %}
-                        <div class="alert alert-info" style="margin-top: 0.75rem; font-size: 0.875rem;">
-                            {% url 'org_chart' as org_chart_url %}
-                            {% blocktrans trimmed %}
-                                Build an <a href="{{ org_chart_url }}">org chart</a> to unlock one-click bulk cycles in
-                                the future.
-                            {% endblocktrans %}
-                        </div>
-                        {% endif %}
-                    </div>
-                    <div id="bulkCount" class="alert alert-info" role="status" aria-live="polite" style="font-size: 0.875rem;" hidden></div>
-                    <div class="alert alert-warning" style="font-size: 0.875rem;">
-                        {% blocktrans trimmed %}
-                            Bulk creation does not send any emails yet. You'll review the new cycles and send
-                            invitations in the next step.
-                        {% endblocktrans %}
-                    </div>
-                </div>
-            </div>
-        </div>
-        {% else %}
-        <div class="card" style="margin-bottom: 1.5rem; background: #fffbeb; border: 1px solid #fde047;">
-            <div class="card-body">
-                <p style="margin: 0; color: #854d0e;">
-                    <strong>{% trans 'Note:' %}</strong> {% trans 'You can only create review cycles for yourself. Contact an administrator to create cycles for other team members.' %}
-                </p>
-            </div>
-        </div>
-        {# No mode for a self-only member: the source of the reviewers is the only choice. The view makes chart and previous a bulk run of one. #}
-        <div class="card" style="margin-bottom: 1.5rem;">
-            <div class="card-header">
-                <h2 class="card-title">{% trans 'Reviewers' %}</h2>
-            </div>
-            <div class="card-body" style="display: flex; flex-direction: column; gap: 0.5rem;">
-                <label style="display: flex; align-items: flex-start; gap: 0.5rem; padding: 0.75rem; border: 1px solid var(--border); border-radius: 8px; cursor: {% if 'chart' in own_sources %}pointer{% else %}not-allowed; opacity: 0.5{% endif %};">
-                    <input type="radio" name="bulk_source" value="chart"
-                           {% if 'chart' in own_sources %}checked{% else %}disabled{% endif %}
-                           style="margin-top: 0.25rem;">
-                    <div>
-                        <div style="font-weight: 600;">{% trans 'Derive from org chart' %}</div>
-                        <div style="font-size: 0.875rem; color: var(--text-secondary);">
-                            {% if 'chart' in own_sources %}{% trans 'Your manager, your peers and your direct reports in the org chart are the reviewers. You confirm before the invitations go out.' %}{% else %}{% trans 'The org chart gives you no reviewers.' %}{% endif %}
-                        </div>
-                    </div>
-                </label>
-                <label style="display: flex; align-items: flex-start; gap: 0.5rem; padding: 0.75rem; border: 1px solid var(--border); border-radius: 8px; cursor: {% if 'previous' in own_sources %}pointer{% else %}not-allowed; opacity: 0.5{% endif %};">
-                    <input type="radio" name="bulk_source" value="previous"
-                           {% if 'previous' not in own_sources %}disabled{% endif %}
-                           style="margin-top: 0.25rem;">
-                    <div>
-                        <div style="font-weight: 600;">{% trans 'Reuse the settings of your previous cycle' %}</div>
-                        <div style="font-size: 0.875rem; color: var(--text-secondary);">
-                            {% if 'previous' in own_sources %}{% trans 'Copy the questionnaire, the categories and the reviewer emails of your previous cycle. You confirm before the invitations go out.' %}{% else %}{% trans 'You have no previous cycle with reviewers.' %}{% endif %}
-                        </div>
-                    </div>
-                </label>
-                <label style="display: flex; align-items: flex-start; gap: 0.5rem; padding: 0.75rem; border: 1px solid var(--border); border-radius: 8px; cursor: pointer;">
-                    <input type="radio" name="bulk_source" value="manual"
-                           {% if 'chart' not in own_sources %}checked{% endif %}
-                           style="margin-top: 0.25rem;">
-                    <div>
-                        <div style="font-weight: 600;">{% trans 'Select the reviewers yourself' %}</div>
-                        <div style="font-size: 0.875rem; color: var(--text-secondary);">
-                            {% trans 'Select the questionnaire and the categories, and invite the reviewers below or later.' %}
-                        </div>
-                    </div>
-                </label>
-            </div>
-        </div>
-        {% endif %}
-
-        <div class="card" style="margin-bottom: 1.5rem;" id="setupCard">
-            <div class="card-header">
-                <h2 class="card-title" id="setupTitle">{% trans 'Reviewee and questionnaire' %}</h2>
-            </div>
-            <div class="card-body">
-                <div class="form-group" id="revieweeGroup">
-                    <label for="reviewee" class="form-label">{% trans 'Reviewee' %} *</label>
-                    <select id="reviewee" name="reviewee" class="form-control">
-                        <option value="">{% trans 'Select a reviewee...' %}</option>
+                <p class="help-text">{% trans 'Find the person. You see their reviewers and start the review on their page.' %}</p>
+                {% if perms.accounts.can_manage_organization %}
+                <div data-reviewee-picker data-field-name="person" data-placeholder="{% trans 'Find a person…' %}"></div>
+                {% else %}
+                <div class="form-group">
+                    <label class="form-label" for="person">{% trans 'Person' %}</label>
+                    <select name="person" id="person" class="form-control" required>
                         {% for reviewee in reviewees %}
-                        <option value="{{ reviewee.id }}"{% if reviewees|length == 1 %} selected{% endif %}
-                                data-uuid="{{ reviewee.uuid }}"
-                                data-name="{{ reviewee.name }}"
-                                data-email="{{ reviewee.email }}">{{ reviewee.name }} ({{ reviewee.email }})</option>
+                        <option value="{{ reviewee.uuid }}">{{ reviewee.name }}</option>
                         {% endfor %}
                     </select>
-                    <div style="font-size: 0.875rem; color: #64748b; margin-top: 0.5rem;">
-                        {% trans 'Person who will receive 360-degree feedback' %}
-                    </div>
                 </div>
+                {% endif %}
+            </div>
+            {% if not perms.accounts.can_manage_organization %}
+            <div class="card-footer"><button type="submit" class="btn btn-primary">{% trans 'Go to the person' %}</button></div>
+            {% endif %}
+        </form>
+    </section>
+
+    <section class="card" aria-labelledby="several-people-title">
+        <div class="card-header"><h2 class="card-title" id="several-people-title">{% trans 'Several people' %}</h2></div>
+        <form method="post" action="{% url 'review_cycle_create' %}" id="cycleForm" data-sends-mail="reviewer">
+            {% csrf_token %}
+            <input type="hidden" name="creation_mode" value="bulk">
+            <div class="card-body">
+                <p class="help-text">{% if creates_for_whole_organization %}{% trans 'Create for all active reviewees' %}{% else %}{% trans 'Create for you and your direct reports' %}{% endif %}</p>
+
+                {% if bulk_units %}
+                <fieldset class="form-group">
+                    <legend class="form-label">{% trans 'Departments' %}</legend>
+                    <div class="new-cycle-checks">
+                        {% for unit in bulk_units %}
+                        <label class="form-check"><input type="checkbox" class="form-check-input" name="bulk_units" value="{{ unit.uuid }}">{{ unit.name }}</label>
+                        {% endfor %}
+                    </div>
+                    <p class="help-text">{% trans 'Only the managers and members of the selected departments get a cycle. Select none to create cycles for everyone.' %}</p>
+                </fieldset>
+                {% endif %}
 
                 <div class="form-group">
+                    <span class="form-label">{% trans 'Reviewers per cycle' %}</span>
+                    <div class="new-cycle-choices">
+                        <label class="new-cycle-choice">
+                            <input type="radio" name="bulk_source" value="chart" {% if has_org_chart %}checked{% else %}disabled{% endif %}>
+                            <span>
+                                <strong>{% trans 'Derive from org chart' %}{% if not has_org_chart %} <span class="help-text">{% trans '(no units yet)' %}</span>{% endif %}</strong>
+                                <span class="help-text">
+                                    {% blocktrans trimmed %}
+                                        Auto-assign managers, peers, and direct reports based on each reviewee's
+                                        team memberships. You'll confirm before invitations send.
+                                    {% endblocktrans %}
+                                    {% trans "A person's saved list is used when there is one." %}
+                                </span>
+                            </span>
+                        </label>
+                        <label class="new-cycle-choice">
+                            <input type="radio" name="bulk_source" value="previous" {% if not has_previous_cycles %}disabled{% endif %}>
+                            <span>
+                                <strong>{% if has_previous_cycles %}{% trans 'Reuse previous settings per cycle' %}{% else %}{% blocktrans trimmed %}Reuse previous settings per cycle <span class="help-text">(no cycles yet)</span>{% endblocktrans %}{% endif %}</strong>
+                                <span class="help-text">
+                                    {% trans 'Copy the questionnaire, the categories and the reviewer emails of the previous cycle of each person. People without a previous cycle are skipped.' %}
+                                    {% trans "A person's saved list is used when there is one." %}
+                                </span>
+                            </span>
+                        </label>
+                        <label class="new-cycle-choice">
+                            <input type="radio" name="bulk_source" value="empty" {% if not has_org_chart %}checked{% endif %}>
+                            <span>
+                                <strong>{% trans 'Leave empty' %}</strong>
+                                <span class="help-text">
+                                    {% blocktrans trimmed %}
+                                        Create cycles with no reviewers. You'll assign them per-cycle afterwards.
+                                    {% endblocktrans %}
+                                </span>
+                            </span>
+                        </label>
+                    </div>
+                    {% if not has_org_chart %}
+                    <div class="alert alert-info">
+                        {% url 'org_chart' as org_chart_url %}
+                        {% blocktrans trimmed %}
+                            Build an <a href="{{ org_chart_url }}">org chart</a> to unlock one-click bulk cycles in
+                            the future.
+                        {% endblocktrans %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group" id="questionnaireGroup">
                     <label for="questionnaire" class="form-label">{% trans 'Questionnaire' %} *</label>
                     <select id="questionnaire" name="questionnaire" class="form-control" required>
                         <option value="">{% trans 'Select a questionnaire...' %}</option>
@@ -221,400 +130,135 @@
                         </option>
                         {% endfor %}
                     </select>
-                    <div style="font-size: 0.875rem; color: #64748b; margin-top: 0.5rem;">
-                        {% trans 'Questions that reviewers will answer' %}
-                    </div>
-                    <div id="questionnaireDetails" style="margin-top: 0.75rem; padding: 0.75rem 1rem; background: var(--bg-light); border: 1px solid var(--border); border-radius: 8px; display: none;">
-                        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap;">
-                            <div style="flex: 1; min-width: 0;">
-                                <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
-                                    <span style="font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary);">{% trans 'Report type:' %}</span>
-                                    <span id="questionnaireReportType" style="font-size: 0.875rem; font-weight: 600; color: var(--text-primary);"></span>
-                                </div>
-                                <div id="questionnaireDescription" style="font-size: 0.875rem; color: var(--text-secondary);"></div>
-                            </div>
-                            <a id="questionnaireSampleLink" href="#" target="_blank" rel="noopener" class="btn btn-sm btn-secondary" style="flex-shrink: 0; white-space: nowrap;">
-                                {% trans 'Preview sample report' %}
-                            </a>
+                    <p class="help-text">{% trans 'Questions that reviewers will answer' %}</p>
+                    <div id="questionnaireDetails" class="new-cycle-details" hidden>
+                        <div>
+                            <p class="form-label">{% trans 'Report type:' %} <span id="questionnaireReportType"></span></p>
+                            <p class="help-text" id="questionnaireDescription"></p>
                         </div>
+                        <a id="questionnaireSampleLink" href="#" target="_blank" rel="noopener" class="btn btn-sm btn-secondary">{% trans 'Preview sample report' %}</a>
                     </div>
                 </div>
-            </div>
-        </div>
 
-        <div class="card" style="margin-bottom: 1.5rem;" id="categoriesCard">
-            <div class="card-header">
-                <h2 class="card-title" style="margin: 0;">{% trans 'Feedback Categories' %}</h2>
-            </div>
-            <div class="card-body">
-                <p style="color: #64748b; margin-bottom: 1.5rem;">
-                    {% blocktrans trimmed %}Who gives feedback in this cycle. Categories you clear are left out
-                    of the invitation email and the report.{% endblocktrans %}
-                </p>
-
-                <input type="hidden" name="categories_submitted" value="1">
-
-                {% for group in form_groups %}
-                <div class="form-check">
-                    <input type="checkbox" id="{{ group.checkbox_id }}" name="include_{{ group.code }}"
-                           class="form-check-input category-toggle" data-category="{{ group.code }}" checked>
-                    <label for="{{ group.checkbox_id }}" style="display: inline; font-weight: normal;">
-                        {{ group.card }}
-                        {% if group.description %}<small style="display: block; color: var(--text-secondary);">
-                            {{ group.description }}
-                        </small>{% endif %}
+                <fieldset class="form-group" id="categoriesGroup">
+                    <legend class="form-label">{% trans 'Feedback Categories' %}</legend>
+                    <p class="help-text">
+                        {% blocktrans trimmed %}Who gives feedback in this cycle. Categories you clear are left out
+                        of the invitation email and the report.{% endblocktrans %}
+                    </p>
+                    <input type="hidden" name="categories_submitted" value="1">
+                    {% for group in form_groups %}
+                    <label class="form-check">
+                        <input type="checkbox" name="include_{{ group.code }}" class="form-check-input category-toggle" checked>
+                        <span>
+                            {{ group.card }}
+                            {% if group.description %}<span class="help-text">{{ group.description }}</span>{% endif %}
+                        </span>
                     </label>
-                </div>
-                {% endfor %}
+                    {% endfor %}
+                    <div id="noCategoryWarning" class="alert alert-warning" hidden>
+                        {% trans 'Select at least one category.' %}
+                    </div>
+                </fieldset>
 
-                <div id="noCategoryWarning" style="display: none; margin-top: 1rem; padding: 0.75rem; background: #fef3c7; border-radius: 6px; color: #92400e; font-size: 0.875rem;">
-                    {% trans 'Select at least one category.' %}
-                </div>
-
-                <div id="linksEmailChoice" style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border);"{% if not perms.accounts.can_view_all_reports and not perms.accounts.can_manage_organization %} hidden{% endif %}>
+                {% if perms.accounts.can_view_all_reports or perms.accounts.can_manage_organization %}
+                <div class="new-cycle-links" id="linksEmailChoice">
                     {% include 'admin_dashboard/partials/_links_email_choice.html' %}
                 </div>
-            </div>
-        </div>
+                {% endif %}
 
-        <div class="card" style="margin-bottom: 1.5rem;" id="inviteSection">
-            <div class="card-header" style="cursor: pointer;" onclick="toggleInviteForm()">
-                <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <h2 class="card-title" style="margin: 0;">{% trans 'Invite Reviewers (Optional)' %}</h2>
-                    <svg id="inviteChevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="transition: transform 0.2s;">
-                        <polyline points="6 9 12 15 18 9"></polyline>
-                    </svg>
-                </div>
-            </div>
-            <div class="card-body" id="inviteFormBody" style="display: none;">
-                <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+                <div id="bulkCount" class="alert alert-info" role="status" aria-live="polite" hidden></div>
+                <div class="alert alert-warning">
                     {% blocktrans trimmed %}
-                        Pick reviewers from your existing people, or add a new one. You can also enter raw email
-                        addresses at the bottom if the person isn't in Blik yet.
-                    {% endblocktrans %}
-                </p>
-
-                <div id="chartEmptyNotice" class="alert alert-info" style="display: none; margin-bottom: 1.5rem;">
-                    {% url 'org_chart' as org_chart_url %}
-                    {% blocktrans trimmed %}
-                        This person isn't in the <a href="{{ org_chart_url }}">org chart</a> yet, so we can't auto-fill
-                        their reviewers. Add them to a unit to make future cycles one-click.
+                        Bulk creation does not send any emails yet. You'll review the new cycles and send
+                        invitations in the next step.
                     {% endblocktrans %}
                 </div>
-
-                {% for group in form_groups %}
-                <div class="form-group category-emails" data-category="{{ group.code }}" style="margin-bottom: 1.5rem;">
-                    <label class="form-label">{{ group.picker }}</label>
-                    <div id="{{ group.picker_id }}" data-reviewee-picker
-                         data-field-name="{{ group.code }}_reviewees"
-                         data-placeholder="{{ group.placeholder }}"></div>
-                    {% if group.is_self %}
-                    <div style="font-size: 0.875rem; color: var(--text-secondary); margin-top: 0.5rem;">
-                        {% trans 'Auto-filled with the reviewee when you pick one above' %}
-                    </div>
-                    {% elif group.picker_help %}
-                    <div style="font-size: 0.875rem; color: var(--text-secondary); margin-top: 0.5rem;">
-                        {{ group.picker_help }}
-                    </div>
-                    {% endif %}
-                </div>
-                {% endfor %}
-
-                <details style="margin-bottom: 1.5rem; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-light);">
-                    <summary style="padding: 0.75rem 1rem; cursor: pointer; font-size: 0.875rem; font-weight: 500; color: var(--text-secondary);">
-                        {% trans 'Add by email (advanced)' %}
-                    </summary>
-                    <div style="padding: 0 1rem 1rem;">
-                        <p style="color: var(--text-secondary); font-size: 0.875rem; margin: 0 0 1rem;">
-                            {% blocktrans trimmed %}
-                                Use this only for reviewers who aren't yet in Blik and you don't want to create a
-                                profile for. Separate multiple emails with commas or newlines.
-                            {% endblocktrans %}
-                        </p>
-                        {% for group in form_groups %}
-                        <div class="form-group" style="margin-bottom: {% if forloop.last %}0{% else %}1rem{% endif %};">
-                            <label class="form-label">{{ group.plural }}</label>
-                            <textarea name="{{ group.code }}_emails"{% if group.is_self %} id="{{ group.emails_id }}"{% endif %} class="form-control" rows="{{ group.email_rows }}" placeholder="{{ group.email_placeholder }}"></textarea>
-                        </div>
-                        {% endfor %}
-                    </div>
-                </details>
-
-                <div style="display: flex; gap: 0.5rem; align-items: center; padding: 1rem; margin-bottom: 0.75rem; background: var(--bg-light); border-radius: 8px; border: 1px solid var(--border);">
-                    <input type="checkbox" name="save_reviewer_list" id="saveReviewerList" value="1" checked style="width: 18px; height: 18px; flex-shrink: 0; cursor: pointer;">
-                    <label for="saveReviewerList" style="margin: 0; cursor: pointer; font-size: 0.875rem; color: var(--text-primary);">
-                        {% trans "Also save these reviewers as the list on the person's page. It replaces the list that is saved there now." %}
-                    </label>
-                </div>
-
-                <div style="display: flex; gap: 0.5rem; align-items: center; padding: 1rem; background: var(--bg-light); border-radius: 8px; border: 1px solid var(--border);">
-                    <input type="checkbox" name="send_invitations_now" id="sendInvitationsNow" value="1" style="width: 18px; height: 18px; cursor: pointer;">
-                    <label for="sendInvitationsNow" style="margin: 0; cursor: pointer; font-size: 0.875rem; color: var(--text-primary);">
-                        {% trans 'Send invitation emails immediately after creating cycle' %}
-                    </label>
-                </div>
             </div>
-        </div>
-
-        <div style="display: flex; gap: 1rem;">
-            {% if cycle_credits != 0 %}
-            <button type="submit" class="btn btn-primary" id="submitBtn">{% trans 'Create Review Cycle' %}</button>
-            {% endif %}
-            <a href="{% url 'review_cycle_list' %}" class="btn btn-secondary">{% trans 'Cancel' %}</a>
-        </div>
-    </form>
+            <div class="card-footer new-cycle-actions">
+                {% if cycle_credits != 0 %}
+                <button type="submit" class="btn btn-primary" id="submitBtn">{% trans 'Create Cycles (no emails yet)' %}</button>
+                {% endif %}
+                <a href="{% url 'review_cycle_list' %}" class="btn btn-secondary">{% trans 'Cancel' %}</a>
+            </div>
+        </form>
+    </section>
 </div>
 
 <script src="{% url 'javascript-catalog' %}?language={{ LANGUAGE_CODE }}"></script>
 <script src="{% static 'js/reviewee_picker.js' %}"></script>
 <script>
-function toggleRevieweeSelect() {
-    const modeRadio = document.querySelector('input[name="creation_mode"]:checked');
-    const revieweeGroup = document.getElementById('revieweeGroup');
-    const revieweeSelect = document.getElementById('reviewee');
-    const submitBtn = document.getElementById('submitBtn');
-    const inviteSection = document.getElementById('inviteSection');
+(function () {
+    const personForm = document.getElementById('personForm');
+    // A chosen person sends the form: the page of the person opens.
+    personForm.addEventListener('reviewee-picker:change', e => {
+        if (e.detail.selected.length === 1) personForm.requestSubmit();
+    });
 
-    const bulkNote = document.getElementById('bulkModeNote');
-    const source = document.querySelector('input[name="bulk_source"]:checked');
-    // The form of a self-only member has no mode: the source decides, as in the view.
-    const mode = modeRadio ? modeRadio.value
-        : (source && ['chart', 'previous'].includes(source.value) ? 'bulk' : 'single');
-    // Reusing earlier cycles takes the questionnaire and categories from each of them.
-    const reuse = mode === 'bulk' && source && source.value === 'previous';
-    document.getElementById('setupCard').style.display = reuse ? 'none' : '';
-    document.getElementById('categoriesCard').style.display = reuse ? 'none' : '';
-    // A bulk run from the org chart sends no links email: every reviewer has an address already.
-    document.getElementById('linksEmailChoice').style.display =
-        mode === 'bulk' && source && source.value === 'chart' ? 'none' : '';
-    document.getElementById('questionnaire').required = !reuse;
-    document.getElementById('setupTitle').textContent = mode === 'bulk'
-        ? '{{ _('Questionnaire')|escapejs }}' : '{{ _('Reviewee and questionnaire')|escapejs }}';
-
-    if (mode === 'bulk') {
-        revieweeGroup.style.display = 'none';
-        revieweeSelect.removeAttribute('required');
-        if (submitBtn && modeRadio) submitBtn.textContent = '{{ _('Create Cycles (no emails yet)')|escapejs }}';
-        inviteSection.style.display = 'none'; // Hide invite section for bulk mode
-        if (bulkNote) bulkNote.style.display = 'block';
-    } else {
-        revieweeGroup.style.display = 'block';
-        revieweeSelect.setAttribute('required', 'required');
-        if (submitBtn) submitBtn.textContent = '{{ _('Create Review Cycle')|escapejs }}';
-        inviteSection.style.display = 'block'; // Show invite section for single mode
-        if (bulkNote) bulkNote.style.display = 'none';
-    }
-}
-
-// Ask the server what the bulk run would create with the form as it is now.
-let bulkCountRequest = 0;
-function updateBulkCount() {
+    const form = document.getElementById('cycleForm');
     const box = document.getElementById('bulkCount');
-    const mode = document.querySelector('input[name="creation_mode"]:checked');
-    if (!box || !mode || mode.value !== 'bulk') return;
-    const request = ++bulkCountRequest;
-    fetch('{% url 'review_cycle_bulk_preview' %}', {method: 'POST', body: new FormData(document.getElementById('cycleForm'))})
-        .then(response => response.ok ? response.json() : null)
-        .then(data => {
-            if (request !== bulkCountRequest) return;  // an older answer
-            box.hidden = !data;
-            if (data) box.textContent = data.message;
-        })
-        .catch(() => { box.hidden = true; });
-}
-document.getElementById('cycleForm').addEventListener('change', updateBulkCount);
+    const questionnaire = document.getElementById('questionnaire');
+    const toggles = form.querySelectorAll('.category-toggle');
 
-function toggleInviteForm() {
-    const body = document.getElementById('inviteFormBody');
-    const chevron = document.getElementById('inviteChevron');
-
-    if (body.style.display === 'none') {
-        body.style.display = 'block';
-        chevron.style.transform = 'rotate(180deg)';
-    } else {
-        body.style.display = 'none';
-        chevron.style.transform = 'rotate(0deg)';
-    }
-}
-
-const CATEGORY_PICKERS = {
-{% for group in form_groups %}    {{ group.code }}: '{{ group.picker_id|escapejs }}',
-{% endfor %}};
-
-function _pickerForCategory(cat) {
-    const el = document.getElementById(CATEGORY_PICKERS[cat]);
-    return el && el._pickerInstance ? el._pickerInstance : null;
-}
-
-function _clearPicker(picker) {
-    picker.getSelected().forEach(p => picker.remove(p.uuid));
-}
-
-// When the reviewee select changes: auto-fill `self` with the selected person,
-// then ask the server to derive managers/peers/direct_reports from the org
-// chart. Any category with zero derived people stays empty (admin can fill
-// manually). If ALL four derived buckets (after self) are empty, show the
-// empty-chart notice nudging the admin to populate the org chart.
-async function updateChipsFromReviewee() {
-    const revieweeSelect = document.getElementById('reviewee');
-    if (!revieweeSelect) return;
-
-    const notice = document.getElementById('chartEmptyNotice');
-    if (notice) notice.style.display = 'none';
-
-    // Self picker — immediate
-    const selfPicker = _pickerForCategory({% for group in form_groups %}{% if group.is_self %}'{{ group.code|escapejs }}'{% endif %}{% endfor %});
-    if (selfPicker) _clearPicker(selfPicker);
-
-    // Clear the derived-from-chart pickers too (before fetch). We leave them
-    // empty if the admin hadn't selected a reviewee yet.
-    [{% for group in form_groups %}{% if not group.is_self %}'{{ group.code|escapejs }}'{% if not forloop.last %}, {% endif %}{% endif %}{% endfor %}].forEach(cat => {
-        const p = _pickerForCategory(cat);
-        if (p) _clearPicker(p);
-        const field = document.querySelector(`textarea[name="${cat}_emails"]`);
-        if (field) field.value = '';
-    });
-
-    const opt = revieweeSelect.options[revieweeSelect.selectedIndex];
-    if (!opt || !opt.value) return;
-
-    const uuid = opt.getAttribute('data-uuid');
-    const name = opt.getAttribute('data-name');
-    const email = opt.getAttribute('data-email');
-    if (selfPicker && uuid) selfPicker.add({ uuid, name, email });
-    if (!uuid) return;
-
-    // Fetch the saved list of the person, or else the org chart.
-    try {
-        const resp = await fetch(
-            `{% url 'derive_reviewers_for_cycle' %}?reviewee=${encodeURIComponent(uuid)}`,
-            { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' }
-        );
-        if (!resp.ok) return;
-        const data = await resp.json();
-
-        let nonSelfTotal = 0;
-        [{% for group in form_groups %}{% if not group.is_self %}'{{ group.code|escapejs }}'{% if not forloop.last %}, {% endif %}{% endif %}{% endfor %}].forEach(cat => {
-            const picker = _pickerForCategory(cat);
-            if (!picker) return;
-            (data[cat] || []).forEach(p => {
-                picker.add(p);
-                nonSelfTotal++;
-            });
-        });
-
-        // Emails of the saved list or the previous review go in the advanced block.
-        [{% for group in form_groups %}{% if not group.is_self %}'{{ group.code|escapejs }}'{% if not forloop.last %}, {% endif %}{% endif %}{% endfor %}].forEach(cat => {
-            const field = document.querySelector(`textarea[name="${cat}_emails"]`);
-            const emails = (data.emails && data.emails[cat]) || [];
-            if (!field || !emails.length) return;
-            field.value = emails.join(', ');
-            field.closest('details').open = true;
-            nonSelfTotal += emails.length;
-        });
-
-        if (nonSelfTotal === 0 && notice) {
-            notice.style.display = 'block';
-        }
-    } catch (err) {
-        // Silent — picker remains manually editable.
-    }
-}
-
-function updateQuestionnaireDetails() {
-    const select = document.getElementById('questionnaire');
-    const panel = document.getElementById('questionnaireDetails');
-    const typeEl = document.getElementById('questionnaireReportType');
-    const descEl = document.getElementById('questionnaireDescription');
-    const sampleLink = document.getElementById('questionnaireSampleLink');
-    if (!select || !panel) return;
-
-    const opt = select.options[select.selectedIndex];
-    const reportType = opt ? opt.getAttribute('data-report-type') : '';
-    const description = opt ? opt.getAttribute('data-description') : '';
-    const sampleUrl = opt ? opt.getAttribute('data-sample-url') : '';
-
-    if (!select.value || !reportType) {
-        panel.style.display = 'none';
-        return;
+    // Ask the server what the bulk run would create with the form as it is now.
+    let countRequest = 0;
+    function updateBulkCount() {
+        const request = ++countRequest;
+        fetch('{% url 'review_cycle_bulk_preview' %}', {method: 'POST', body: new FormData(form)})
+            .then(response => response.ok ? response.json() : null)
+            .then(data => {
+                if (request !== countRequest) return;  // an older answer
+                box.hidden = !data;
+                if (data) box.textContent = data.message;
+            })
+            .catch(() => { box.hidden = true; });
     }
 
-    typeEl.textContent = reportType;
-    descEl.textContent = description || '';
-    descEl.style.display = description ? 'block' : 'none';
-    if (sampleLink) {
-        if (sampleUrl) {
-            sampleLink.href = sampleUrl;
-            sampleLink.style.display = 'inline-flex';
-        } else {
-            sampleLink.style.display = 'none';
-        }
-    }
-    panel.style.display = 'block';
-}
-
-document.querySelectorAll('input[name="bulk_source"]').forEach(r => r.addEventListener('change', toggleRevieweeSelect));
-// Initialize on page load
-toggleRevieweeSelect();
-
-// Add event listener to reviewee select
-document.addEventListener('DOMContentLoaded', function() {
-    const revieweeSelect = document.getElementById('reviewee');
-    if (revieweeSelect) {
-        revieweeSelect.addEventListener('change', updateChipsFromReviewee);
-        // A person with one choice has it selected already.
-        if (revieweeSelect.value) updateChipsFromReviewee();
-    }
-    const questionnaireSelect = document.getElementById('questionnaire');
-    if (questionnaireSelect) {
-        questionnaireSelect.addEventListener('change', updateQuestionnaireDetails);
-        updateQuestionnaireDetails();
+    // The source decides what the form still asks. Reusing earlier cycles takes the
+    // questionnaire and categories from each of them; a run from the org chart sends
+    // no links email, because every reviewer has an address already.
+    function updateSource() {
+        const source = form.querySelector('input[name="bulk_source"]:checked');
+        const reuse = !!source && source.value === 'previous';
+        document.getElementById('questionnaireGroup').hidden = reuse;
+        document.getElementById('categoriesGroup').hidden = reuse;
+        questionnaire.required = !reuse;
+        const links = document.getElementById('linksEmailChoice');
+        if (links) links.hidden = !!source && source.value === 'chart';
+        updateWarning();
     }
 
-    // Keep the reviewer email fields in step with the selected categories:
-    // a field for a category the cycle skips would be ignored server-side.
-    const toggles = document.querySelectorAll('.category-toggle');
-
-    function syncCategoryFields() {
-        let anySelected = false;
-
-        toggles.forEach(function (toggle) {
-            const field = document.querySelector(
-                '.category-emails[data-category="' + toggle.dataset.category + '"]');
-            if (field) {
-                field.hidden = !toggle.checked;
-            }
-            if (toggle.checked) {
-                anySelected = true;
-            }
-        });
-
-        const warning = document.getElementById('noCategoryWarning');
-        if (warning) {
-            warning.style.display = anySelected ? 'none' : 'block';
-        }
-        const submit = document.querySelector('button[type="submit"]');
-        if (submit) {
-            submit.disabled = !anySelected;
-        }
+    function updateWarning() {
+        const anySelected = Array.from(toggles).some(toggle => toggle.checked);
+        const reuse = document.getElementById('categoriesGroup').hidden;
+        document.getElementById('noCategoryWarning').hidden = anySelected || reuse;
+        document.getElementById('submitBtn')?.toggleAttribute('disabled', !anySelected && !reuse);
     }
 
-    toggles.forEach(function (toggle) {
-        toggle.addEventListener('change', syncCategoryFields);
-    });
-    syncCategoryFields();
-});
+    function updateQuestionnaireDetails() {
+        const panel = document.getElementById('questionnaireDetails');
+        const option = questionnaire.options[questionnaire.selectedIndex];
+        const reportType = option ? option.getAttribute('data-report-type') : '';
+        panel.hidden = !questionnaire.value || !reportType;
+        if (panel.hidden) return;
+        const description = option.getAttribute('data-description') || '';
+        const sampleUrl = option.getAttribute('data-sample-url');
+        document.getElementById('questionnaireReportType').textContent = reportType;
+        const descriptionBox = document.getElementById('questionnaireDescription');
+        descriptionBox.textContent = description;
+        descriptionBox.hidden = !description;
+        const link = document.getElementById('questionnaireSampleLink');
+        link.hidden = !sampleUrl;
+        if (sampleUrl) link.href = sampleUrl;
+    }
+
+    form.addEventListener('change', updateBulkCount);
+    form.querySelectorAll('input[name="bulk_source"]').forEach(r => r.addEventListener('change', updateSource));
+    toggles.forEach(toggle => toggle.addEventListener('change', updateWarning));
+    questionnaire.addEventListener('change', updateQuestionnaireDetails);
+    updateSource();
+    updateQuestionnaireDetails();
+    updateBulkCount();
+})();
 </script>
-
-{% if not reviewees %}
-<script>
-    window.location.href = "{% url 'reviewee_create' %}";
-</script>
-{% endif %}
-
-{% if not questionnaires %}
-<script>
-    window.location.href = "{% url 'questionnaire_list' %}";
-</script>
-{% endif %}
 {% endblock %}

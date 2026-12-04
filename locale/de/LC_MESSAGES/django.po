@@ -7115,7 +7115,7 @@ msgid "This person already has an active cycle. This will start another review."
 msgstr "Für diese Person läuft bereits eine Feedbackrunde. Es wird eine weitere Runde gestartet."
 
 msgid "Nobody is named yet. The review starts with empty places, and you assign reviewers in the next step."
-msgstr "Noch niemand ist benannt. Die Feedbackrunde beginnt mit leeren Plätzen, und im nächsten Schritt lassen sich Feedbackgebende zuweisen."
+msgstr "Es ist noch niemand benannt. Die Feedbackrunde beginnt mit leeren Plätzen, und im nächsten Schritt lassen sich Feedbackgebende zuweisen."
 
 msgid "Change the reviewers"
 msgstr "Feedbackgebende ändern"

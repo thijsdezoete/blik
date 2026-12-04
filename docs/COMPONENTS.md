@@ -364,6 +364,33 @@ narrow screen.
 </div>
 ```
 
+### New cycle page
+
+Two cards side by side, "One person" and "Several people". They stack when a card has no room
+for its content. In the card "Several people", `.new-cycle-checks` puts the departments in a row
+that wraps, `.new-cycle-choices` lists the sources of reviewers, and each `.new-cycle-choice` is a
+radio button with its text in a box. `.new-cycle-details` is the box about the chosen
+questionnaire, `.new-cycle-links` the choice of the links email, and `.new-cycle-actions` the
+buttons of the footer, which wrap.
+
+- Classes: `.new-cycle`, `.new-cycle-checks`, `.new-cycle-choices`, `.new-cycle-choice`, `.new-cycle-details`, `.new-cycle-links`, `.new-cycle-actions`
+- Stylesheet: `main.css`
+- Template: `templates/admin_dashboard/review_cycle_form.html`
+
+```html
+<div class="new-cycle">
+    <section class="card">...</section>
+    <section class="card">
+        ...
+        <div class="new-cycle-choices">
+            <label class="new-cycle-choice"><input type="radio" name="bulk_source" value="chart"><span>...</span></label>
+        </div>
+        ...
+        <div class="card-footer new-cycle-actions">...</div>
+    </section>
+</div>
+```
+
 ### Filters and pages of a list
 
 `.list-filters` holds the tabs and the fields that filter a list. `.stage-tabs` and `.stage-tab`

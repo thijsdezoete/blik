@@ -325,7 +325,7 @@ A review for one person starts on the page of that person.
 2. In the card **One person**, find the person. Blik opens their page. A user who is not an organization admin picks the person from a list and clicks **Go to the person**.
 3. Check the reviewers and the questionnaire. See [Saved Reviewer Lists](#saved-reviewer-lists).
 4. Click **Start review**. The dialog shows the names per group and the email as it goes out. Tick **Send invitation emails immediately after creating cycle** to send the invitations at once.
-5. Click **Start review** in the dialog
+5. Click **Start review** in the dialog.
 
 A user who may create a review only for themselves does not see the page **New cycle**. **New cycle** opens their own page.
 

@@ -7593,10 +7593,10 @@ msgid "A change in this list applies to the next review. A review in progress ke
 msgstr ""
 
 msgid "Search for a person, or type an email address and press Enter."
-msgstr "Cerca una persona, oppure digita un indirizzo e-mail e premi Invio."
+msgstr "Cerca una persona, oppure digita un indirizzo email e premi Invio."
 
 msgid "Type an email address and press Enter. You can paste several addresses at once."
-msgstr "Digita un indirizzo e-mail e premi Invio. Puoi incollare più indirizzi in una volta."
+msgstr "Digita un indirizzo email e premi Invio. Puoi incollare più indirizzi in una volta."
 
 msgid "From the previous review"
 msgstr "Dal ciclo di valutazione precedente"

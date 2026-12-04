@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 00:45+0000\n"
+"POT-Creation-Date: 2026-12-04 01:24+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -58,14 +58,20 @@ msgstr "Gemiddelde van de anderen"
 msgid "Nobody is named."
 msgstr "Er is niemand genoemd."
 
-msgid "Add a person…"
-msgstr "Persoon toevoegen…"
-
 msgid "Type an email address"
 msgstr "E-mailadres typen"
 
+msgid "Add a person…"
+msgstr "Persoon toevoegen…"
+
 msgid "Search for a person"
 msgstr "Persoon zoeken"
+
+msgid "This is not an email address."
+msgstr "Dit is geen e-mailadres."
+
+msgid "Choose a person from the list, or type an email address."
+msgstr "Kies een persoon uit de lijst of typ een e-mailadres."
 
 msgid "Add “%(email)s” as an email address"
 msgstr "“%(email)s” toevoegen als e-mailadres"

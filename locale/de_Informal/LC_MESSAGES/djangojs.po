@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 00:45+0000\n"
+"POT-Creation-Date: 2026-12-04 01:24+0000\n"
 "Language: de_Informal\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -46,13 +46,19 @@ msgstr ""
 msgid "Nobody is named."
 msgstr ""
 
-msgid "Add a person…"
-msgstr ""
-
 msgid "Type an email address"
 msgstr ""
 
+msgid "Add a person…"
+msgstr ""
+
 msgid "Search for a person"
+msgstr ""
+
+msgid "This is not an email address."
+msgstr ""
+
+msgid "Choose a person from the list, or type an email address."
 msgstr ""
 
 msgid "Add “%(email)s” as an email address"

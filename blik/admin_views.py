@@ -105,7 +105,7 @@ from blik import dashboard as dashboard_state
 from reviews.services import (
     assign_tokens_to_emails, chart_reviewer_counts, derive_reviewers, free_places, send_links_email)
 from reviews.setup import (
-    has_previous_review, previous_cycle_reviewers, previous_reviewer_counts, review_setup, save_review_setup,
+    differs_from_chart, has_previous_review, previous_cycle_reviewers, previous_reviewer_counts, review_setup, save_review_setup,
     saved_reviewer_counts)
 from subscriptions.models import Subscription
 from subscriptions.utils import (
@@ -979,14 +979,14 @@ def reviewee_detail(request, reviewee_uuid):
                            if group in chart_groups and str(person.uuid) in ask_again.get(code, ())]
         categories.append({
             'code': code, 'label': group.text('card'), 'description': group.text('description'),
-            'placeholder': group.text('placeholder'), 'email_label': group.text('plural'),
+            'placeholder': group.text('placeholder'),
             'is_self': group.is_self, 'shows_threshold': not group.exempt,
             'offers_chart_place': group in chart_groups,
             'checked': setup.flags.get(f'include_{code}', True),
             'people': people, 'emails': emails,
-            'initial': json.dumps([{'uuid': str(p.uuid), 'name': p.name, 'email': p.email} for p in people]),
-            # Without the picker, the people of the list are edited as email addresses.
-            'email_text': ', '.join(emails if access['manage'] else [p.email for p in people] + emails),
+            # The picker shows the people, then the addresses of the group.
+            'initial': json.dumps([{'uuid': str(p.uuid), 'name': p.name, 'email': p.email} for p in people]
+                                  + [{'email': email} for email in emails]),
             'under_threshold': not group.exempt and len(people) + len(emails) < threshold,
             'chart_questions': [question for question in chart_questions if question],
         })
@@ -1007,7 +1007,8 @@ def reviewee_detail(request, reviewee_uuid):
         'has_cycles': bool(cycles),
         'categories': categories,
         'shows_reviewers': access['setup'] or access['reader'] == 'all',
-        'has_emails': any(setup.emails.values()),
+        'is_own_page': bool(request.user.email) and reviewee.email.lower() == request.user.email.lower(),
+        'differs_from_chart': differs_from_chart(setup),
         'threshold': threshold,
         'invited_count': sum(len(c['people']) + len(c['emails']) for c in categories
                              if not c['is_self'] and c['checked']),

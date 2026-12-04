@@ -165,6 +165,24 @@ def review_setup(reviewee, source=None, with_previous=False):
     return setup
 
 
+def differs_from_chart(setup):
+    """
+    A saved list that goes beyond the org chart: in a group the chart fills for this person, it names
+    a person the chart does not give for that group, or any address. Leaving people out does not differ,
+    and a person the chart does not know has no chart to differ from.
+    """
+    if setup.source != 'saved':
+        return False
+    chart = derive_reviewers(setup.reviewee)
+    for code, people in setup.people.items():
+        given = {p.pk for p in chart.get(code, [])} - {setup.reviewee.pk}
+        if not given:
+            continue
+        if setup.emails[code] or any(p.pk not in given for p in people):
+            return True
+    return False
+
+
 @transaction.atomic
 def save_review_setup(reviewee, questionnaire, flags, people, emails):
     """Replace the saved list of a person. The one place that applies the rules of a list."""

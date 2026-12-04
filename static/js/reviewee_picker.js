@@ -12,6 +12,13 @@
  *   <input type="hidden" name="self_reviewees" value="<uuid>">
  * so the form submits a multi-valued field readable with getlist().
  *
+ * Optional attributes (a picker without them behaves as described above):
+ *   data-email-field-name="self_emails"  the picker also holds bare email addresses ({"email": "..."}
+ *       in data-initial). They are chips too, and are written as ONE hidden input of that name, the
+ *       addresses joined with ", ". Typing an address and pressing Enter or comma, or pasting
+ *       addresses, makes an address chip.
+ *   data-search="off"  no request to the people search and no "Create new reviewee".
+ *
  * Requires a single CSRF token available on the page (any element with
  * name=csrfmiddlewaretoken, e.g. from {% csrf_token %}).
  */
@@ -41,6 +48,10 @@
         }[c]));
     }
 
+    // Something@something.tld, no spaces: the form of an address, not a check that it exists.
+    const EMAIL_FORM = /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/;
+    const looksLikeEmail = text => EMAIL_FORM.test(text);
+
     function debounce(fn, ms) {
         let t;
         return function (...args) {
@@ -54,7 +65,9 @@
             this.root = root;
             this.fieldName = root.dataset.fieldName || 'reviewees';
             this.placeholder = root.dataset.placeholder || gettext('Add a person…');
-            this.selected = new Map(); // uuid -> {uuid, name, email}
+            this.emailFieldName = root.dataset.emailFieldName || null;
+            this.searchOff = root.dataset.search === 'off';
+            this.selected = new Map(); // key (uuid, or the lower case address) -> {uuid, name, email} or {email}
 
             let initial = [];
             if (root.dataset.initial) {
@@ -89,6 +102,7 @@
             this.$input.addEventListener('input', search);
             this.$input.addEventListener('focus', () => this._search());
             this.$input.addEventListener('keydown', e => this._onKey(e));
+            if (this.emailFieldName) this.$input.addEventListener('paste', e => this._onPaste(e));
             document.addEventListener('click', e => {
                 // The path, not the target: a click that re-renders the dropdown has detached its target by now
                 if (!e.composedPath().includes(this.root)) this._closeDropdown();
@@ -96,8 +110,7 @@
             this.$chips.addEventListener('click', e => {
                 const btn = e.target.closest('.rp-chip-remove');
                 if (btn) {
-                    const uuid = btn.closest('.rp-chip').dataset.uuid;
-                    this.remove(uuid);
+                    this.remove(btn.closest('.rp-chip').dataset.key);
                 }
             });
         }
@@ -112,14 +125,47 @@
                 e.preventDefault();
                 this._moveActive(items, current, -1);
             } else if (e.key === 'Enter') {
-                if (current) { e.preventDefault(); current.click(); }
+                const typed = this.$input.value.trim();
+                // The list belongs to what was typed when it was drawn: a stale one is not Enter's to use.
+                const fresh = current && (!this.emailFieldName || this._renderedFor === typed);
+                if (fresh) { e.preventDefault(); current.click(); }
+                else if (this.emailFieldName && typed) {
+                    // The list has not caught up yet, or there is none: an address becomes a chip,
+                    // other text stays in the field and does not submit the form.
+                    e.preventDefault();
+                    this._addTyped();
+                }
+            } else if (e.key === ',' && this.emailFieldName && looksLikeEmail(this.$input.value.trim())) {
+                e.preventDefault();
+                this._addTyped();
             } else if (e.key === 'Escape') {
                 this._closeDropdown();
             } else if (e.key === 'Backspace' && !this.$input.value) {
                 // remove last chip
-                const last = [...this.selected.values()].pop();
-                if (last) { e.preventDefault(); this.remove(last.uuid); }
+                const last = [...this.selected.keys()].pop();
+                if (last) { e.preventDefault(); this.remove(last); }
             }
+        }
+
+        // The typed text as an address chip, when it has the form of an address.
+        _addTyped() {
+            const typed = this.$input.value.trim();
+            if (!looksLikeEmail(typed)) return false;
+            this.add({ email: typed });
+            this.$input.value = '';
+            this._closeDropdown();
+            return true;
+        }
+
+        // Pasted text: each part with the form of an address becomes a chip, the rest stays in the field.
+        _onPaste(e) {
+            const parts = (e.clipboardData?.getData('text') || '').split(/[\s,;]+/).filter(Boolean);
+            if (!parts.some(looksLikeEmail)) return;  // nothing to make a chip of: paste as usual
+            e.preventDefault();
+            parts.filter(looksLikeEmail).forEach(email => this.add({ email }));
+            const rest = [this.$input.value.trim(), ...parts.filter(part => !looksLikeEmail(part))].filter(Boolean);
+            this.$input.value = rest.join(' ');
+            this._closeDropdown();
         }
 
         _moveActive(items, current, step) {
@@ -140,6 +186,10 @@
             const q = this.$input.value.trim();
             const browsing = q.length < MIN_QUERY;
 
+            if (this.searchOff) {
+                this._renderDropdown(q, [], new Set());
+                return;
+            }
             let results = [];
             try {
                 const resp = await fetch(`${API_SEARCH_URL}?is_active=true&search=${encodeURIComponent(q)}`, {
@@ -171,14 +221,39 @@
             const used = new Set((form?.dataset.pickerUsed || '').split(' ').filter(Boolean));
             if (form) form.querySelectorAll('[data-reviewee-picker]').forEach(el => {
                 if (el !== this.root && el._pickerInstance) {
-                    el._pickerInstance.selected.forEach((person, uuid) => used.add(uuid));
+                    el._pickerInstance.selected.forEach(person => { if (person.uuid) used.add(person.uuid); });
                 }
             });
             return used;
         }
 
+        // The typed text is an address that no person of the list has and no chip of this picker holds.
+        _offersAddress(query, results) {
+            if (!this.emailFieldName || !looksLikeEmail(query)) return false;
+            const email = query.toLowerCase();
+            return !this._hasEmail(email) && !results.some(r => (r.email || '').toLowerCase() === email);
+        }
+
         _renderDropdown(query, results, used = new Set()) {
+            this._renderedFor = query;
             const frag = document.createElement('div');
+            if (this._offersAddress(query, results)) {
+                const address = document.createElement('div');
+                address.className = 'rp-option rp-option-create';
+                address.dataset.email = query;
+                address.innerHTML = `
+                    <span class="rp-opt-plus">＋</span>
+                    <span class="rp-opt-name">${escapeHtml(
+                        interpolate(gettext('Add “%(email)s” as an email address'), {email: query}, true))}</span>
+                `;
+                address.addEventListener('click', () => {
+                    this.add({ email: query });
+                    this.$input.value = '';
+                    this._closeDropdown();
+                    this.$input.focus();
+                });
+                frag.appendChild(address);
+            }
             results.slice(0, query ? 10 : BROWSE_MAX).forEach(r => {
                 const opt = document.createElement('div');
                 opt.className = used.has(r.uuid) ? 'rp-option rp-option-used' : 'rp-option';
@@ -205,8 +280,9 @@
                     : gettext('Create new reviewee'))}</span>
             `;
             create.addEventListener('click', () => this._openCreateForm(query));
-            frag.appendChild(create);
+            if (!this.searchOff) frag.appendChild(create);
 
+            if (!frag.children.length) { this._closeDropdown(); return; }
             this.$dropdown.innerHTML = '';
             this.$dropdown.appendChild(frag);
             this.$dropdown.hidden = false;
@@ -291,19 +367,40 @@
             });
         }
 
+        _keyOf(item) {
+            return item.uuid || String(item.email).toLowerCase();
+        }
+
+        // Does a chip of this picker have the address, as a person's email or as an address?
+        _hasEmail(email) {
+            return [...this.selected.values()].some(item => (item.email || '').toLowerCase() === email);
+        }
+
         add(person, { silent } = {}) {
-            if (!person || !person.uuid || this.selected.has(person.uuid)) return;
-            this.selected.set(person.uuid, person);
+            if (!person) return;
+            if (!person.uuid) {
+                // An address chip: only in a picker that holds addresses, and not twice.
+                if (!this.emailFieldName || !person.email || this._hasEmail(String(person.email).toLowerCase())) return;
+            } else if (this.selected.has(person.uuid)) return;
+            this.selected.set(this._keyOf(person), person);
             this._renderChip(person);
             this._renderHidden();
             if (!silent) this._fire('change');
         }
 
-        remove(uuid) {
-            if (!this.selected.has(uuid)) return;
-            this.selected.delete(uuid);
-            const chip = this.$chips.querySelector(`[data-uuid="${CSS.escape(uuid)}"]`);
+        remove(key, { silent } = {}) {
+            if (!this.selected.has(key)) return;
+            this.selected.delete(key);
+            const chip = this.$chips.querySelector(`[data-key="${CSS.escape(key)}"]`);
             if (chip) chip.remove();
+            this._renderHidden();
+            if (!silent) this._fire('change');
+        }
+
+        clear() {
+            if (!this.selected.size) return;
+            this.selected.clear();
+            this.$chips.replaceChildren();
             this._renderHidden();
             this._fire('change');
         }
@@ -312,10 +409,12 @@
             const chip = document.createElement('span');
             chip.className = 'rp-chip';
             chip.setAttribute('role', 'listitem');
-            chip.dataset.uuid = person.uuid;
-            const label = interpolate(gettext('Remove %(name)s'), {name: person.name || person.email}, true);
+            chip.dataset.key = this._keyOf(person);
+            if (person.uuid) chip.dataset.uuid = person.uuid;
+            const shown = person.name || person.email;
+            const label = interpolate(gettext('Remove %(name)s'), {name: shown}, true);
             chip.innerHTML = `
-                <span class="rp-chip-name">${escapeHtml(person.name || person.email)}</span>
+                <span class="rp-chip-name">${escapeHtml(shown)}</span>
                 <button type="button" class="rp-chip-remove" aria-label="${escapeHtml(label)}">×</button>
             `;
             this.$chips.appendChild(chip);
@@ -323,11 +422,20 @@
 
         _renderHidden() {
             this.$hidden.innerHTML = '';
+            const addresses = [];
             for (const p of this.selected.values()) {
+                if (!p.uuid) { addresses.push(p.email); continue; }
                 const inp = document.createElement('input');
                 inp.type = 'hidden';
                 inp.name = this.fieldName;
                 inp.value = p.uuid;
+                this.$hidden.appendChild(inp);
+            }
+            if (this.emailFieldName) {
+                const inp = document.createElement('input');
+                inp.type = 'hidden';
+                inp.name = this.emailFieldName;
+                inp.value = addresses.join(', ');
                 this.$hidden.appendChild(inp);
             }
         }

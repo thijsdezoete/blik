@@ -1,15 +1,14 @@
 (() => {
     const form = document.querySelector('[data-reviewers-form]');
     if (!form) return;
-    // The groups a list holds people for: the template writes a <code>_emails field for each, in card order.
-    const listed = [...form.querySelectorAll('textarea[name$="_emails"]')]
-        .map(field => field.name.slice(0, -'_emails'.length));
+    // The groups a list holds people for: the groups whose row has a picker, in card order.
+    const listed = [...form.querySelectorAll('.rv-cat[data-category]')]
+        .filter(row => row.querySelector('[data-reviewee-picker]')).map(row => row.dataset.category);
     const threshold = Number(form.dataset.threshold);
     const row = category => form.querySelector('.rv-cat[data-category="' + category + '"]');
     const picker = category => row(category).querySelector('[data-reviewee-picker]')?._pickerInstance;
-    const field = category => form.querySelector('textarea[name="' + category + '_emails"]');
-    const emailsIn = category => field(category).value.split(/[,\n]+/).filter(email => email.trim());
-    const count = category => (picker(category)?.getSelected().length || 0) + emailsIn(category).length;
+    // People and addresses alike.
+    const count = category => picker(category)?.getSelected().length || 0;
 
     const showThresholds = () => {
         form.querySelectorAll('[data-threshold-line]').forEach(line => {
@@ -28,7 +27,8 @@
     const known = {};  // category -> uuids the card has seen, so only added people are asked about
     let filling = false;
     const choices = category => row(category).querySelector('[data-chart-choices]');
-    const selectedUuids = category => (picker(category)?.getSelected() || []).map(person => person.uuid);
+    // People only: a chip without a UUID is an address, and the org chart knows nobody by an address.
+    const selectedUuids = category => (picker(category)?.getSelected() || []).map(person => person.uuid).filter(Boolean);
     const choiceOf = (category, uuid) => choices(category).querySelector('[data-chart-choice="' + CSS.escape(uuid) + '"]');
 
     // Each org chart change the card will make, in the sentence the server put on its choice. Built again
@@ -103,14 +103,9 @@
                     const people = data[category] || [];
                     const emails = data.emails[category] || [];
                     const chips = picker(category);
-                    if (chips) {
-                        chips.getSelected().forEach(person => chips.remove(person.uuid));
-                        people.forEach(person => chips.add(person));
-                        field(category).value = emails.join(', ');
-                    } else {
-                        // Without the picker, people are edited as their email addresses.
-                        field(category).value = people.map(person => person.email).concat(emails).join(', ');
-                    }
+                    chips.clear();
+                    people.forEach(person => chips.add(person));
+                    emails.forEach(email => chips.add({email}));
                 });
             } finally {
                 filling = false;
@@ -127,8 +122,6 @@
                 const box = form.querySelector('input[name="' + name + '"]');
                 if (box) box.checked = on;
             });
-            const details = form.querySelector('details');
-            if (details && listed.some(category => (data.emails[category] || []).length)) details.open = true;
             const line = form.querySelector('[data-source-line]');
             line.textContent = line.dataset[data.source] || '';
             line.hidden = !line.textContent;
@@ -136,14 +129,44 @@
         });
     });
 
-    // The dialog names the number of reviewers that the card shows now.
+    // The dialog names the reviewers that the card shows now, and the email they get.
     const start = document.querySelector('[data-reviewee-dialog="start-review-detail"]');
+    const groups = document.querySelector('[data-start-groups]');
+    const chip = text => Object.assign(document.createElement('span'), {className: 'rv-chip', textContent: text});
+    const namesIn = row => {
+        const chosen = row.querySelector('[data-reviewee-picker]')?._pickerInstance;
+        // The self group has no picker: its row carries the name of the reviewee.
+        return chosen ? chosen.getSelected().map(item => item.name || item.email) : [row.dataset.selfName];
+    };
+    const listGroups = () => {
+        groups.replaceChildren(...[...form.querySelectorAll('.rv-cat[data-category]')]
+            .filter(source => source.querySelector('input[name^="include_"]')?.checked)
+            .map(source => {
+                const names = namesIn(source);
+                const label = source.querySelector('.rv-cat-label span').firstChild.textContent;
+                const people = Object.assign(document.createElement('div'), {className: 'rv-people'});
+                if (names.length) people.append(...names.map(chip));
+                else people.append(Object.assign(document.createElement('span'), {
+                    className: 'help-text', textContent: gettext('Nobody is named.')}));
+                const cell = document.createElement('div');
+                cell.append(people);
+                const line = source.querySelector('[data-threshold-line]');
+                if (line && !line.hidden) {
+                    cell.append(Object.assign(document.createElement('span'), {className: 'help-text', textContent: line.textContent}));
+                }
+                const group = Object.assign(document.createElement('div'), {className: 'rv-cat'});
+                group.append(Object.assign(document.createElement('div'), {className: 'rv-cat-label', textContent: label}), cell);
+                return group;
+            }));
+    };
+    // The email goes out only when the invitations go at once.
+    const sendNow = document.querySelector('[data-send-now]');
+    const email = document.querySelector('[data-start-email]');
+    const showEmail = () => { email.hidden = !sendNow.checked; };
+    sendNow?.addEventListener('change', showEmail);
     start?.addEventListener('click', () => {
-        const invited = listed.filter(category => form.querySelector('input[name="include_' + category + '"]').checked)
-            .reduce((sum, category) => sum + count(category), 0);
-        document.querySelector('[data-reviewer-count]').textContent = interpolate(ngettext(
-            '%(counter)s reviewer gets an invitation.', '%(counter)s reviewers get an invitation.', invited),
-            {counter: invited}, true);
+        listGroups();
         listChartChanges();
+        showEmail();
     });
 })();

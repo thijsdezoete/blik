@@ -1,3 +1,5 @@
+import json
+
 from django.test import TestCase
 from django.urls import reverse
 
@@ -165,6 +167,24 @@ class RevieweeDetailTests(TestCase):
 
         self.assertRedirects(response, self.url, fetch_redirect_response=False)
         self.assertEqual(self.rows(), sorted([('manager', self.blair.pk, ''), ('peer', None, 'dana@acme.example')], key=str))
+
+    def test_a_user_without_the_search_saves_people_as_people_and_addresses_as_addresses(self):
+        casey = RevieweeFactory(organization=self.org, name='Casey Jones', email='casey@acme.example')
+        self.client.force_login(self.member(email='alex@acme.example'))
+
+        self.post('save', peer_reviewees=[str(casey.uuid)], peer_emails='outside@acme.example')
+
+        self.assertEqual(self.rows(), sorted([('peer', casey.pk, ''), ('peer', None, 'outside@acme.example')], key=str))
+
+    def test_the_card_gives_the_picker_the_people_and_then_the_addresses_of_a_group(self):
+        casey = RevieweeFactory(organization=self.org, name='Casey Jones', email='casey@acme.example')
+        self.post('save', peer_reviewees=[str(casey.uuid)], peer_emails='outside@acme.example')
+
+        rows = {row['code']: row for row in self.client.get(self.url).context['categories']}
+
+        self.assertEqual(json.loads(rows['peer']['initial']), [
+            {'uuid': str(casey.uuid), 'name': casey.name, 'email': casey.email},
+            {'email': 'outside@acme.example'}])
 
     def test_create_and_edit_redirect_to_the_page(self):
         response = self.client.post(reverse('reviewee_create'), {'name': 'Dana Visser', 'email': 'dana@acme.example'})

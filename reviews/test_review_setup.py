@@ -7,7 +7,7 @@ from questionnaires.factories import QuestionnaireFactory
 from reviews.factories import ReviewCycleFactory, ReviewerTokenFactory
 from reviews.groups import groups_for
 from reviews.setup import (
-    has_previous_review, previous_reviewer_counts, review_setup, save_review_setup, saved_reviewer_counts)
+    differs_from_chart, has_previous_review, previous_reviewer_counts, review_setup, save_review_setup, saved_reviewer_counts)
 
 ALL_FLAGS = {'include_self': True, 'include_manager': True, 'include_peer': True, 'include_direct_report': True}
 
@@ -110,6 +110,39 @@ class ReviewSetupOrderTests(SetupTestCase):
         self.assertEqual(setup.source, 'chart')
         self.assertEqual(setup.people['manager'], [self.blair])
         self.assertEqual(setup.people['peer'], [])
+
+
+class DiffersFromChartTests(SetupTestCase):
+    def put_alex_among_peers_in_the_chart(self):
+        # Blair manages Alex; Casey and Dana are Alex's peers.
+        self.dana = self.person('Dana Visser', 'dana@acme.example')
+        unit = OrgUnitFactory(organization=self.org)
+        OrgUnitMembershipFactory(unit=unit, reviewee=self.blair, row=0, col=0)
+        for row, person in enumerate([self.alex, self.casey, self.dana], start=1):
+            OrgUnitMembershipFactory(unit=unit, reviewee=person, row=row, col=0)
+
+    def test_a_manager_added_by_hand_differs(self):
+        self.put_alex_under_blair_in_the_chart()
+        self.save(people={'manager': [self.casey]})
+        self.assertTrue(differs_from_chart(review_setup(self.alex)))
+
+    def test_a_selection_of_the_peers_does_not_differ(self):
+        self.put_alex_among_peers_in_the_chart()
+        self.save(people={'manager': [self.blair], 'peer': [self.casey]})
+        self.assertFalse(differs_from_chart(review_setup(self.alex)))
+
+    def test_an_address_in_a_group_that_the_chart_fills_differs(self):
+        self.put_alex_under_blair_in_the_chart()
+        self.save(people={'manager': [self.blair]}, emails={'manager': ['outside@acme.example']})
+        self.assertTrue(differs_from_chart(review_setup(self.alex)))
+
+    def test_a_person_the_chart_does_not_know_does_not_differ(self):
+        self.save(people={'peer': [self.casey]})
+        self.assertFalse(differs_from_chart(review_setup(self.alex)))
+
+    def test_a_list_from_the_chart_does_not_differ(self):
+        self.put_alex_under_blair_in_the_chart()
+        self.assertFalse(differs_from_chart(review_setup(self.alex)))
 
 
 class SavedReviewerCountsTests(SetupTestCase):

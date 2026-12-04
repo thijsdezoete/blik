@@ -1,15 +1,14 @@
 (() => {
     const form = document.querySelector('[data-reviewers-form]');
     if (!form) return;
-    // The groups a list holds people for: the template writes a <code>_emails field for each, in card order.
-    const listed = [...form.querySelectorAll('textarea[name$="_emails"]')]
-        .map(field => field.name.slice(0, -'_emails'.length));
+    // The groups a list holds people for: the groups whose row has a picker, in card order.
+    const listed = [...form.querySelectorAll('.rv-cat[data-category]')]
+        .filter(row => row.querySelector('[data-reviewee-picker]')).map(row => row.dataset.category);
     const threshold = Number(form.dataset.threshold);
     const row = category => form.querySelector('.rv-cat[data-category="' + category + '"]');
     const picker = category => row(category).querySelector('[data-reviewee-picker]')?._pickerInstance;
-    const field = category => form.querySelector('textarea[name="' + category + '_emails"]');
-    const emailsIn = category => field(category).value.split(/[,\n]+/).filter(email => email.trim());
-    const count = category => (picker(category)?.getSelected().length || 0) + emailsIn(category).length;
+    // People and addresses alike.
+    const count = category => picker(category)?.getSelected().length || 0;
 
     const showThresholds = () => {
         form.querySelectorAll('[data-threshold-line]').forEach(line => {
@@ -28,7 +27,8 @@
     const known = {};  // category -> uuids the card has seen, so only added people are asked about
     let filling = false;
     const choices = category => row(category).querySelector('[data-chart-choices]');
-    const selectedUuids = category => (picker(category)?.getSelected() || []).map(person => person.uuid);
+    // People only: a chip without a UUID is an address, and the org chart knows nobody by an address.
+    const selectedUuids = category => (picker(category)?.getSelected() || []).map(person => person.uuid).filter(Boolean);
     const choiceOf = (category, uuid) => choices(category).querySelector('[data-chart-choice="' + CSS.escape(uuid) + '"]');
 
     // Each org chart change the card will make, in the sentence the server put on its choice. Built again
@@ -103,14 +103,9 @@
                     const people = data[category] || [];
                     const emails = data.emails[category] || [];
                     const chips = picker(category);
-                    if (chips) {
-                        chips.getSelected().forEach(person => chips.remove(person.uuid));
-                        people.forEach(person => chips.add(person));
-                        field(category).value = emails.join(', ');
-                    } else {
-                        // Without the picker, people are edited as their email addresses.
-                        field(category).value = people.map(person => person.email).concat(emails).join(', ');
-                    }
+                    chips.clear();
+                    people.forEach(person => chips.add(person));
+                    emails.forEach(email => chips.add({email}));
                 });
             } finally {
                 filling = false;
@@ -127,8 +122,6 @@
                 const box = form.querySelector('input[name="' + name + '"]');
                 if (box) box.checked = on;
             });
-            const details = form.querySelector('details');
-            if (details && listed.some(category => (data.emails[category] || []).length)) details.open = true;
             const line = form.querySelector('[data-source-line]');
             line.textContent = line.dataset[data.source] || '';
             line.hidden = !line.textContent;

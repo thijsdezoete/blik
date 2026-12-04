@@ -129,14 +129,44 @@
         });
     });
 
-    // The dialog names the number of reviewers that the card shows now.
+    // The dialog names the reviewers that the card shows now, and the email they get.
     const start = document.querySelector('[data-reviewee-dialog="start-review-detail"]');
+    const groups = document.querySelector('[data-start-groups]');
+    const chip = text => Object.assign(document.createElement('span'), {className: 'rv-chip', textContent: text});
+    const namesIn = row => {
+        const chosen = row.querySelector('[data-reviewee-picker]')?._pickerInstance;
+        // The self group has no picker: its row carries the name of the reviewee.
+        return chosen ? chosen.getSelected().map(item => item.name || item.email) : [row.dataset.selfName];
+    };
+    const listGroups = () => {
+        groups.replaceChildren(...[...form.querySelectorAll('.rv-cat[data-category]')]
+            .filter(source => source.querySelector('input[name^="include_"]')?.checked)
+            .map(source => {
+                const names = namesIn(source);
+                const label = source.querySelector('.rv-cat-label span').firstChild.textContent;
+                const people = Object.assign(document.createElement('div'), {className: 'rv-people'});
+                if (names.length) people.append(...names.map(chip));
+                else people.append(Object.assign(document.createElement('span'), {
+                    className: 'help-text', textContent: gettext('Nobody is named.')}));
+                const cell = document.createElement('div');
+                cell.append(people);
+                const line = source.querySelector('[data-threshold-line]');
+                if (line && !line.hidden) {
+                    cell.append(Object.assign(document.createElement('span'), {className: 'help-text', textContent: line.textContent}));
+                }
+                const group = Object.assign(document.createElement('div'), {className: 'rv-cat'});
+                group.append(Object.assign(document.createElement('div'), {className: 'rv-cat-label', textContent: label}), cell);
+                return group;
+            }));
+    };
+    // The email goes out only when the invitations go at once.
+    const sendNow = document.querySelector('[data-send-now]');
+    const email = document.querySelector('[data-start-email]');
+    const showEmail = () => { email.hidden = !sendNow.checked; };
+    sendNow?.addEventListener('change', showEmail);
     start?.addEventListener('click', () => {
-        const invited = listed.filter(category => form.querySelector('input[name="include_' + category + '"]').checked)
-            .reduce((sum, category) => sum + count(category), 0);
-        document.querySelector('[data-reviewer-count]').textContent = interpolate(ngettext(
-            '%(counter)s reviewer gets an invitation.', '%(counter)s reviewers get an invitation.', invited),
-            {counter: invited}, true);
+        listGroups();
         listChartChanges();
+        showEmail();
     });
 })();

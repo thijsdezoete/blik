@@ -19,7 +19,7 @@
         <p class="help-text rv-fill-error" data-fill-error role="alert" hidden>{% trans 'The reviewers could not be loaded. Try again.' %}</p>
         <div class="rv-cats">
             {% for category in categories %}
-            <div class="rv-cat" data-category="{{ category.code }}">
+            <div class="rv-cat" data-category="{{ category.code }}"{% if category.is_self %} data-self-name="{{ reviewee.name }}"{% endif %}>
                 <label class="rv-cat-label"><input type="checkbox" name="include_{{ category.code }}"{% if category.checked %} checked{% endif %}><span>{{ category.label }}{% if category.description %}<small>{{ category.description }}</small>{% endif %}</span></label>
                 <div>
                     {% if category.is_self %}

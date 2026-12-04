@@ -12,7 +12,7 @@ from django.utils.translation import gettext, gettext_lazy as _
 from weasyprint.urls import URLFetcher
 
 from core.languages import recipient_language
-from reviews.groups import by_code, exempt_codes, groups_for
+from reviews.groups import by_code, exempt_codes, groups_for, label_of
 from reviews.groups import others
 from reviews.palette import NEUTRAL_INK, SELF_INK, light
 from reviews.templatetags.feedback_tags import distribution_key, likert_positive_count, others_average, percentage, \
@@ -232,6 +232,12 @@ def _trend_class(trend):
     return 'up' if direction.endswith('up') else 'down' if direction.endswith('down') else 'muted'
 
 
+# The sections table has room for this many group columns beside the score, the bar, self and the gap,
+# and for this many letters in their names together. More than that goes to a table of its own.
+MAX_GROUP_COLUMNS = 4
+MAX_GROUP_LETTERS = 45
+
+
 def _section_table(data, insights, comparison, groups=None):
     """One row per section: the others' score, your own, and the score of each reviewer group."""
     summary = data.get('section_summary') or {}
@@ -277,6 +283,8 @@ def _section_table(data, insights, comparison, groups=None):
         return None
     return {
         'groups': columns,
+        'groups_apart': len(columns) > MAX_GROUP_COLUMNS or sum(
+            len(str(label_of(groups, code, 'short'))) for code in columns) > MAX_GROUP_LETTERS,
         'has_self': any(row['self'] is not None for row in rows),
         'rows': rows,
         'hidden': list(hidden.items()),

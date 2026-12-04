@@ -9,6 +9,7 @@ from django.test import SimpleTestCase, TestCase, override_settings
 from accounts.models import Reviewee
 from core.models import Organization
 from questionnaires.models import AnswerOption, Question, Questionnaire, QuestionSection
+from reviews.groups import OTHER, Group, groups_for
 from reviews.models import ReviewCycle, ReviewerToken, Response
 
 from .models import Report
@@ -242,6 +243,28 @@ class SectionTableTests(SimpleTestCase):
         self.assertEqual(craft['gap'], -1.5)
         self.assertEqual(craft['cells'], [{'score': None, 'hidden': True}, {'score': 4.5, 'hidden': False}])
         self.assertEqual(table['hidden'], [('peer', 'Insufficient responses (minimum 3 required)')])
+
+    def test_more_than_four_groups_get_a_table_of_their_own(self):
+        codes = ['peer', 'manager', 'direct_report', 'g1', 'g2']
+        groups = groups_for() + tuple(Group(code, OTHER, name=code) for code in codes[3:])
+
+        def apart(codes):
+            data = {'section_summary': {'Craft': {code: 4.0 for code in codes}}}
+            return _section_table(data, {}, {}, groups)['groups_apart']
+
+        self.assertFalse(apart(codes[:4]))
+        self.assertTrue(apart(codes))
+
+    def test_groups_with_long_names_get_a_table_of_their_own(self):
+        names = {'g1': 'External stakeholders', 'g2': 'Internal customers', 'g3': 'Management board'}
+        data = {'section_summary': {'Craft': {code: 4.0 for code in names}}}
+
+        def apart(names):
+            groups = groups_for() + tuple(Group(code, OTHER, name=name) for code, name in names.items())
+            return _section_table(data, {}, {}, groups)['groups_apart']
+
+        self.assertTrue(apart(names))
+        self.assertFalse(apart({'g1': 'Customers', 'g2': 'Suppliers', 'g3': 'Partners'}))
 
 
 class DetailQuestionTests(SimpleTestCase):

@@ -187,7 +187,8 @@ body.report-page {
 
 .section-performance-categories {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    /* Wide enough for a group name and its score; the columns keep their width when the groups are few */
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
     gap: 0.75rem;
     margin-top: 1rem;
 }
@@ -195,11 +196,20 @@ body.report-page {
 .category-score-item {
     display: flex;
     align-items: center;
-    justify-content: left;
+    justify-content: space-between;
+    min-width: 0;
     gap: 1.2rem;
     padding: 0.5rem 0.75rem;
     background: var(--bg-light);
     border-radius: 6px;
+}
+
+/* A long group name breaks inside its cell */
+.category-score-item .badge {
+    min-width: 0;
+    white-space: normal;
+    hyphens: auto;
+    overflow-wrap: anywhere;
 }
 
 .category-score-value {

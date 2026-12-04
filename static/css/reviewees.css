@@ -50,6 +50,11 @@
 .reviewee-start-form { display: flex; flex-direction: column; min-height: 0; }
 .reviewee-start-form .card-body { overflow-y: auto; min-height: 0; }
 .reviewee-dialog .card-footer { display: flex; flex-direction: row; flex-wrap: wrap; justify-content: flex-end; gap: 0.75rem; flex-shrink: 0; }
+/* The blocks of the right column have the space of form groups between them; a label stays with its field */
+.reviewee-dialog .invite-split > div:last-child > :not(:first-child, .form-label + *) { margin-top: var(--space-6); }
+.reviewee-dialog .invite-split > div > :last-child { margin-bottom: 0; }
+@media (max-width: 800px) { .reviewee-dialog .invite-split { gap: var(--space-6); } }
+.reviewee-dialog .rv-note { margin: 0 0 var(--space-4); }
 .reviewee-start-note { margin-bottom: 1.5rem; padding: 0.75rem; border-left: 3px solid var(--primary); background: var(--bg-light); }
 
 /* Org chart: people who are not placed yet, with the manager their reviewer list names */
@@ -118,7 +123,6 @@
 /* The side rail is narrow: each label above its value, so an email breaks only when it is longer than the rail */
 .rv-side .rv-dl { grid-template-columns: minmax(0, 1fr); row-gap: 0.125rem; }
 .rv-side .rv-dl dd + dt { margin-top: 0.5rem; }
-.rv-send-now { margin-bottom: 1rem; }
 @media (max-width: 900px) {
     .rv-cat { grid-template-columns: minmax(0, 1fr); }
 }

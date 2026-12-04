@@ -95,7 +95,7 @@
                 {% if access.chart %}<ul class="rv-chart-summary" data-chart-summary-list hidden></ul>{% endif %}
             </div>
             <div>
-                <label class="form-check rv-send-now"><input type="checkbox" class="form-check-input" name="send_invitations_now" value="1" form="reviewers-form" data-send-now checked>{% trans 'Send invitation emails immediately after creating cycle' %}</label>
+                <label class="form-check"><input type="checkbox" class="form-check-input" name="send_invitations_now" value="1" form="reviewers-form" data-send-now checked>{% trans 'Send invitation emails immediately after creating cycle' %}</label>
                 <div data-start-email>
                     <p class="form-label">{% trans 'The email as it goes out' %}</p>
                     {% include 'admin_dashboard/partials/_email_preview.html' with kind='reviewer' reviewee=reviewee.uuid when_shown=True %}

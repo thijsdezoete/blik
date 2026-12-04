@@ -2739,11 +2739,14 @@ body {
 @media (max-width: 480px) { .sender-identity-names { grid-template-columns: 1fr; } }
 
 /* New cycle: the page asks for one person or for several people */
-/* The two cards side by side on a wide screen, stacked on a narrow one; the credits alert spans the width */
-.new-cycle { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); align-items: start; gap: 1.5rem; }
+/* The two cards side by side only when each has room for its content (2 × 28rem and the gap: 920px), else
+   stacked; the credits alert spans the width */
+.new-cycle { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(28rem, 100%), 1fr)); align-items: start; gap: var(--space-6); }
 .new-cycle > .alert { grid-column: 1 / -1; margin-bottom: 0; }
 .new-cycle fieldset { min-width: 0; margin-inline: 0; padding: 0; border: 0; }
 .new-cycle legend { padding: 0; }
+.new-cycle legend + .help-text { margin-bottom: var(--space-3); }
+.new-cycle select { max-width: 100%; }
 .new-cycle [hidden] { display: none; }
 .new-cycle-checks { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; }
 .new-cycle-choices { display: flex; flex-direction: column; gap: 0.5rem; }
@@ -2754,4 +2757,4 @@ body {
 .new-cycle-details { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; margin-top: 0.75rem; padding: 0.75rem 1rem; background: var(--bg-light); border: 1px solid var(--border); border-radius: 8px; }
 .new-cycle-details .form-label { margin-bottom: 0.25rem; }
 .new-cycle-links { margin-bottom: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); }
-.new-cycle-actions { display: flex; gap: 1rem; }
+.new-cycle-actions { display: flex; flex-wrap: wrap; gap: var(--space-4); }

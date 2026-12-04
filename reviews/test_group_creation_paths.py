@@ -44,9 +44,9 @@ class GroupCreationPathsTests(TestCase):
         change_group(self.org, 'peer', is_on=False)
         return cycle
 
-    def test_cycle_form_ignores_posted_disabled_groups(self):
-        response = self.client.post(reverse('review_cycle_create'), {
-            'creation_mode': 'single', 'questionnaire': self.questionnaire.pk, 'reviewee': self.alex.pk,
+    def test_the_start_on_the_page_ignores_posted_disabled_groups(self):
+        response = self.client.post(reverse('reviewee_detail', args=[self.alex.uuid]), {
+            'action': 'start', 'questionnaire': self.questionnaire.pk,
             'categories_submitted': '1',
             **{key: 'on' for key in self.flags},
             'self_emails': 'alex@acme.example', 'peer_emails': 'blair@acme.example',
@@ -84,7 +84,7 @@ class GroupCreationPathsTests(TestCase):
     def test_bulk_saved_list_leaves_out_disabled_groups(self):
         self.assertEqual(review_setup(self.alex).source, 'saved')
         response = self.client.post(reverse('review_cycle_create'), {
-            'creation_mode': 'bulk', 'bulk_source': 'chart', 'questionnaire': self.questionnaire.pk,
+            'bulk_source': 'chart', 'questionnaire': self.questionnaire.pk,
             'categories_submitted': '1', **{key: 'on' for key in self.flags},
         })
 
@@ -140,7 +140,7 @@ class GroupCreationPathsTests(TestCase):
                 if not saved:
                     self.saved.delete()
                 response = self.client.post(reverse('review_cycle_create'), {
-                    'creation_mode': 'bulk', 'bulk_source': 'previous',
+                    'bulk_source': 'previous',
                 })
                 self.assertRedirects(response, reverse('bulk_send_invitations'), fetch_redirect_response=False)
                 cycle = self.alex.review_cycles.first()

@@ -2211,7 +2211,7 @@ def bulk_reviewees(user, org, units=()):
     return reviewees
 
 
-def plan_bulk_cycles(reviewees, bulk_source, questionnaire, category_flags, saved_lists=True):
+def plan_bulk_cycles(reviewees, bulk_source, questionnaire, category_flags):
     """
     Work out which cycles a bulk run creates, without creating them. The form
     shows the numbers before the run, and the credit check counts only the
@@ -2224,8 +2224,6 @@ def plan_bulk_cycles(reviewees, bulk_source, questionnaire, category_flags, save
                      without the addresses of deactivated people
         'empty' — no reviewers yet (admins fill them in per cycle later)
     With 'chart' or 'previous', a person with a saved list gets their reviewers from it instead.
-    Not with `saved_lists` off: a self-only member selects the source for themselves, and
-    their form promises the reviewers of that source.
 
     Returns (planned, skipped): planned is a list of (reviewee, questionnaire,
     category flags, email assignments or None); skipped counts the people who
@@ -2239,7 +2237,7 @@ def plan_bulk_cycles(reviewees, bulk_source, questionnaire, category_flags, save
     unplaced_count = 0
     planned = []
     has_saved_list = set(ReviewSetup.objects.filter(reviewee__in=reviewees).values_list(
-        'reviewee_id', flat=True)) if saved_lists else set()
+        'reviewee_id', flat=True))
     for reviewee in reviewees:
         reviewee.organization = organization
         email_assignments = None
@@ -2394,19 +2392,18 @@ def form_groups(groups):
 
 @login_required
 def review_cycle_create(request):
-    """Create a new review cycle (single or bulk)"""
+    """Run the cycles of several people. A review for one person starts on the page of that person."""
     if request.method == 'POST':
-        bulk_source = request.POST.get('bulk_source', 'empty')
-        # The form of a self-only member has no mode. The org chart or the
-        # previous cycle as the source of the reviewers makes it a bulk run:
-        # bulk_reviewees gives only the people this user may create a cycle
-        # for, so for them it is a run of one.
-        creation_mode = request.POST.get('creation_mode') or (
-            'bulk' if bulk_source in ('chart', 'previous') else 'single')
-        units = selected_units(request) if creation_mode == 'bulk' else []
+        if not may_create_for_others(request.user):
+            return redirect('review_cycle_create')
+        bulk_source = request.POST.get('bulk_source')
+        if bulk_source not in ('chart', 'previous', 'empty'):
+            # The form of a run always sends its source. A post of the old one-person form has none.
+            return redirect('review_cycle_create')
+        units = selected_units(request)
         questionnaire_id = request.POST.get('questionnaire')
         # Reusing earlier cycles takes the questionnaire and categories from each of them.
-        reuse_previous = creation_mode == 'bulk' and bulk_source == 'previous'
+        reuse_previous = bulk_source == 'previous'
 
         if not questionnaire_id and not reuse_previous:
             messages.error(request, _('Questionnaire is required.'))
@@ -2430,131 +2427,70 @@ def review_cycle_create(request):
             )
             created_cycles = []
 
-            if creation_mode == 'bulk':
-                # Create cycles for all active reviewees. Intentionally do NOT
-                # send any emails here — the admin confirms sending on the
-                # follow-up bulk_send_invitations page. This prevents the
-                # request from stalling on SMTP and avoids surprise blasts.
-                reviewees = bulk_reviewees(request.user, org, units)
-                derived_count = 0
-                planned, unplaced_count = plan_bulk_cycles(
-                    reviewees, bulk_source, questionnaire, category_flags,
-                    saved_lists=may_create_for_others(request.user))
+            # Create cycles for all active reviewees. Intentionally do NOT
+            # send any emails here — the admin confirms sending on the
+            # follow-up bulk_send_invitations page. This prevents the
+            # request from stalling on SMTP and avoids surprise blasts.
+            reviewees = bulk_reviewees(request.user, org, units)
+            derived_count = 0
+            planned, unplaced_count = plan_bulk_cycles(reviewees, bulk_source, questionnaire, category_flags)
 
-                # Refuse the whole batch up front so the message can say how
-                # many credits it needs; the model gate still backs this up.
-                credits = cycle_credits(org)
-                if credits is not None and len(planned) > credits:
-                    raise NoCycleCredits(needed=len(planned), available=credits)
+            # Refuse the whole batch up front so the message can say how
+            # many credits it needs; the model gate still backs this up.
+            credits = cycle_credits(org)
+            if credits is not None and len(planned) > credits:
+                raise NoCycleCredits(needed=len(planned), available=credits)
 
-                with transaction.atomic():
-                    for reviewee, cycle_questionnaire, cycle_flags, email_assignments in planned:
-                        cycle = ReviewCycle(
-                            reviewee=reviewee,
-                            questionnaire=cycle_questionnaire,
-                            created_by=request.user,
-                            status='active',
-                            send_links_email=links_email_choice(request),
-                        )
-                        cycle.collect(cycle_flags)
-                        cycle.save()
-                        created_cycles.append(cycle)
-
-                        if email_assignments:
-                            for cat_code, emails in email_assignments.items():
-                                for _email in emails:
-                                    ReviewerToken.objects.create(cycle=cycle, category=cat_code)
-                            assign_tokens_to_emails(cycle, email_assignments)
-                            derived_count += 1
-
-                # Stash the cycle UUIDs in the session for the send-invitations
-                # confirmation step. Session avoids URL-length limits when the
-                # org has many reviewees.
-                request.session['pending_invitation_cycles'] = [
-                    str(c.uuid) for c in created_cycles
-                ]
-                request.session['pending_bulk_source'] = bulk_source
-
-                # One sentence per count, so each can take its plural form; and
-                # nothing about skipped people when nobody was skipped.
-                created = len(created_cycles)
-                if bulk_source == 'chart':
-                    sentence = ngettext(
-                        'Created %(count)s review cycle with reviewers from the org chart.',
-                        'Created %(count)s review cycles with reviewers from the org chart.',
-                        created) % {'count': created}
-                    messages.success(request, ' '.join([sentence, *skipped_sentence(bulk_source, unplaced_count)]))
-                elif bulk_source == 'previous':
-                    sentence = ngettext(
-                        'Created %(count)s review cycle with the questionnaire and reviewers of the previous cycle of that person.',
-                        'Created %(count)s review cycles, each with the questionnaire and reviewers of the previous cycle of that person.',
-                        created) % {'count': created}
-                    messages.success(request, ' '.join([sentence, *skipped_sentence(bulk_source, unplaced_count)]))
-                else:
-                    messages.success(
-                        request,
-                        _('Created %(count)s review cycles. No invitations have been sent yet.')
-                        % {'count': len(created_cycles)}
+            with transaction.atomic():
+                for reviewee, cycle_questionnaire, cycle_flags, email_assignments in planned:
+                    cycle = ReviewCycle(
+                        reviewee=reviewee,
+                        questionnaire=cycle_questionnaire,
+                        created_by=request.user,
+                        status='active',
+                        send_links_email=links_email_choice(request),
                     )
-                return redirect('bulk_send_invitations')
+                    cycle.collect(cycle_flags)
+                    cycle.save()
+                    created_cycles.append(cycle)
 
+                    if email_assignments:
+                        for cat_code, emails in email_assignments.items():
+                            for _email in emails:
+                                ReviewerToken.objects.create(cycle=cycle, category=cat_code)
+                        assign_tokens_to_emails(cycle, email_assignments)
+                        derived_count += 1
+
+            # Stash the cycle UUIDs in the session for the send-invitations
+            # confirmation step. Session avoids URL-length limits when the
+            # org has many reviewees.
+            request.session['pending_invitation_cycles'] = [
+                str(c.uuid) for c in created_cycles
+            ]
+            request.session['pending_bulk_source'] = bulk_source
+
+            # One sentence per count, so each can take its plural form; and
+            # nothing about skipped people when nobody was skipped.
+            created = len(created_cycles)
+            if bulk_source == 'chart':
+                sentence = ngettext(
+                    'Created %(count)s review cycle with reviewers from the org chart.',
+                    'Created %(count)s review cycles with reviewers from the org chart.',
+                    created) % {'count': created}
+                messages.success(request, ' '.join([sentence, *skipped_sentence(bulk_source, unplaced_count)]))
+            elif bulk_source == 'previous':
+                sentence = ngettext(
+                    'Created %(count)s review cycle with the questionnaire and reviewers of the previous cycle of that person.',
+                    'Created %(count)s review cycles, each with the questionnaire and reviewers of the previous cycle of that person.',
+                    created) % {'count': created}
+                messages.success(request, ' '.join([sentence, *skipped_sentence(bulk_source, unplaced_count)]))
             else:
-                # Single reviewee mode
-                reviewee_id = request.POST.get('reviewee')
-                if not reviewee_id:
-                    messages.error(request, _('Reviewee is required for single cycle creation.'))
-                    return redirect('review_cycle_create')
-
-                reviewee = creatable_reviewees(request.user, org).get(id=reviewee_id)
-
-                # Reviewer selections from the picker and the email textareas.
-                # The form hides categories this cycle skips; a stale or
-                # hand-made POST must not reinstate them.
-                groups = groups_for(org)
-                active = [g.code for g in groups if category_flags.get(f'include_{g.code}', True)]
-                listed = tuple(g.code for g in others(groups))
-                # A category that is switched off keeps its people in the saved list, as on the page.
-                people, emails, warnings = posted_setup(request, org, set(active) | set(listed))
-                email_assignments = {
-                    code: assigned if code in active else []
-                    for code, assigned in posted_emails(people, emails).items()}
-                for w in warnings:
-                    messages.warning(request, w)
-                send_now = request.POST.get('send_invitations_now') == '1'
-
-                cycle, reviewee_emails = create_single_cycle(
-                    request, reviewee, questionnaire, category_flags, email_assignments, send_now)
-
-                # The list of the reviewee is what the form sent, once the cycle stands and when the user asked for it.
-                if request.POST.get('save_reviewer_list') == '1' and any(people[c] or emails[c] for c in listed):
-                    save_review_setup(
-                        reviewee, questionnaire,
-                        {f'include_{g.code}': cycle.collects(g.code) for g in groups},
-                        {c: people[c] for c in listed}, {c: emails[c] for c in listed})
-
-                if any(email_assignments.values()):
-                    assigned = cycle.tokens.filter(reviewer_email__isnull=False).count()
-                    if send_now and assigned > 0:
-                        messages.success(
-                            request,
-                            _('Review cycle created for "%(name)s" with %(assigned)s reviewer(s) invited. The invitation emails go out within about five minutes.')
-                            % {'name': reviewee.name, 'assigned': assigned}
-                        )
-                        return redirect('review_cycle_detail', cycle_uuid=cycle.uuid)
-                    else:
-                        messages.success(
-                            request,
-                            _('Review cycle created for "%(name)s" with %(assigned)s reviewer(s) assigned. Visit the invitations page to send emails.')
-                            % {'name': reviewee.name, 'assigned': assigned}
-                        )
-                        # Redirect to invitations page to send emails
-                        return redirect('review_cycle_detail', cycle_uuid=cycle.uuid)
-                else:
-                    # No emails provided, show success and redirect to invitations.
-                    # The reviewee's emails were queued by create_single_cycle.
-                    messages.success(request, created_text(reviewee, reviewee_emails))
-                    # Redirect to invitations page to add reviewers
-                    return redirect('manage_invitations', cycle_uuid=cycle.uuid)
+                messages.success(
+                    request,
+                    _('Created %(count)s review cycles. No invitations have been sent yet.')
+                    % {'count': len(created_cycles)}
+                )
+            return redirect('bulk_send_invitations')
 
         except NoCycleCredits as e:
             messages.error(request, str(e))

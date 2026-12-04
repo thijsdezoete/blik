@@ -56,7 +56,7 @@ class SavedListSourcesTests(TestCase):
         flags = flags or {'include_self': 'on', 'include_manager': 'on', 'include_peer': 'on',
                           'include_direct_report': 'on'}
         return self.client.post(reverse('review_cycle_create'), {
-            'creation_mode': 'bulk', 'bulk_source': source, 'questionnaire': str(self.questionnaire.id),
+            'bulk_source': source, 'questionnaire': str(self.questionnaire.id),
             'categories_submitted': '1', **flags})
 
     def newest_cycle(self, person):

@@ -200,10 +200,9 @@ class CyclePickerSubmissionTests(TestCase):
         self.questionnaire = QuestionnaireFactory(organization=self.org)
 
     def test_picker_uuid_submission_creates_tokens_with_emails(self):
-        resp = self.client.post(reverse('review_cycle_create'), {
-            'creation_mode': 'single',
+        resp = self.client.post(reverse('reviewee_detail', args=[self.reviewee.uuid]), {
+            'action': 'start',
             'questionnaire': str(self.questionnaire.id),
-            'reviewee': str(self.reviewee.id),
             'self_reviewees': [str(self.reviewee.uuid)],
             'manager_reviewees': [str(self.alice.uuid)],
             'peer_reviewees': [str(self.bob.uuid)],
@@ -228,10 +227,9 @@ class CyclePickerSubmissionTests(TestCase):
     def test_picker_and_textarea_equivalence(self):
         """Same emails via picker vs textarea produce same token set."""
         # Round 1: picker submission
-        resp = self.client.post(reverse('review_cycle_create'), {
-            'creation_mode': 'single',
+        resp = self.client.post(reverse('reviewee_detail', args=[self.reviewee.uuid]), {
+            'action': 'start',
             'questionnaire': str(self.questionnaire.id),
-            'reviewee': str(self.reviewee.id),
             'manager_reviewees': [str(self.alice.uuid)],
             'peer_reviewees': [str(self.bob.uuid)],
         })
@@ -245,10 +243,9 @@ class CyclePickerSubmissionTests(TestCase):
         picker_cycle.delete()
 
         # Round 2: textarea submission with the same emails
-        resp = self.client.post(reverse('review_cycle_create'), {
-            'creation_mode': 'single',
+        resp = self.client.post(reverse('reviewee_detail', args=[self.reviewee.uuid]), {
+            'action': 'start',
             'questionnaire': str(self.questionnaire.id),
-            'reviewee': str(self.reviewee.id),
             'manager_emails': 'alice@example.com',
             'peer_emails': 'bob@example.com',
         })

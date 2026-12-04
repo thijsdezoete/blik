@@ -51,7 +51,6 @@
         <div class="card-header"><h2 class="card-title" id="several-people-title">{% trans 'Several people' %}</h2></div>
         <form method="post" action="{% url 'review_cycle_create' %}" id="cycleForm" data-sends-mail="reviewer">
             {% csrf_token %}
-            <input type="hidden" name="creation_mode" value="bulk">
             <div class="card-body">
                 <p class="help-text">{% if creates_for_whole_organization %}{% trans 'Create for all active reviewees' %}{% else %}{% trans 'Create for you and your direct reports' %}{% endif %}</p>
 

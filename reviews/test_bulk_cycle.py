@@ -50,7 +50,7 @@ class BulkCycleCreationTestCase(TestCase):
     def create_bulk(self):
         return self.client.post(
             reverse('review_cycle_create'),
-            {'creation_mode': 'bulk', 'questionnaire': str(self.questionnaire.id)},
+            {'bulk_source': 'empty', 'questionnaire': str(self.questionnaire.id)},
         )
 
     def queued_tokens(self):

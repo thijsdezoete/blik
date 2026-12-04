@@ -104,11 +104,6 @@ class StartFormTests(CycleCategoryTestCase):
     def latest(self):
         return ReviewCycle.objects.latest('created_at')
 
-    def test_the_create_form_stores_the_choice(self):
-        self._create_cycle_via_form(**OFF)
-
-        self.assertIs(self.latest().send_links_email, False)
-
     def test_a_form_without_the_checkbox_follows_the_default(self):
         self.org.send_reviewee_links_email = False
         self.org.save()
@@ -132,7 +127,7 @@ class StartFormTests(CycleCategoryTestCase):
 
     def test_a_bulk_run_keeps_the_choice_until_the_emails_are_queued(self):
         self.client.post(reverse('review_cycle_create'), {
-            'creation_mode': 'bulk', 'bulk_source': 'empty', 'questionnaire': self.questionnaire.id, **OFF})
+            'bulk_source': 'empty', 'questionnaire': self.questionnaire.id, **OFF})
         self.client.post(reverse('bulk_send_invitations'))
 
         cycle = self.latest()
@@ -149,10 +144,6 @@ class ConfirmationTests(CycleCategoryTestCase):
 
     def promised(self, response):
         return any('emails go out' in str(message) for message in get_messages(response.wsgi_request))
-
-    def test_the_create_form_promises_no_email_when_none_goes_out(self):
-        self.assertFalse(self.promised(self._create_cycle_via_form(**self.NOTHING)))
-        self.assertTrue(self.promised(self._create_cycle_via_form(categories_submitted='1', include_peer='on')))
 
     def test_the_start_dialog_promises_no_email_when_none_goes_out(self):
         url = reverse('quick_cycle_create', args=[self.reviewee.uuid])

@@ -38,13 +38,9 @@ class CycleCategoryTestCase(TestCase):
         self.client.force_login(self.admin)
 
     def _create_cycle_via_form(self, **extra):
-        data = {
-            'creation_mode': 'single',
-            'reviewee': self.reviewee.id,
-            'questionnaire': self.questionnaire.id,
-        }
+        data = {'action': 'start', 'questionnaire': self.questionnaire.id}
         data.update(extra)
-        return self.client.post(reverse('review_cycle_create'), data)
+        return self.client.post(reverse('reviewee_detail', args=[self.reviewee.uuid]), data)
 
 
 class ModelDefaultTests(CycleCategoryTestCase):
@@ -82,7 +78,8 @@ class CreationFromTheFormTests(CycleCategoryTestCase):
         response = self._create_cycle_via_form(categories_submitted='1')
 
         self.assertFalse(ReviewCycle.objects.filter(reviewee=self.reviewee).exists())
-        self.assertRedirects(response, reverse('review_cycle_create'))
+        self.assertRedirects(
+            response, reverse('reviewee_detail', args=[self.reviewee.uuid]), fetch_redirect_response=False)
 
     def test_a_client_that_sends_no_categories_still_gets_all_four(self):
         """Without the marker the post predates the checkboxes — old behaviour."""
@@ -105,7 +102,7 @@ class CreationFromTheFormTests(CycleCategoryTestCase):
 
     def test_bulk_creation_applies_the_same_categories(self):
         self.client.post(reverse('review_cycle_create'), {
-            'creation_mode': 'bulk',
+            'bulk_source': 'empty',
             'questionnaire': self.questionnaire.id,
             'categories_submitted': '1',
             'include_peer': 'on',

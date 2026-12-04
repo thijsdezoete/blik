@@ -58,7 +58,7 @@ class CycleCreatePermissionTests(TestCase):
         self.client.force_login(self.member)
 
         self.client.post(reverse('review_cycle_create'), {
-            'creation_mode': 'bulk', 'bulk_source': 'empty', 'questionnaire': self.questionnaire.id})
+            'bulk_source': 'empty', 'questionnaire': self.questionnaire.id})
 
         self.assertEqual({c.reviewee for c in ReviewCycle.objects.all()}, {self.own, report})
 
@@ -73,99 +73,32 @@ class CycleCreatePermissionTests(TestCase):
 
         self.assertEqual((opens(report), opens(self.colleague)), (200, 404))
 
-    def test_member_cannot_post_a_cycle_for_a_colleague(self):
-        self.client.force_login(self.member)
-        self.client.post(reverse('review_cycle_create'), {
-            'creation_mode': 'single', 'questionnaire': self.questionnaire.id, 'reviewee': self.colleague.id})
-
-        self.assertFalse(ReviewCycle.objects.filter(reviewee=self.colleague).exists())
-
-    def test_bulk_of_a_member_creates_for_themselves_only(self):
-        self.client.force_login(self.member)
-        self.client.post(reverse('review_cycle_create'), {
-            'creation_mode': 'bulk', 'bulk_source': 'empty', 'questionnaire': self.questionnaire.id})
-
-        self.assertEqual([c.reviewee for c in ReviewCycle.objects.all()], [self.own])
-
-    def test_member_reuses_the_reviewers_of_their_previous_cycle(self):
-        from reviews.factories import ReviewCycleFactory
-        from reviews.models import ReviewerToken
-        previous = ReviewCycleFactory(reviewee=self.own, questionnaire=self.questionnaire)
-        ReviewerToken.objects.create(cycle=previous, category='peer', reviewer_email='colleague@acme.example')
-        self.client.force_login(self.member)
-
-        self.client.post(reverse('review_cycle_create'), {'bulk_source': 'previous'})
-
-        new = ReviewCycle.objects.exclude(pk=previous.pk).get()
-        self.assertEqual(
-            list(new.tokens.filter(category='peer').values_list('reviewer_email', flat=True)),
-            ['colleague@acme.example'])
-
-    def test_member_who_selects_the_reviewers_themselves_gets_a_cycle_with_those(self):
-        self.client.force_login(self.member)
-
-        self.client.post(reverse('review_cycle_create'), {
-            'bulk_source': 'manual', 'questionnaire': self.questionnaire.id, 'reviewee': self.own.id,
-            'peer_emails': 'colleague@acme.example'})
-
-        cycle = ReviewCycle.objects.get()
-        self.assertEqual(
-            list(cycle.tokens.filter(category='peer').values_list('reviewer_email', flat=True)),
-            ['colleague@acme.example'])
-
-    def managers(self, cycle):
-        return sorted(cycle.tokens.filter(category='manager').values_list('reviewer_email', flat=True))
-
     def put_member_under_colleague(self):
         from accounts.factories import OrgUnitFactory, OrgUnitMembershipFactory
         unit = OrgUnitFactory(organization=self.org)
         OrgUnitMembershipFactory(unit=unit, reviewee=self.colleague, row=0, col=0)
         OrgUnitMembershipFactory(unit=unit, reviewee=self.own, row=1, col=0)
 
-    def test_member_who_takes_the_org_chart_gets_no_reviewers_of_their_saved_list(self):
+    def test_a_member_cannot_post_a_run(self):
+        # A self-only member with a place in the org chart posts what the old form sent.
         self.put_member_under_colleague()
         self.client.force_login(self.member)
-        # The first cycle: their own selection with one more manager, saved as their list.
-        self.client.post(reverse('review_cycle_create'), {
-            'bulk_source': 'manual', 'questionnaire': self.questionnaire.id, 'reviewee': self.own.id,
-            'manager_emails': 'colleague@acme.example, other@acme.example', 'save_reviewer_list': '1'})
-        first = ReviewCycle.objects.get()
-        self.assertEqual(self.managers(first), ['colleague@acme.example', 'other@acme.example'])
 
         self.client.post(reverse('review_cycle_create'), {
-            'bulk_source': 'chart', 'questionnaire': self.questionnaire.id})
+            'bulk_source': 'chart', 'questionnaire': self.questionnaire.id, 'categories_submitted': '1',
+            'include_manager': 'on'})
 
-        second = ReviewCycle.objects.exclude(pk=first.pk).get()
-        self.assertEqual(self.managers(second), ['colleague@acme.example'])
+        self.assertFalse(ReviewCycle.objects.filter(reviewee=self.own).exists())
 
-    def test_member_who_takes_the_previous_cycle_gets_no_reviewers_of_their_saved_list(self):
-        from reviews.factories import ReviewCycleFactory
-        from reviews.models import ReviewerToken
-        from reviews.setup import save_review_setup
-        previous = ReviewCycleFactory(reviewee=self.own, questionnaire=self.questionnaire)
-        ReviewerToken.objects.create(cycle=previous, category='manager', reviewer_email='colleague@acme.example')
-        save_review_setup(
-            self.own, self.questionnaire, {}, {}, {'manager': ['other@acme.example']})
-        self.client.force_login(self.member)
-
-        self.client.post(reverse('review_cycle_create'), {'bulk_source': 'previous'})
-
-        self.assertEqual(self.managers(ReviewCycle.objects.exclude(pk=previous.pk).get()), ['colleague@acme.example'])
-
-    def test_member_gets_the_reviewers_of_the_org_chart(self):
-        from accounts.factories import OrgUnitFactory, OrgUnitMembershipFactory
-        unit = OrgUnitFactory(organization=self.org)
-        OrgUnitMembershipFactory(unit=unit, reviewee=self.colleague, row=0, col=0)
-        OrgUnitMembershipFactory(unit=unit, reviewee=self.own, row=1, col=0)
+    def test_a_post_for_one_person_makes_no_review(self):
+        # A user who may create for others posts the old one-person form.
+        report = self.with_permission_and_a_direct_report()
         self.client.force_login(self.member)
 
         self.client.post(reverse('review_cycle_create'), {
-            'bulk_source': 'chart', 'questionnaire': self.questionnaire.id})
+            'creation_mode': 'single', 'reviewee': report.id, 'questionnaire': self.questionnaire.id})
 
-        cycle = ReviewCycle.objects.get()
-        self.assertEqual(
-            list(cycle.tokens.filter(category='manager').values_list('reviewer_email', flat=True)),
-            ['colleague@acme.example'])
+        self.assertFalse(ReviewCycle.objects.filter(reviewee=report).exists())
 
     def test_new_cycle_sends_a_self_only_member_to_their_own_page(self):
         self.client.force_login(self.member)

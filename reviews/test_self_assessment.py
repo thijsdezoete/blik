@@ -101,14 +101,13 @@ class InvitationTests(SelfAssessmentTestCase):
 
 class CreateFormTests(SelfAssessmentTestCase):
     def test_the_form_makes_one_self_token(self):
-        """The form fills in the reviewee's address for the self-assessment. The reviewee's
+        """The page fills in the reviewee's address for the self-assessment. The reviewee's
         emails are queued after that token, so the cron sends it once and makes no second one."""
         self.client.force_login(self.admin)
 
         with patch(SEND_MAIL) as send:
-            self.client.post(reverse('review_cycle_create'), {
-                'creation_mode': 'single',
-                'reviewee': self.reviewee.id,
+            self.client.post(reverse('reviewee_detail', args=[self.reviewee.uuid]), {
+                'action': 'start',
                 'questionnaire': self.cycle.questionnaire.id,
                 'self_emails': 'dana@acme.example',
                 'send_invitations_now': '1',

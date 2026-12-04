@@ -95,7 +95,6 @@ BULK_FORM_JS = '''() => {
         input.checked = true;
         input.dispatchEvent(new Event('change'));
     };
-    check('creation_mode', 'bulk');
     check('bulk_source', 'chart');
     const sel = document.getElementById('questionnaire');
     sel.value = (Array.from(sel.options).find(o => o.text.includes('Software Engineering')) || sel.options[1]).value;

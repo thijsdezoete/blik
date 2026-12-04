@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Blik\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 22:53+0000\n"
+"POT-Creation-Date: 2026-12-04 00:45+0000\n"
 "Language-Team: Italian\n"
 "Language: it\n"
 "MIME-Version: 1.0\n"
@@ -49,16 +49,20 @@ msgstr "Correggi quanto segue:"
 msgid "Others Average"
 msgstr "Media degli altri"
 
-msgid "%(counter)s reviewer gets an invitation."
-msgid_plural "%(counter)s reviewers get an invitation."
-msgstr[0] ""
-msgstr[1] ""
+msgid "Nobody is named."
+msgstr "Non è indicato nessuno."
 
 msgid "Add a person…"
 msgstr ""
 
+msgid "Type an email address"
+msgstr "Digita un indirizzo e-mail"
+
 msgid "Search for a person"
 msgstr ""
+
+msgid "Add “%(email)s” as an email address"
+msgstr "Aggiungi «%(email)s» come indirizzo e-mail"
 
 msgid "Create new reviewee “%(name)s”"
 msgstr ""

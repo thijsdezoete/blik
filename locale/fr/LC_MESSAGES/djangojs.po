@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 22:53+0000\n"
+"POT-Creation-Date: 2026-12-04 00:45+0000\n"
 "PO-Revision-Date: 2026-11-14 12:03:00+0000\n"
 "Last-Translator: Chris Maugino <maugino@gmail.com>\n"
 "Language-Team: French\n"
@@ -54,16 +54,20 @@ msgstr "Merci de corriger les points suivants :"
 msgid "Others Average"
 msgstr "Moyenne des autres"
 
-msgid "%(counter)s reviewer gets an invitation."
-msgid_plural "%(counter)s reviewers get an invitation."
-msgstr[0] ""
-msgstr[1] ""
+msgid "Nobody is named."
+msgstr "Personne n’est nommé."
 
 msgid "Add a person…"
 msgstr ""
 
+msgid "Type an email address"
+msgstr "Saisir une adresse e-mail"
+
 msgid "Search for a person"
 msgstr ""
+
+msgid "Add “%(email)s” as an email address"
+msgstr "Ajouter « %(email)s » comme adresse e-mail"
 
 msgid "Create new reviewee “%(name)s”"
 msgstr ""

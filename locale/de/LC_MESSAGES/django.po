@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 23:00+0000\n"
+"POT-Creation-Date: 2026-12-04 00:44+0000\n"
 "Language: de\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -1233,12 +1233,12 @@ msgstr[1] "%(count)s Feedbackrunden erstellt, jede mit dem Fragebogen und den Fe
 msgid "Created %(count)s review cycles. No invitations have been sent yet."
 msgstr "%(count)s Feedbackrunden angelegt. Es wurden noch keine Einladungen gesendet."
 
-msgid "Reviewee is required for single cycle creation."
-msgstr "Für eine einzelne Feedbackrunde muss eine feedbacknehmende Person ausgewählt werden."
-
 #, python-format
 msgid "Error creating review cycle: %(error)s"
 msgstr "Fehler beim Anlegen der Feedbackrunde: %(error)s"
+
+msgid "You are not in the list of reviewees, so you cannot start a review for yourself. Ask an administrator of your organization."
+msgstr "Das eigene Konto steht nicht in der Liste der Feedbacknehmenden, daher lässt sich keine Feedbackrunde für die eigene Person starten. Bitte an einen Admin der Organisation wenden."
 
 msgid "No pending cycles to send invitations for."
 msgstr "Keine offenen Feedbackrunden, für die Einladungen gesendet werden können."
@@ -7066,6 +7066,9 @@ msgctxt "the overall score of a review, as a column head"
 msgid "Score"
 msgstr "Wert"
 
+msgid "Who reviews me"
+msgstr "Meine Feedbackgebenden"
+
 msgid "Fill from org chart"
 msgstr "Aus dem Organigramm übernehmen"
 
@@ -7078,11 +7081,20 @@ msgstr "Diese Personen erhalten beim Start einer Feedbackrunde eine Einladung. N
 msgid "A change in this list applies to the next review. A review in progress keeps its reviewers."
 msgstr "Eine Änderung dieser Liste gilt für die nächste Feedbackrunde. Eine laufende Feedbackrunde behält ihre Feedbackgebenden."
 
-msgid "Separate multiple emails with commas or newlines."
-msgstr "Mehrere Adressen durch Kommas oder Zeilenumbrüche trennen."
+msgid "Search for a person, or type an email address and press Enter."
+msgstr "Eine Person suchen, oder eine E-Mail-Adresse eingeben und mit der Eingabetaste bestätigen."
+
+msgid "Type an email address and press Enter. You can paste several addresses at once."
+msgstr "E-Mail-Adresse eingeben und mit der Eingabetaste bestätigen. Mehrere Adressen lassen sich auf einmal einfügen."
 
 msgid "From the previous review"
 msgstr "Aus der vorigen Feedbackrunde"
+
+msgid "From the saved list. This list differs from the org chart."
+msgstr "Aus der gespeicherten Liste. Diese Liste weicht vom Organigramm ab."
+
+msgid "From the saved list"
+msgstr "Aus der gespeicherten Liste"
 
 msgid "The reviewers could not be loaded. Try again."
 msgstr "Die Feedbackgebenden konnten nicht geladen werden. Bitte erneut versuchen."
@@ -7093,9 +7105,6 @@ msgid_plural "Fewer than %(counter)s people. The report does not show this group
 msgstr[0] "Weniger als %(counter)s Person. Der Bericht zeigt diese Gruppe nicht."
 msgstr[1] "Weniger als %(counter)s Personen. Der Bericht zeigt diese Gruppe nicht."
 
-msgid "Use this only for reviewers who aren't yet in Blik and you don't want to create a profile for. Separate multiple emails with commas or newlines."
-msgstr "Nur für Feedbackgebende, die noch nicht in Blik sind und für die kein Eintrag angelegt werden soll. Mehrere Adressen durch Kommas oder Zeilenumbrüche trennen."
-
 msgid "Save reviewers"
 msgstr "Feedbackgebende speichern"
 
@@ -7105,26 +7114,20 @@ msgstr "Feedbackrunde starten"
 msgid "This person already has an active cycle. This will start another review."
 msgstr "Für diese Person läuft bereits eine Feedbackrunde. Es wird eine weitere Runde gestartet."
 
-msgid "The previous questionnaire is archived. An active questionnaire has been selected."
-msgstr "Der vorherige Fragebogen ist archiviert. Ein aktiver Fragebogen wurde ausgewählt."
+msgid "Nobody is named yet. The review starts with empty places, and you assign reviewers in the next step."
+msgstr "Noch niemand ist benannt. Die Feedbackrunde beginnt mit leeren Plätzen, und im nächsten Schritt lassen sich Feedbackgebende zuweisen."
+
+msgid "Change the reviewers"
+msgstr "Feedbackgebende ändern"
+
+msgid "Loading the reviewers…"
+msgstr "Feedbackgebende werden geladen…"
 
 msgid "Feedback Categories"
 msgstr "Feedbackkategorien"
 
-msgid "Reviewers come from the list on the person's page."
-msgstr "Die Feedbackgebenden stammen aus der Liste auf der Seite der Person."
-
-msgid "Reviewers come from the org chart."
-msgstr "Die Feedbackgebenden stammen aus dem Organigramm."
-
-msgid "Reviewers are copied from the previous cycle. Reviewers with an email address get their invitation within about five minutes."
-msgstr "Feedbackgebende werden aus der vorherigen Feedbackrunde übernommen. Feedbackgebende mit E-Mail-Adresse erhalten ihre Einladung in etwa fünf Minuten."
-
-msgid "The cycle starts with space for a self-assessment, three peers and one manager. You can assign reviewers in the next step."
-msgstr "Die Runde beginnt mit Plätzen für eine Selbsteinschätzung, drei Kolleg:innen und eine Führungskraft. Im nächsten Schritt können Sie Feedbackgebende zuweisen."
-
-msgid "The cycle starts with space for a self-assessment and for reviewers. You can assign reviewers in the next step."
-msgstr "Die Runde beginnt mit Plätzen für eine Selbsteinschätzung und für Feedbackgebende. Im nächsten Schritt können Sie Feedbackgebende zuweisen."
+msgid "The previous questionnaire is archived. An active questionnaire has been selected."
+msgstr "Der vorherige Fragebogen ist archiviert. Ein aktiver Fragebogen wurde ausgewählt."
 
 msgid "The reviewee is notified by email right away."
 msgstr "Die feedbacknehmende Person wird sofort per E-Mail benachrichtigt."
@@ -7837,8 +7840,8 @@ msgstr "UUID in die Zwischenablage kopiert"
 msgid "Are you sure you want to remove this reviewer from the cycle?"
 msgstr "Diese feedbackgebende Person wirklich aus der Feedbackrunde entfernen?"
 
-msgid "Set up a new 360-degree feedback review cycle"
-msgstr "Neue Feedbackrunde für 360°-Feedback einrichten"
+msgid "Who is the review for?"
+msgstr "Für wen ist die Feedbackrunde?"
 
 msgid "You have no credits left."
 msgstr "Keine Feedbackrunden mehr verfügbar."
@@ -7850,17 +7853,20 @@ msgstr "Laufende Feedbackrunden gehen weiter, die Berichte bleiben verfügbar. F
 msgid "Credits left: <strong>%(cycle_credits)s</strong>. Each cycle you create uses one credit."
 msgstr "Verbleibende Feedbackrunden: <strong>%(cycle_credits)s</strong>. Jede neu angelegte Feedbackrunde verbraucht eine."
 
-msgid "Creation Mode"
-msgstr "Modus"
+msgid "One person"
+msgstr "Eine Person"
 
-msgid "Single Reviewee"
-msgstr "Einzelne feedbacknehmende Person"
+msgid "Find the person. You see their reviewers and start the review on their page."
+msgstr "Die Person suchen. Auf ihrer Seite sind die Feedbackgebenden zu sehen, und dort wird die Feedbackrunde gestartet."
 
-msgid "Create cycle for one person"
-msgstr "Feedbackrunde für eine Person anlegen"
+msgid "Find a person…"
+msgstr "Person suchen…"
 
-msgid "Bulk Create"
-msgstr "Mehrere anlegen"
+msgid "Go to the person"
+msgstr "Zur Person"
+
+msgid "Several people"
+msgstr "Mehrere Personen"
 
 msgid "Create for all active reviewees"
 msgstr "Für alle aktiven Feedbacknehmenden anlegen"
@@ -7892,8 +7898,8 @@ msgstr "Hat eine Person eine gespeicherte Liste, wird diese verwendet."
 msgid "Reuse previous settings per cycle"
 msgstr "Einstellungen der vorigen Feedbackrunde übernehmen"
 
-msgid "Reuse previous settings per cycle <span style=\"color: var(--text-tertiary); font-weight: normal;\">(no cycles yet)</span>"
-msgstr "Vorige Einstellungen je Feedbackrunde übernehmen <span style=\"color: var(--text-tertiary); font-weight: normal;\">(noch keine Feedbackrunden)</span>"
+msgid "Reuse previous settings per cycle <span class=\"help-text\">(no cycles yet)</span>"
+msgstr "Vorige Einstellungen je Feedbackrunde übernehmen <span class=\"help-text\">(noch keine Feedbackrunden)</span>"
 
 msgid "Copy the questionnaire, the categories and the reviewer emails of the previous cycle of each person. People without a previous cycle are skipped."
 msgstr "Fragebogen, Kategorien und E-Mail-Adressen der Feedbackgebenden aus der vorigen Feedbackrunde jeder Person übernehmen. Personen ohne vorige Feedbackrunde werden übersprungen."
@@ -7907,42 +7913,6 @@ msgstr "Feedbackrunden ohne Feedbackgebende anlegen. Die Feedbackgebenden werden
 #, python-format
 msgid "Build an <a href=\"%(org_chart_url)s\">org chart</a> to unlock one-click bulk cycles in the future."
 msgstr "Mit einem <a href=\"%(org_chart_url)s\">Organigramm</a> lassen sich mehrere Feedbackrunden künftig mit einem Klick anlegen."
-
-msgid "Bulk creation does not send any emails yet. You'll review the new cycles and send invitations in the next step."
-msgstr "Beim Anlegen mehrerer Feedbackrunden werden noch keine E-Mails versendet. Die neuen Feedbackrunden werden im nächsten Schritt geprüft und die Einladungen versendet."
-
-msgid "You can only create review cycles for yourself. Contact an administrator to create cycles for other team members."
-msgstr "Sie können Feedbackrunden nur für sich selbst anlegen. Für andere Teammitglieder legt ein Admin die Feedbackrunden an."
-
-msgid "Your manager, your peers and your direct reports in the org chart are the reviewers. You confirm before the invitations go out."
-msgstr "Die eigene Führungskraft, die eigenen Kolleg:innen und die eigenen direkten Mitarbeitenden aus dem Organigramm sind die Feedbackgebenden. Die Einladungen werden erst nach einer Bestätigung versendet."
-
-msgid "The org chart gives you no reviewers."
-msgstr "Das Organigramm ergibt keine Feedbackgebenden."
-
-msgid "Reuse the settings of your previous cycle"
-msgstr "Einstellungen der vorigen Feedbackrunde übernehmen"
-
-msgid "Copy the questionnaire, the categories and the reviewer emails of your previous cycle. You confirm before the invitations go out."
-msgstr "Fragebogen, Kategorien und E-Mail-Adressen der Feedbackgebenden aus der vorigen Feedbackrunde übernehmen. Die Einladungen werden erst nach einer Bestätigung versendet."
-
-msgid "You have no previous cycle with reviewers."
-msgstr "Keine vorige Feedbackrunde mit Feedbackgebenden vorhanden."
-
-msgid "Select the reviewers yourself"
-msgstr "Feedbackgebende selbst auswählen"
-
-msgid "Select the questionnaire and the categories, and invite the reviewers below or later."
-msgstr "Fragebogen und Kategorien auswählen und die Feedbackgebenden unten oder später einladen."
-
-msgid "Reviewee and questionnaire"
-msgstr "Feedbacknehmende Person und Fragebogen"
-
-msgid "Select a reviewee..."
-msgstr "Feedbacknehmende Person auswählen..."
-
-msgid "Person who will receive 360-degree feedback"
-msgstr "Person, die 360°-Feedback erhält"
 
 msgid "Select a questionnaire..."
 msgstr "Fragebogen auswählen..."
@@ -7962,24 +7932,8 @@ msgstr "Wer in dieser Feedbackrunde Feedback gibt. Abgewählte Kategorien fehlen
 msgid "Select at least one category."
 msgstr "Mindestens eine Kategorie auswählen."
 
-msgid "Invite Reviewers (Optional)"
-msgstr "Feedbackgebende einladen (optional)"
-
-msgid "Pick reviewers from your existing people, or add a new one. You can also enter raw email addresses at the bottom if the person isn't in Blik yet."
-msgstr "Feedbackgebende aus den vorhandenen Personen wählen oder eine neue Person hinzufügen. Wer noch nicht in Blik ist, lässt sich unten auch per E-Mail-Adresse eintragen."
-
-#, python-format
-msgid "This person isn't in the <a href=\"%(org_chart_url)s\">org chart</a> yet, so we can't auto-fill their reviewers. Add them to a unit to make future cycles one-click."
-msgstr "Diese Person ist noch nicht im <a href=\"%(org_chart_url)s\">Organigramm</a>, deshalb lassen sich ihre Feedbackgebenden nicht automatisch eintragen. Steht sie in einer Einheit, geht das bei künftigen Feedbackrunden mit einem Klick."
-
-msgid "Auto-filled with the reviewee when you pick one above"
-msgstr "Wird mit der oben gewählten feedbacknehmenden Person ausgefüllt"
-
-msgid "Also save these reviewers as the list on the person's page. It replaces the list that is saved there now."
-msgstr "Diese Feedbackgebenden auch als Liste auf der Seite der Person speichern. Sie ersetzt die Liste, die dort jetzt gespeichert ist."
-
-msgid "Send invitation emails immediately after creating cycle"
-msgstr "Einladungs-E-Mails direkt nach dem Anlegen versenden"
+msgid "Bulk creation does not send any emails yet. You'll review the new cycles and send invitations in the next step."
+msgstr "Beim Anlegen mehrerer Feedbackrunden werden noch keine E-Mails versendet. Die neuen Feedbackrunden werden im nächsten Schritt geprüft und die Einladungen versendet."
 
 msgid "Create Cycles (no emails yet)"
 msgstr "Feedbackrunden anlegen (noch keine E-Mails)"
@@ -8132,11 +8086,11 @@ msgstr "Die zusammengefassten Ergebnisse lesen, wenn die Feedbackrunde abgeschlo
 msgid "For the next review"
 msgstr "Für die nächste Feedbackrunde"
 
-#, python-format
-msgid "%(counter)s reviewer gets an invitation."
-msgid_plural "%(counter)s reviewers get an invitation."
-msgstr[0] "%(counter)s feedbackgebende Person erhält eine Einladung."
-msgstr[1] "%(counter)s Feedbackgebende erhalten eine Einladung."
+msgid "These people get an invitation:"
+msgstr "Diese Personen erhalten eine Einladung:"
+
+msgid "Send invitation emails immediately after creating cycle"
+msgstr "Einladungs-E-Mails direkt nach dem Anlegen versenden"
 
 msgid "Edit Reviewee"
 msgstr "Feedbacknehmende Person bearbeiten"
@@ -8240,9 +8194,6 @@ msgstr "Feedbackstatus"
 
 msgid "About self vs others"
 msgstr "Zur Selbst- und Fremdeinschätzung"
-
-msgid "From the saved list"
-msgstr "Aus der gespeicherten Liste"
 
 msgid "Not selected yet"
 msgstr "Noch nicht ausgewählt"

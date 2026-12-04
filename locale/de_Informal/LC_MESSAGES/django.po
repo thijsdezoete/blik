@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 23:00+0000\n"
+"POT-Creation-Date: 2026-12-04 00:44+0000\n"
 "Language: de_Informal\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -1233,11 +1233,11 @@ msgstr[1] ""
 msgid "Created %(count)s review cycles. No invitations have been sent yet."
 msgstr ""
 
-msgid "Reviewee is required for single cycle creation."
-msgstr ""
-
 #, python-format
 msgid "Error creating review cycle: %(error)s"
+msgstr ""
+
+msgid "You are not in the list of reviewees, so you cannot start a review for yourself. Ask an administrator of your organization."
 msgstr ""
 
 msgid "No pending cycles to send invitations for."
@@ -7067,6 +7067,9 @@ msgctxt "the overall score of a review, as a column head"
 msgid "Score"
 msgstr ""
 
+msgid "Who reviews me"
+msgstr ""
+
 msgid "Fill from org chart"
 msgstr ""
 
@@ -7079,10 +7082,19 @@ msgstr ""
 msgid "A change in this list applies to the next review. A review in progress keeps its reviewers."
 msgstr ""
 
-msgid "Separate multiple emails with commas or newlines."
+msgid "Search for a person, or type an email address and press Enter."
+msgstr ""
+
+msgid "Type an email address and press Enter. You can paste several addresses at once."
 msgstr ""
 
 msgid "From the previous review"
+msgstr ""
+
+msgid "From the saved list. This list differs from the org chart."
+msgstr ""
+
+msgid "From the saved list"
 msgstr ""
 
 msgid "The reviewers could not be loaded. Try again."
@@ -7094,9 +7106,6 @@ msgid_plural "Fewer than %(counter)s people. The report does not show this group
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Use this only for reviewers who aren't yet in Blik and you don't want to create a profile for. Separate multiple emails with commas or newlines."
-msgstr ""
-
 msgid "Save reviewers"
 msgstr ""
 
@@ -7106,26 +7115,20 @@ msgstr ""
 msgid "This person already has an active cycle. This will start another review."
 msgstr ""
 
-msgid "The previous questionnaire is archived. An active questionnaire has been selected."
+msgid "Nobody is named yet. The review starts with empty places, and you assign reviewers in the next step."
+msgstr ""
+
+msgid "Change the reviewers"
+msgstr ""
+
+msgid "Loading the reviewers…"
 msgstr ""
 
 msgid "Feedback Categories"
 msgstr ""
 
-msgid "Reviewers come from the list on the person's page."
+msgid "The previous questionnaire is archived. An active questionnaire has been selected."
 msgstr ""
-
-msgid "Reviewers come from the org chart."
-msgstr ""
-
-msgid "Reviewers are copied from the previous cycle. Reviewers with an email address get their invitation within about five minutes."
-msgstr ""
-
-msgid "The cycle starts with space for a self-assessment, three peers and one manager. You can assign reviewers in the next step."
-msgstr "Die Runde beginnt mit Plätzen für eine Selbsteinschätzung, drei Kolleg:innen und eine Führungskraft. Im nächsten Schritt kannst du Feedbackgebende zuweisen."
-
-msgid "The cycle starts with space for a self-assessment and for reviewers. You can assign reviewers in the next step."
-msgstr "Die Runde beginnt mit Plätzen für eine Selbsteinschätzung und für Feedbackgebende. Im nächsten Schritt kannst du Feedbackgebende zuweisen."
 
 msgid "The reviewee is notified by email right away."
 msgstr ""
@@ -7838,7 +7841,7 @@ msgstr ""
 msgid "Are you sure you want to remove this reviewer from the cycle?"
 msgstr ""
 
-msgid "Set up a new 360-degree feedback review cycle"
+msgid "Who is the review for?"
 msgstr ""
 
 msgid "You have no credits left."
@@ -7851,16 +7854,19 @@ msgstr ""
 msgid "Credits left: <strong>%(cycle_credits)s</strong>. Each cycle you create uses one credit."
 msgstr ""
 
-msgid "Creation Mode"
+msgid "One person"
 msgstr ""
 
-msgid "Single Reviewee"
+msgid "Find the person. You see their reviewers and start the review on their page."
 msgstr ""
 
-msgid "Create cycle for one person"
+msgid "Find a person…"
 msgstr ""
 
-msgid "Bulk Create"
+msgid "Go to the person"
+msgstr ""
+
+msgid "Several people"
 msgstr ""
 
 msgid "Create for all active reviewees"
@@ -7893,7 +7899,7 @@ msgstr ""
 msgid "Reuse previous settings per cycle"
 msgstr ""
 
-msgid "Reuse previous settings per cycle <span style=\"color: var(--text-tertiary); font-weight: normal;\">(no cycles yet)</span>"
+msgid "Reuse previous settings per cycle <span class=\"help-text\">(no cycles yet)</span>"
 msgstr ""
 
 msgid "Copy the questionnaire, the categories and the reviewer emails of the previous cycle of each person. People without a previous cycle are skipped."
@@ -7907,42 +7913,6 @@ msgstr ""
 
 #, python-format
 msgid "Build an <a href=\"%(org_chart_url)s\">org chart</a> to unlock one-click bulk cycles in the future."
-msgstr ""
-
-msgid "Bulk creation does not send any emails yet. You'll review the new cycles and send invitations in the next step."
-msgstr ""
-
-msgid "You can only create review cycles for yourself. Contact an administrator to create cycles for other team members."
-msgstr "Du kannst Feedbackrunden nur für dich selbst anlegen. Für andere Teammitglieder legt ein Admin die Feedbackrunden an."
-
-msgid "Your manager, your peers and your direct reports in the org chart are the reviewers. You confirm before the invitations go out."
-msgstr ""
-
-msgid "The org chart gives you no reviewers."
-msgstr ""
-
-msgid "Reuse the settings of your previous cycle"
-msgstr ""
-
-msgid "Copy the questionnaire, the categories and the reviewer emails of your previous cycle. You confirm before the invitations go out."
-msgstr ""
-
-msgid "You have no previous cycle with reviewers."
-msgstr ""
-
-msgid "Select the reviewers yourself"
-msgstr ""
-
-msgid "Select the questionnaire and the categories, and invite the reviewers below or later."
-msgstr ""
-
-msgid "Reviewee and questionnaire"
-msgstr ""
-
-msgid "Select a reviewee..."
-msgstr ""
-
-msgid "Person who will receive 360-degree feedback"
 msgstr ""
 
 msgid "Select a questionnaire..."
@@ -7963,23 +7933,7 @@ msgstr ""
 msgid "Select at least one category."
 msgstr ""
 
-msgid "Invite Reviewers (Optional)"
-msgstr ""
-
-msgid "Pick reviewers from your existing people, or add a new one. You can also enter raw email addresses at the bottom if the person isn't in Blik yet."
-msgstr ""
-
-#, python-format
-msgid "This person isn't in the <a href=\"%(org_chart_url)s\">org chart</a> yet, so we can't auto-fill their reviewers. Add them to a unit to make future cycles one-click."
-msgstr ""
-
-msgid "Auto-filled with the reviewee when you pick one above"
-msgstr ""
-
-msgid "Also save these reviewers as the list on the person's page. It replaces the list that is saved there now."
-msgstr ""
-
-msgid "Send invitation emails immediately after creating cycle"
+msgid "Bulk creation does not send any emails yet. You'll review the new cycles and send invitations in the next step."
 msgstr ""
 
 msgid "Create Cycles (no emails yet)"
@@ -8133,11 +8087,11 @@ msgstr ""
 msgid "For the next review"
 msgstr ""
 
-#, python-format
-msgid "%(counter)s reviewer gets an invitation."
-msgid_plural "%(counter)s reviewers get an invitation."
-msgstr[0] ""
-msgstr[1] ""
+msgid "These people get an invitation:"
+msgstr ""
+
+msgid "Send invitation emails immediately after creating cycle"
+msgstr ""
 
 msgid "Edit Reviewee"
 msgstr ""
@@ -8240,9 +8194,6 @@ msgid "Review status"
 msgstr ""
 
 msgid "About self vs others"
-msgstr ""
-
-msgid "From the saved list"
 msgstr ""
 
 msgid "Not selected yet"

@@ -102,7 +102,7 @@ class BackToTheEditorTests(TestCase):
 
     def editor_url(self, user, page, query):
         self.client.force_login(user)
-        response = self.client.get(reverse(page, args=[self.questionnaire.uuid]) + query, HTTP_HOST='localhost')
+        response = self.client.get(reverse(page, args=[self.questionnaire.uuid]) + query)
 
         return response.context['editor_url']
 

@@ -182,6 +182,11 @@ th { font-weight: 500; font-size: 7.5pt; color: #6b7280; text-align: left; verti
 .sections .track-cell { width: 40mm; padding-top: 3.2mm; }
 .sections .num { text-align: right; width: 14mm; }
 .sections th.num { text-align: right; white-space: nowrap; }
+/* The table of the groups: a column takes the width of its name; the name breaks at a syllable when there is no room */
+.sections.groups { margin-top: 6mm; }
+.sections.groups .name { width: 38mm; }
+.sections.groups .num { width: auto; padding-left: 1mm; padding-right: 1mm; }
+.sections.groups th.num { font-size: 7pt; white-space: normal; hyphens: auto; overflow-wrap: break-word; }
 .sections th.score { text-align: left; padding-left: 4mm; }
 .sections .value { color: var(--lvl, #111827); }
 .sections .rating { color: var(--lvl, #6b7280); }

@@ -11,7 +11,7 @@ from django.utils import translation
 from reviews.factories import ReviewCycleFactory
 from reviews.templatetags.feedback_tags import category_label, sort_categories
 from reviews.groups import (
-    BUILT_IN, CATEGORY_ORDER, MANAGER, OTHER, RESERVED_CODES, TRANSLATED_SLOTS, Group,
+    BUILT_IN, CATEGORY_ORDER, DIRECT_REPORT, MANAGER, OTHER, PEER, RESERVED_CODES, TRANSLATED_SLOTS, Group,
     by_code, chart_group, chart_places, collected, exempt_codes, group_names, groups_for,
     is_default, keeper, label_of, min_valid_for, new_code, others, sorted_codes,
 )
@@ -99,7 +99,6 @@ class NamedGroupTests(SimpleTestCase):
             self.assertEqual(str(self.customers.text(slot)), 'Customers')
         self.assertEqual(self.customers.label, 'Customers')
         self.assertEqual(str(self.customers.text('relation')), 'group: Customers')
-        self.assertEqual(str(self.customers.text('description')), '')
         self.assertEqual(str(self.customers.text('picker_help')), '')
         self.assertEqual(str(self.customers.text('placeholder')), 'Search for a person…')
         self.assertEqual(self.customers.text('email_placeholder'), 'name@example.com')
@@ -108,6 +107,19 @@ class NamedGroupTests(SimpleTestCase):
         self.assertEqual(self.customers.count_text(3), 'Customers: 3')
         with self.assertRaises(KeyError):
             self.customers.text('nonsense')
+
+    def test_a_group_with_a_name_takes_its_description_from_the_built_in_group_or_from_its_kind(self):
+        descriptions = {
+            Group('peer', PEER, name='Colleagues'): 'Colleagues at the same level',
+            Group('manager', MANAGER, name='Supervisor'): 'Direct manager or supervisor',
+            Group('g3', PEER, name='Project team'): 'Colleagues at the same level',
+            Group('g4', DIRECT_REPORT, name='Team members'): 'People who report to this reviewee',
+            self.leads: 'Answers are shown also when one person answers',
+            self.customers: 'You add the reviewers by hand',
+        }
+        for group, description in descriptions.items():
+            with self.subTest(group=group.name):
+                self.assertEqual(str(group.text('description')), description)
 
     def test_the_review_of_a_group_as_a_part_of_a_sentence(self):
         self.assertEqual(str(self.customers.review_phrase), 'Customers review')

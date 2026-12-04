@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 23:00+0000\n"
+"POT-Creation-Date: 2026-12-04 00:28+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3421,6 +3421,12 @@ msgstr "Voor de mensen van deze groep. Iedereen die de link opent, krijgt een ei
 msgid "%(name)s review"
 msgstr "Feedback van de groep %(name)s"
 
+msgid "Answers are shown also when one person answers"
+msgstr "Antwoorden worden ook getoond als één persoon antwoordt"
+
+msgid "You add the reviewers by hand"
+msgstr "Je voegt de feedbackgevers zelf toe"
+
 msgid "Self Assessment"
 msgstr "Zelfevaluatie"
 
@@ -6751,8 +6757,11 @@ msgstr "Groep omlaag verplaatsen"
 msgid "behaves as: %(kind)s"
 msgstr "gedraagt zich als: %(kind)s"
 
-msgid "filled from the org chart"
-msgstr "gevuld vanuit het organogram"
+msgid "reviewers: from the org chart"
+msgstr "feedbackgevers: uit het organogram"
+
+msgid "reviewers: added by hand"
+msgstr "feedbackgevers: zelf toegevoegd"
 
 msgid "On"
 msgstr "Aan"

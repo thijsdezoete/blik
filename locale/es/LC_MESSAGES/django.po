@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 23:00+0000\n"
+"POT-Creation-Date: 2026-12-04 00:28+0000\n"
 "PO-Revision-Date: 2026-11-14 12:08+0000\n"
 "Last-Translator: Chris Maugino <maugino@gmail.com>\n"
 "Language-Team: Spanish\n"
@@ -3481,6 +3481,12 @@ msgstr "Para las personas de este grupo. Cada persona que abre el enlace recibe 
 #, python-format
 msgid "%(name)s review"
 msgstr "Revisión del grupo %(name)s"
+
+msgid "Answers are shown also when one person answers"
+msgstr "Las respuestas se muestran también cuando responde una sola persona"
+
+msgid "You add the reviewers by hand"
+msgstr "Añades los evaluadores a mano"
 
 msgid "Self Assessment"
 msgstr "Autoevaluación"
@@ -7000,8 +7006,11 @@ msgstr "Mover el grupo hacia abajo"
 msgid "behaves as: %(kind)s"
 msgstr "se comporta como: %(kind)s"
 
-msgid "filled from the org chart"
-msgstr "rellenado desde el organigrama"
+msgid "reviewers: from the org chart"
+msgstr "evaluadores: del organigrama"
+
+msgid "reviewers: added by hand"
+msgstr "evaluadores: añadidos a mano"
 
 msgid "On"
 msgstr "Activo"

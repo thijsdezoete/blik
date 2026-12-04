@@ -158,7 +158,7 @@ class GroupCreationPathsTests(TestCase):
 
         self.assertEqual([row['code'] for row in rows], ['self', self.customers, 'direct_report', 'manager'])
         self.assertEqual(rows[1]['card'], 'Customers')
-        self.assertEqual(rows[1]['description'], '')
+        self.assertEqual(rows[1]['description'], 'You add the reviewers by hand')
         self.assertEqual(rows[1]['picker_help'], '')
         self.assertEqual(rows[-1]['picker'], 'Project leads')
         self.assertEqual([row['code'] for row in start_groups(self.org)],

@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 23:00+0000\n"
+"POT-Creation-Date: 2026-12-04 00:28+0000\n"
 "Language: de\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -3410,6 +3410,12 @@ msgstr "Für die Personen dieser Gruppe. Jede Person, die den Link öffnet, erh�
 msgid "%(name)s review"
 msgstr "Feedback der Gruppe %(name)s"
 
+msgid "Answers are shown also when one person answers"
+msgstr "Antworten werden auch angezeigt, wenn nur eine Person antwortet"
+
+msgid "You add the reviewers by hand"
+msgstr "Die Feedbackgebenden werden von Hand hinzugefügt"
+
 msgid "Self Assessment"
 msgstr "Selbsteinschätzung"
 
@@ -6742,8 +6748,11 @@ msgstr "Gruppe nach unten verschieben"
 msgid "behaves as: %(kind)s"
 msgstr "verhält sich wie: %(kind)s"
 
-msgid "filled from the org chart"
-msgstr "aus dem Organigramm gefüllt"
+msgid "reviewers: from the org chart"
+msgstr "Feedbackgebende: aus dem Organigramm"
+
+msgid "reviewers: added by hand"
+msgstr "Feedbackgebende: von Hand hinzugefügt"
 
 msgid "On"
 msgstr "Aktiv"

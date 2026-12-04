@@ -2438,7 +2438,7 @@ def form_groups(groups):
             'plural': group.text('plural'),
             'email_placeholder': group.text('email_placeholder'),
             # The manager has no help under the picker and one line for the emails.
-            'picker_help': '' if group.kind == MANAGER else group.text('description'),
+            'picker_help': group.text('picker_help'),
             'email_rows': 1 if group.is_self or group.kind == MANAGER else 2,
             'checkbox_id': f'include{name[:1].upper()}{name[1:]}',
             'picker_id': f'{name}Picker',

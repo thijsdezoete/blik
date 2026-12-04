@@ -256,7 +256,7 @@ The chart fills the first group that is on for each kind: manager, peers and dir
 
 The reviewee stays in the self-assessment. When another person fits more than one group, the kind decides which group keeps them: manager, direct reports, peers, then other. Within one kind, the first group in the order keeps them. Within a group the names are sorted alphabetically.
 
-On the page of a reviewee, Blik fills the reviewer list from the chart when the reviewee has no saved list and is in a unit. Blik shows a notice when the reviewee is not in the chart. You can change the lists before you start the review.
+On the page of a reviewee, Blik fills the reviewer list from the chart when the reviewee has no saved list and is in a unit. When the reviewee is in no unit, has no saved list and has no previous review that Blik may use, the lists are empty and the card shows no line about where the list comes from. **Fill from org chart** then leaves the lists empty. Add the reviewers by hand. You can change the lists before you start the review.
 
 ---
 
@@ -322,7 +322,7 @@ A review cycle is a 360-degree feedback collection period for a reviewee.
 A review for one person starts on the page of that person.
 
 1. Navigate to **Dashboard → Review Cycles → Create Review Cycle**. The page is called **New cycle**.
-2. In the card **One person**, find the person. Blik opens their page.
+2. In the card **One person**, find the person. Blik opens their page. A user who is not an organization admin picks the person from a list and clicks **Go to the person**.
 3. Check the reviewers and the questionnaire. See [Saved Reviewer Lists](#saved-reviewer-lists).
 4. Click **Start review**. The dialog shows the names per group and the email as it goes out. Tick **Send invitation emails immediately after creating cycle** to send the invitations at once.
 5. Click **Start review** in the dialog

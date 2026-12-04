@@ -252,8 +252,8 @@ An email as it goes out: the subject and the HTML in a frame. `static/js/email_p
 it, and loads it again when a field with `data-preview-field` in the same form or dialog changes.
 The parameters of the partial are in its top comment. `when_shown` loads the preview the first
 time it is on the screen, for a preview in a dialog. `.invite-split` puts a form and its preview
-in two columns, and in one column on a narrow screen.
-The wrapper has the class email-preview, which has no rule of its own.
+in two columns, and in one column on a narrow screen. The wrapper has the class email-preview,
+which has no rule of its own.
 
 - Classes: `.email-preview-subject`, `.email-preview-frame`, `.invite-split`
 - Stylesheet: `main.css`

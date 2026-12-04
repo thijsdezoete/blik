@@ -39,6 +39,7 @@
 .reviewee-dialog .rv-cat:last-child { padding-bottom: 0; }
 .reviewee-dialog .rv-cats { margin-top: 0; }
 .reviewee-dialog[open] { display: flex; flex-direction: column; }
+.reviewee-dialog [hidden] { display: none; }
 .reviewee-dialog::backdrop { background: rgba(0,0,0,.6); backdrop-filter: blur(4px); }
 .reviewee-dialog .card-header { flex-shrink: 0; gap: 1rem; }
 /* The text scrolls between the header and the footer, which stay in view. A dialog with a form does the same through .reviewee-start-form. */

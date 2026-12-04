@@ -100,6 +100,9 @@
         const loading = dialog.querySelector('[data-names-loading]');
         const error = dialog.querySelector('[data-names-error]');
         const note = dialog.querySelector('[data-names-note]');
+        // The ticks wait with the submit button: the answer sets them, and what the form posts is what is ticked.
+        const groups = dialog.querySelector('[data-names-groups]');
+        groups.disabled = true;
         loading.hidden = false;
         error.hidden = true;
         try {
@@ -131,6 +134,7 @@
                 data.source === 'empty' ? note.dataset.empty : note.dataset[data.source] || '';
             note.hidden = false;
             loading.hidden = true;
+            groups.disabled = false;
             dialog.querySelector('[data-names-submit]').disabled = false;
             dialog.dataset.namesState = 'loaded';
         } catch (_) {
@@ -152,6 +156,8 @@
             const returnFocus = panel
                 ? document.querySelector('[popovertarget="' + panel.id + '"]') : button;
             dialog.addEventListener('close', () => returnFocus.focus(), {once: true});
+            // A dialog that a search put on the page is not bound yet.
+            window.bindEmailPreviews?.(dialog);
             dialog.showModal();
             dialog.querySelector('.card-body').scrollTop = 0;
             loadNames(dialog);

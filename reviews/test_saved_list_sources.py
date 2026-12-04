@@ -199,3 +199,14 @@ class SavedListSourcesTests(TestCase):
         new = self.quick_start(self.alex)
         self.assertTrue(new.tokens.filter(reviewer_email=None).exists())
         self.assertFalse(new.tokens.exclude(reviewer_email=None).exclude(category='self').exists())
+
+    def test_names_of_the_dialog_are_the_people_the_quick_start_invites(self):
+        # An organization admin without the right to create for others: the names and the start still agree.
+        self.admin.profile.can_create_cycles_for_others = False
+        self.admin.profile.save()
+        self.save_list(self.alex, peers=['casey@acme.example'])
+        names = self.client.get(reverse('derive_reviewers_for_cycle'), {'reviewee': str(self.alex.uuid)}).json()
+        self.assertEqual(names['source'], 'saved')
+        self.assertEqual(names['emails']['peer'], ['casey@acme.example'])
+        new = self.quick_start(self.alex, categories_submitted='1', include_peer='on')
+        self.assertEqual(self.emails(new, 'peer'), set(names['emails']['peer']))

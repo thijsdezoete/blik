@@ -32,7 +32,12 @@
             .catch(function () { /* The preview is a help. The form works without it. */ });
     }
 
-    document.querySelectorAll('[data-email-preview]').forEach(function (box) {
+    // Binds the preview boxes inside an element. A box is bound once, so a second call for the same box does nothing.
+    // The pages that put a dialog on the screen after load (a search) call it for that dialog.
+    function bindPreviews(root) {
+    root.querySelectorAll('[data-email-preview]').forEach(function (box) {
+        if (box.dataset.emailPreviewBound) return;
+        box.dataset.emailPreviewBound = '1';
         let timer;
         function later(event) {
             if (!event.target.matches('[data-preview-field]')) return;
@@ -69,6 +74,10 @@
             refresh(box);
         }
     });
+    }
+
+    window.bindEmailPreviews = bindPreviews;
+    bindPreviews(document);
 
     const dialog = document.getElementById('senderIdentityDialog');
     if (!dialog) return;

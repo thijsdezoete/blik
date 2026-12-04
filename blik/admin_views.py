@@ -1152,7 +1152,7 @@ def quick_cycle_create(request, reviewee_uuid):
 
     groups = groups_for(org)
     # The previous review is a source only for a user who may see the status per reviewer.
-    setup = review_setup(reviewee, with_previous=sees_reviewer_status(request.user))
+    setup = start_setup(request.user, org, reviewee)
     has_reviewers = setup.source != 'empty'
     # The dialog's checkboxes; a client without them gets the groups of the answer.
     category_flags = selected_category_flags(request)
@@ -4783,6 +4783,17 @@ def org_chart_membership_delete(request, membership_id):
 # ============================================================================
 
 
+def start_setup(user, org, reviewee, source=None):
+    """The reviewers a start for this person takes: the answer of `review_setup`. The names of the quick
+    dialog and the quick start both read it here, so they cannot differ. A user who manages the
+    organization starts for anyone and sees what they start; another user gets it only for a person
+    they may create a cycle for, else None."""
+    if not (user.has_perm('accounts.can_manage_organization')
+            or creatable_reviewees(user, org).filter(pk=reviewee.pk).exists()):
+        return None
+    return review_setup(reviewee, source=source, with_previous=sees_reviewer_status(user))
+
+
 @login_required
 def derive_reviewers_for_cycle(request):
     """
@@ -4825,9 +4836,8 @@ def derive_reviewers_for_cycle(request):
     source, questionnaire = 'chart', None
     # The saved list and the previous review hold more than the chart (emails
     # someone typed): only a user who may start a cycle for the person gets them.
-    if creatable_reviewees(request.user, org).filter(pk=reviewee.pk).exists():
-        setup = review_setup(reviewee, source=request.GET.get('source'),
-                             with_previous=sees_reviewer_status(request.user))
+    setup = start_setup(request.user, org, reviewee, source=request.GET.get('source'))
+    if setup is not None:
         shown, emails, flags, source = setup.people, setup.emails, setup.flags, setup.source
         questionnaire = setup.questionnaire.id if setup.questionnaire else None
     else:

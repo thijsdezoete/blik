@@ -19,7 +19,7 @@
                         <div class="rv-cats">
                             {% start_groups request.organization as groups %}{% for group in groups %}
                             <div class="rv-cat">
-                                <label class="rv-cat-label"><input type="checkbox" name="include_{{ group.code }}"{% if group.code in item.start_categories %} checked{% endif %}><span>{{ group.card }}</span></label>
+                                <label class="rv-cat-label"><input type="checkbox" name="include_{{ group.code }}" checked><span>{{ group.card }}</span></label>
                                 <div class="rv-people" data-names-for="{{ group.code }}">{% if group.is_self %}<span class="rv-chip">{{ item.reviewee.name }}</span>{% endif %}</div>
                             </div>
                             {% endfor %}

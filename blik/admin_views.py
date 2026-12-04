@@ -167,13 +167,13 @@ def legacy_id_redirect(request, pk, model, url_name):
 
 def posted_setup(request, organization, categories):
     """
-    Read the reviewer selections of the cycle form: people from the picker and
-    emails from the textareas, per category.
+    Read the reviewers a form posts, per category: people as chips and email addresses.
 
-    Picker hidden inputs are named `<category>_reviewees` and carry Reviewee
-    UUIDs. Textareas are named `<category>_emails` and carry comma/newline
-    separated emails. Categories not in `categories` come back empty. An email
-    of a person already picked in that category is not repeated.
+    The chips of people post hidden inputs named `<category>_reviewees` with
+    Reviewee UUIDs. The addresses come in one field `<category>_emails`,
+    separated by commas or new lines: the address chips of the picker, or a text
+    field. Categories not in `categories` come back empty. An email of a person
+    already picked in that category is not repeated.
 
     Returns (people, emails, warnings): {category: [Reviewee]},
     {category: [email]} and the texts for the emails skipped as invalid.
@@ -460,15 +460,6 @@ REVIEWEE_STAGES = {
     'completed': (gettext_lazy('Completed'), Q(cycle_count__gt=0, active_cycle_count=0)),
 }
 
-def start_categories(saved_list, source_cycle, groups):
-    """
-    The categories that the start dialog ticks: those of the saved list, else those of the cycle
-    it copies, else all. So that a start with the dialog as it opens invites who the list says.
-    """
-    source = saved_list or source_cycle
-    return [g.code for g in groups if source is None or source.collects(g.code)]
-
-
 def reviewer_state(person, counts_by_source, groups):
     """
     Where a review of this person would get its reviewers, and how many per category.
@@ -598,12 +589,11 @@ def reviewee_list(request):
     # For users who can start a review from this list. Four queries for the page.
     shows_reviewers = request.user.has_perm('accounts.can_manage_organization')
     groups = groups_for(org)
-    counts_by_source, saved_lists = (), {}
+    counts_by_source = ()
     if shows_reviewers:
         ids = [person.id for person in reviewees]
-        saved_lists = {saved.reviewee_id: saved for saved in ReviewSetup.objects.filter(reviewee__in=ids)}
         counts_by_source = (
-            ('saved', saved_reviewer_counts(saved_lists.values(), groups)),
+            ('saved', saved_reviewer_counts(ReviewSetup.objects.filter(reviewee__in=ids), groups)),
             ('chart', chart_reviewer_counts(org, ids)),
             ('previous', previous_reviewer_counts(
                 cycles_by_id[person.latest_cycle_id] for person in reviewees if person.latest_cycle_id)),
@@ -623,7 +613,6 @@ def reviewee_list(request):
             'latest_completed_report': report,
             'gap': gap,
             'reviewers': reviewers,
-            'start_categories': start_categories(saved_lists.get(person.id), latest_cycle, groups),
         })
 
     return render(request, 'admin_dashboard/reviewee_list.html', {
@@ -2118,8 +2107,6 @@ def review_cycle_list(request):
     default_questionnaire = questionnaires[0] if questionnaires else None
 
     # "New Cycle" opens the start dialog of the reviewee list, set up with the questionnaire of the row's cycle.
-    reviewee_ids = [cycle.reviewee_id for cycle in cycles]
-    saved_lists = {saved.reviewee_id: saved for saved in ReviewSetup.objects.filter(reviewee__in=reviewee_ids)}
     for cycle in cycles:
         cycle.report_only = cycle.reviewee.email.lower() in below - run_team
         cycle.start = {
@@ -2127,7 +2114,6 @@ def review_cycle_list(request):
             'latest_questionnaire': cycle.questionnaire,
             'selected_questionnaire': cycle.questionnaire if cycle.questionnaire.is_active else default_questionnaire,
             'active_cycle': cycle.reviewee_has_active_cycle,
-            'start_categories': start_categories(saved_lists.get(cycle.reviewee_id), cycle, groups_for(org)),
         }
 
     context = {
@@ -2374,28 +2360,9 @@ def created_text(reviewee, reviewee_emails):
 
 
 def form_groups(groups):
-    """The groups of the cycle form with their wordings and the element ids of today."""
-    rows = []
-    for group in groups:
-        first, *rest = group.code.split('_')
-        name = first + ''.join(part.capitalize() for part in rest)  # 'directReport'
-        rows.append({
-            'code': group.code,
-            'is_self': group.is_self,
-            'card': group.text('card'),
-            'description': group.text('description'),
-            'picker': group.text('picker'),
-            'placeholder': group.text('placeholder'),
-            'plural': group.text('plural'),
-            'email_placeholder': group.text('email_placeholder'),
-            # The manager has no help under the picker and one line for the emails.
-            'picker_help': '' if group.kind == MANAGER else group.text('description'),
-            'email_rows': 1 if group.is_self or group.kind == MANAGER else 2,
-            'checkbox_id': f'include{name[:1].upper()}{name[1:]}',
-            'picker_id': f'{name}Picker',
-            'emails_id': f'{name}Emails',
-        })
-    return rows
+    """The groups of the page New cycle with their wordings."""
+    return [{'code': group.code, 'card': group.text('card'), 'description': group.text('description')}
+            for group in groups]
 
 
 @login_required

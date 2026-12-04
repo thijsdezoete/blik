@@ -71,24 +71,6 @@ class SavedListSourcesTests(TestCase):
         self.assertEqual(self.emails(cycle, 'manager'), {'blair@acme.example'})
         self.assertTrue(cycle.tokens.filter(invitation_queued_at__isnull=False).exists())
 
-    def test_start_dialogs_tick_the_categories_of_the_saved_list(self):
-        self.previous_cycle(self.alex)
-        self.previous_cycle(self.blair)
-        save_review_setup(
-            self.alex, self.questionnaire, {**ALL_FLAGS, 'include_direct_report': False, 'include_self': False},
-            {'manager': [], 'peer': [], 'direct_report': []},
-            {'manager': [], 'peer': ['casey@acme.example'], 'direct_report': ['erin@acme.example']})
-
-        people = {item['reviewee']: item['start_categories']
-                  for item in self.client.get(reverse('reviewee_list')).context['reviewees_with_latest']}
-        cycles = {cycle.reviewee: cycle.start['start_categories']
-                  for cycle in self.client.get(reverse('review_cycle_list')).context['cycles']}
-
-        for starts in (people, cycles):
-            self.assertEqual(set(starts[self.alex]), {'manager', 'peer'})
-            # Without a saved list: the categories of the cycle
-            self.assertEqual(set(starts[self.blair]), {'self', 'manager', 'peer', 'direct_report'})
-
     def test_list_dialog_uses_the_org_chart_before_the_previous_cycle(self):
         self.previous_cycle(self.alex, peer='erin@acme.example')
         self.put_in_chart_under_blair(self.alex, self.dana)

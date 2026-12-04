@@ -280,6 +280,8 @@ class Command(BaseCommand):
             'report_tokens': report_tokens,
             'partial_cycle_id': partial_cycle['cycle_id'] if partial_cycle else None,
             'partial_cycle_uuid': partial_cycle['cycle_uuid'] if partial_cycle else None,
+            'partial_reviewee_uuid': (
+                str(partial_cycles[partial_cycle['reviewee']].reviewee.uuid) if partial_cycle else None),
             'feedback_token': feedback_token_for_screenshots,
             'self_feedback_token': str(self_token.token) if self_token else None,
             'completed_feedback_token': str(completed_token.token) if completed_token else None,

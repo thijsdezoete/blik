@@ -13,7 +13,7 @@ NO_EMAILS = {'manager': [], 'peer': [], 'direct_report': []}
 ALL_FLAGS = {'include_self': True, 'include_manager': True, 'include_peer': True, 'include_direct_report': True}
 
 
-class CycleFormSaveTests(TestCase):
+class StartOnThePersonPageTests(TestCase):
     def setUp(self):
         self.profile = UserProfileFactory()
         self.user = self.profile.user

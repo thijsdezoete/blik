@@ -66,7 +66,7 @@ class ModelDefaultTests(CycleCategoryTestCase):
         self.assertFalse(cycle.collects('direct_report'))
 
 
-class CreationFromTheFormTests(CycleCategoryTestCase):
+class StartOnThePersonPageTests(CycleCategoryTestCase):
     def test_selected_categories_are_stored(self):
         self._create_cycle_via_form(
             categories_submitted='1', include_self='on', include_manager='on')
@@ -216,14 +216,6 @@ class StartDialogTests(CycleCategoryTestCase):
         self.assertContains(response, f'data-reviewee-dialog="start-review-{self.previous.uuid}"')
         self.assertContains(response, f'id="start-review-{self.previous.uuid}"')
         self.assertNotContains(response, 'dropdown-menu')
-
-    def test_the_dialog_starts_from_the_categories_of_the_previous_cycle(self):
-        for url in (reverse('review_cycle_list'), reverse('reviewee_list')):
-            with self.subTest(url=url):
-                response = self.client.get(url)
-
-                self.assertContains(response, 'name="include_self" checked>')
-                self.assertContains(response, 'name="include_peer">')
 
 
 class InvitationMailTests(CycleCategoryTestCase):

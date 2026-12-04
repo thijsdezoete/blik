@@ -159,18 +159,9 @@ class GroupCreationPathsTests(TestCase):
         self.assertEqual([row['code'] for row in rows], ['self', self.customers, 'direct_report', 'manager'])
         self.assertEqual(rows[1]['card'], 'Customers')
         self.assertEqual(rows[1]['description'], '')
-        self.assertEqual(rows[1]['picker_help'], '')
-        self.assertEqual(rows[-1]['picker'], 'Project leads')
+        self.assertEqual(rows[-1]['card'], 'Project leads')
         self.assertEqual([row['code'] for row in start_groups(self.org)],
                          ['self', self.customers, 'direct_report', 'manager'])
-
-    def test_start_dialog_selects_current_groups_without_a_saved_list_or_cycle(self):
-        self.saved.delete()
-
-        response = self.client.get(reverse('reviewee_list'))
-
-        item = next(item for item in response.context['reviewees_with_latest'] if item['reviewee'] == self.alex)
-        self.assertEqual(item['start_categories'], ['self', 'manager', 'direct_report', self.customers])
 
     def test_bulk_preview_keeps_the_created_cycles_groups_after_settings_change(self):
         reorder_groups(self.org, [self.customers, 'direct_report', 'manager', 'peer'])

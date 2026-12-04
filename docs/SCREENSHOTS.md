@@ -103,7 +103,7 @@ Uses Playwright to capture screenshots of key pages.
 - Questionnaires: `questionnaires_desktop_*`, `questionnaire_edit_desktop_*`
 - Reviewees: `reviewees_desktop_*`; `reviewees_gap_desktop_*` is a slot for the
   self-vs-others gap column (sorted by gap, which shows the column); skipped if the column is hidden
-- New cycle page, the form of the card "Several people": `cycle_create_desktop_*`
+- New cycle page with its two cards, "One person" and "Several people": `cycle_create_desktop_*`
 - Emails, rendered from `templates/emails/` with sample data in an inbox frame (nothing is sent):
   `email_welcome_desktop_*`, and desktop + mobile for `email_reviewee_self_assessment`,
   `email_reviewee_invitation_links`, `email_reviewer_invitation`, `email_reviewer_reminder`,
@@ -114,8 +114,10 @@ Uses Playwright to capture screenshots of key pages.
   German browser (needs `upgrade` before the demo data, so the questionnaires are translated);
   `questionnaire_translate_desktop_*` is the translation editor
 - Homepage "How it works" cards: `step_people_*`, `step_answer_*`, `step_report_*`. One element
-  each (a card of the cycle form, the first questionnaire section, the radar
-  chart), cut to 4:3 at 2x pixel density so the text stays readable at card size
+  each (the reviewers card on the page of the person with the partial cycle, the first
+  questionnaire section, the radar chart), cut to 4:3 at 2x pixel density so the text stays
+  readable at card size. `step_people_*` needs `partial_reviewee_uuid` in the config: run
+  `generate_screenshot_data` again if the config is older; without it the shot is skipped
 - Homepage hero: `hero_report_*` (the report's Overall Performance card and development path,
   16:10) in a browser frame, with `hero_phone_*` (the first question at phone width) on top
 

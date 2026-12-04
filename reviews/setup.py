@@ -1,4 +1,4 @@
-"""Who reviews a person: the one answer for the detail page, the cycle form, the list dialog and bulk runs."""
+"""Who reviews a person: the one answer for the page of the person, the start dialogs and bulk runs."""
 from dataclasses import dataclass
 
 from django.db import transaction

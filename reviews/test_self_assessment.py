@@ -99,7 +99,7 @@ class InvitationTests(SelfAssessmentTestCase):
         self.assertNotIn('Your feedback for', kwargs['message'])
 
 
-class CreateFormTests(SelfAssessmentTestCase):
+class StartOnThePersonPageTests(SelfAssessmentTestCase):
     def test_the_form_makes_one_self_token(self):
         """The page fills in the reviewee's address for the self-assessment. The reviewee's
         emails are queued after that token, so the cron sends it once and makes no second one."""

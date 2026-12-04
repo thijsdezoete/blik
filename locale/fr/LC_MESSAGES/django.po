@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 00:28+0000\n"
+"POT-Creation-Date: 2026-12-04 12:15+0000\n"
 "PO-Revision-Date: 2026-11-14 12:05+0000\n"
 "Last-Translator: Chris Maugino <maugino@gmail.com>\n"
 "Language-Team: French\n"
@@ -1409,6 +1409,9 @@ msgstr "Cycle fermé automatiquement et rapport généré (tous les évaluateurs
 #, python-format
 msgid "Error removing reviewer: %(error)s"
 msgstr "Suppression d’erreur de l'évaluateur : %(error)s"
+
+msgid "Report email setting updated for this cycle."
+msgstr "Paramètre de l’e-mail du rapport mis à jour pour ce cycle."
 
 msgid "No report found for this cycle. Please generate the report first."
 msgstr "Aucun rapport trouvé pour ce cycle. Veuillez générer le rapport d’abord."
@@ -3700,6 +3703,12 @@ msgstr ""
 
 msgid "links email attempts"
 msgstr ""
+
+msgid "Whether the reviewee gets the report by email when the cycle closes. Empty: the setting of the organization."
+msgstr "Indique si la personne évaluée reçoit le rapport par e-mail à la clôture du cycle. Vide : le paramètre de l’organisation."
+
+msgid "send report email"
+msgstr "envoyer l’e-mail du rapport"
 
 msgid "review cycles"
 msgstr "cycle d’évaluation"
@@ -8501,6 +8510,18 @@ msgstr "Générer un rapport"
 msgid "Edit in Django Admin"
 msgstr "Édition dans l’administration Django"
 
+msgid "The reviewee gets the report by email when this cycle closes."
+msgstr "La personne évaluée reçoit le rapport par e-mail à la clôture de ce cycle."
+
+msgid "Do not email the report"
+msgstr "Ne pas envoyer le rapport par e-mail"
+
+msgid "The reviewee does not get the report by email when this cycle closes."
+msgstr "La personne évaluée ne reçoit pas le rapport par e-mail à la clôture de ce cycle."
+
+msgid "Email the report when the cycle closes"
+msgstr "Envoyer le rapport par e-mail à la clôture du cycle"
+
 msgid "Additional Actions"
 msgstr "Actions supplémentaires"
 
@@ -9107,8 +9128,8 @@ msgstr ""
 msgid "Automatically send report email when generated"
 msgstr "Envoyer automatiquement le rapport par e-mail après sa génération"
 
-msgid "When enabled, reviewees automatically receive an email with a link to their report when all feedback is collected."
-msgstr "Une fois cette option activée, les personnes évaluées reçoivent automatiquement un e-mail contenant un lien vers leur rapport lorsque tous les retours ont été recueillis."
+msgid "When enabled, reviewees get an email with a link to their report when their cycle closes. Admins and HR can change this for one cycle on the page of the cycle, until it closes."
+msgstr "Une fois cette option activée, les personnes évaluées reçoivent un e-mail contenant un lien vers leur rapport à la clôture de leur cycle. Les admins et les RH peuvent modifier ce choix pour un seul cycle sur la page du cycle, jusqu’à sa clôture."
 
 msgid "Attach the report as a PDF to the email"
 msgstr ""

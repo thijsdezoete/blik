@@ -11,7 +11,7 @@ from uuid import UUID
 
 from django.conf import settings
 from django.contrib import messages
-from django.core.exceptions import ValidationError
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
 from django.core.validators import validate_email
 from django.db import transaction
@@ -2877,8 +2877,8 @@ def generate_report_view(request, cycle_uuid):
         with transaction.atomic():
             cycle = lock_cycle(cycle)
             generate_report(cycle)
-            # Stores the PDF and sends the email now, the admin expects it
-            result, email_errors = finalize_cycle(cycle, force_send=True)
+            # Stores the PDF and, when the cycle sends its report, sends the email now: the admin expects it
+            result, email_errors = finalize_cycle(cycle, force_send=cycle.sends_report_email)
 
         success_msg = _('Report generated successfully for %(name)s.') % {'name': cycle.reviewee.name}
         if result in EMAIL_SENT:
@@ -2934,7 +2934,8 @@ def close_cycle(request, cycle_uuid):
             # A failed report leaves the cycle closed; the cron tries again
             with transaction.atomic():
                 generate_report(cycle)
-                result, _errors = finalize_cycle(cycle, force_send=True)
+                # Sent now and not by the cron, but only when the cycle sends its report
+                result, _errors = finalize_cycle(cycle, force_send=cycle.sends_report_email)
         except Exception as e:
             logger.exception('Error finalising the report of cycle %s', cycle.id)
             error = e
@@ -3266,6 +3267,22 @@ def remove_reviewer_token(request, cycle_uuid, token_id):
 
 @login_required
 @require_POST
+def set_report_email(request, cycle_uuid):
+    """Choose for one cycle if the reviewee gets the report by email when it closes. Admins and HR only."""
+    cycle = get_cycle_or_404(request, cycle_uuid)
+    if not can_view_all_reports(request.user):
+        raise PermissionDenied
+    # The filter on the status makes a choice after the close change nothing
+    if ReviewCycle.objects.filter(pk=cycle.pk, status='active').update(
+            send_report_email=request.POST.get('send_report_email') == 'on'):
+        messages.success(request, _('Report email setting updated for this cycle.'))
+    else:
+        messages.error(request, _('This cycle is already completed.'))
+    return redirect('review_cycle_detail', cycle_uuid=cycle.uuid)
+
+
+@login_required
+@require_POST
 def send_report_email(request, cycle_uuid):
     """Send report notification email to reviewee"""
     cycle = get_cycle_or_404(request, cycle_uuid)
@@ -3366,7 +3383,9 @@ def settings_view(request):
                     organization.min_responses_for_anonymity = 3
                 organization.hide_below_threshold_from_managers = request.POST.get('hide_below_threshold_from_managers') == 'on'
                 organization.auto_send_report_email = request.POST.get('auto_send_report_email') == 'on'
-                organization.attach_report_pdf = request.POST.get('attach_report_pdf') == 'on'
+                # With the email off the form disables this box and posts nothing for it: keep the stored choice
+                if organization.auto_send_report_email:
+                    organization.attach_report_pdf = request.POST.get('attach_report_pdf') == 'on'
                 retention = request.POST.get('report_pdf_retention_days', '').strip()
                 if not retention:
                     organization.report_pdf_retention_days = None

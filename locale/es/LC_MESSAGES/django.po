@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 00:28+0000\n"
+"POT-Creation-Date: 2026-12-04 12:15+0000\n"
 "PO-Revision-Date: 2026-11-14 12:08+0000\n"
 "Last-Translator: Chris Maugino <maugino@gmail.com>\n"
 "Language-Team: Spanish\n"
@@ -1385,6 +1385,9 @@ msgstr "Ciclo cerrado automáticamente (todas las personas evaluadoras restantes
 #, python-format
 msgid "Error removing reviewer: %(error)s"
 msgstr "Error eliminando evaluador: %(error)s"
+
+msgid "Report email setting updated for this cycle."
+msgstr "Configuración del correo del informe actualizada para este ciclo."
 
 msgid "No report found for this cycle. Please generate the report first."
 msgstr "No se ha encontrado ningún informe para este ciclo. Por favor, generen el informe primero."
@@ -3632,6 +3635,12 @@ msgstr "Intentos fallidos de enviar el correo con los enlaces para compartir"
 
 msgid "links email attempts"
 msgstr "intentos del correo de enlaces"
+
+msgid "Whether the reviewee gets the report by email when the cycle closes. Empty: the setting of the organization."
+msgstr "Si la persona evaluada recibe el informe por correo electrónico cuando se cierra el ciclo. Vacío: la configuración de la organización."
+
+msgid "send report email"
+msgstr "enviar correo del informe"
 
 msgid "review cycles"
 msgstr "Ciclos de evaluación"
@@ -8150,6 +8159,18 @@ msgstr "Generar Informe"
 msgid "Edit in Django Admin"
 msgstr "Edición en Django Admin"
 
+msgid "The reviewee gets the report by email when this cycle closes."
+msgstr "La persona evaluada recibe el informe por correo electrónico cuando se cierra este ciclo."
+
+msgid "Do not email the report"
+msgstr "No enviar el informe por correo electrónico"
+
+msgid "The reviewee does not get the report by email when this cycle closes."
+msgstr "La persona evaluada no recibe el informe por correo electrónico cuando se cierra este ciclo."
+
+msgid "Email the report when the cycle closes"
+msgstr "Enviar el informe por correo electrónico al cerrar el ciclo"
+
 msgid "Additional Actions"
 msgstr "Acciones adicionales"
 
@@ -8745,8 +8766,8 @@ msgstr "Cuando está desactivado, los responsables ven todas las respuestas en s
 msgid "Automatically send report email when generated"
 msgstr "Envía automáticamente el correo electrónico del informe cuando se genera"
 
-msgid "When enabled, reviewees automatically receive an email with a link to their report when all feedback is collected."
-msgstr "Cuando está habilitado, los evaluados reciben automáticamente un correo electrónico con un enlace a su informe cuando se recogen todos los comentarios."
+msgid "When enabled, reviewees get an email with a link to their report when their cycle closes. Admins and HR can change this for one cycle on the page of the cycle, until it closes."
+msgstr "Cuando está habilitado, las personas evaluadas reciben un correo electrónico con un enlace a su informe cuando se cierra su ciclo. Los administradores y RR. HH. pueden cambiarlo para un solo ciclo en la página del ciclo, hasta que se cierre."
 
 msgid "Attach the report as a PDF to the email"
 msgstr "Adjuntar el informe en PDF al correo"

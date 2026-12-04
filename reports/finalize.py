@@ -31,7 +31,8 @@ def finalize_cycle(cycle, *, force_send=False):
 
     Returns (result, errors). result is 'sent', 'sent_without_pdf', 'waiting_for_pdf', 'finalized'
     (no email to send) or 'failed'; errors are the email errors of send_report_ready_notification.
-    force_send is an admin's explicit action: it sends even with auto_send_report_email off, and doesn't
+    force_send is an admin's explicit action: it sends even when the cycle sends no report email
+    (ReviewCycle.sends_report_email), and doesn't
     hold the email back for a failed PDF, because the admin expects the email now.
     """
     report = _current_report(cycle)
@@ -54,7 +55,7 @@ def finalize_cycle(cycle, *, force_send=False):
 
     organization = cycle.organization
     result = 'finalized'
-    if force_send or organization.auto_send_report_email:
+    if force_send or cycle.sends_report_email:
         has_pdf = report.has_valid_pdf()
         if (organization.attach_report_pdf and not has_pdf and not force_send
                 and report.pdf_attempts < MAX_PDF_ATTEMPTS):

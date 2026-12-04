@@ -139,12 +139,13 @@
                                 class="form-check-input"
                                 {% if organization.auto_send_report_email %}checked{% endif %}
                                 {% if not perms.accounts.can_manage_organization %}disabled{% endif %}
+                                onchange="document.getElementById('attach_report_pdf').disabled = !this.checked"
                             >
                             <label class="form-label" for="auto_send_report_email" style="display: inline; font-weight: normal;">
                                 {% trans 'Automatically send report email when generated' %}
                             </label>
                         </div>
-                        <small class="help-text">{% trans 'When enabled, reviewees automatically receive an email with a link to their report when all feedback is collected.' %}</small>
+                        <small class="help-text">{% trans 'When enabled, reviewees get an email with a link to their report when their cycle closes. Admins and HR can change this for one cycle on the page of the cycle, until it closes.' %}</small>
                     </div>
 
                     <div class="form-group">
@@ -155,7 +156,8 @@
                                 name="attach_report_pdf"
                                 class="form-check-input"
                                 {% if organization.attach_report_pdf %}checked{% endif %}
-                                {% if not perms.accounts.can_manage_organization %}disabled{% endif %}
+                                {# No automatic email, nothing to attach to. A disabled box is not posted: the view keeps the stored choice. #}
+                                {% if not perms.accounts.can_manage_organization or not organization.auto_send_report_email %}disabled{% endif %}
                             >
                             <label class="form-label" for="attach_report_pdf" style="display: inline; font-weight: normal;">
                                 {% trans 'Attach the report as a PDF to the email' %}

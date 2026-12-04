@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 00:28+0000\n"
+"POT-Creation-Date: 2026-12-04 12:15+0000\n"
 "Language: de_Informal\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -1361,6 +1361,9 @@ msgstr ""
 
 #, python-format
 msgid "Error removing reviewer: %(error)s"
+msgstr ""
+
+msgid "Report email setting updated for this cycle."
 msgstr ""
 
 msgid "No report found for this cycle. Please generate the report first."
@@ -3555,6 +3558,12 @@ msgid "Failed attempts to send the links-to-share email"
 msgstr ""
 
 msgid "links email attempts"
+msgstr ""
+
+msgid "Whether the reviewee gets the report by email when the cycle closes. Empty: the setting of the organization."
+msgstr ""
+
+msgid "send report email"
 msgstr ""
 
 msgid "review cycles"
@@ -7828,6 +7837,18 @@ msgstr ""
 msgid "Edit in Django Admin"
 msgstr ""
 
+msgid "The reviewee gets the report by email when this cycle closes."
+msgstr ""
+
+msgid "Do not email the report"
+msgstr ""
+
+msgid "The reviewee does not get the report by email when this cycle closes."
+msgstr ""
+
+msgid "Email the report when the cycle closes"
+msgstr ""
+
 msgid "Additional Actions"
 msgstr ""
 
@@ -8393,7 +8414,7 @@ msgstr ""
 msgid "Automatically send report email when generated"
 msgstr ""
 
-msgid "When enabled, reviewees automatically receive an email with a link to their report when all feedback is collected."
+msgid "When enabled, reviewees get an email with a link to their report when their cycle closes. Admins and HR can change this for one cycle on the page of the cycle, until it closes."
 msgstr ""
 
 msgid "Attach the report as a PDF to the email"

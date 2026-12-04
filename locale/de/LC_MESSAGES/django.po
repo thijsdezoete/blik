@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 00:28+0000\n"
+"POT-Creation-Date: 2026-12-04 12:15+0000\n"
 "Language: de\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -1362,6 +1362,9 @@ msgstr "Feedbackrunde automatisch abgeschlossen (alle übrigen Feedbackgebenden 
 #, python-format
 msgid "Error removing reviewer: %(error)s"
 msgstr "Fehler beim Entfernen der feedbackgebenden Person: %(error)s"
+
+msgid "Report email setting updated for this cycle."
+msgstr "Die Einstellung für die Berichts-E-Mail dieser Feedbackrunde wurde aktualisiert."
 
 msgid "No report found for this cycle. Please generate the report first."
 msgstr "Für diese Feedbackrunde gibt es keinen Bericht. Bitte zuerst den Bericht erstellen."
@@ -3556,6 +3559,12 @@ msgstr "Fehlgeschlagene Versuche, die E-Mail mit den Links zum Teilen zu senden"
 
 msgid "links email attempts"
 msgstr "Versuche der Link-E-Mail"
+
+msgid "Whether the reviewee gets the report by email when the cycle closes. Empty: the setting of the organization."
+msgstr "Ob die feedbacknehmende Person den Bericht per E-Mail erhält, wenn die Feedbackrunde abgeschlossen wird. Leer: die Einstellung der Organisation."
+
+msgid "send report email"
+msgstr "Berichts-E-Mail senden"
 
 msgid "review cycles"
 msgstr "Feedbackrunden"
@@ -7827,6 +7836,18 @@ msgstr "Bericht erstellen"
 msgid "Edit in Django Admin"
 msgstr "Im Django-Admin bearbeiten"
 
+msgid "The reviewee gets the report by email when this cycle closes."
+msgstr "Die feedbacknehmende Person erhält den Bericht per E-Mail, wenn diese Feedbackrunde abgeschlossen wird."
+
+msgid "Do not email the report"
+msgstr "Bericht nicht per E-Mail senden"
+
+msgid "The reviewee does not get the report by email when this cycle closes."
+msgstr "Die feedbacknehmende Person erhält den Bericht nicht per E-Mail, wenn diese Feedbackrunde abgeschlossen wird."
+
+msgid "Email the report when the cycle closes"
+msgstr "Bericht beim Abschluss der Feedbackrunde per E-Mail senden"
+
 msgid "Additional Actions"
 msgstr "Weitere Aktionen"
 
@@ -8392,8 +8413,8 @@ msgstr "Wenn deaktiviert, sehen Führungskräfte in ihrer Ansicht des Berichts a
 msgid "Automatically send report email when generated"
 msgstr "Bericht nach dem Erstellen automatisch per E-Mail senden"
 
-msgid "When enabled, reviewees automatically receive an email with a link to their report when all feedback is collected."
-msgstr "Wenn aktiviert, erhalten Feedbacknehmende automatisch eine E-Mail mit einem Link zu ihrem Bericht, sobald alles Feedback vorliegt."
+msgid "When enabled, reviewees get an email with a link to their report when their cycle closes. Admins and HR can change this for one cycle on the page of the cycle, until it closes."
+msgstr "Wenn aktiviert, erhalten Feedbacknehmende eine E-Mail mit einem Link zu ihrem Bericht, sobald ihre Feedbackrunde abgeschlossen wird. Admins und HR können dies für eine einzelne Feedbackrunde auf deren Seite ändern, bis sie abgeschlossen ist."
 
 msgid "Attach the report as a PDF to the email"
 msgstr "Bericht als PDF an die E-Mail anhängen"

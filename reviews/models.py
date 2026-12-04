@@ -119,10 +119,26 @@ class ReviewCycle(TimeStampedModel):
         verbose_name=_('links email attempts')
     )
 
+    # Whether the reviewee gets the report by email when this cycle closes. None: nobody chose
+    # for this cycle, so it follows Organization.auto_send_report_email at the moment it closes.
+    # An admin or HR chooses on the cycle page until the cycle closes.
+    send_report_email = models.BooleanField(
+        null=True,
+        blank=True,
+        help_text=_('Whether the reviewee gets the report by email when the cycle closes. Empty: the setting of the organization.'),
+        verbose_name=_('send report email')
+    )
+
     @property
     def organization(self):
         """Get organization through reviewee relationship"""
         return self.reviewee.organization
+
+    @property
+    def sends_report_email(self):
+        if self.send_report_email is None:
+            return self.organization.auto_send_report_email
+        return self.send_report_email
 
     include_self = property(lambda self: self.collects('self'),
                             lambda self, value: self.collect({'include_self': value}))

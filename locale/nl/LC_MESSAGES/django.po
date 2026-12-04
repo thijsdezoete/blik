@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 00:28+0000\n"
+"POT-Creation-Date: 2026-12-04 12:15+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1373,6 +1373,9 @@ msgstr "Feedbackronde automatisch afgesloten (alle overige feedbackgevers zijn k
 #, python-format
 msgid "Error removing reviewer: %(error)s"
 msgstr "Fout bij het verwijderen van de feedbackgever: %(error)s"
+
+msgid "Report email setting updated for this cycle."
+msgstr "De instelling voor de e-mail met het rapport is bijgewerkt voor deze feedbackronde."
 
 msgid "No report found for this cycle. Please generate the report first."
 msgstr "Er is geen rapport voor deze feedbackronde. Genereer eerst het rapport."
@@ -3567,6 +3570,12 @@ msgstr "Mislukte pogingen om de e-mail met de links om te delen te verzenden"
 
 msgid "links email attempts"
 msgstr "pogingen voor e-mail met links"
+
+msgid "Whether the reviewee gets the report by email when the cycle closes. Empty: the setting of the organization."
+msgstr "Of de feedbackontvanger het rapport per e-mail krijgt wanneer de feedbackronde wordt afgesloten. Leeg: de instelling van de organisatie."
+
+msgid "send report email"
+msgstr "e-mail met rapport verzenden"
 
 msgid "review cycles"
 msgstr "feedbackrondes"
@@ -7835,6 +7844,18 @@ msgstr "Rapport maken"
 msgid "Edit in Django Admin"
 msgstr "Bewerken in Django Admin"
 
+msgid "The reviewee gets the report by email when this cycle closes."
+msgstr "De feedbackontvanger krijgt het rapport per e-mail wanneer deze feedbackronde wordt afgesloten."
+
+msgid "Do not email the report"
+msgstr "Rapport niet per e-mail verzenden"
+
+msgid "The reviewee does not get the report by email when this cycle closes."
+msgstr "De feedbackontvanger krijgt het rapport niet per e-mail wanneer deze feedbackronde wordt afgesloten."
+
+msgid "Email the report when the cycle closes"
+msgstr "Rapport per e-mail verzenden bij het afsluiten"
+
 msgid "Additional Actions"
 msgstr "Meer acties"
 
@@ -8399,8 +8420,8 @@ msgstr "Als dit uit staat, zien leidinggevenden alle antwoorden in hun weergave 
 msgid "Automatically send report email when generated"
 msgstr "E-mail met het rapport automatisch verzenden zodra het rapport is gemaakt"
 
-msgid "When enabled, reviewees automatically receive an email with a link to their report when all feedback is collected."
-msgstr "Als dit aan staat, krijgen feedbackontvangers automatisch een e-mail met een link naar hun rapport zodra alle feedback binnen is."
+msgid "When enabled, reviewees get an email with a link to their report when their cycle closes. Admins and HR can change this for one cycle on the page of the cycle, until it closes."
+msgstr "Als dit aan staat, krijgen feedbackontvangers een e-mail met een link naar hun rapport zodra hun feedbackronde wordt afgesloten. Beheerders en HR kunnen dit per feedbackronde wijzigen op de pagina van de feedbackronde, totdat die is afgesloten."
 
 msgid "Attach the report as a PDF to the email"
 msgstr "Het rapport als PDF bij de e-mail voegen"

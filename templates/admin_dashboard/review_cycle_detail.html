@@ -586,6 +586,21 @@ document.addEventListener('DOMContentLoaded', function() {
                 </button>
             </form>
         </div>
+
+        {% if perms.accounts.can_view_all_reports or perms.accounts.can_manage_organization %}
+        {# The choice of this cycle. Until someone chooses here, the cycle follows the setting of the organization. #}
+        <form method="post" action="{% url 'set_report_email' cycle.uuid %}" style="margin: 1.5rem 0 0; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
+            {% csrf_token %}
+            {% if cycle.sends_report_email %}
+            <span style="color: var(--text-secondary);">{% trans 'The reviewee gets the report by email when this cycle closes.' %}</span>
+            <button type="submit" class="btn btn-sm btn-secondary">{% trans 'Do not email the report' %}</button>
+            {% else %}
+            <input type="hidden" name="send_report_email" value="on">
+            <span style="color: var(--text-secondary);">{% trans 'The reviewee does not get the report by email when this cycle closes.' %}</span>
+            <button type="submit" class="btn btn-sm btn-secondary">{% trans 'Email the report when the cycle closes' %}</button>
+            {% endif %}
+        </form>
+        {% endif %}
     </div>
 </div>
 {% else %}

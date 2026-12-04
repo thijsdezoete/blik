@@ -45,6 +45,7 @@ from accounts.permissions import (
     direct_report_emails,
     managers_without_account,
     may_create_for_others,
+    reads_reviewers_to_start,
     reviewee_page_access,
     run_team_emails,
     sees_reviewer_status,
@@ -2210,6 +2211,12 @@ def bulk_reviewees(user, org, units=()):
     return reviewees
 
 
+def bulk_sources(user):
+    """The sources of reviewers a bulk run may use. The previous review only for a user who sees the status
+    per reviewer: closing a review deletes the places nobody opened, so the places left tell who answered."""
+    return ('chart', 'previous', 'empty') if sees_reviewer_status(user) else ('chart', 'empty')
+
+
 def plan_bulk_cycles(reviewees, bulk_source, questionnaire, category_flags):
     """
     Work out which cycles a bulk run creates, without creating them. The form
@@ -2301,6 +2308,8 @@ def review_cycle_bulk_preview(request):
     if not may_create_for_others(request.user):
         raise Http404
     bulk_source = request.POST.get('bulk_source', 'empty')
+    if bulk_source not in bulk_sources(request.user):
+        bulk_source = 'empty'
     units = selected_units(request)
     reviewees = bulk_reviewees(request.user, request.organization, units)
     planned, skipped = plan_bulk_cycles(reviewees, bulk_source, None, selected_category_flags(request))
@@ -2399,8 +2408,8 @@ def review_cycle_create(request):
             # A form from before this change, still open in a browser, posts the one-person fields with a checked bulk_source.
             return redirect('review_cycle_create')
         bulk_source = request.POST.get('bulk_source')
-        if bulk_source not in ('chart', 'previous', 'empty'):
-            # The form of a run always sends its source. A post of the old one-person form has none.
+        if bulk_source not in bulk_sources(request.user):
+            # The form of a run always sends a source it offers. A post of the old one-person form has none.
             return redirect('review_cycle_create')
         units = selected_units(request)
         questionnaire_id = request.POST.get('questionnaire')
@@ -2556,6 +2565,7 @@ def review_cycle_create(request):
         'has_org_chart': has_org_chart,
         # A run for some departments is for those who otherwise run it for everyone.
         'bulk_units': units if creates_for_whole_organization else [],
+        'offers_previous': 'previous' in bulk_sources(request.user),
         'has_previous_cycles': ReviewCycle.objects.filter(reviewee__in=reviewees).exists(),
         'form_groups': form_groups(groups_for(org)),
     }
@@ -4785,11 +4795,9 @@ def org_chart_membership_delete(request, membership_id):
 
 def start_setup(user, org, reviewee, source=None):
     """The reviewers a start for this person takes: the answer of `review_setup`. The names of the quick
-    dialog and the quick start both read it here, so they cannot differ. A user who manages the
-    organization starts for anyone and sees what they start; another user gets it only for a person
-    they may create a cycle for, else None."""
-    if not (user.has_perm('accounts.can_manage_organization')
-            or creatable_reviewees(user, org).filter(pk=reviewee.pk).exists()):
+    dialog and the quick start both read it here, so they cannot differ. None for a user who may not
+    read the list (`reads_reviewers_to_start`)."""
+    if not reads_reviewers_to_start(user, org, reviewee):
         return None
     return review_setup(reviewee, source=source, with_previous=sees_reviewer_status(user))
 

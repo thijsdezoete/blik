@@ -11,7 +11,7 @@ Opens when a form with data-sends-mail is submitted and the sender has no name y
         <div class="card-body">
             {% include 'admin_dashboard/partials/_sender_identity_fields.html' %}
             <p class="form-label">{% trans 'The email as it goes out' %}</p>
-            {% include 'admin_dashboard/partials/_email_preview.html' with kind='reviewer' lazy=True %}
+            {% include 'admin_dashboard/partials/_email_preview.html' with kind='reviewer' lazy=True only %}
             <p class="help-text" data-identity-error hidden role="alert">{% trans 'The names are not saved. Try again.' %}</p>
         </div>
         <div class="card-footer">

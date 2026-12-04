@@ -206,15 +206,16 @@ def save_sender_identity(request):
 
 
 def reviewee_name(request, org):
-    """The name of the person in the GET parameter `reviewee`, when the user may start a review for them."""
+    """The name of the person in the GET parameter `reviewee`, when the user may read their reviewers to start a review."""
     from django.core.exceptions import ValidationError
-    from accounts.permissions import creatable_reviewees
+    from accounts.models import Reviewee
+    from accounts.permissions import reads_reviewers_to_start
 
     try:
-        person = creatable_reviewees(request.user, org).filter(uuid=request.GET.get('reviewee')).first()
+        person = Reviewee.objects.for_organization(org).filter(uuid=request.GET.get('reviewee')).first()
     except (ValidationError, ValueError):
         return None
-    return person.name if person else None
+    return person.name if person and reads_reviewers_to_start(request.user, org, person) else None
 
 
 @login_required

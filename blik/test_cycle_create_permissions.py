@@ -8,7 +8,7 @@ from accounts.models import Reviewee, UserProfile
 from accounts.permissions import assign_organization_member, ensure_permission_groups
 from core.models import Organization
 from questionnaires.factories import QuestionnaireFactory
-from reviews.models import ReviewCycle
+from reviews.models import ReviewCycle, ReviewerToken
 
 from .admin_views import creatable_reviewees
 
@@ -72,6 +72,19 @@ class CycleCreatePermissionTests(TestCase):
             return self.client.get(reverse('review_cycle_detail', args=[cycle.uuid])).status_code
 
         self.assertEqual((opens(report), opens(self.colleague)), (200, 404))
+
+    def test_a_manager_who_does_not_see_the_reviewer_status_cannot_run_from_the_previous_review(self):
+        # The places left on a closed review tell who answered.
+        from reviews.factories import ReviewCycleFactory, ReviewerTokenFactory
+        report = self.with_permission_and_a_direct_report()
+        closed = ReviewCycleFactory(reviewee=report, questionnaire=self.questionnaire, status='completed')
+        ReviewerTokenFactory(cycle=closed, category='peer', reviewer_email='pal@acme.example')
+        self.client.force_login(self.member)
+
+        self.client.post(reverse('review_cycle_create'), {'bulk_source': 'previous'})
+
+        self.assertEqual(list(ReviewCycle.objects.all()), [closed])
+        self.assertEqual(ReviewerToken.objects.filter(reviewer_email='pal@acme.example').count(), 1)
 
     def put_member_under_colleague(self):
         from accounts.factories import OrgUnitFactory, OrgUnitMembershipFactory

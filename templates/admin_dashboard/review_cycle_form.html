@@ -82,6 +82,7 @@
                                 </span>
                             </span>
                         </label>
+                        {% if offers_previous %}
                         <label class="new-cycle-choice">
                             <input type="radio" name="bulk_source" value="previous" {% if not has_previous_cycles %}disabled{% endif %}>
                             <span>
@@ -92,6 +93,7 @@
                                 </span>
                             </span>
                         </label>
+                        {% endif %}
                         <label class="new-cycle-choice">
                             <input type="radio" name="bulk_source" value="empty" {% if not has_org_chart %}checked{% endif %}>
                             <span>

@@ -92,7 +92,13 @@ class Group:
         if slot not in SLOTS:
             raise KeyError(slot)
         if self.name:
-            if slot in ('description', 'picker_help'):
+            if slot == 'description':
+                # A built-in group with another name is still that group; a new group says how its kind behaves
+                built_in = by_code(BUILT_IN)
+                if self.code in built_in or self.kind in (PEER, DIRECT_REPORT):
+                    return built_in.get(self.code, built_in.get(self.kind)).text(slot)
+                return NAMED_DESCRIPTIONS.get(self.kind, '')
+            if slot == 'picker_help':
                 return ''
             if slot == 'placeholder':
                 return gettext_lazy('Search for a person…')
@@ -122,6 +128,12 @@ class Group:
             return str(self.count)
         return self.count % {'count': n}
 
+
+# What the forms say under a new group, by the kind it behaves as
+NAMED_DESCRIPTIONS = {
+    MANAGER: gettext_lazy('Answers are shown also when one person answers'),
+    OTHER: gettext_lazy('You add the reviewers by hand'),
+}
 
 BUILT_IN = (
     Group(SELF, SELF, {

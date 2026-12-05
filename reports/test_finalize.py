@@ -38,8 +38,8 @@ class FinalizeReportsTests(TestCase):
         render.start()
         self.addCleanup(render.stop)
 
-    def completed_cycle(self, auto_send=True, attach=True):
-        cycle = ReviewCycleFactory(status='completed')
+    def completed_cycle(self, auto_send=True, attach=True, send_report_email=None):
+        cycle = ReviewCycleFactory(status='completed', send_report_email=send_report_email)
         organization = cycle.reviewee.organization
         organization.auto_send_report_email = auto_send
         organization.attach_report_pdf = attach
@@ -94,6 +94,20 @@ class FinalizeReportsTests(TestCase):
         self.assertEqual(mail.outbox, [])
         self.assertTrue(Report.objects.get(cycle=cycle).has_valid_pdf())
         self.assertIsNotNone(cycle.report_finalized_at)
+
+    def test_cycle_switched_off_gets_no_email_in_an_organization_that_sends(self):
+        cycle = self.completed_cycle(auto_send=True, send_report_email=False)
+
+        self.assertEqual(finalize_cycle(cycle)[0], 'finalized')
+
+        self.assertEqual(mail.outbox, [])
+
+    def test_cycle_switched_on_gets_the_email_in_an_organization_that_does_not_send(self):
+        cycle = self.completed_cycle(auto_send=False, send_report_email=True)
+
+        self.assertEqual(finalize_cycle(cycle)[0], 'sent')
+
+        self.assertEqual(len(mail.outbox), 1)
 
     def test_force_send_sends_with_auto_send_off(self):
         cycle = self.completed_cycle(auto_send=False)
@@ -271,8 +285,9 @@ class FinalizeReportsTests(TestCase):
         self.assertFalse(fresh.pdf_file.storage.exists(expired_name))
         self.assertTrue(fresh.has_valid_pdf())
 
-    def test_admin_close_sends_now_and_cron_does_not_send_again(self):
-        cycle = self.completed_cycle(auto_send=False)
+    def active_cycle_of_admin(self, **kwargs):
+        """An active cycle with one answer, and its organization's admin logged in."""
+        cycle = self.completed_cycle(**kwargs)
         cycle.status = 'active'
         cycle.save()
         ReviewerTokenFactory(cycle=cycle, completed_at=timezone.now())
@@ -280,6 +295,59 @@ class FinalizeReportsTests(TestCase):
         UserProfile.objects.create(user=admin, organization=cycle.reviewee.organization)
         assign_organization_admin(admin)
         self.client.force_login(admin)
+        return cycle
+
+    def test_admin_close_with_the_report_email_off_sends_nothing_and_still_fires_the_webhooks(self):
+        cycle = self.active_cycle_of_admin(auto_send=False)
+
+        with mock.patch('api.signals.send_webhook') as send_webhook, self.captureOnCommitCallbacks(execute=True):
+            self.client.post(reverse('close_cycle', args=[cycle.uuid]))
+        self.run_command()
+
+        self.assertEqual([m for m in mail.outbox if m.to == [cycle.reviewee.email]], [])
+        events = {call.kwargs['event_type'] for call in send_webhook.call_args_list}
+        self.assertLessEqual({'cycle.completed', 'report.generated'}, events)
+        cycle.refresh_from_db()
+        self.assertEqual(cycle.status, 'completed')
+        self.assertIsNotNone(cycle.report_finalized_at)
+
+    def test_admin_changes_the_report_email_of_an_active_cycle(self):
+        cycle = self.active_cycle_of_admin()
+
+        self.client.post(reverse('set_report_email', args=[cycle.uuid]))
+        cycle.refresh_from_db()
+        self.assertIs(cycle.sends_report_email, False)
+
+        self.client.post(reverse('set_report_email', args=[cycle.uuid]), {'send_report_email': 'on'})
+        cycle.refresh_from_db()
+        self.assertIs(cycle.sends_report_email, True)
+
+    def test_report_email_of_a_closed_cycle_does_not_change(self):
+        cycle = self.active_cycle_of_admin()
+        cycle.status = 'completed'
+        cycle.save()
+
+        self.client.post(reverse('set_report_email', args=[cycle.uuid]))
+
+        cycle.refresh_from_db()
+        self.assertIsNone(cycle.send_report_email)
+
+    def test_person_who_runs_their_own_cycle_cannot_change_its_report_email(self):
+        cycle = self.completed_cycle(auto_send=False)
+        cycle.status = 'active'
+        cycle.save()
+        user = User.objects.create_user(username='reviewee', email=cycle.reviewee.email)
+        UserProfile.objects.create(user=user, organization=cycle.reviewee.organization)
+        self.client.force_login(user)
+
+        response = self.client.post(reverse('set_report_email', args=[cycle.uuid]), {'send_report_email': 'on'})
+
+        self.assertEqual(response.status_code, 403)
+        cycle.refresh_from_db()
+        self.assertIsNone(cycle.send_report_email)
+
+    def test_admin_close_sends_now_and_cron_does_not_send_again(self):
+        cycle = self.active_cycle_of_admin()
 
         self.client.post(reverse('close_cycle', args=[cycle.uuid]))
         self.run_command()

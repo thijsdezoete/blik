@@ -58,7 +58,7 @@
                 <div class="reviewer-group-label">
                     <span>{{ item.group.label }}</span>
                     <small class="help-text">{% blocktrans trimmed with kind=item.kind_label %}behaves as: {{ kind }}{% endblocktrans %}</small>
-                    {% if item.fills_chart %}<small class="help-text">{% trans 'filled from the org chart' %}</small>{% endif %}
+                    <small class="help-text">{% if item.fills_chart %}{% trans 'reviewers: from the org chart' %}{% else %}{% trans 'reviewers: added by hand' %}{% endif %}</small>
                 </div>
                 <div class="reviewer-group-actions">
                     {% if perms.accounts.can_manage_organization %}

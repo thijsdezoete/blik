@@ -95,6 +95,7 @@ urlpatterns = [
     path('dashboard/cycles/<uuid:cycle_uuid>/reminder/<int:token_id>/', admin_views.send_individual_reminder, name='send_individual_reminder'),
     path('dashboard/cycles/<uuid:cycle_uuid>/remove-reviewer/<int:token_id>/', admin_views.remove_reviewer_token, name='remove_reviewer_token'),
     path('dashboard/cycles/<uuid:cycle_uuid>/send-report-email/', admin_views.send_report_email, name='send_report_email'),
+    path('dashboard/cycles/<uuid:cycle_uuid>/report-email/', admin_views.set_report_email, name='set_report_email'),
     path('dashboard/product-reviews/', admin_views.product_review_list, name='product_review_list'),
     path('dashboard/product-reviews/create/', admin_views.product_review_create, name='product_review_create'),
     path('dashboard/product-reviews/quick-submit/', admin_views.quick_product_review, name='quick_product_review'),

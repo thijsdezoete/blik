@@ -51,6 +51,8 @@
                     {headers: {Accept: 'application/json'}, credentials: 'same-origin'});
                 const data = await response.json();
                 data.groups.forEach(({code, label}) => {
+                    // A group that the saved list leaves out has no number in the column, so no names here
+                    if (data.flags?.['include_' + code] === false) return;
                     // People of the organization by name, other reviewers by their email address
                     const names = (data[code] || []).map(person => person.name).concat(data.emails?.[code] || []);
                     if (!names.length) return;

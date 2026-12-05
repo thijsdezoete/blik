@@ -103,7 +103,14 @@ class ReportSettingsFormTests(TestCase):
             self.assertEqual(self.org.report_pdf_retention_days, 14)
 
     def test_attach_checkbox(self):
-        self.post(attach_report_pdf='on')
+        self.post(auto_send_report_email='on', attach_report_pdf='on')
         self.assertTrue(self.org.attach_report_pdf)
-        self.post()
+        self.post(auto_send_report_email='on')
         self.assertFalse(self.org.attach_report_pdf)
+
+    def test_attach_choice_is_kept_while_the_report_email_is_off(self):
+        # The form disables the attach box then, so the browser posts nothing for it
+        self.post(auto_send_report_email='on', attach_report_pdf='on')
+        self.post()
+        self.assertFalse(self.org.auto_send_report_email)
+        self.assertTrue(self.org.attach_report_pdf)

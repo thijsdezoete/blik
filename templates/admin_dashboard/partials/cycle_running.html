@@ -180,7 +180,10 @@ context for that user, and the actions look the same whatever was sent.
                 <p>{% trans "Queue a reminder to every reviewer who was invited but has not completed their feedback yet. One email per reviewer, within about five minutes." %}</p>
                 {% endif %}
                 {% if not shows_reviewer_status or pending_reminders %}
-                <a href="{% url 'send_reminder_form' cycle.uuid %}" class="btn {% if shows_reviewer_status and not pending_invites %}btn-primary{% else %}btn-secondary{% endif %}">{% trans 'Send Reminder' %}</a>
+                <form method="post" action="{% url 'send_reminder' cycle.uuid %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn {% if shows_reviewer_status and not pending_invites %}btn-primary{% else %}btn-secondary{% endif %}">{% trans 'Remind All Pending Reviewers' %}</button>
+                </form>
                 {% endif %}
 
                 {# A link per collected group: the shared groups, and the reviewee's own one #}
@@ -234,8 +237,9 @@ context for that user, and the actions look the same whatever was sent.
                 <a href="{% url 'generate_report' cycle.uuid %}" class="rv-link">{% trans 'Regenerate Report' %}</a>
                 {% else %}
                 <a href="{% url 'generate_report' cycle.uuid %}" class="rv-link">{% trans 'Generate Report' %}</a>
-                {% if cycle.sends_report_email %}<p class="help-text">{% blocktrans trimmed with name=cycle.reviewee.name %}With the email on, {{ name }} gets the report now.{% endblocktrans %}</p>{% endif %}
                 {% endif %}
+                {# Generate and Regenerate both send the report at once when the email is on #}
+                {% if cycle.sends_report_email %}<p class="help-text">{% blocktrans trimmed with name=cycle.reviewee.name %}With the email on, {{ name }} gets the report now.{% endblocktrans %}</p>{% endif %}
             </div>
         </section>
 

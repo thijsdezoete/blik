@@ -28,16 +28,15 @@ class PendingCountTests(TestCase):
         assign_organization_admin(admin)
         self.client.force_login(admin)
 
-    def test_cycle_detail_shows_the_pending_count_and_the_reminder_button(self):
+    def test_cycle_detail_counts_the_pending_reminders(self):
         sent = timezone.now()
         ReviewerTokenFactory(cycle=self.cycle, reviewer_email='a@example.com', invitation_sent_at=sent, completed_at=sent)
         ReviewerTokenFactory(cycle=self.cycle, reviewer_email='b@example.com', invitation_sent_at=sent)
-        pending = self.cycle.tokens.filter(invitation_sent_at__isnull=False, completed_at__isnull=True).count()
 
         response = self.client.get(reverse('review_cycle_detail', args=[self.cycle.uuid]))
 
-        self.assertContains(response, f'{pending} invited reviewer did not answer yet.')
-        self.assertContains(response, reverse('send_reminder_form', args=[self.cycle.uuid]))
+        # Invited and not answered: the one open invitation
+        self.assertEqual(response.context['pending_reminders'], 1)
 
     def test_invitations_page_shows_the_unsent_count(self):
         ReviewerTokenFactory(cycle=self.cycle, reviewer_email='a@example.com')

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 14:06+0000\n"
+"POT-Creation-Date: 2026-12-05 14:41+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -6737,6 +6737,30 @@ msgstr "Wordt verzonden"
 msgid "Email the reviewee the links to share"
 msgstr "E-mail met de links om te delen naar de feedbackontvanger verzenden"
 
+msgid "Email the report when the review closes"
+msgstr "Rapport per e-mail verzenden wanneer de feedbackronde wordt afgesloten"
+
+msgid "You can change this on the page of the cycle until the review closes."
+msgstr "Je kunt dit wijzigen op de pagina van de feedbackronde, totdat die is afgesloten."
+
+#, python-format
+msgid "Email the report to %(name)s"
+msgstr "Rapport per e-mail naar %(name)s verzenden"
+
+msgid "This is the setting of your organization. A change here is for this review only."
+msgstr "Dit is de instelling van je organisatie. Een wijziging hier geldt alleen voor deze feedbackronde."
+
+msgid "Chosen for this review."
+msgstr "Gekozen voor deze feedbackronde."
+
+#, python-format
+msgid "%(name)s gets the report by email when this review closes."
+msgstr "%(name)s krijgt het rapport per e-mail wanneer deze feedbackronde wordt afgesloten."
+
+#, python-format
+msgid "%(name)s does not get the report by email. An admin or HR can send it after the review closes."
+msgstr "%(name)s krijgt het rapport niet per e-mail. Een beheerder of HR kan het verzenden nadat de feedbackronde is afgesloten."
+
 #, python-format
 msgid "Delete the group \"%(name)s\"? The reviews that exist keep it."
 msgstr "De groep \"%(name)s\" verwijderen? Bestaande feedbackrondes behouden de groep."
@@ -6843,6 +6867,146 @@ msgstr "Het rapport toont een groep alleen als %(threshold)s of meer van de feed
 #, python-format
 msgid "These groups are always in the report: %(groups)s."
 msgstr "Deze groepen staan altijd in het rapport: %(groups)s."
+
+#, python-format
+msgid "Created on %(date)s"
+msgstr "Aangemaakt op %(date)s"
+
+#, python-format
+msgid "%(counter)s reviewer"
+msgid_plural "%(counter)s reviewers"
+msgstr[0] "%(counter)s feedbackgever"
+msgstr[1] "%(counter)s feedbackgevers"
+
+msgid "Send Invite"
+msgstr "Uitnodiging verzenden"
+
+msgid "Remove"
+msgstr "Verwijderen"
+
+msgid "Send Reminder"
+msgstr "Herinnering verzenden"
+
+msgid "No reviewers invited yet."
+msgstr "Nog geen feedbackgevers uitgenodigd."
+
+msgid "Invite reviewers"
+msgstr "Feedbackgevers uitnodigen"
+
+msgid "Manage this review"
+msgstr "Feedbackronde beheren"
+
+msgid "Invitations"
+msgstr "Uitnodigingen"
+
+#, python-format
+msgid "%(sent)s of %(total)s invitations are sent."
+msgstr "%(sent)s van %(total)s uitnodigingen zijn verzonden."
+
+#, python-format
+msgid "%(counter)s is not sent yet."
+msgid_plural "%(counter)s are not sent yet."
+msgstr[0] "%(counter)s is nog niet verzonden."
+msgstr[1] "%(counter)s zijn nog niet verzonden."
+
+#, python-format
+msgid "%(counter)s invitation is queued and goes out within about five minutes."
+msgid_plural "%(counter)s invitations are queued and go out within about five minutes, one email per reviewer."
+msgstr[0] "%(counter)s uitnodiging wordt binnen enkele minuten verzonden."
+msgstr[1] "%(counter)s uitnodigingen worden binnen enkele minuten verzonden, één e-mail per feedbackgever."
+
+msgid "Queue the invitation emails to all reviewers who have been assigned but not invited yet. They go out within about five minutes."
+msgstr "Verzend de uitnodiging aan alle feedbackgevers die zijn toegewezen maar nog niet zijn uitgenodigd. De e-mails worden binnen enkele minuten verzonden."
+
+msgid "Send All Pending Invites"
+msgstr "Alle openstaande uitnodigingen verzenden"
+
+msgid "Manage Invitations"
+msgstr "Uitnodigingen beheren"
+
+msgid "Reminders"
+msgstr "Herinneringen"
+
+#, python-format
+msgid "%(counter)s invited reviewer did not answer yet."
+msgid_plural "%(counter)s invited reviewers did not answer yet."
+msgstr[0] "%(counter)s uitgenodigde feedbackgever heeft nog niet geantwoord."
+msgstr[1] "%(counter)s uitgenodigde feedbackgevers hebben nog niet geantwoord."
+
+msgid "There is nobody to remind."
+msgstr "Er is niemand om te herinneren."
+
+msgid "Queue a reminder to every reviewer who was invited but has not completed their feedback yet. One email per reviewer, within about five minutes."
+msgstr "Verzend een herinnering aan elke feedbackgever die is uitgenodigd maar de feedback nog niet heeft afgerond. Eén e-mail per feedbackgever, binnen enkele minuten."
+
+msgid "Remind All Pending Reviewers"
+msgstr "Alle feedbackgevers met openstaande feedback herinneren"
+
+msgid "Share these links with reviewers. Each link will randomly assign an available token from the category. Reviewers can bookmark their feedback link or return later - progress is saved automatically."
+msgstr "Deel deze links met de feedbackgevers. Elke link wijst willekeurig een beschikbaar token uit de categorie toe. Feedbackgevers kunnen hun feedbacklink als bladwijzer opslaan of later terugkomen: de voortgang wordt automatisch opgeslagen."
+
+#, python-format
+msgid "The email with these links to %(email)s failed: %(error)s"
+msgstr "De e-mail met deze links aan %(email)s is mislukt: %(error)s"
+
+msgid "Blik tries again within about five minutes, or send the links again below."
+msgstr "Blik probeert het binnen enkele minuten opnieuw. Je kunt de links hieronder ook opnieuw verzenden."
+
+#, python-format
+msgid "The email with these links to %(email)s is queued and goes out within about five minutes."
+msgstr "De e-mail met deze links aan %(email)s wordt binnen enkele minuten verzonden."
+
+msgid "The reviewee did not get an email with these links when the review started."
+msgstr "De feedbackontvanger heeft bij de start van de feedbackronde geen e-mail met deze links gekregen."
+
+msgid "Copy Link"
+msgstr "Link kopiëren"
+
+msgid "Resend the links to the reviewee"
+msgstr "Links opnieuw naar de feedbackontvanger verzenden"
+
+msgid "Send the links to the reviewee"
+msgstr "Links naar de feedbackontvanger verzenden"
+
+msgid "When this review closes"
+msgstr "Bij het afsluiten van de feedbackronde"
+
+msgid "The review also closes by itself after the last answer."
+msgstr "De feedbackronde wordt ook vanzelf afgesloten na het laatste antwoord."
+
+msgid "Close Cycle & Generate Report"
+msgstr "Feedbackronde afsluiten en rapport maken"
+
+msgid "View Report (Admin)"
+msgstr "Rapport bekijken (als beheerder)"
+
+msgid "Regenerate Report"
+msgstr "Rapport opnieuw maken"
+
+msgid "Generate Report"
+msgstr "Rapport maken"
+
+#, python-format
+msgid "With the email on, %(name)s gets the report now."
+msgstr "Met de e-mail aan krijgt %(name)s het rapport direct."
+
+msgid "Details"
+msgstr "Gegevens"
+
+msgid "Edit in Django Admin"
+msgstr "Bewerken in Django Admin"
+
+msgid "API Identifiers"
+msgstr "API-ID's"
+
+msgid "Cycle UUID:"
+msgstr "UUID van de feedbackronde:"
+
+msgid "Copy"
+msgstr "Kopiëren"
+
+msgid "Reviewee UUID:"
+msgstr "UUID van de feedbackontvanger:"
 
 #, python-format
 msgid "€%(amount)s"
@@ -7041,16 +7205,6 @@ msgstr "%(manager)s ook leidinggevende van %(person)s maken."
 
 msgid "Current review"
 msgstr "Huidige feedbackronde"
-
-#, python-format
-msgid "Created on %(date)s"
-msgstr "Aangemaakt op %(date)s"
-
-msgid "Send Reminder"
-msgstr "Herinnering verzenden"
-
-msgid "Close Cycle & Generate Report"
-msgstr "Feedbackronde afsluiten en rapport maken"
 
 msgid "Latest review in figures"
 msgstr "Laatste feedbackronde in cijfers"
@@ -7676,18 +7830,6 @@ msgstr "Feedbackronde: %(name)s"
 msgid "Questionnaire:"
 msgstr "Vragenlijst:"
 
-msgid "API Identifiers"
-msgstr "API-ID's"
-
-msgid "Cycle UUID:"
-msgstr "UUID van de feedbackronde:"
-
-msgid "Copy"
-msgstr "Kopiëren"
-
-msgid "Reviewee UUID:"
-msgstr "UUID van de feedbackontvanger:"
-
 msgid "Report Available"
 msgstr "Rapport beschikbaar"
 
@@ -7716,18 +7858,12 @@ msgid_plural "Viewed %(counter)s times"
 msgstr[0] "%(counter)s keer bekeken"
 msgstr[1] "%(counter)s keer bekeken"
 
-msgid "View Report (Admin)"
-msgstr "Rapport bekijken (als beheerder)"
-
 msgid "View Report (Reviewee View)"
 msgstr "Rapport bekijken (als feedbackontvanger)"
 
 #, python-format
 msgid "Send Report to %(name)s"
 msgstr "Rapport naar %(name)s verzenden"
-
-msgid "Regenerate Report"
-msgstr "Rapport opnieuw maken"
 
 msgid "Review Completion Details"
 msgstr "Afronding van de feedback"
@@ -7742,122 +7878,14 @@ msgstr "Totaal aantal feedbackgevers"
 msgid "Completion Rate"
 msgstr "Afrondingspercentage"
 
-msgid "Progress"
-msgstr "Voortgang"
-
-#, python-format
-msgid "%(completed_tokens)s of %(claimed_tokens)s in progress (%(rate)s%%)"
-msgstr "%(completed_tokens)s afgerond van de %(claimed_tokens)s die zijn begonnen (%(rate)s%%)"
-
-#, python-format
-msgid "%(completed_tokens)s of %(total_tokens)s total (%(rate)s%%)"
-msgstr "%(completed_tokens)s van %(total_tokens)s in totaal (%(rate)s%%)"
-
-msgid "Invitation Links"
-msgstr "Uitnodigingslinks"
-
-msgid "Alternative to email invites"
-msgstr "Alternatief voor uitnodigingen per e-mail"
-
-msgid "Share these links with reviewers. Each link will randomly assign an available token from the category. Reviewers can bookmark their feedback link or return later - progress is saved automatically."
-msgstr "Deel deze links met de feedbackgevers. Elke link wijst willekeurig een beschikbaar token uit de categorie toe. Feedbackgevers kunnen hun feedbacklink als bladwijzer opslaan of later terugkomen: de voortgang wordt automatisch opgeslagen."
-
-msgid "Copy Link"
-msgstr "Link kopiëren"
-
-#, python-format
-msgid "The email with these links to %(email)s failed: %(error)s"
-msgstr "De e-mail met deze links aan %(email)s is mislukt: %(error)s"
-
-msgid "Blik tries again within about five minutes, or send the links again below."
-msgstr "Blik probeert het binnen enkele minuten opnieuw. Je kunt de links hieronder ook opnieuw verzenden."
-
-#, python-format
-msgid "The email with these links to %(email)s is queued and goes out within about five minutes."
-msgstr "De e-mail met deze links aan %(email)s wordt binnen enkele minuten verzonden."
-
-msgid "The reviewee did not get an email with these links when the review started."
-msgstr "De feedbackontvanger heeft bij de start van de feedbackronde geen e-mail met deze links gekregen."
-
-msgid "Resend the links to the reviewee"
-msgstr "Links opnieuw naar de feedbackontvanger verzenden"
-
-msgid "Send the links to the reviewee"
-msgstr "Links naar de feedbackontvanger verzenden"
-
 msgid "Answers per category"
 msgstr "Antwoorden per categorie"
-
-#, python-format
-msgid "%(counter)s reviewer"
-msgid_plural "%(counter)s reviewers"
-msgstr[0] "%(counter)s feedbackgever"
-msgstr[1] "%(counter)s feedbackgevers"
-
-msgid "Send Invite"
-msgstr "Uitnodiging verzenden"
-
-msgid "Remove"
-msgstr "Verwijderen"
-
-msgid "Queue the invitation emails to all reviewers who have been assigned but not invited yet. They go out within about five minutes."
-msgstr "Verzend de uitnodiging aan alle feedbackgevers die zijn toegewezen maar nog niet zijn uitgenodigd. De e-mails worden binnen enkele minuten verzonden."
-
-msgid "Send All Pending Invites"
-msgstr "Alle openstaande uitnodigingen verzenden"
-
-msgid "Queue a reminder to every reviewer who was invited but has not completed their feedback yet. One email per reviewer, within about five minutes."
-msgstr "Verzend een herinnering aan elke feedbackgever die is uitgenodigd maar de feedback nog niet heeft afgerond. Eén e-mail per feedbackgever, binnen enkele minuten."
-
-msgid "Remind All Pending Reviewers"
-msgstr "Alle feedbackgevers met openstaande feedback herinneren"
-
-#, python-format
-msgid "%(counter)s invitation is queued and goes out within about five minutes."
-msgid_plural "%(counter)s invitations are queued and go out within about five minutes, one email per reviewer."
-msgstr[0] "%(counter)s uitnodiging wordt binnen enkele minuten verzonden."
-msgstr[1] "%(counter)s uitnodigingen worden binnen enkele minuten verzonden, één e-mail per feedbackgever."
 
 #, python-format
 msgid "%(counter)s unfinished review"
 msgid_plural "%(counter)s unfinished reviews"
 msgstr[0] "%(counter)s feedbackgever nog niet klaar"
 msgstr[1] "%(counter)s feedbackgevers nog niet klaar"
-
-msgid "No reviewers invited yet."
-msgstr "Nog geen feedbackgevers uitgenodigd."
-
-msgid "Invite reviewers"
-msgstr "Feedbackgevers uitnodigen"
-
-msgid "Manage Invitations"
-msgstr "Uitnodigingen beheren"
-
-#, python-format
-msgid "Send Pending Invites (%(pending_invites)s)"
-msgstr "Openstaande uitnodigingen verzenden (%(pending_invites)s)"
-
-#, python-format
-msgid "Send Reminders (%(count)s)"
-msgstr "Herinneringen verzenden (%(count)s)"
-
-msgid "Generate Report"
-msgstr "Rapport maken"
-
-msgid "Edit in Django Admin"
-msgstr "Bewerken in Django Admin"
-
-msgid "The reviewee gets the report by email when this cycle closes."
-msgstr "De feedbackontvanger krijgt het rapport per e-mail wanneer deze feedbackronde wordt afgesloten."
-
-msgid "Do not email the report"
-msgstr "Rapport niet per e-mail verzenden"
-
-msgid "The reviewee does not get the report by email when this cycle closes."
-msgstr "De feedbackontvanger krijgt het rapport niet per e-mail wanneer deze feedbackronde wordt afgesloten."
-
-msgid "Email the report when the cycle closes"
-msgstr "Rapport per e-mail verzenden bij het afsluiten"
 
 msgid "Additional Actions"
 msgstr "Meer acties"
@@ -8010,6 +8038,9 @@ msgstr "%(label)s: filters wissen"
 msgid "No review cycles match these filters."
 msgstr "Geen feedbackrondes gevonden met deze filters."
 
+msgid "Progress"
+msgstr "Voortgang"
+
 msgid "Show API Identifiers"
 msgstr "API-ID's tonen"
 
@@ -8102,9 +8133,6 @@ msgstr "Gegevens bewerken"
 
 msgid "Start review"
 msgstr "Feedbackronde starten"
-
-msgid "Details"
-msgstr "Gegevens"
 
 msgid "Name, email and department are set."
 msgstr "Naam, e-mail en afdeling zijn ingevuld."

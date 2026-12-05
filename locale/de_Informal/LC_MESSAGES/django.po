@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 14:06+0000\n"
+"POT-Creation-Date: 2026-12-05 14:41+0000\n"
 "Language: de_Informal\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -6729,6 +6729,30 @@ msgstr ""
 msgid "Email the reviewee the links to share"
 msgstr ""
 
+msgid "Email the report when the review closes"
+msgstr ""
+
+msgid "You can change this on the page of the cycle until the review closes."
+msgstr ""
+
+#, python-format
+msgid "Email the report to %(name)s"
+msgstr ""
+
+msgid "This is the setting of your organization. A change here is for this review only."
+msgstr ""
+
+msgid "Chosen for this review."
+msgstr ""
+
+#, python-format
+msgid "%(name)s gets the report by email when this review closes."
+msgstr ""
+
+#, python-format
+msgid "%(name)s does not get the report by email. An admin or HR can send it after the review closes."
+msgstr ""
+
 #, python-format
 msgid "Delete the group \"%(name)s\"? The reviews that exist keep it."
 msgstr ""
@@ -6834,6 +6858,146 @@ msgstr ""
 
 #, python-format
 msgid "These groups are always in the report: %(groups)s."
+msgstr ""
+
+#, python-format
+msgid "Created on %(date)s"
+msgstr ""
+
+#, python-format
+msgid "%(counter)s reviewer"
+msgid_plural "%(counter)s reviewers"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Send Invite"
+msgstr ""
+
+msgid "Remove"
+msgstr ""
+
+msgid "Send Reminder"
+msgstr ""
+
+msgid "No reviewers invited yet."
+msgstr ""
+
+msgid "Invite reviewers"
+msgstr ""
+
+msgid "Manage this review"
+msgstr ""
+
+msgid "Invitations"
+msgstr ""
+
+#, python-format
+msgid "%(sent)s of %(total)s invitations are sent."
+msgstr ""
+
+#, python-format
+msgid "%(counter)s is not sent yet."
+msgid_plural "%(counter)s are not sent yet."
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(counter)s invitation is queued and goes out within about five minutes."
+msgid_plural "%(counter)s invitations are queued and go out within about five minutes, one email per reviewer."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Queue the invitation emails to all reviewers who have been assigned but not invited yet. They go out within about five minutes."
+msgstr ""
+
+msgid "Send All Pending Invites"
+msgstr ""
+
+msgid "Manage Invitations"
+msgstr ""
+
+msgid "Reminders"
+msgstr ""
+
+#, python-format
+msgid "%(counter)s invited reviewer did not answer yet."
+msgid_plural "%(counter)s invited reviewers did not answer yet."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "There is nobody to remind."
+msgstr ""
+
+msgid "Queue a reminder to every reviewer who was invited but has not completed their feedback yet. One email per reviewer, within about five minutes."
+msgstr ""
+
+msgid "Remind All Pending Reviewers"
+msgstr ""
+
+msgid "Share these links with reviewers. Each link will randomly assign an available token from the category. Reviewers can bookmark their feedback link or return later - progress is saved automatically."
+msgstr ""
+
+#, python-format
+msgid "The email with these links to %(email)s failed: %(error)s"
+msgstr ""
+
+msgid "Blik tries again within about five minutes, or send the links again below."
+msgstr ""
+
+#, python-format
+msgid "The email with these links to %(email)s is queued and goes out within about five minutes."
+msgstr ""
+
+msgid "The reviewee did not get an email with these links when the review started."
+msgstr ""
+
+msgid "Copy Link"
+msgstr ""
+
+msgid "Resend the links to the reviewee"
+msgstr ""
+
+msgid "Send the links to the reviewee"
+msgstr ""
+
+msgid "When this review closes"
+msgstr ""
+
+msgid "The review also closes by itself after the last answer."
+msgstr ""
+
+msgid "Close Cycle & Generate Report"
+msgstr ""
+
+msgid "View Report (Admin)"
+msgstr ""
+
+msgid "Regenerate Report"
+msgstr ""
+
+msgid "Generate Report"
+msgstr ""
+
+#, python-format
+msgid "With the email on, %(name)s gets the report now."
+msgstr ""
+
+msgid "Details"
+msgstr ""
+
+msgid "Edit in Django Admin"
+msgstr ""
+
+msgid "API Identifiers"
+msgstr ""
+
+msgid "Cycle UUID:"
+msgstr ""
+
+msgid "Copy"
+msgstr ""
+
+msgid "Reviewee UUID:"
 msgstr ""
 
 #, python-format
@@ -7032,16 +7196,6 @@ msgid "Make %(manager)s a manager of %(person)s too."
 msgstr ""
 
 msgid "Current review"
-msgstr ""
-
-#, python-format
-msgid "Created on %(date)s"
-msgstr ""
-
-msgid "Send Reminder"
-msgstr ""
-
-msgid "Close Cycle & Generate Report"
 msgstr ""
 
 msgid "Latest review in figures"
@@ -7669,18 +7823,6 @@ msgstr ""
 msgid "Questionnaire:"
 msgstr ""
 
-msgid "API Identifiers"
-msgstr ""
-
-msgid "Cycle UUID:"
-msgstr ""
-
-msgid "Copy"
-msgstr ""
-
-msgid "Reviewee UUID:"
-msgstr ""
-
 msgid "Report Available"
 msgstr ""
 
@@ -7709,17 +7851,11 @@ msgid_plural "Viewed %(counter)s times"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "View Report (Admin)"
-msgstr ""
-
 msgid "View Report (Reviewee View)"
 msgstr ""
 
 #, python-format
 msgid "Send Report to %(name)s"
-msgstr ""
-
-msgid "Regenerate Report"
 msgstr ""
 
 msgid "Review Completion Details"
@@ -7735,122 +7871,14 @@ msgstr ""
 msgid "Completion Rate"
 msgstr ""
 
-msgid "Progress"
-msgstr ""
-
-#, python-format
-msgid "%(completed_tokens)s of %(claimed_tokens)s in progress (%(rate)s%%)"
-msgstr ""
-
-#, python-format
-msgid "%(completed_tokens)s of %(total_tokens)s total (%(rate)s%%)"
-msgstr ""
-
-msgid "Invitation Links"
-msgstr ""
-
-msgid "Alternative to email invites"
-msgstr ""
-
-msgid "Share these links with reviewers. Each link will randomly assign an available token from the category. Reviewers can bookmark their feedback link or return later - progress is saved automatically."
-msgstr ""
-
-msgid "Copy Link"
-msgstr ""
-
-#, python-format
-msgid "The email with these links to %(email)s failed: %(error)s"
-msgstr ""
-
-msgid "Blik tries again within about five minutes, or send the links again below."
-msgstr ""
-
-#, python-format
-msgid "The email with these links to %(email)s is queued and goes out within about five minutes."
-msgstr ""
-
-msgid "The reviewee did not get an email with these links when the review started."
-msgstr ""
-
-msgid "Resend the links to the reviewee"
-msgstr ""
-
-msgid "Send the links to the reviewee"
-msgstr ""
-
 msgid "Answers per category"
 msgstr ""
-
-#, python-format
-msgid "%(counter)s reviewer"
-msgid_plural "%(counter)s reviewers"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "Send Invite"
-msgstr ""
-
-msgid "Remove"
-msgstr ""
-
-msgid "Queue the invitation emails to all reviewers who have been assigned but not invited yet. They go out within about five minutes."
-msgstr ""
-
-msgid "Send All Pending Invites"
-msgstr ""
-
-msgid "Queue a reminder to every reviewer who was invited but has not completed their feedback yet. One email per reviewer, within about five minutes."
-msgstr ""
-
-msgid "Remind All Pending Reviewers"
-msgstr ""
-
-#, python-format
-msgid "%(counter)s invitation is queued and goes out within about five minutes."
-msgid_plural "%(counter)s invitations are queued and go out within about five minutes, one email per reviewer."
-msgstr[0] ""
-msgstr[1] ""
 
 #, python-format
 msgid "%(counter)s unfinished review"
 msgid_plural "%(counter)s unfinished reviews"
 msgstr[0] ""
 msgstr[1] ""
-
-msgid "No reviewers invited yet."
-msgstr ""
-
-msgid "Invite reviewers"
-msgstr ""
-
-msgid "Manage Invitations"
-msgstr ""
-
-#, python-format
-msgid "Send Pending Invites (%(pending_invites)s)"
-msgstr ""
-
-#, python-format
-msgid "Send Reminders (%(count)s)"
-msgstr ""
-
-msgid "Generate Report"
-msgstr ""
-
-msgid "Edit in Django Admin"
-msgstr ""
-
-msgid "The reviewee gets the report by email when this cycle closes."
-msgstr ""
-
-msgid "Do not email the report"
-msgstr ""
-
-msgid "The reviewee does not get the report by email when this cycle closes."
-msgstr ""
-
-msgid "Email the report when the cycle closes"
-msgstr ""
 
 msgid "Additional Actions"
 msgstr ""
@@ -8003,6 +8031,9 @@ msgstr ""
 msgid "No review cycles match these filters."
 msgstr ""
 
+msgid "Progress"
+msgstr ""
+
 msgid "Show API Identifiers"
 msgstr ""
 
@@ -8094,9 +8125,6 @@ msgid "Edit details"
 msgstr ""
 
 msgid "Start review"
-msgstr ""
-
-msgid "Details"
 msgstr ""
 
 msgid "Name, email and department are set."

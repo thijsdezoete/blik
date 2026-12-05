@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 14:06+0000\n"
+"POT-Creation-Date: 2026-12-05 14:41+0000\n"
 "PO-Revision-Date: 2026-11-09 17:08+0000\n"
 "Last-Translator: Chris Maugino <maugino@gmail.com>\n"
 "Language-Team: Italian\n"
@@ -7209,6 +7209,30 @@ msgstr "In coda"
 msgid "Email the reviewee the links to share"
 msgstr "Di solito la persona valutata stessa"
 
+msgid "Email the report when the review closes"
+msgstr "Invia il report via email alla chiusura del ciclo"
+
+msgid "You can change this on the page of the cycle until the review closes."
+msgstr "Si può cambiare nella pagina del ciclo finché non si chiude."
+
+#, python-format
+msgid "Email the report to %(name)s"
+msgstr "Invia il report a %(name)s via email"
+
+msgid "This is the setting of your organization. A change here is for this review only."
+msgstr "Questa è l’impostazione dell’organizzazione. Una modifica qui vale solo per questo ciclo."
+
+msgid "Chosen for this review."
+msgstr "Scelto per questo ciclo."
+
+#, python-format
+msgid "%(name)s gets the report by email when this review closes."
+msgstr "%(name)s riceve il report via email alla chiusura di questo ciclo."
+
+#, python-format
+msgid "%(name)s does not get the report by email. An admin or HR can send it after the review closes."
+msgstr "%(name)s non riceve il report via email. Un amministratore o l’HR possono inviarlo dopo la chiusura del ciclo."
+
 #, python-format
 msgid "Delete the group \"%(name)s\"? The reviews that exist keep it."
 msgstr "Eliminare il gruppo \"%(name)s\"? I cicli di valutazione esistenti lo mantengono."
@@ -7331,6 +7355,150 @@ msgstr "Il report mostra un gruppo solo quando hanno risposto %(threshold)s o pi
 #, python-format
 msgid "These groups are always in the report: %(groups)s."
 msgstr "Questi gruppi sono sempre nel report: %(groups)s."
+
+#, python-format
+msgid "Created on %(date)s"
+msgstr "Creato il %(date)s"
+
+#, python-format
+msgid "%(counter)s reviewer"
+msgid_plural "%(counter)s reviewers"
+msgstr[0] "%(counter)s recensore"
+msgstr[1] "%(counter)s recensori"
+
+msgid "Send Invite"
+msgstr "Invia Invito"
+
+msgid "Remove"
+msgstr "Rimuovere"
+
+msgid "Send Reminder"
+msgstr "Invia promemoria"
+
+msgid "No reviewers invited yet."
+msgstr "Non è stato ancora invitato alcun valutatore."
+
+msgid "Invite reviewers"
+msgstr "Invita i valutatori"
+
+msgid "Manage this review"
+msgstr "Gestisci questo ciclo"
+
+msgid "Invitations"
+msgstr "Inviti"
+
+#, python-format
+msgid "%(sent)s of %(total)s invitations are sent."
+msgstr "%(sent)s inviti su %(total)s sono stati inviati."
+
+#, python-format
+msgid "%(counter)s is not sent yet."
+msgid_plural "%(counter)s are not sent yet."
+msgstr[0] "%(counter)s non è ancora stato inviato."
+msgstr[1] "%(counter)s non sono ancora stati inviati."
+
+#, python-format
+msgid "%(counter)s invitation is queued and goes out within about five minutes."
+msgid_plural "%(counter)s invitations are queued and go out within about five minutes, one email per reviewer."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Queue the invitation emails to all reviewers who have been assigned but not invited yet. They go out within about five minutes."
+msgstr "Metti in coda le email di invito per tutti i valutatori assegnati che non sono ancora stati invitati. Verranno inviate entro circa cinque minuti."
+
+msgid "Send All Pending Invites"
+msgstr "Invia tutti gli inviti in sospeso"
+
+msgid "Manage Invitations"
+msgstr "Gestire gli inviti"
+
+msgid "Reminders"
+msgstr "Promemoria"
+
+#, python-format
+msgid "%(counter)s invited reviewer did not answer yet."
+msgid_plural "%(counter)s invited reviewers did not answer yet."
+msgstr[0] "%(counter)s valutatore invitato non ha ancora risposto."
+msgstr[1] "%(counter)s valutatori invitati non hanno ancora risposto."
+
+msgid "There is nobody to remind."
+msgstr "Non c’è nessuno a cui inviare un promemoria."
+
+msgid "Queue a reminder to every reviewer who was invited but has not completed their feedback yet. One email per reviewer, within about five minutes."
+msgstr "Metti in coda un promemoria a ogni revisore invitato che non ha ancora completato il feedback. Una email per revisore, entro circa cinque minuti."
+
+msgid "Remind All Pending Reviewers"
+msgstr "Ricorda a tutti i valutatori in attesa"
+
+msgid "Share these links with reviewers. Each link will randomly assign an available token from the category. Reviewers can bookmark their feedback link or return later - progress is saved automatically."
+msgstr "Condividi questi link con i valutatori. Ogni link assegnerà casualmente un token disponibile dalla categoria. I valutatori possono aggiungere il link del feedback o restituirli in seguito - i progressi vengono salvati automaticamente."
+
+#, python-format
+msgid "The email with these links to %(email)s failed: %(error)s"
+msgstr "Invio dell’email con questi link a %(email)s non riuscito: %(error)s"
+
+msgid "Blik tries again within about five minutes, or send the links again below."
+msgstr "Blik riprova entro circa cinque minuti, oppure invia di nuovo i link qui sotto."
+
+#, python-format
+msgid "The email with these links to %(email)s is queued and goes out within about five minutes."
+msgstr "L'email con questi link a %(email)s è in coda e parte entro circa cinque minuti."
+
+msgid "The reviewee did not get an email with these links when the review started."
+msgstr ""
+
+msgid "Copy Link"
+msgstr "Copia link"
+
+msgid "Resend the links to the reviewee"
+msgstr "Invia nuovamente i link alla persona valutata"
+
+#, fuzzy
+#| msgid "Resend the links to the reviewee"
+msgid "Send the links to the reviewee"
+msgstr "Invia nuovamente i link alla persona valutata"
+
+msgid "When this review closes"
+msgstr "Alla chiusura del ciclo"
+
+msgid "The review also closes by itself after the last answer."
+msgstr "Il ciclo si chiude anche da solo dopo l’ultima risposta."
+
+msgid "Close Cycle & Generate Report"
+msgstr "Chiudi il ciclo e genera report"
+
+msgid "View Report (Admin)"
+msgstr "Visualizza il rapporto (Admin)"
+
+msgid "Regenerate Report"
+msgstr "Rapporto Rigenerazione"
+
+msgid "Generate Report"
+msgstr "Genera Report"
+
+#, python-format
+msgid "With the email on, %(name)s gets the report now."
+msgstr "Con l’email attiva, %(name)s riceve subito il report."
+
+#, fuzzy
+#| msgid "Review Details"
+msgid "Details"
+msgstr "Dettagli della recensione"
+
+msgid "Edit in Django Admin"
+msgstr "Modifica nell'amministrazione Django"
+
+msgid "API Identifiers"
+msgstr "Identificatori API"
+
+msgid "Cycle UUID:"
+msgstr "UUID del ciclo:"
+
+msgid "Copy"
+msgstr "Copia"
+
+msgid "Reviewee UUID:"
+msgstr "UUID della persona valutata:"
 
 #, python-format
 msgid "€%(amount)s"
@@ -7538,16 +7706,6 @@ msgstr ""
 #| msgid "Create Review"
 msgid "Current review"
 msgstr "Create Review"
-
-#, python-format
-msgid "Created on %(date)s"
-msgstr "Creato il %(date)s"
-
-msgid "Send Reminder"
-msgstr "Invia promemoria"
-
-msgid "Close Cycle & Generate Report"
-msgstr "Chiudi il ciclo e genera report"
 
 msgid "Latest review in figures"
 msgstr ""
@@ -8196,18 +8354,6 @@ msgstr "Ciclo di valutazione: %(name)s"
 msgid "Questionnaire:"
 msgstr "Questionario:"
 
-msgid "API Identifiers"
-msgstr "Identificatori API"
-
-msgid "Cycle UUID:"
-msgstr "UUID del ciclo:"
-
-msgid "Copy"
-msgstr "Copia"
-
-msgid "Reviewee UUID:"
-msgstr "UUID della persona valutata:"
-
 msgid "Report Available"
 msgstr "Rapporto disponibile"
 
@@ -8236,18 +8382,12 @@ msgid_plural "Viewed %(counter)s times"
 msgstr[0] "Visualizzato %(counter)s volta"
 msgstr[1] "Visualizzato %(counter)s volte"
 
-msgid "View Report (Admin)"
-msgstr "Visualizza il rapporto (Admin)"
-
 msgid "View Report (Reviewee View)"
 msgstr "Visualizza report (vista della persona valutata)"
 
 #, python-format
 msgid "Send Report to %(name)s"
 msgstr "Invia il rapporto a %(name)s"
-
-msgid "Regenerate Report"
-msgstr "Rapporto Rigenerazione"
 
 msgid "Review Completion Details"
 msgstr "Dettagli sul completamento della valutazione"
@@ -8262,126 +8402,16 @@ msgstr "valutatori totali"
 msgid "Completion Rate"
 msgstr "Tasso di completamento"
 
-msgid "Progress"
-msgstr "Progressi"
-
-#, python-format
-msgid "%(completed_tokens)s of %(claimed_tokens)s in progress (%(rate)s%%)"
-msgstr "%(completed_tokens)s di %(claimed_tokens)s in corso (%(rate)s%%)"
-
-#, python-format
-msgid "%(completed_tokens)s of %(total_tokens)s total (%(rate)s%%)"
-msgstr "%(completed_tokens)s su %(total_tokens)s totali (%(rate)s%%)"
-
-msgid "Invitation Links"
-msgstr "Link agli inviti"
-
-msgid "Alternative to email invites"
-msgstr "Alternativa agli inviti via email"
-
-msgid "Share these links with reviewers. Each link will randomly assign an available token from the category. Reviewers can bookmark their feedback link or return later - progress is saved automatically."
-msgstr "Condividi questi link con i valutatori. Ogni link assegnerà casualmente un token disponibile dalla categoria. I valutatori possono aggiungere il link del feedback o restituirli in seguito - i progressi vengono salvati automaticamente."
-
-msgid "Copy Link"
-msgstr "Copia link"
-
-#, python-format
-msgid "The email with these links to %(email)s failed: %(error)s"
-msgstr "Invio dell’email con questi link a %(email)s non riuscito: %(error)s"
-
-msgid "Blik tries again within about five minutes, or send the links again below."
-msgstr "Blik riprova entro circa cinque minuti, oppure invia di nuovo i link qui sotto."
-
-#, python-format
-msgid "The email with these links to %(email)s is queued and goes out within about five minutes."
-msgstr "L'email con questi link a %(email)s è in coda e parte entro circa cinque minuti."
-
-msgid "The reviewee did not get an email with these links when the review started."
-msgstr ""
-
-msgid "Resend the links to the reviewee"
-msgstr "Invia nuovamente i link alla persona valutata"
-
-#, fuzzy
-#| msgid "Resend the links to the reviewee"
-msgid "Send the links to the reviewee"
-msgstr "Invia nuovamente i link alla persona valutata"
-
 #, fuzzy
 #| msgid "Answer option"
 msgid "Answers per category"
 msgstr "Opzione risposta"
 
 #, python-format
-msgid "%(counter)s reviewer"
-msgid_plural "%(counter)s reviewers"
-msgstr[0] "%(counter)s recensore"
-msgstr[1] "%(counter)s recensori"
-
-msgid "Send Invite"
-msgstr "Invia Invito"
-
-msgid "Remove"
-msgstr "Rimuovere"
-
-msgid "Queue the invitation emails to all reviewers who have been assigned but not invited yet. They go out within about five minutes."
-msgstr "Metti in coda le email di invito per tutti i valutatori assegnati che non sono ancora stati invitati. Verranno inviate entro circa cinque minuti."
-
-msgid "Send All Pending Invites"
-msgstr "Invia tutti gli inviti in sospeso"
-
-msgid "Queue a reminder to every reviewer who was invited but has not completed their feedback yet. One email per reviewer, within about five minutes."
-msgstr "Metti in coda un promemoria a ogni revisore invitato che non ha ancora completato il feedback. Una email per revisore, entro circa cinque minuti."
-
-msgid "Remind All Pending Reviewers"
-msgstr "Ricorda a tutti i valutatori in attesa"
-
-#, python-format
-msgid "%(counter)s invitation is queued and goes out within about five minutes."
-msgid_plural "%(counter)s invitations are queued and go out within about five minutes, one email per reviewer."
-msgstr[0] ""
-msgstr[1] ""
-
-#, python-format
 msgid "%(counter)s unfinished review"
 msgid_plural "%(counter)s unfinished reviews"
 msgstr[0] "%(counter)s recensione incompleta"
 msgstr[1] "%(counter)s recensioni incomplete"
-
-msgid "No reviewers invited yet."
-msgstr "Non è stato ancora invitato alcun valutatore."
-
-msgid "Invite reviewers"
-msgstr "Invita i valutatori"
-
-msgid "Manage Invitations"
-msgstr "Gestire gli inviti"
-
-#, python-format
-msgid "Send Pending Invites (%(pending_invites)s)"
-msgstr "Invia inviti in sospeso (%(pending_invites)s)"
-
-#, python-format
-msgid "Send Reminders (%(count)s)"
-msgstr "Invia promemoria (%(count)s)"
-
-msgid "Generate Report"
-msgstr "Genera Report"
-
-msgid "Edit in Django Admin"
-msgstr "Modifica nell'amministrazione Django"
-
-msgid "The reviewee gets the report by email when this cycle closes."
-msgstr "La persona valutata riceve il report via email alla chiusura di questo ciclo."
-
-msgid "Do not email the report"
-msgstr "Non inviare il report via email"
-
-msgid "The reviewee does not get the report by email when this cycle closes."
-msgstr "La persona valutata non riceve il report via email alla chiusura di questo ciclo."
-
-msgid "Email the report when the cycle closes"
-msgstr "Invia il report via email alla chiusura del ciclo"
 
 msgid "Additional Actions"
 msgstr "Azioni aggiuntive"
@@ -8550,6 +8580,9 @@ msgstr "Filtri trasparenti"
 msgid "No review cycles match these filters."
 msgstr "Nessun ciclo di valutazione corrisponde a questi filtri."
 
+msgid "Progress"
+msgstr "Progressi"
+
 msgid "Show API Identifiers"
 msgstr "Mostra identificatori API"
 
@@ -8642,11 +8675,6 @@ msgstr "Dettagli modifica"
 
 msgid "Start review"
 msgstr "Avvia la valutazione"
-
-#, fuzzy
-#| msgid "Review Details"
-msgid "Details"
-msgstr "Dettagli della recensione"
 
 #, fuzzy
 #| msgid "Name, email or department"

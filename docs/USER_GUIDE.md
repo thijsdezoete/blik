@@ -131,16 +131,44 @@ The card warns when a group has fewer reviewers than the anonymity threshold. Th
 
 ### Start a review
 
-Click **Start review**. The dialog shows the names of the reviewers per group and the email as it goes out. Tick **Send invitation emails immediately after creating cycle** to send the invitations at once. It is ticked at first. Click **Start review** in the dialog to save the list and create the cycle from it. When the person already has an active cycle that you run, the button in the header is **Send Reminder**, and **Start review** is in the **⋯** menu.
+Click **Start review**. The dialog shows the names of the reviewers per group and the email as it goes out. Tick **Send invitation emails immediately after creating cycle** to send the invitations at once. It is ticked at first. Click **Start review** in the dialog to save the list and create the cycle from it. Organization admins and users with **Can view all reports and cycles** also see the box **Email the report when the review closes**. It sets if the person gets the report by email when the review closes. It starts with the setting of your organization. A change applies to this review only, and you can change it again until the review closes (see [The page of a running review](#the-page-of-a-running-review)). When the person already has an active cycle that you run, the button in the header is **Send Reminder**, and **Start review** is in the **⋯** menu.
 
 ### What you see on the page
 
 - **Your own page** - your details, your current review (counts per category) and your results, as your own report shows them. When you may start a review for yourself, you also see your reviewer list and **Start review**.
 - **The page of a person you manage** in the org chart - their details, their current review (counts per category) and their results. When you may create cycles for your direct reports, you also see and change their reviewer list and start their review.
 
+### The page of a running review
+
+Click **Open cycle** in the **Current review** card to open the page of a running review. It has two columns.
+
+The main column shows two cards:
+
+- **Answers** - how many invited reviewers answered, and the progress per category.
+- **Reviewers** - one table with one row per reviewer place: the category, how the reviewer is invited, and for some users the status.
+
+The side column has the card **Manage this review**, with these parts:
+
+- **Invitations** - **Send All Pending Invites** sends the invitation emails that are not sent yet. **Manage Invitations** opens the page where you assign email addresses.
+- **Reminders** - **Remind All Pending Reviewers** sends one reminder to each invited reviewer who did not answer yet.
+- **Links to share** - one row per group with **Copy Link**. When the review started with the box **Email the reviewee the links to share** ticked, the reviewee got these links by email. **Resend the links to the reviewee** (or **Send the links to the reviewee**, when no email went out) sends them.
+- **When this review closes** - the choice to email the report to the person, **Close Cycle & Generate Report**, and **Generate Report** (or **View Report (Admin)** and **Regenerate Report** when a report exists).
+
+A card **Details** under it shows the person, the questionnaire and the date of creation.
+
+### Email the report to the person
+
+Admins and users with **Can view all reports and cycles** choose if the person gets the report by email when the review closes. The choice is in three places:
+
+1. In **Start review** and in the forms that create cycles: the box **Email the report when the review closes**.
+2. In the **Current review** card of the page of the person: the box **Email the report to <name>**, under **When this review closes**.
+3. In the card **Manage this review** on the page of the running review: the same box, under **When this review closes**.
+
+A change in the second or third place saves at once. You can change it until the review closes. Other users see one sentence that says if the person gets the report by email.
+
 ### The status per reviewer on the cycle page
 
-Only organization admins and users with **Can view all reports and cycles** (for example HR) see on the cycle page which reviewer completed their form, started it or did not start yet. Everyone else who can open the cycle sees **Answers per category**: how many reviewers were invited and how many answered, per category. They can remind everyone who has not answered with **Remind All Pending Reviewers**, and Blik says how many reminders go out, but they cannot pick one reviewer.
+Only organization admins and users with **Can view all reports and cycles** (for example HR) see on the cycle page which reviewer completed their form, started it or did not start yet. They also see how many invitations are sent and how many reviewers still have to answer. Everyone else who can open the cycle sees the **Answers** card: how many reviewers were invited and how many answered, per category. They can send the invitations with **Send All Pending Invites** and remind everyone who has not answered with **Remind All Pending Reviewers**, but Blik shows no number that tells who answered, and they cannot pick one reviewer.
 
 ---
 

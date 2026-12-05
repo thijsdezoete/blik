@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 14:06+0000\n"
+"POT-Creation-Date: 2026-12-05 14:41+0000\n"
 "Language: de\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -6728,6 +6728,30 @@ msgstr "Im Postausgang"
 msgid "Email the reviewee the links to share"
 msgstr "Links zum Teilen per E-Mail an die feedbacknehmende Person senden"
 
+msgid "Email the report when the review closes"
+msgstr "Bericht beim Abschluss der Feedbackrunde per E-Mail senden"
+
+msgid "You can change this on the page of the cycle until the review closes."
+msgstr "Dies lässt sich bis zum Abschluss der Feedbackrunde auf der Seite der Feedbackrunde ändern."
+
+#, python-format
+msgid "Email the report to %(name)s"
+msgstr "Bericht per E-Mail an %(name)s senden"
+
+msgid "This is the setting of your organization. A change here is for this review only."
+msgstr "Dies ist die Einstellung der Organisation. Eine Änderung hier gilt nur für diese Feedbackrunde."
+
+msgid "Chosen for this review."
+msgstr "Für diese Feedbackrunde gewählt."
+
+#, python-format
+msgid "%(name)s gets the report by email when this review closes."
+msgstr "%(name)s erhält den Bericht per E-Mail, wenn die Feedbackrunde abgeschlossen wird."
+
+#, python-format
+msgid "%(name)s does not get the report by email. An admin or HR can send it after the review closes."
+msgstr "%(name)s erhält den Bericht nicht per E-Mail. Admins oder HR können ihn nach dem Abschluss der Feedbackrunde senden."
+
 #, python-format
 msgid "Delete the group \"%(name)s\"? The reviews that exist keep it."
 msgstr "Die Gruppe „%(name)s“ löschen? Bestehende Feedbackrunden behalten sie."
@@ -6834,6 +6858,146 @@ msgstr "Der Bericht zeigt eine Gruppe nur, wenn mindestens %(threshold)s ihrer F
 #, python-format
 msgid "These groups are always in the report: %(groups)s."
 msgstr "Diese Gruppen stehen immer im Bericht: %(groups)s."
+
+#, python-format
+msgid "Created on %(date)s"
+msgstr "Angelegt am %(date)s"
+
+#, python-format
+msgid "%(counter)s reviewer"
+msgid_plural "%(counter)s reviewers"
+msgstr[0] "%(counter)s feedbackgebende Person"
+msgstr[1] "%(counter)s Feedbackgebende"
+
+msgid "Send Invite"
+msgstr "Einladung senden"
+
+msgid "Remove"
+msgstr "Entfernen"
+
+msgid "Send Reminder"
+msgstr "Erinnerung senden"
+
+msgid "No reviewers invited yet."
+msgstr "Noch keine Feedbackgebenden eingeladen."
+
+msgid "Invite reviewers"
+msgstr "Feedbackgebende einladen"
+
+msgid "Manage this review"
+msgstr "Feedbackrunde verwalten"
+
+msgid "Invitations"
+msgstr "Einladungen"
+
+#, python-format
+msgid "%(sent)s of %(total)s invitations are sent."
+msgstr "%(sent)s von %(total)s Einladungen sind versendet."
+
+#, python-format
+msgid "%(counter)s is not sent yet."
+msgid_plural "%(counter)s are not sent yet."
+msgstr[0] "%(counter)s ist noch nicht versendet."
+msgstr[1] "%(counter)s sind noch nicht versendet."
+
+#, python-format
+msgid "%(counter)s invitation is queued and goes out within about five minutes."
+msgid_plural "%(counter)s invitations are queued and go out within about five minutes, one email per reviewer."
+msgstr[0] "%(counter)s Einladung steht im Postausgang und wird in etwa fünf Minuten versendet."
+msgstr[1] "%(counter)s Einladungen stehen im Postausgang und werden in etwa fünf Minuten versendet, eine E-Mail pro Person."
+
+msgid "Queue the invitation emails to all reviewers who have been assigned but not invited yet. They go out within about five minutes."
+msgstr "Einladungs-E-Mails an alle zugewiesenen Feedbackgebenden, die noch keine Einladung erhalten haben, in den Postausgang stellen. Die E-Mails werden in etwa fünf Minuten versendet."
+
+msgid "Send All Pending Invites"
+msgstr "Alle ausstehenden Einladungen senden"
+
+msgid "Manage Invitations"
+msgstr "Einladungen verwalten"
+
+msgid "Reminders"
+msgstr "Erinnerungen"
+
+#, python-format
+msgid "%(counter)s invited reviewer did not answer yet."
+msgid_plural "%(counter)s invited reviewers did not answer yet."
+msgstr[0] "%(counter)s eingeladene feedbackgebende Person hat noch nicht geantwortet."
+msgstr[1] "%(counter)s eingeladene Feedbackgebende haben noch nicht geantwortet."
+
+msgid "There is nobody to remind."
+msgstr "Niemand muss erinnert werden."
+
+msgid "Queue a reminder to every reviewer who was invited but has not completed their feedback yet. One email per reviewer, within about five minutes."
+msgstr "Eine Erinnerung an alle Feedbackgebenden, die eingeladen wurden, ihr Feedback aber noch nicht abgeschlossen haben, in den Postausgang stellen. Eine E-Mail pro Person, in etwa fünf Minuten."
+
+msgid "Remind All Pending Reviewers"
+msgstr "Alle ausstehenden Feedbackgebenden erinnern"
+
+msgid "Share these links with reviewers. Each link will randomly assign an available token from the category. Reviewers can bookmark their feedback link or return later - progress is saved automatically."
+msgstr "Diese Links an die Feedbackgebenden weitergeben. Jeder Link vergibt zufällig ein freies Token der Kategorie. Feedbackgebende können ihren Feedbacklink als Lesezeichen speichern oder später zurückkehren – der Fortschritt wird automatisch gespeichert."
+
+#, python-format
+msgid "The email with these links to %(email)s failed: %(error)s"
+msgstr "Die E-Mail mit diesen Links an %(email)s ist fehlgeschlagen: %(error)s"
+
+msgid "Blik tries again within about five minutes, or send the links again below."
+msgstr "Blik versucht es in etwa fünf Minuten erneut. Die Links lassen sich auch unten erneut senden."
+
+#, python-format
+msgid "The email with these links to %(email)s is queued and goes out within about five minutes."
+msgstr "Die E-Mail mit diesen Links an %(email)s steht im Postausgang und wird in etwa fünf Minuten versendet."
+
+msgid "The reviewee did not get an email with these links when the review started."
+msgstr "Beim Start der Feedbackrunde hat die feedbacknehmende Person keine E-Mail mit diesen Links erhalten."
+
+msgid "Copy Link"
+msgstr "Link kopieren"
+
+msgid "Resend the links to the reviewee"
+msgstr "Links erneut an die feedbacknehmende Person senden"
+
+msgid "Send the links to the reviewee"
+msgstr "Links an die feedbacknehmende Person senden"
+
+msgid "When this review closes"
+msgstr "Beim Abschluss der Feedbackrunde"
+
+msgid "The review also closes by itself after the last answer."
+msgstr "Die Feedbackrunde wird nach der letzten Antwort auch von selbst abgeschlossen."
+
+msgid "Close Cycle & Generate Report"
+msgstr "Feedbackrunde abschließen & Bericht erstellen"
+
+msgid "View Report (Admin)"
+msgstr "Bericht ansehen (Admin)"
+
+msgid "Regenerate Report"
+msgstr "Bericht neu erstellen"
+
+msgid "Generate Report"
+msgstr "Bericht erstellen"
+
+#, python-format
+msgid "With the email on, %(name)s gets the report now."
+msgstr "Bei aktivierter E-Mail erhält %(name)s den Bericht sofort."
+
+msgid "Details"
+msgstr "Angaben"
+
+msgid "Edit in Django Admin"
+msgstr "Im Django-Admin bearbeiten"
+
+msgid "API Identifiers"
+msgstr "API-Kennungen"
+
+msgid "Cycle UUID:"
+msgstr "UUID der Feedbackrunde:"
+
+msgid "Copy"
+msgstr "Kopieren"
+
+msgid "Reviewee UUID:"
+msgstr "UUID der feedbacknehmenden Person:"
 
 #, python-format
 msgid "€%(amount)s"
@@ -7032,16 +7196,6 @@ msgstr "%(manager)s ebenfalls zur Führungskraft von %(person)s machen."
 
 msgid "Current review"
 msgstr "Aktuelle Feedbackrunde"
-
-#, python-format
-msgid "Created on %(date)s"
-msgstr "Angelegt am %(date)s"
-
-msgid "Send Reminder"
-msgstr "Erinnerung senden"
-
-msgid "Close Cycle & Generate Report"
-msgstr "Feedbackrunde abschließen & Bericht erstellen"
 
 msgid "Latest review in figures"
 msgstr "Letzte Feedbackrunde in Zahlen"
@@ -7668,18 +7822,6 @@ msgstr "Feedbackrunde: %(name)s"
 msgid "Questionnaire:"
 msgstr "Fragebogen:"
 
-msgid "API Identifiers"
-msgstr "API-Kennungen"
-
-msgid "Cycle UUID:"
-msgstr "UUID der Feedbackrunde:"
-
-msgid "Copy"
-msgstr "Kopieren"
-
-msgid "Reviewee UUID:"
-msgstr "UUID der feedbacknehmenden Person:"
-
 msgid "Report Available"
 msgstr "Bericht verfügbar"
 
@@ -7708,18 +7850,12 @@ msgid_plural "Viewed %(counter)s times"
 msgstr[0] "%(counter)s-mal angesehen"
 msgstr[1] "%(counter)s-mal angesehen"
 
-msgid "View Report (Admin)"
-msgstr "Bericht ansehen (Admin)"
-
 msgid "View Report (Reviewee View)"
 msgstr "Bericht ansehen (Sicht der feedbacknehmenden Person)"
 
 #, python-format
 msgid "Send Report to %(name)s"
 msgstr "Bericht an %(name)s senden"
-
-msgid "Regenerate Report"
-msgstr "Bericht neu erstellen"
 
 msgid "Review Completion Details"
 msgstr "Details zum Abschluss der Feedbacks"
@@ -7734,122 +7870,14 @@ msgstr "Feedbackgebende gesamt"
 msgid "Completion Rate"
 msgstr "Abschlussquote"
 
-msgid "Progress"
-msgstr "Fortschritt"
-
-#, python-format
-msgid "%(completed_tokens)s of %(claimed_tokens)s in progress (%(rate)s%%)"
-msgstr "%(completed_tokens)s von %(claimed_tokens)s begonnenen abgeschlossen (%(rate)s%%)"
-
-#, python-format
-msgid "%(completed_tokens)s of %(total_tokens)s total (%(rate)s%%)"
-msgstr "%(completed_tokens)s von insgesamt %(total_tokens)s (%(rate)s%%)"
-
-msgid "Invitation Links"
-msgstr "Einladungslinks"
-
-msgid "Alternative to email invites"
-msgstr "Alternative zu E-Mail-Einladungen"
-
-msgid "Share these links with reviewers. Each link will randomly assign an available token from the category. Reviewers can bookmark their feedback link or return later - progress is saved automatically."
-msgstr "Diese Links an die Feedbackgebenden weitergeben. Jeder Link vergibt zufällig ein freies Token der Kategorie. Feedbackgebende können ihren Feedbacklink als Lesezeichen speichern oder später zurückkehren – der Fortschritt wird automatisch gespeichert."
-
-msgid "Copy Link"
-msgstr "Link kopieren"
-
-#, python-format
-msgid "The email with these links to %(email)s failed: %(error)s"
-msgstr "Die E-Mail mit diesen Links an %(email)s ist fehlgeschlagen: %(error)s"
-
-msgid "Blik tries again within about five minutes, or send the links again below."
-msgstr "Blik versucht es in etwa fünf Minuten erneut. Die Links lassen sich auch unten erneut senden."
-
-#, python-format
-msgid "The email with these links to %(email)s is queued and goes out within about five minutes."
-msgstr "Die E-Mail mit diesen Links an %(email)s steht im Postausgang und wird in etwa fünf Minuten versendet."
-
-msgid "The reviewee did not get an email with these links when the review started."
-msgstr "Beim Start der Feedbackrunde hat die feedbacknehmende Person keine E-Mail mit diesen Links erhalten."
-
-msgid "Resend the links to the reviewee"
-msgstr "Links erneut an die feedbacknehmende Person senden"
-
-msgid "Send the links to the reviewee"
-msgstr "Links an die feedbacknehmende Person senden"
-
 msgid "Answers per category"
 msgstr "Antworten pro Kategorie"
-
-#, python-format
-msgid "%(counter)s reviewer"
-msgid_plural "%(counter)s reviewers"
-msgstr[0] "%(counter)s feedbackgebende Person"
-msgstr[1] "%(counter)s Feedbackgebende"
-
-msgid "Send Invite"
-msgstr "Einladung senden"
-
-msgid "Remove"
-msgstr "Entfernen"
-
-msgid "Queue the invitation emails to all reviewers who have been assigned but not invited yet. They go out within about five minutes."
-msgstr "Einladungs-E-Mails an alle zugewiesenen Feedbackgebenden, die noch keine Einladung erhalten haben, in den Postausgang stellen. Die E-Mails werden in etwa fünf Minuten versendet."
-
-msgid "Send All Pending Invites"
-msgstr "Alle ausstehenden Einladungen senden"
-
-msgid "Queue a reminder to every reviewer who was invited but has not completed their feedback yet. One email per reviewer, within about five minutes."
-msgstr "Eine Erinnerung an alle Feedbackgebenden, die eingeladen wurden, ihr Feedback aber noch nicht abgeschlossen haben, in den Postausgang stellen. Eine E-Mail pro Person, in etwa fünf Minuten."
-
-msgid "Remind All Pending Reviewers"
-msgstr "Alle ausstehenden Feedbackgebenden erinnern"
-
-#, python-format
-msgid "%(counter)s invitation is queued and goes out within about five minutes."
-msgid_plural "%(counter)s invitations are queued and go out within about five minutes, one email per reviewer."
-msgstr[0] "%(counter)s Einladung steht im Postausgang und wird in etwa fünf Minuten versendet."
-msgstr[1] "%(counter)s Einladungen stehen im Postausgang und werden in etwa fünf Minuten versendet, eine E-Mail pro Person."
 
 #, python-format
 msgid "%(counter)s unfinished review"
 msgid_plural "%(counter)s unfinished reviews"
 msgstr[0] "%(counter)s unvollständiges Feedback"
 msgstr[1] "%(counter)s unvollständige Feedbacks"
-
-msgid "No reviewers invited yet."
-msgstr "Noch keine Feedbackgebenden eingeladen."
-
-msgid "Invite reviewers"
-msgstr "Feedbackgebende einladen"
-
-msgid "Manage Invitations"
-msgstr "Einladungen verwalten"
-
-#, python-format
-msgid "Send Pending Invites (%(pending_invites)s)"
-msgstr "Ausstehende Einladungen senden (%(pending_invites)s)"
-
-#, python-format
-msgid "Send Reminders (%(count)s)"
-msgstr "Erinnerungen senden (%(count)s)"
-
-msgid "Generate Report"
-msgstr "Bericht erstellen"
-
-msgid "Edit in Django Admin"
-msgstr "Im Django-Admin bearbeiten"
-
-msgid "The reviewee gets the report by email when this cycle closes."
-msgstr "Die feedbacknehmende Person erhält den Bericht per E-Mail, wenn diese Feedbackrunde abgeschlossen wird."
-
-msgid "Do not email the report"
-msgstr "Bericht nicht per E-Mail senden"
-
-msgid "The reviewee does not get the report by email when this cycle closes."
-msgstr "Die feedbacknehmende Person erhält den Bericht nicht per E-Mail, wenn diese Feedbackrunde abgeschlossen wird."
-
-msgid "Email the report when the cycle closes"
-msgstr "Bericht beim Abschluss der Feedbackrunde per E-Mail senden"
 
 msgid "Additional Actions"
 msgstr "Weitere Aktionen"
@@ -8002,6 +8030,9 @@ msgstr "%(label)s: Filter zurücksetzen"
 msgid "No review cycles match these filters."
 msgstr "Keine Feedbackrunden entsprechen diesen Filtern."
 
+msgid "Progress"
+msgstr "Fortschritt"
+
 msgid "Show API Identifiers"
 msgstr "API-Kennungen anzeigen"
 
@@ -8094,9 +8125,6 @@ msgstr "Angaben bearbeiten"
 
 msgid "Start review"
 msgstr "Feedbackrunde starten"
-
-msgid "Details"
-msgstr "Angaben"
 
 msgid "Name, email and department are set."
 msgstr "Name, E-Mail und Bereich sind eingetragen."

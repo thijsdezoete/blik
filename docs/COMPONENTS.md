@@ -430,9 +430,12 @@ takes the full width, and an `.rv-link` or an `.rv-link-button` goes on its own 
 form or a script, for example the actions in the row of a reviewer. `.is-danger` makes it red, for
 "Remove". In a table, the actions of a row stay on one line. `.rv-share-row` is one link to share:
 the badge of the group and a button. Every row has the same grid, so the buttons have one width.
-In the main column, `.empty-state` gives its button space above it.
+In the main column, `.empty-state` gives its button space above it. The status words in the rows
+that admins and HR see have a colour class: `.rv-text-success` ("Invited by email"),
+`.rv-text-perception` ("Completed"), `.rv-text-warning` ("In Progress") and `.rv-text-muted`
+("Via invite link", "Awaiting claim", "Pending", "—"). The rows of other users get no colour class.
 
-- Classes: `.rv-manage`, `.rv-link-button`, `.is-danger`, `.rv-share-row`
+- Classes: `.rv-manage`, `.rv-link-button`, `.is-danger`, `.rv-share-row`, `.rv-text-success`, `.rv-text-perception`, `.rv-text-warning`, `.rv-text-muted`
 - Stylesheet: `reviewees.css`
 - Template: `templates/admin_dashboard/partials/cycle_running.html`
 

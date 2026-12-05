@@ -2662,13 +2662,11 @@ def review_cycle_detail(request, cycle_uuid):
     # Calculate completion stats
     total_tokens = tokens.count()
     completed_tokens = tokens.filter(completed_at__isnull=False).count()
-    claimed_tokens = tokens.filter(claimed_at__isnull=False).count()
     groups = collected(cycle)
     # The self-assessment is never counted, also in a cycle that no longer collects it
     email_invited_count = tokens.filter(reviewer_email__isnull=False).exclude(
         category__in=[g.code for g in groups_for(cycle) if g.is_self]).count()
     completion_rate = (completed_tokens / total_tokens * 100) if total_tokens > 0 else 0
-    claimed_completion_rate = (completed_tokens / claimed_tokens * 100) if claimed_tokens > 0 else 0
 
     # Get report if exists
     try:
@@ -2691,11 +2689,8 @@ def review_cycle_detail(request, cycle_uuid):
         'shares_links': bool(others(groups)),
         'total_tokens': total_tokens,
         'completed_tokens': completed_tokens,
-        'pending_tokens': total_tokens - completed_tokens,
-        'claimed_tokens': claimed_tokens,
         'email_invited_count': email_invited_count,
         'completion_rate': completion_rate,
-        'claimed_completion_rate': claimed_completion_rate,
         'report_exists': report_exists,
         'shows_reviewer_status': sees_reviewer_status(request.user),
         'progress': labelled_progress(cycle),

@@ -60,31 +60,31 @@ context for that user, and the actions look the same whatever was sent.
                                 <td><span class="badge badge-group {{ token.category|group_class:groups }}">{{ category }}</span></td>
                                 <td class="reviewer-col">
                                     {% if token.reviewer_email %}
-                                    <span>✓ {% trans 'Invited by email' %}</span>
+                                    <span{% if shows_reviewer_status %} class="rv-text-success"{% endif %}>✓ {% trans 'Invited by email' %}</span>
                                     {# Without the status, every place of the invite link reads the same, opened or not #}
                                     {% elif not shows_reviewer_status or token.claimed_at or token.completed_at %}
-                                    <span>{% trans 'Via invite link' %}</span>
+                                    <span{% if shows_reviewer_status %} class="rv-text-muted"{% endif %}>{% trans 'Via invite link' %}</span>
                                     {% else %}
-                                    <span>{% trans 'Awaiting claim' %}</span>
+                                    <span class="rv-text-muted">{% trans 'Awaiting claim' %}</span>
                                     {% endif %}
                                 </td>
                                 {% if shows_reviewer_status %}
                                 <td>{% include 'admin_dashboard/partials/token_invitation_status.html' %}</td>
                                 <td>
                                     {% if token.completed_at %}
-                                    <span>✓ {% blocktrans trimmed with date=token.completed_at|date:'SHORT_DATE_FORMAT' %}Completed {{ date }}{% endblocktrans %}</span>
+                                    <span class="rv-text-perception">✓ {% blocktrans trimmed with date=token.completed_at|date:'SHORT_DATE_FORMAT' %}Completed {{ date }}{% endblocktrans %}</span>
                                     {% elif token.claimed_at %}
                                     <div>
-                                        <span>{% trans 'In Progress' %}</span>
+                                        <span class="rv-text-warning">{% trans 'In Progress' %}</span>
                                         {% include 'admin_dashboard/partials/token_reminder_status.html' %}
                                     </div>
                                     {% elif token.invitation_sent_at %}
                                     <div>
-                                        <span>{% trans 'Pending' %}</span>
+                                        <span class="rv-text-muted">{% trans 'Pending' %}</span>
                                         {% include 'admin_dashboard/partials/token_reminder_status.html' %}
                                     </div>
                                     {% else %}
-                                    <span>—</span>
+                                    <span class="rv-text-muted">—</span>
                                     {% endif %}
                                 </td>
                                 <td>
@@ -208,12 +208,12 @@ context for that user, and the actions look the same whatever was sent.
                 <div class="rv-share-row">
                     {% if link.is_self %}
                     {# The reviewee's own link also opens: the person can answer from here #}
-                    <a href="{% url 'reviews:claim_token' invitation_token=link.token %}" target="_blank" class="badge badge-group {{ link.code|group_class:groups }}">{{ link.label }}</a>
+                    <a href="{% url 'reviews:claim_token' invitation_token=link.token %}" target="_blank" id="group-{{ link.code }}" class="badge badge-group {{ link.code|group_class:groups }}">{{ link.label }}</a>
                     {% else %}
-                    <span class="badge badge-group {{ link.code|group_class:groups }}">{{ link.label }}</span>
+                    <span id="group-{{ link.code }}" class="badge badge-group {{ link.code|group_class:groups }}">{{ link.label }}</span>
                     {% endif %}
                     <code id="invite-{{ link.code }}" hidden>{% absolute_url 'reviews:claim_token' invitation_token=link.token %}</code>
-                    <button type="button" onclick="copyInvitationLink('{{ link.code }}')" class="btn btn-sm btn-secondary">{% trans 'Copy Link' %}</button>
+                    <button type="button" id="copy-{{ link.code }}" aria-labelledby="copy-{{ link.code }} group-{{ link.code }}" onclick="copyInvitationLink('{{ link.code }}')" class="btn btn-sm btn-secondary">{% trans 'Copy Link' %}</button>
                 </div>
                 {% endif %}
                 {% endfor %}
@@ -255,10 +255,10 @@ context for that user, and the actions look the same whatever was sent.
                 <details class="dash-more">
                     <summary>{% trans 'API Identifiers' %}</summary>
                     <dl class="rv-dl">
-                        <dt>{% trans 'Cycle UUID:' %}</dt>
-                        <dd><code id="cycle-uuid">{{ cycle.uuid }}</code> <button type="button" onclick="copyToClipboard('cycle-uuid')" class="rv-link-button">{% trans 'Copy' %}</button></dd>
-                        <dt>{% trans 'Reviewee UUID:' %}</dt>
-                        <dd><code id="reviewee-uuid">{{ cycle.reviewee.uuid }}</code> <button type="button" onclick="copyToClipboard('reviewee-uuid')" class="rv-link-button">{% trans 'Copy' %}</button></dd>
+                        <dt id="cycle-uuid-label">{% trans 'Cycle UUID:' %}</dt>
+                        <dd><code id="cycle-uuid">{{ cycle.uuid }}</code> <button type="button" id="cycle-uuid-copy" aria-labelledby="cycle-uuid-copy cycle-uuid-label" onclick="copyToClipboard('cycle-uuid')" class="rv-link-button">{% trans 'Copy' %}</button></dd>
+                        <dt id="reviewee-uuid-label">{% trans 'Reviewee UUID:' %}</dt>
+                        <dd><code id="reviewee-uuid">{{ cycle.reviewee.uuid }}</code> <button type="button" id="reviewee-uuid-copy" aria-labelledby="reviewee-uuid-copy reviewee-uuid-label" onclick="copyToClipboard('reviewee-uuid')" class="rv-link-button">{% trans 'Copy' %}</button></dd>
                     </dl>
                 </details>
                 {% endif %}

@@ -186,3 +186,8 @@
 .table .rv-actions { flex-wrap: nowrap; }
 .table .rv-link-button { white-space: nowrap; }
 .rv-main .empty-state .btn { margin-top: 1rem; }
+/* The status words in the rows of reviewers that admins and HR see, one class per colour */
+.rv-text-success { color: var(--success); font-weight: 500; }
+.rv-text-perception { color: var(--insight-perception); font-weight: 500; }
+.rv-text-warning { color: var(--warning); font-weight: 500; }
+.rv-text-muted { color: var(--text-secondary); }

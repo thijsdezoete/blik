@@ -168,7 +168,7 @@ A change in the second or third place saves at once. You can change it until the
 
 ### The status per reviewer on the cycle page
 
-Only organization admins and users with **Can view all reports and cycles** (for example HR) see on the cycle page which reviewer completed their form, started it or did not start yet. They also see how many invitations are sent and how many reviewers still have to answer. Everyone else who can open the cycle sees the **Answers** card: how many reviewers were invited and how many answered, per category. They can send the invitations with **Send All Pending Invites** and remind everyone who has not answered with **Remind All Pending Reviewers**, but Blik shows no number that tells who answered, and they cannot pick one reviewer.
+Only organization admins and users with **Can view all reports and cycles** (for example HR) see on the cycle page which reviewer completed their form, started it or did not start yet. They also see how many invitations are sent and how many reviewers still have to answer. Everyone else who can open the cycle sees the **Answers** card: how many reviewers were invited and how many answered, per category. They can send the invitations with **Send All Pending Invites** and remind everyone who has not answered with **Remind All Pending Reviewers**, but Blik shows no number that tells who answered, and they cannot pick one reviewer. After one click on **Remind All Pending Reviewers**, Blik shows a message with the number of reminders that go out.
 
 ---
 

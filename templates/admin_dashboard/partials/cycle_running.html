@@ -160,7 +160,7 @@ context for that user, and the actions look the same whatever was sent.
             <div class="card-body">
                 <h3 class="dash-subhead is-first">{% trans 'Invitations' %}</h3>
                 {% if shows_reviewer_status %}
-                <p>{% blocktrans trimmed with sent=invites_sent total=invites_total %}{{ sent }} of {{ total }} invitations are sent.{% endblocktrans %}{% if pending_invites %} {% blocktrans trimmed count counter=pending_invites %}{{ counter }} is not sent yet.{% plural %}{{ counter }} are not sent yet.{% endblocktrans %}{% endif %}{% if queued_invites %} {% blocktrans trimmed count counter=queued_invites %}{{ counter }} invitation is queued and goes out within about five minutes.{% plural %}{{ counter }} invitations are queued and go out within about five minutes, one email per reviewer.{% endblocktrans %}{% endif %}</p>
+                <p>{% if invites_total %}{% blocktrans trimmed with sent=invites_sent total=invites_total %}{{ sent }} of {{ total }} invitations are sent.{% endblocktrans %}{% endif %}{% if pending_invites %} {% blocktrans trimmed count counter=pending_invites %}{{ counter }} is not sent yet.{% plural %}{{ counter }} are not sent yet.{% endblocktrans %}{% endif %}{% if queued_invites %} {% blocktrans trimmed count counter=queued_invites %}{{ counter }} invitation is queued and goes out within about five minutes.{% plural %}{{ counter }} invitations are queued and go out within about five minutes, one email per reviewer.{% endblocktrans %}{% endif %}</p>
                 {% else %}
                 {# No number and the same button whatever was sent: a change would tell who answered #}
                 <p>{% trans 'Queue the invitation emails to all reviewers who have been assigned but not invited yet. They go out within about five minutes.' %}</p>
@@ -212,8 +212,9 @@ context for that user, and the actions look the same whatever was sent.
                     {% else %}
                     <span id="group-{{ link.code }}" class="badge badge-group {{ link.code|group_class:groups }}">{{ link.label }}</span>
                     {% endif %}
-                    <code id="invite-{{ link.code }}" hidden>{% absolute_url 'reviews:claim_token' invitation_token=link.token %}</code>
                     <button type="button" id="copy-{{ link.code }}" aria-labelledby="copy-{{ link.code }} group-{{ link.code }}" onclick="copyInvitationLink('{{ link.code }}')" class="btn btn-sm btn-secondary">{% trans 'Copy Link' %}</button>
+                    <code id="invite-{{ link.code }}" class="rv-share-url" hidden>{% absolute_url 'reviews:claim_token' invitation_token=link.token %}</code>
+                    <noscript><code class="rv-share-url">{% absolute_url 'reviews:claim_token' invitation_token=link.token %}</code></noscript>
                 </div>
                 {% endif %}
                 {% endfor %}

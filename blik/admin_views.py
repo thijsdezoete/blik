@@ -23,8 +23,8 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone, translation
-from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.functional import partition
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.text import get_text_list
 from django.utils.translation import gettext as _, gettext_lazy, ngettext, pgettext
 from django.views.decorators.http import require_POST
@@ -2663,9 +2663,6 @@ def review_cycle_detail(request, cycle_uuid):
     total_tokens = tokens.count()
     completed_tokens = tokens.filter(completed_at__isnull=False).count()
     groups = collected(cycle)
-    # The self-assessment is never counted, also in a cycle that no longer collects it
-    email_invited_count = tokens.filter(reviewer_email__isnull=False).exclude(
-        category__in=[g.code for g in groups_for(cycle) if g.is_self]).count()
     completion_rate = (completed_tokens / total_tokens * 100) if total_tokens > 0 else 0
 
     # Get report if exists
@@ -2689,7 +2686,6 @@ def review_cycle_detail(request, cycle_uuid):
         'shares_links': bool(others(groups)),
         'total_tokens': total_tokens,
         'completed_tokens': completed_tokens,
-        'email_invited_count': email_invited_count,
         'completion_rate': completion_rate,
         'report_exists': report_exists,
         'shows_reviewer_status': sees_reviewer_status(request.user),
@@ -3172,7 +3168,7 @@ def set_report_email(request, cycle_uuid):
     next_page = request.POST.get('next', '')
     if url_has_allowed_host_and_scheme(
             next_page, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
-        return redirect(next_page)
+        return HttpResponseRedirect(next_page)
     return redirect('review_cycle_detail', cycle_uuid=cycle.uuid)
 
 

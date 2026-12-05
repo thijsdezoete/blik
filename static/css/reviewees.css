@@ -174,7 +174,8 @@
 .rv-link-button.is-danger { color: var(--danger); }
 /* The card "Manage this review": a part is a sub heading, a line with the state, then its actions, one under the other */
 .rv-manage .dash-subhead { margin-bottom: 0.5rem; }
-.rv-manage p { margin: 0 0 0.75rem; font-size: 0.875rem; }
+.rv-manage p:not(.help-text) { margin: 0 0 0.75rem; font-size: 0.875rem; }
+.rv-manage form .help-text { margin-bottom: 0.75rem; }
 .rv-manage .btn { display: flex; align-items: center; justify-content: center; width: 100%; line-height: 1.25; text-align: center; }
 .rv-manage .rv-link, .rv-manage .rv-link-button { display: block; width: fit-content; margin-top: 0.625rem; }
 .rv-manage .rv-link + .help-text { margin-top: 0.25rem; }
@@ -182,6 +183,8 @@
 .rv-share-row { display: grid; grid-template-columns: minmax(0, 1fr) 7rem; align-items: center; gap: 0.75rem; }
 .rv-share-row + .rv-share-row { margin-top: 0.5rem; }
 .rv-share-row .badge { justify-self: start; max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-decoration: none; }
+/* The address of a link: hidden until the copy fails, and in a noscript copy; it spans the row and breaks anywhere */
+.rv-share-url { grid-column: 1 / -1; overflow-wrap: anywhere; }
 /* The actions of a table row stay on one line */
 .table .rv-actions { flex-wrap: nowrap; }
 .table .rv-link-button { white-space: nowrap; }

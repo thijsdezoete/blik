@@ -101,6 +101,11 @@ class ReturnTests(CycleCategoryTestCase):
                     response, reverse('review_cycle_detail', args=[self.cycle.uuid]),
                     fetch_redirect_response=False)
 
+    def test_a_bare_word_is_an_address_not_a_url_name(self):
+        response = self.client.post(self.url, {'next': 'logout'})
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response['Location'], 'logout')
+
 
 class ClosesByItselfTests(CycleCategoryTestCase):
     def setUp(self):

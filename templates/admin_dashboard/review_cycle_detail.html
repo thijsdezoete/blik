@@ -421,9 +421,17 @@ details[open] > summary svg {
 function copyInvitationLink(category) {
     const codeElement = document.getElementById(`invite-${category}`);
     const url = codeElement.textContent.trim();
+    // No clipboard API (plain HTTP) or a refused write: show the address so it can be selected
+    const reveal = () => { codeElement.hidden = false; };
+    if (!navigator.clipboard) {
+        reveal();
+        showCopyFeedback('{{ copy_failed_msg|escapejs }}'.replace('%(url)s', url));
+        return;
+    }
     navigator.clipboard.writeText(url).then(() => {
         showCopyFeedback('{{ _('Invitation link copied to clipboard')|escapejs }}');
     }).catch(() => {
+        reveal();
         showCopyFeedback('{{ copy_failed_msg|escapejs }}'.replace('%(url)s', url));
     });
 }

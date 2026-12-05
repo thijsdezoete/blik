@@ -325,9 +325,8 @@ def submit_feedback(request, token):
             # Only auto-close when every token has a reviewer_email (email-assigned cycle).
             # Invite-link cycles (tokens without emails) stay open for new reviewers.
             all_tokens = cycle.tokens.all()
-            has_open_invite = all_tokens.filter(reviewer_email__isnull=True).exists()
             all_tokens_completed = (
-                not has_open_invite
+                cycle.closes_by_itself
                 and not all_tokens.filter(completed_at__isnull=True).exists()
             )
 

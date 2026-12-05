@@ -23,6 +23,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone, translation
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.functional import partition
 from django.utils.text import get_text_list
 from django.utils.translation import gettext as _, gettext_lazy, ngettext, pgettext
@@ -3168,6 +3169,10 @@ def set_report_email(request, cycle_uuid):
         messages.success(request, _('Report email setting updated for this cycle.'))
     else:
         messages.error(request, _('This cycle is already completed.'))
+    next_page = request.POST.get('next', '')
+    if url_has_allowed_host_and_scheme(
+            next_page, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
+        return redirect(next_page)
     return redirect('review_cycle_detail', cycle_uuid=cycle.uuid)
 
 

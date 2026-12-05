@@ -4,7 +4,7 @@ from django.test import RequestFactory
 from django.urls import reverse
 
 from accounts.models import UserProfile
-from reviews.models import ReviewCycle
+from reviews.models import ReviewCycle, ReviewerToken
 from reviews.test_cycle_categories import CycleCategoryTestCase
 
 # What a start form posts: the marker of the partial, with the checkbox or without it
@@ -80,3 +80,41 @@ class StartFormTests(CycleCategoryTestCase):
         self.org.save()
 
         self.assertIs(self.latest().sends_report_email, True)
+
+
+class ReturnTests(CycleCategoryTestCase):
+    def setUp(self):
+        super().setUp()
+        self.cycle = ReviewCycle.objects.create(reviewee=self.reviewee, questionnaire=self.questionnaire)
+        self.url = reverse('set_report_email', args=[self.cycle.uuid])
+
+    def test_the_choice_returns_to_the_page_it_came_from(self):
+        page = reverse('reviewee_detail', args=[self.reviewee.uuid])
+        response = self.client.post(self.url, {'next': page})
+        self.assertRedirects(response, page, fetch_redirect_response=False)
+
+    def test_an_address_of_another_site_goes_to_the_cycle_page(self):
+        for next_page in ('https://evil.example/', '//evil.example/', ''):
+            with self.subTest(next=next_page):
+                response = self.client.post(self.url, {'next': next_page})
+                self.assertRedirects(
+                    response, reverse('review_cycle_detail', args=[self.cycle.uuid]),
+                    fetch_redirect_response=False)
+
+
+class ClosesByItselfTests(CycleCategoryTestCase):
+    def setUp(self):
+        super().setUp()
+        self.cycle = ReviewCycle.objects.create(reviewee=self.reviewee, questionnaire=self.questionnaire)
+
+    def test_a_review_with_an_address_for_every_place_closes_by_itself(self):
+        ReviewerToken.objects.create(cycle=self.cycle, category='peer', reviewer_email='pat@acme.example')
+        self.assertTrue(self.cycle.closes_by_itself)
+
+    def test_a_review_with_a_place_for_the_shared_link_does_not(self):
+        ReviewerToken.objects.create(cycle=self.cycle, category='peer', reviewer_email='pat@acme.example')
+        ReviewerToken.objects.create(cycle=self.cycle, category='peer', reviewer_email=None)
+        self.assertFalse(self.cycle.closes_by_itself)
+
+    def test_a_review_without_places_does_not(self):
+        self.assertFalse(self.cycle.closes_by_itself)

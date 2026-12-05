@@ -18,8 +18,8 @@ examples to copy.
 | File | What it holds |
 |---|---|
 | `static/css/main.css` | The base of all dashboard pages: the variables, cards, buttons, badges, tables, alerts, forms, dialogs, the person picker, filters and pagination |
-| `static/css/dashboard.css` | The home page of the dashboard: the steps, the sub headings, the `sr-only` class. The page of a person loads it too. `reviewees.css` adjusts `.dash-subhead` in `.rv-figures` |
-| `static/css/reviewees.css` | The pages of a person and the list of people |
+| `static/css/dashboard.css` | The home page of the dashboard: the steps, the sub headings, the `sr-only` class. The page of a person and the page of a cycle load it too. `reviewees.css` adjusts `.dash-subhead` in `.rv-figures` and in `.rv-manage` |
+| `static/css/reviewees.css` | The pages of a person, the list of people and the page of a cycle |
 | `static/css/org_chart.css` | The org chart pages |
 | `static/css/reports.css` | The report pages and the questionnaire editor |
 
@@ -418,6 +418,44 @@ holds the page links and the page size.
     {% if reviewees.has_previous %}<a href="{% querystring page=reviewees.previous_page_number %}" class="pagination-link">{% trans 'Previous' %}</a>{% endif %}
     <span class="pagination-info">...</span>
 </nav>
+```
+
+### Page of a running cycle
+
+The page of a running cycle has the layout of the page of a person. The side column has one card,
+"Manage this review", with the class `.rv-manage`. A part of that card is an `h3.dash-subhead`
+(the first one also `.is-first`), a line with the state, then the actions: in this card a button
+takes the full width, and an `.rv-link` or an `.rv-link-button` goes on its own line.
+`.rv-link-button` is a `<button>` that looks like `.rv-link`. Use it for a small action that is a
+form or a script, for example the actions in the row of a reviewer. `.is-danger` makes it red, for
+"Remove". In a table, the actions of a row stay on one line. `.rv-share-row` is one link to share:
+the badge of the group and a button. Every row has the same grid, so the buttons have one width.
+In the main column, `.empty-state` gives its button space above it.
+
+- Classes: `.rv-manage`, `.rv-link-button`, `.is-danger`, `.rv-share-row`
+- Stylesheet: `reviewees.css`
+- Template: `templates/admin_dashboard/partials/cycle_running.html`
+
+```html
+<section class="card rv-manage" aria-labelledby="manage-title">
+    <div class="card-header"><h2 class="card-title" id="manage-title">{% trans 'Manage this review' %}</h2></div>
+    <div class="card-body">
+        <h3 class="dash-subhead is-first">{% trans 'Invitations' %}</h3>
+        <p>...</p>
+        <form method="post" action="..."><button type="submit" class="btn btn-primary">{% trans 'Send All Pending Invites' %}</button></form>
+        <a href="..." class="rv-link">{% trans 'Manage Invitations' %}</a>
+
+        <h3 class="dash-subhead">{% trans 'Links to share' %}</h3>
+        <div class="rv-share-row">
+            <span class="badge badge-group {{ link.code|group_class:groups }}">{{ link.label }}</span>
+            <button type="button" class="btn btn-sm btn-secondary">{% trans 'Copy Link' %}</button>
+        </div>
+    </div>
+</section>
+```
+
+```html
+<button type="submit" class="rv-link-button is-danger">{% trans 'Remove' %}</button>
 ```
 
 ### Empty state

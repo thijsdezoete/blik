@@ -166,3 +166,23 @@
     .rv-current .table tr > :last-child { grid-column: 1 / -1; padding-top: 0; text-align: left; }
     .rv-current .badge { white-space: nowrap; }
 }
+
+/* The page of a running cycle */
+/* A button that looks like .rv-link: an action on one row, or a small action under a part */
+.rv-link-button { padding: 0; border: 0; background: none; color: var(--primary); font: inherit; font-size: 0.875rem; text-align: left; cursor: pointer; }
+.rv-link-button:hover { text-decoration: underline; }
+.rv-link-button.is-danger { color: var(--danger); }
+/* The card "Manage this review": a part is a sub heading, a line with the state, then its actions, one under the other */
+.rv-manage .dash-subhead { margin-bottom: 0.5rem; }
+.rv-manage p { margin: 0 0 0.75rem; font-size: 0.875rem; }
+.rv-manage .btn { display: flex; align-items: center; justify-content: center; width: 100%; line-height: 1.25; text-align: center; }
+.rv-manage .rv-link, .rv-manage .rv-link-button { display: block; width: fit-content; margin-top: 0.625rem; }
+.rv-manage .rv-link + .help-text { margin-top: 0.25rem; }
+/* A link to share: the badge of its group and its button. Every row has the same grid, so the buttons have one width */
+.rv-share-row { display: grid; grid-template-columns: minmax(0, 1fr) 7rem; align-items: center; gap: 0.75rem; }
+.rv-share-row + .rv-share-row { margin-top: 0.5rem; }
+.rv-share-row .badge { justify-self: start; max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-decoration: none; }
+/* The actions of a table row stay on one line */
+.table .rv-actions { flex-wrap: nowrap; }
+.table .rv-link-button { white-space: nowrap; }
+.rv-main .empty-state .btn { margin-top: 1rem; }

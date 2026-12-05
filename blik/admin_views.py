@@ -2663,11 +2663,6 @@ def review_cycle_detail(request, cycle_uuid):
     total_tokens = tokens.count()
     completed_tokens = tokens.filter(completed_at__isnull=False).count()
     claimed_tokens = tokens.filter(claimed_at__isnull=False).count()
-    # An invitation in the outbox is on its way; it is pending again once it failed
-    unsent = tokens.filter(reviewer_email__isnull=False, invitation_sent_at__isnull=True, completed_at__isnull=True)
-    queued_invites = unsent.filter(invitation_queued_at__isnull=False, email_error='').count()
-    pending_invites = unsent.count() - queued_invites
-    pending_reminders = tokens.filter(invitation_sent_at__isnull=False, completed_at__isnull=True).count()
     groups = collected(cycle)
     # The self-assessment is never counted, also in a cycle that no longer collects it
     email_invited_count = tokens.filter(reviewer_email__isnull=False).exclude(
@@ -2698,18 +2693,28 @@ def review_cycle_detail(request, cycle_uuid):
         'completed_tokens': completed_tokens,
         'pending_tokens': total_tokens - completed_tokens,
         'claimed_tokens': claimed_tokens,
-        'pending_invites': pending_invites,
-        'queued_invites': queued_invites,
-        'pending_reminders': pending_reminders,
         'email_invited_count': email_invited_count,
         'completion_rate': completion_rate,
         'claimed_completion_rate': claimed_completion_rate,
         'report_exists': report_exists,
         'shows_reviewer_status': sees_reviewer_status(request.user),
+        'progress': labelled_progress(cycle),
+        'threshold': cycle.organization.min_responses_for_anonymity,
     }
-    if not context['shows_reviewer_status']:
-        context['progress'] = labelled_progress(cycle)
-        context['threshold'] = cycle.organization.min_responses_for_anonymity
+    # These numbers move when an invitation goes out or a reminder becomes possible: only for HR,
+    # and not in the context at all for anyone else, so no template can show them by mistake
+    if context['shows_reviewer_status']:
+        # An invitation in the outbox is on its way; it is pending again once it failed
+        unsent = tokens.filter(reviewer_email__isnull=False, invitation_sent_at__isnull=True, completed_at__isnull=True)
+        queued_invites = unsent.filter(invitation_queued_at__isnull=False, email_error='').count()
+        invites_total = tokens.filter(reviewer_email__isnull=False).count()
+        context.update({
+            'pending_invites': unsent.count() - queued_invites,
+            'queued_invites': queued_invites,
+            'pending_reminders': tokens.filter(invitation_sent_at__isnull=False, completed_at__isnull=True).count(),
+            'invites_total': invites_total,
+            'invites_sent': invites_total - unsent.count(),
+        })
 
     return render(request, 'admin_dashboard/review_cycle_detail.html', context)
 

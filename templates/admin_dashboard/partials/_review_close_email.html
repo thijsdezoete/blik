@@ -1,0 +1,19 @@
+{% load i18n %}{% comment %}
+For a running review: does the reviewee get the report by email when the review closes?
+Admins and HR get the choice as a checkbox that saves by itself (blik.admin_views.set_report_email).
+Every other user gets one sentence.
+Parameter: cycle, a running ReviewCycle. cycle.reviewee is the person who gets the report.
+{% endcomment %}
+{% if perms.accounts.can_view_all_reports or perms.accounts.can_manage_organization %}
+<form method="post" action="{% url 'set_report_email' cycle.uuid %}">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <label class="form-check"><input type="checkbox" class="form-check-input" name="send_report_email" onchange="this.form.requestSubmit()"{% if cycle.sends_report_email %} checked{% endif %}>{% blocktrans trimmed with name=cycle.reviewee.name %}Email the report to {{ name }}{% endblocktrans %}</label>
+    <noscript><button type="submit" class="btn btn-sm btn-secondary">{% trans 'Save' %}</button></noscript>
+    <p class="help-text">{% if cycle.send_report_email is None %}{% trans 'This is the setting of your organization. A change here is for this review only.' %}{% else %}{% trans 'Chosen for this review.' %}{% endif %}</p>
+</form>
+{% elif cycle.sends_report_email %}
+<p>{% blocktrans trimmed with name=cycle.reviewee.name %}{{ name }} gets the report by email when this review closes.{% endblocktrans %}</p>
+{% else %}
+<p>{% blocktrans trimmed with name=cycle.reviewee.name %}{{ name }} does not get the report by email. An admin or HR can send it after the review closes.{% endblocktrans %}</p>
+{% endif %}

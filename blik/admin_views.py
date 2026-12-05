@@ -1161,6 +1161,7 @@ def quick_cycle_create(request, reviewee_uuid):
                 created_by=request.user,
                 status='active',
                 send_links_email=links_email_choice(request),
+                send_report_email=report_email_choice(request),
             )
             cycle.collect(category_flags)
             cycle.save()
@@ -2168,6 +2169,18 @@ def links_email_choice(request):
     return request.POST.get('send_links_email') == 'on'
 
 
+def report_email_choice(request):
+    """Read the start form's checkbox for the report email at the close of the review.
+
+    It sits in the same partial as the links email checkbox and shares its marker
+    and its rule: None means the cycle follows the organization's setting when it closes.
+    """
+    if links_email_choice(request) is None:
+        return None
+
+    return request.POST.get('send_report_email') == 'on'
+
+
 def selected_units(request):
     """
     The org chart units ticked on the bulk form; none ticked is a run for everyone.
@@ -2329,6 +2342,7 @@ def create_single_cycle(request, reviewee, questionnaire, category_flags, email_
             created_by=request.user,
             status='active',
             send_links_email=links_email_choice(request),
+            send_report_email=report_email_choice(request),
         )
         cycle.collect(category_flags)
         cycle.save()
@@ -2426,6 +2440,7 @@ def review_cycle_create(request):
                         created_by=request.user,
                         status='active',
                         send_links_email=links_email_choice(request),
+                        send_report_email=report_email_choice(request),
                     )
                     cycle.collect(cycle_flags)
                     cycle.save()

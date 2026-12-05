@@ -163,7 +163,7 @@
                 </fieldset>
 
                 {% if perms.accounts.can_view_all_reports or perms.accounts.can_manage_organization %}
-                <div class="new-cycle-links" id="linksEmailChoice">
+                <div class="new-cycle-links">
                     {% include 'admin_dashboard/partials/_links_email_choice.html' %}
                 </div>
                 {% endif %}
@@ -233,7 +233,7 @@
         document.getElementById('questionnaireGroup').hidden = reuse;
         document.getElementById('categoriesGroup').hidden = reuse;
         questionnaire.required = !reuse;
-        const links = document.getElementById('linksEmailChoice');
+        const links = form.querySelector('[data-links-email-choice]');
         if (links) links.hidden = !!source && source.value === 'chart';
         updateWarning();
     }

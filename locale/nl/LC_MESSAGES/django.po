@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 14:41+0000\n"
+"POT-Creation-Date: 2026-12-06 11:47+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -8148,9 +8148,6 @@ msgstr "Blik verzendt de uitnodigingen. Hier volg je de antwoorden."
 
 msgid "Read the combined results when the review is closed."
 msgstr "Lees de gecombineerde resultaten als de feedbackronde is afgesloten."
-
-msgid "For the next review"
-msgstr "Voor de volgende feedbackronde"
 
 msgid "These people get an invitation:"
 msgstr "Deze mensen krijgen een uitnodiging:"

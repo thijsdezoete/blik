@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 14:41+0000\n"
+"POT-Creation-Date: 2026-12-06 11:47+0000\n"
 "PO-Revision-Date: 2026-11-14 12:05+0000\n"
 "Last-Translator: Chris Maugino <maugino@gmail.com>\n"
 "Language-Team: French\n"
@@ -8832,11 +8832,6 @@ msgstr ""
 
 msgid "Read the combined results when the review is closed."
 msgstr ""
-
-#, fuzzy
-#| msgid "Start the review"
-msgid "For the next review"
-msgstr "Commencez l'évaluation"
 
 msgid "These people get an invitation:"
 msgstr "Ces personnes reçoivent une invitation :"

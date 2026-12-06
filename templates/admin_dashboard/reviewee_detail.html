@@ -60,23 +60,6 @@
                 </dl>
             </div>
         </section>
-
-        {% if access.setup %}
-        <section class="card" aria-labelledby="questionnaire-title">
-            <div class="card-header"><h2 class="card-title" id="questionnaire-title">{% trans 'Questionnaire' %}</h2></div>
-            <div class="card-body">
-                <label class="form-label" for="reviewers-questionnaire">{% trans 'For the next review' %}</label>
-                <select id="reviewers-questionnaire" name="questionnaire" form="reviewers-form" class="form-control" required>
-                    {% for questionnaire in questionnaires %}<option value="{{ questionnaire.id }}"{% if setup.questionnaire.id == questionnaire.id %} selected{% endif %}>{{ questionnaire.name }}{% if questionnaire.is_default %} ({% trans 'Default' %}){% endif %}</option>{% endfor %}
-                </select>
-            </div>
-        </section>
-        {% elif setup.questionnaire %}
-        <section class="card" aria-labelledby="questionnaire-title">
-            <div class="card-header"><h2 class="card-title" id="questionnaire-title">{% trans 'Questionnaire' %}</h2></div>
-            <div class="card-body"><p class="help-text">{% trans 'For the next review' %}</p><p>{{ setup.questionnaire.name }}</p></div>
-        </section>
-        {% endif %}
     </aside>
 </div>
 
@@ -95,6 +78,13 @@
                 {% if access.chart %}<ul class="rv-chart-summary" data-chart-summary-list hidden></ul>{% endif %}
             </div>
             <div>
+                <div class="form-group">
+                    <label class="form-label" for="reviewers-questionnaire">{% trans 'Questionnaire' %}</label>
+                    <select id="reviewers-questionnaire" name="questionnaire" form="reviewers-form" class="form-control" required>
+                        {% for questionnaire in questionnaires %}<option value="{{ questionnaire.id }}" data-preview-url="{% url 'questionnaire_preview' questionnaire.uuid %}"{% if setup.questionnaire.id == questionnaire.id %} selected{% endif %}>{{ questionnaire.name }}{% if questionnaire.is_default %} ({% trans 'Default' %}){% endif %}</option>{% endfor %}
+                    </select>
+                    <p class="help-text"><a class="rv-link" target="_blank" rel="noopener" data-questionnaire-preview="reviewers-questionnaire">{% trans 'Preview Questions' %}</a></p>
+                </div>
                 <label class="form-check"><input type="checkbox" class="form-check-input" name="send_invitations_now" value="1" form="reviewers-form" data-send-now checked>{% trans 'Send invitation emails immediately after creating cycle' %}</label>
                 <div data-start-email>
                     <p class="form-label">{% trans 'The email as it goes out' %}</p>

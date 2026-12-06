@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 14:41+0000\n"
+"POT-Creation-Date: 2026-12-06 11:47+0000\n"
 "Language: de\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -8140,9 +8140,6 @@ msgstr "Blik versendet die Einladungen. Hier lassen sich die Antworten verfolgen
 
 msgid "Read the combined results when the review is closed."
 msgstr "Die zusammengefassten Ergebnisse lesen, wenn die Feedbackrunde abgeschlossen ist."
-
-msgid "For the next review"
-msgstr "Für die nächste Feedbackrunde"
 
 msgid "These people get an invitation:"
 msgstr "Diese Personen erhalten eine Einladung:"

@@ -30,8 +30,9 @@
                     <div class="form-group">
                         <label class="form-label" for="start-questionnaire-{{ dialog_key }}">{% trans 'Questionnaire' %}</label>
                         <select class="form-control" name="questionnaire_id" id="start-questionnaire-{{ dialog_key }}" required>
-                            {% for questionnaire in questionnaires %}<option value="{{ questionnaire.id }}"{% if item.selected_questionnaire.id == questionnaire.id %} selected{% endif %}>{{ questionnaire.name }}{% if questionnaire.is_default %} ({% trans 'Default' %}){% endif %}</option>{% endfor %}
+                            {% for questionnaire in questionnaires %}<option value="{{ questionnaire.id }}" data-preview-url="{% url 'questionnaire_preview' questionnaire.uuid %}"{% if item.selected_questionnaire.id == questionnaire.id %} selected{% endif %}>{{ questionnaire.name }}{% if questionnaire.is_default %} ({% trans 'Default' %}){% endif %}</option>{% endfor %}
                         </select>
+                        <p class="help-text"><a class="rv-link" target="_blank" rel="noopener" data-questionnaire-preview="start-questionnaire-{{ dialog_key }}">{% trans 'Preview Questions' %}</a></p>
                         {% if item.latest_questionnaire and not item.latest_questionnaire.is_active %}<p class="help-text">{% trans 'The previous questionnaire is archived. An active questionnaire has been selected.' %}</p>{% endif %}
                     </div>
                     <p class="form-label">{% trans 'The email as it goes out' %}</p>

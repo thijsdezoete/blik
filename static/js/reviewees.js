@@ -27,6 +27,14 @@
     });
     applyColumns();
 
+    // The link under a questionnaire select opens the preview of the questionnaire that is selected
+    document.querySelectorAll('[data-questionnaire-preview]').forEach(link => {
+        const select = document.getElementById(link.dataset.questionnairePreview);
+        const follow = () => { link.href = select.selectedOptions[0].dataset.previewUrl; };
+        select.addEventListener('change', follow);
+        follow();
+    });
+
     document.querySelectorAll('[data-reviewee-popover]').forEach(button => {
         const panel = document.getElementById(button.getAttribute('popovertarget'));
         panel.addEventListener('toggle', event => {

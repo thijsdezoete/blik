@@ -8,6 +8,7 @@ from core.models import Organization
 from questionnaires.models import Question, Questionnaire, QuestionSection
 from reviews.models import ReviewCycle, ReviewerToken, Response
 
+from .over_time import results_over_time
 from .services import generate_report
 from .summary import reviewee_summary
 
@@ -126,3 +127,18 @@ class RevieweeSummaryTests(TestCase):
         self.assertEqual(summary['reviews'][0]['score'], None)
         self.assertEqual([summary[key] for key in ('latest_score', 'change', 'change_since', 'gap')],
                          [None, None, None, None])
+
+    def test_the_reviewee_gets_no_section_change_when_the_previous_report_hid_a_group(self):
+        self.organization.hide_below_threshold_from_managers = False
+        self.organization.save()
+        self.review([('self', 2), ('manager', 3), ('peer', 5), ('peer', 5)], days_ago=200)
+        self.review([('self', 3), ('manager', 4), ('peer', 4), ('peer', 4), ('peer', 4)], days_ago=10)
+
+        admin = results_over_time(reviewee_summary(self.reviewee, 'all')['reviews'])
+        own = results_over_time(reviewee_summary(self.reviewee, 'own')['reviews'])
+
+        self.assertIsNotNone(admin['sections'][0]['change'])
+        self.assertEqual(own['sections'], [{'title': 'Growth', 'scores': [3.0, 4.0], 'change': None}])
+        self.assertEqual(own['went_up'], [])
+        self.assertEqual(own['went_down'], [])
+        self.assertIsNone(own['since'])

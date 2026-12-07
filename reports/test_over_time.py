@@ -8,7 +8,7 @@ from core.models import Organization
 from questionnaires.models import Questionnaire
 from reviews.models import ReviewCycle
 
-from .over_time import results_over_time, scores_per_group
+from .over_time import groups_over_time, results_over_time, scores_per_group
 
 
 class ResultsOverTimeTests(SimpleTestCase):
@@ -193,6 +193,23 @@ class ScoresPerGroupTests(TestCase):
                 review = {'cycle': self.cycle, 'display_data': data}
 
                 self.assertIsNone(scores_per_group(review))
+
+    def test_a_group_gets_its_mean_per_review_and_none_where_it_is_hidden(self):
+        older = {'cycle': self.cycle, 'display_data': {'section_summary': {
+            'Growth': {'self': 5.0, 'peer': 4.0, 'manager': 3.0},
+            'Teamwork': {'peer': 5.0, 'manager': 4.0},
+        }}}
+        newer = {'cycle': self.cycle, 'display_data': {'section_summary': {
+            'Growth': {'peer': {'insufficient': True, 'message': 'm'}, 'manager': 4.0, 'customers': 2.0},
+            'Teamwork': {'peer': 5.0, 'manager': True},
+        }}}
+        without_numbers = {'cycle': self.cycle, 'display_data': None}
+
+        self.assertEqual(groups_over_time([without_numbers, older, newer]), [
+            {'label': 'Peers', 'colour': 'green', 'on': False, 'values': [None, 4.5, None]},
+            {'label': 'Manager', 'colour': 'amber', 'on': True, 'values': [None, 3.5, 4.0]},
+            {'label': 'customers', 'colour': 'none', 'on': False, 'values': [None, None, 2.0]},
+        ])
 
     def test_a_hidden_group_has_no_numbers(self):
         review = {'cycle': self.cycle, 'display_data': {'section_summary': {

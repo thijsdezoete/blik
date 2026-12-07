@@ -106,6 +106,20 @@ class LineChartTests(SimpleTestCase):
         self.assertEqual(chart['others']['dots'][0]['y'], 65.0)
         self.assertEqual(chart['self']['dots'][0]['y'], 65.0)
 
+    def test_a_group_line_has_dots_only_where_the_group_has_a_value(self):
+        groups = [{'label': 'Peers', 'colour': 'green', 'on': False, 'values': [4.0, None, 5.0]},
+                  {'label': 'Manager', 'colour': 'amber', 'on': True, 'values': [None, None, 3.0]}]
+
+        chart = line_chart(self.points([3.0, 3.0, 3.0]), groups)
+
+        peers, manager = chart['groups']
+        self.assertEqual((peers['label'], peers['colour'], peers['on'], manager['on']), ('Peers', 'green', False, True))
+        self.assertEqual(peers['line'], '100,65.0 880,20.0')
+        self.assertEqual([dot['value'] for dot in peers['dots']], [4.0, 5.0])
+        self.assertEqual(manager['line'], '')
+        self.assertEqual([(dot['x'], dot['y']) for dot in manager['dots']], [(880.0, 110.0)])
+        self.assertEqual(line_chart(self.points([3.0]))['groups'], [])
+
     def test_empty_points_have_no_columns_or_series(self):
         chart = line_chart([])
 

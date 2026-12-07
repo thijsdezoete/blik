@@ -374,15 +374,22 @@ questionnaire select only when reports use more than one questionnaire.
 
 `.rv-linechart` is a responsive SVG with `viewBox="0 0 960 240"`. The solid line is the other
 reviewers' average, the dashed line the self-assessment. `.rv-legend` wraps its entries on narrow
-screens. Show the self-assessment entry only when `chart.self.dots` is not empty. A missing score
+screens. Show the self-assessment entry only when `chart.self.dots` is not empty. Each reviewer
+group of `chart.groups` has a thin line in the colour of the group: add `.group-{colour}` to
+`.rv-linechart-group` and `.rv-linechart-group-dot`, in the legend and in the chart, and draw the
+groups before the two main lines. A group has no dot for a review that hides it. Each legend
+entry is a `<label>` with a checkbox `data-chart-toggle="{key}"`, and each line of the chart is a
+`<g data-chart-line="{key}">`; `reviewees.js` shows or hides the line. A group line that is off
+when the page opens (`group.on` is false: every group but a manager group) has an unchecked box
+and `display="none"` on its `<g>`. A missing score
 has no dot; one score has a dot but no line. Use the coordinates from `line_chart`, with
 `unlocalize` on SVG numbers, and the classes below for colours from Blik's variables.
 
 ```html
 <div class="rv-legend">
-    <span><svg width="28" height="10" viewBox="0 0 28 10" aria-hidden="true"><line class="rv-linechart-others" x1="0" y1="5" x2="28" y2="5"></line><circle class="rv-linechart-others-dot" cx="14" cy="5" r="4"></circle></svg>{% trans 'Other reviewers (average)' %}</span>
+    <label><input type="checkbox" data-chart-toggle="others" checked><svg width="28" height="10" viewBox="0 0 28 10" aria-hidden="true"><line class="rv-linechart-others" x1="0" y1="5" x2="28" y2="5"></line><circle class="rv-linechart-others-dot" cx="14" cy="5" r="4"></circle></svg>{% trans 'Other reviewers (average)' %}</label>
     {% if chart.self.dots %}
-    <span><svg width="28" height="10" viewBox="0 0 28 10" aria-hidden="true"><line class="rv-linechart-self" x1="0" y1="5" x2="28" y2="5"></line><circle class="rv-linechart-self-dot" cx="14" cy="5" r="4"></circle></svg>{% trans 'Self-assessment' %}</span>
+    <label><input type="checkbox" data-chart-toggle="self" checked><svg width="28" height="10" viewBox="0 0 28 10" aria-hidden="true"><line class="rv-linechart-self" x1="0" y1="5" x2="28" y2="5"></line><circle class="rv-linechart-self-dot" cx="14" cy="5" r="4"></circle></svg>{% trans 'Self-assessment' %}</label>
     {% endif %}
 </div>
 <svg class="rv-linechart" viewBox="0 0 960 240" role="img" aria-label="...">

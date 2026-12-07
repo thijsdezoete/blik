@@ -1,5 +1,8 @@
-def line_chart(points):
-    """Lay out the reader's scores in an SVG with viewBox ``0 0 960 240``."""
+def line_chart(points, groups=()):
+    """
+    Lay out the reader's scores in an SVG with viewBox ``0 0 960 240``.
+    groups: groups_over_time(...), one line per reviewer group with a value per point.
+    """
     columns = [
         {
             'x': 490.0 if len(points) == 1 else 100.0 + index * 780.0 / (len(points) - 1),
@@ -10,21 +13,16 @@ def line_chart(points):
     chart = {
         'grid': [{'y': 200.0 - 45 * (score - 1), 'label': str(score)} for score in range(1, 6)],
         'columns': columns,
+        'groups': [
+            {'label': group['label'], 'colour': group['colour'], 'on': group['on'], **_line(columns, group['values'])}
+            for group in groups
+        ],
     }
     for series in ('others', 'self'):
-        dots = [
-            {
-                'x': column['x'],
-                'y': round(200.0 - 45 * (min(5, max(1, point[series])) - 1), 10),
-                'value': point[series],
-                'date': point['date'],
-            }
-            for column, point in zip(columns, points)
-            if point[series] is not None
-        ]
+        line = _line(columns, [point[series] for point in points])
+        dots = line['dots']
         chart[series] = {
-            'line': ' '.join(f"{dot['x']:g},{dot['y']}" for dot in dots) if len(dots) > 1 else '',
-            'dots': dots,
+            **line,
             'label': {
                 'x': dots[-1]['x'] + 14,
                 'y': dots[-1]['y'] + 4,
@@ -42,3 +40,21 @@ def line_chart(points):
             lower['y'] += offset
 
     return chart
+
+
+def _line(columns, values):
+    """The dots of the values that exist, and the polyline through them."""
+    dots = [
+        {
+            'x': column['x'],
+            'y': round(200.0 - 45 * (min(5, max(1, value)) - 1), 10),
+            'value': value,
+            'date': column['date'],
+        }
+        for column, value in zip(columns, values)
+        if value is not None
+    ]
+    return {
+        'line': ' '.join(f"{dot['x']:g},{dot['y']}" for dot in dots) if len(dots) > 1 else '',
+        'dots': dots,
+    }

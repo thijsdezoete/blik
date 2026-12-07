@@ -27,6 +27,14 @@
     });
     applyColumns();
 
+    // A checkbox in the legend of the line chart shows or hides its line
+    document.querySelectorAll('[data-chart-toggle]').forEach(box => {
+        const line = box.closest('.card').querySelector(`[data-chart-line="${box.dataset.chartToggle}"]`);
+        const show = () => line.setAttribute('display', box.checked ? 'inline' : 'none');
+        box.addEventListener('change', show);
+        show();
+    });
+
     // The link under a questionnaire select opens the preview of the questionnaire that is selected
     document.querySelectorAll('[data-questionnaire-preview]').forEach(link => {
         const select = document.getElementById(link.dataset.questionnairePreview);

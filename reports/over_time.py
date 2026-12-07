@@ -2,7 +2,7 @@
 from datetime import date
 from statistics import mean
 
-from reviews.groups import groups_for
+from reviews.groups import MANAGER, groups_for
 
 from .context import report_group_data
 from .services import SELF
@@ -75,21 +75,32 @@ def results_over_time(reviews, questionnaire_id=None):
     }
 
 
+def groups_over_time(reviews):
+    """
+    The mean score per review of every group but the reviewee, for the lines of the chart.
+    reviews: results_over_time(...)['reviews'], oldest first. A review that hides the group has None.
+    'on': the line shows when the page opens; that is every manager group.
+    """
+    groups = {}
+    for review in reversed(reviews):
+        for group in _groups(review['cycle'], _section_summary(review)):
+            groups.setdefault(group['code'], group)
+    lines = [
+        {'label': group['label'], 'colour': group['colour'], 'on': group['manager'],
+         'values': [_group_score(_section_summary(review), code) for review in reviews]}
+        for code, group in groups.items() if code != SELF and group['colour'] != 'self'
+    ]
+    return [line for line in lines if any(value is not None for value in line['values'])]
+
+
 def scores_per_group(review):
     """The newest selected review's section scores, in the cycle's group order."""
     cycle = review['cycle']
     summary = _section_summary(review)
     if not summary:
         return None
-    groups = report_group_data(groups_for(cycle))
-    known = {group['code'] for group in groups}
-    codes = dict.fromkeys(code for scores in summary.values() for code in scores)
-    groups.extend(
-        {'code': code, 'label': code, 'colour': 'none'}
-        for code in codes if code not in known
-    )
     rows = []
-    for group in groups:
+    for group in _groups(cycle, summary):
         code = group['code']
         if not any(code in scores for scores in summary.values()):
             continue
@@ -112,17 +123,39 @@ def scores_per_group(review):
     }
 
 
+def _groups(cycle, summary):
+    """The groups of the cycle, then the codes of the report that the cycle does not know."""
+    groups = groups_for(cycle)
+    groups = [{**data, 'manager': group.kind == MANAGER} for group, data in zip(groups, report_group_data(groups))]
+    known = {group['code'] for group in groups}
+    codes = dict.fromkeys(code for scores in summary.values() for code in scores)
+    return groups + [
+        {'code': code, 'label': code, 'colour': 'none', 'manager': False} for code in codes if code not in known
+    ]
+
+
+def _group_score(summary, code):
+    scores = [scores[code] for scores in summary.values() if code in scores]
+    if any(isinstance(score, dict) for score in scores):
+        return None
+    values = [score for score in scores if _is_score(score)]
+    return round(mean(values), 2) if values else None
+
+
+def _is_score(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
 def _section_summary(review):
     return (review['display_data'] or {}).get('section_summary') or {}
 
 
 def _section_score(scores):
-    values = [value for code, value in scores.items()
-              if code != SELF and isinstance(value, (int, float)) and not isinstance(value, bool)]
+    values = [value for code, value in scores.items() if code != SELF and _is_score(value)]
     return round(mean(values), 2) if values else None
 
 
 def _cell(score):
-    if not isinstance(score, (int, float)) or isinstance(score, bool):
+    if not _is_score(score):
         score = None
     return {'score': score, 'heat': min(100, max(0, round(24 * score - 55))) if score is not None else 0}

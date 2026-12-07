@@ -97,7 +97,7 @@ from reports.dreyfus_service import (
 from reports.models import Report
 from reports.finalize import finalize_cycle
 from reports.line_chart import line_chart
-from reports.over_time import results_over_time, scores_per_group
+from reports.over_time import groups_over_time, results_over_time, scores_per_group
 from reports.services import generate_report, self_vs_others_gap
 from reports.summary import reviewee_summary
 from reviews.groups import (
@@ -989,7 +989,7 @@ def reviewee_detail(request, reviewee_uuid):
         'reports': reports,
         'summary': summary,
         'over_time': over_time,
-        'chart': line_chart(over_time['points']) if over_time is not None else None,
+        'chart': line_chart(over_time['points'], groups_over_time(over_time['reviews'])) if over_time is not None else None,
         'group_scores': scores_per_group(over_time['reviews'][-1]) if over_time is not None else None,
         'current_reviews': current_reviews,
         # Newest first: the header's reminder goes to the newest active cycle this user runs

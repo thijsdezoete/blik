@@ -40,6 +40,7 @@ def reviewee_summary(reviewee, reader):
         reviews.append({
             'cycle': cycle,
             'report': report,
+            'display_data': display_data,
             'answered': cycle.answered,
             'invited': cycle.invited,
             'score': _score(display_data),

@@ -111,131 +111,41 @@
         {% endif %}
 
         <!-- Next Steps Section - Agency -->
-        {% if insights.agency_profile and insights.agency_profile.agency_level|floatformat:0|add:"0" < 5 %}
+        {% if insights.agency_profile %}
+        {% with agency_next=insights.agency_profile.web_next_texts|default:insights.agency_profile %}
+        {% if agency_next.next_steps %}
         <div class="next-steps-section" data-dimension="agency"{% if insights.skill_profile %} style="display: none;"{% endif %}>
             {% with current_level=insights.agency_profile.agency_level|floatformat:0|add:"0" %}
             {% with next_level=current_level|add:"1" %}
             <h4 class="next-steps-title">{% blocktrans trimmed with level=next_level %}To Reach Level {{ level }}:{% endblocktrans %}
-                {% if next_level == 2 %}{% trans 'Assisted' %}
-                {% elif next_level == 3 %}{% trans 'Independent' %}
-                {% elif next_level == 4 %}{% trans 'Proactive' %}
-                {% elif next_level == 5 %}{% trans 'Self-Driven' %}
-                {% endif %}
+                {{ agency_next.next_stage }}
             </h4>
 
             <div class="requirements-grid">
-                {% if next_level == 2 %}
+                {% for requirement in agency_next.next_steps.requirements %}
                 <div class="requirement-item">
                     <svg class="requirement-icon" width="16" height="16" viewBox="0 0 16 16" fill="none">
                         <circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5"/>
                         <path d="M5 8l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
-                    <span>{% trans 'When reporting problems, investigate root causes' %}</span>
+                    <span>{{ requirement }}</span>
                 </div>
-                <div class="requirement-item">
-                    <svg class="requirement-icon" width="16" height="16" viewBox="0 0 16 16" fill="none">
-                        <circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5"/>
-                        <path d="M5 8l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                    <span>{% trans 'Respond to guidance with thoughtful analysis' %}</span>
-                </div>
-                <div class="requirement-item">
-                    <svg class="requirement-icon" width="16" height="16" viewBox="0 0 16 16" fill="none">
-                        <circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5"/>
-                        <path d="M5 8l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                    <span>{% trans 'Ask clarifying questions before escalating' %}</span>
-                </div>
-                {% elif next_level == 3 %}
-                <div class="requirement-item">
-                    <svg class="requirement-icon" width="16" height="16" viewBox="0 0 16 16" fill="none">
-                        <circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5"/>
-                        <path d="M5 8l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                    <span>{% trans 'Research multiple solution options before asking for help' %}</span>
-                </div>
-                <div class="requirement-item">
-                    <svg class="requirement-icon" width="16" height="16" viewBox="0 0 16 16" fill="none">
-                        <circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5"/>
-                        <path d="M5 8l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                    <span>{% trans 'Take ownership of problems you discover' %}</span>
-                </div>
-                <div class="requirement-item">
-                    <svg class="requirement-icon" width="16" height="16" viewBox="0 0 16 16" fill="none">
-                        <circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5"/>
-                        <path d="M5 8l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                    <span>{% trans 'Present tradeoffs of different approaches' %}</span>
-                </div>
-                {% elif next_level == 4 %}
-                <div class="requirement-item">
-                    <svg class="requirement-icon" width="16" height="16" viewBox="0 0 16 16" fill="none">
-                        <circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5"/>
-                        <path d="M5 8l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                    <span>{% trans 'Make clear recommendations backed by reasoning' %}</span>
-                </div>
-                <div class="requirement-item">
-                    <svg class="requirement-icon" width="16" height="16" viewBox="0 0 16 16" fill="none">
-                        <circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5"/>
-                        <path d="M5 8l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                    <span>{% trans 'Proactively identify improvements before issues arise' %}</span>
-                </div>
-                <div class="requirement-item">
-                    <svg class="requirement-icon" width="16" height="16" viewBox="0 0 16 16" fill="none">
-                        <circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5"/>
-                        <path d="M5 8l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                    <span>{% trans 'Build confidence in decision-making through successful recommendations' %}</span>
-                </div>
-                {% elif next_level == 5 %}
-                <div class="requirement-item">
-                    <svg class="requirement-icon" width="16" height="16" viewBox="0 0 16 16" fill="none">
-                        <circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5"/>
-                        <path d="M5 8l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                    <span>{% trans 'Execute solutions autonomously within your domain' %}</span>
-                </div>
-                <div class="requirement-item">
-                    <svg class="requirement-icon" width="16" height="16" viewBox="0 0 16 16" fill="none">
-                        <circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5"/>
-                        <path d="M5 8l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                    <span>{% trans 'Inform stakeholders after implementing fixes' %}</span>
-                </div>
-                <div class="requirement-item">
-                    <svg class="requirement-icon" width="16" height="16" viewBox="0 0 16 16" fill="none">
-                        <circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5"/>
-                        <path d="M5 8l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                    <span>{% trans 'Drive systemic improvements, not just point solutions' %}</span>
-                </div>
-                {% endif %}
+                {% endfor %}
             </div>
 
             <div class="quick-wins-compact">
                 <h5 class="quick-wins-subtitle">{% trans 'Action Items' %}</h5>
                 <ul class="quick-wins-compact-list">
-                    {% if next_level == 2 %}
-                    <li>{% trans 'Next time you spot an issue, spend 10 minutes investigating before reporting' %}</li>
-                    <li>{% trans 'When given a task, propose at least one way to approach it' %}</li>
-                    {% elif next_level == 3 %}
-                    <li>{% trans 'When facing a problem, list 2-3 possible solutions before asking for help' %}</li>
-                    <li>{% trans 'Volunteer to own a small problem end-to-end this sprint' %}</li>
-                    {% elif next_level == 4 %}
-                    <li>{% trans 'Present your next problem-solution with a specific recommendation and why' %}</li>
-                    <li>{% trans 'Identify one process improvement opportunity this week' %}</li>
-                    {% elif next_level == 5 %}
-                    <li>{% trans 'Fix the next issue you discover without asking permission (inform after)' %}</li>
-                    <li>{% trans 'Document your decision-making process for others to learn from' %}</li>
-                    {% endif %}
+                    {% for action in agency_next.next_steps.actions %}
+                    <li>{{ action }}</li>
+                    {% endfor %}
                 </ul>
             </div>
             {% endwith %}
             {% endwith %}
         </div>
+        {% endif %}
+        {% endwith %}
         {% endif %}
 
         <!-- Optional: Quadrant Badge if both skill and agency exist -->

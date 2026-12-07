@@ -20,7 +20,7 @@ from questionnaires.models import (
     QuestionTranslation,
     Questionnaire,
 )
-from reports.dreyfus_service import agency_profile_with_texts
+from reports.dreyfus_service import agency_next_texts, agency_profile_with_texts, calculate_agency_level
 from reports.pdf import _agency
 from reports.report_texts import with_texts
 from reports.services import generate_report
@@ -98,6 +98,28 @@ class ReportTextsTest(TestCase):
         self.assertNotIn('label', CODES['comparison']['overall_trend'])
         self.assertEqual(CODES['insights']['overall_sentiment']['rating'], 'excellent')
 
+    def test_the_web_agency_steps_keep_using_the_rounded_level(self):
+        # A weighted average can round up to a stage boundary after its stage was calculated.
+        cases = ((2.49, 2.5, 2, 'Independent', 'Proactive'),
+                 (4.49, 4.5, 4, 'Self-Driven', None))
+        for lower, upper, stage, card_next, web_next in cases:
+            with self.subTest(level=upper), translation.override('en'):
+                profile = calculate_agency_level({'by_section': {'1': {'questions': {
+                    '7': {'question_type': 'rating',
+                          'question_config': {'dreyfus_mapping': {'agency': 0.3}},
+                          'by_category': {'peer': {'avg': lower}}},
+                    '9': {'question_type': 'rating',
+                          'question_config': {'dreyfus_mapping': {'agency': 0.7}},
+                          'by_category': {'peer': {'avg': upper}}},
+                }}}})
+                self.assertEqual((profile['agency_level'], profile['stage']), (upper, stage))
+                data = with_texts({'schema': 2, 'insights': {'agency_profile': profile}}, self.questionnaire)
+                agency = data['insights']['agency_profile']
+                self.assertEqual(agency['next_stage'], card_next)
+                self.assertEqual(agency['web_next_texts']['next_stage'], web_next)
+                if web_next is None:
+                    self.assertIsNone(agency['web_next_texts']['next_steps'])
+
     def test_a_report_of_schema_1_keeps_its_english_texts(self):
         report_data = {'insights': {
             'overall_sentiment': {'score': 4.1, 'rating': 'Excellent'},
@@ -110,6 +132,43 @@ class ReportTextsTest(TestCase):
         self.assertEqual(data['insights']['overall_sentiment']['rating'], 'Excellent')
         self.assertEqual(data['insights']['skill_profile']['skill_stage'], 'Advanced Beginner')
         self.assertEqual(data['insights']['skill_profile']['stage_key'], 'advanced_beginner')
+
+
+class AgencyNextTextsTest(SimpleTestCase):
+
+    def setUp(self):
+        self.enterContext(translation.override('en'))
+
+    def test_the_agency_profile_names_the_next_stage_and_its_steps(self):
+        profile = agency_profile_with_texts({
+            'agency_level': 3.0, 'stage': 3, 'confidence': 1.0, 'contributing_questions': [],
+        })
+        self.assertEqual(profile['next_stage'], 'Proactive')
+        self.assertEqual(profile['next_steps']['requirements'][0],
+                         'Make clear recommendations backed by reasoning')
+        self.assertEqual(len(profile['next_steps']['actions']), 2)
+
+    def test_the_top_agency_stage_has_no_next_stage(self):
+        self.assertEqual(agency_next_texts(5), {'next_stage': None, 'next_steps': None})
+
+    def test_an_old_report_gets_the_next_agency_steps_from_its_level(self):
+        questionnaire = Questionnaire(name='Skills')
+        stored = {'insights': {'agency_profile': {'agency_stage': 'Assisted', 'agency_level': 2.4}}}
+        data = with_texts(stored, questionnaire)
+        self.assertEqual(data['insights']['agency_profile']['next_stage'], 'Independent')
+        self.assertNotIn('next_stage', stored['insights']['agency_profile'])
+
+    def test_an_old_agency_profile_without_a_numeric_level_stays_unchanged(self):
+        for level in (None, '2.4', True):
+            stored = {'insights': {'agency_profile': {'agency_stage': 'Assisted', 'agency_level': level}}}
+            with self.subTest(level=level):
+                self.assertEqual(with_texts(stored, Questionnaire(name='Skills')), stored)
+
+    def test_the_next_agency_stage_uses_the_report_rounding(self):
+        for level, next_stage in ((1.0, 'Assisted'), (2.4, 'Independent'),
+                                  (2.5, 'Proactive'), (4.4, 'Self-Driven'), (4.5, None)):
+            with self.subTest(level=level):
+                self.assertEqual(agency_next_texts(level)['next_stage'], next_stage)
 
 
 class DevelopmentCardTest(SimpleTestCase):

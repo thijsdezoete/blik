@@ -23,59 +23,11 @@ from .scoring import score_on_five
 from .services import _hidden_groups, get_rating_key
 
 from .context import build_report_context
-from .dreyfus_service import AGENCY_STAGES, QUADRANTS
+from .dreyfus_service import AGENCY_NEXT_STEPS, AGENCY_STAGES, QUADRANTS
 from .pdf_charts import radar_chart
 from .pdf_summary import executive_summary
 
 FONT_DIR = settings.BASE_DIR / 'static' / 'fonts' / 'roboto'
-
-# What it takes to reach an agency level: the same texts as the web report (_dreyfus_profile.html)
-AGENCY_NEXT_STEPS = {
-    2: {
-        'requirements': [
-            _('When reporting problems, investigate root causes'),
-            _('Respond to guidance with thoughtful analysis'),
-            _('Ask clarifying questions before escalating'),
-        ],
-        'actions': [
-            _('Next time you spot an issue, spend 10 minutes investigating before reporting'),
-            _('When given a task, propose at least one way to approach it'),
-        ],
-    },
-    3: {
-        'requirements': [
-            _('Research multiple solution options before asking for help'),
-            _('Take ownership of problems you discover'),
-            _('Present tradeoffs of different approaches'),
-        ],
-        'actions': [
-            _('When facing a problem, list 2-3 possible solutions before asking for help'),
-            _('Volunteer to own a small problem end-to-end this sprint'),
-        ],
-    },
-    4: {
-        'requirements': [
-            _('Make clear recommendations backed by reasoning'),
-            _('Proactively identify improvements before issues arise'),
-            _('Build confidence in decision-making through successful recommendations'),
-        ],
-        'actions': [
-            _('Present your next problem-solution with a specific recommendation and why'),
-            _('Identify one process improvement opportunity this week'),
-        ],
-    },
-    5: {
-        'requirements': [
-            _('Execute solutions autonomously within your domain'),
-            _('Inform stakeholders after implementing fixes'),
-            _('Drive systemic improvements, not just point solutions'),
-        ],
-        'actions': [
-            _('Fix the next issue you discover without asking permission (inform after)'),
-            _('Document your decision-making process for others to learn from'),
-        ],
-    },
-}
 
 # Quadrant grid of the performance matrix: (key, column, row), row 0 is high agency
 QUADRANT_CELLS = [

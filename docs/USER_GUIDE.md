@@ -114,10 +114,15 @@ The page shows:
 - **Results** - the score of the latest report, the change since the review before it, the gap between the self-assessment and the others, and a list of all reviews with a link to each report.
 - **Results over time** - a line chart and section scores for up to six reviews with the same questionnaire, from oldest to newest. The solid line shows the other reviewers' average, without self-assessment. A dashed line shows self-assessment when available. A thin line in the colour of each reviewer group shows the average of that group; a review that hides the group has no dot on that line. Use the checkboxes above the chart to show or hide a line. When the page opens, the chart shows the average, the self-assessment and the manager groups. Choose another questionnaire when the person has reports for more than one.
 - **Scores per group** - the section scores of the newest report for the chosen questionnaire, with one row per group and an **All others** row without self-assessment. The shading follows the scale from 1 to 5. A hidden group shows its anonymity message and no numbers. **View Report** opens that report.
+- **Skill level** and **Agency & Initiative** - the level, the five stages, a description and the focus for reaching the next stage. Each card appears only when the questionnaire measures that level and the newest report contains it. A single card takes the full width. At stage 5 there is no next-stage section.
+- **Performance matrix** - a line below the level cards with the name and description of the result, when the questionnaire measures both levels and the report contains a matrix result.
+- **Advice from the questionnaire** - a separate card below the levels, with the questionnaire's advice for questions with a low score. It appears only when the report contains advice lines.
 
 The lists **Went up most since** and **Went down since** show the section changes since the previous comparable review. Blik compares reviews with the same questionnaire only. A change shows only when both reviews have enough answers to keep the reviewers anonymous. If no section has a change, the **Change** column is left out. A missing score shows **–**.
 
 The header shows the number of reviews. **View latest report** opens the person's newest report, even when another questionnaire is selected in the chart. The two score cards appear once a report is available; with one review the chart shows a dot for each available score and no connecting line.
+
+The level cards, matrix line and advice always use the newest report and the version the reader may see, so hidden groups stay hidden. Choosing another questionnaire in **Results over time** does not change them. Reports from before levels were stored as numbers show no level cards until the report is generated again.
 
 Until the person has a report, four steps at the top of the page show what is done and what comes next: details, reviewers, start review, report.
 

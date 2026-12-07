@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 11:05+0000\n"
+"POT-Creation-Date: 2026-12-07 15:34+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2786,6 +2786,66 @@ msgstr "Zelfsturend"
 msgid "Self-directed achiever who consistently improves systems"
 msgstr "Werkt zelfsturend, boekt resultaat en verbetert systemen voortdurend"
 
+msgid "When reporting problems, investigate root causes"
+msgstr "Onderzoek de oorzaken wanneer je een probleem meldt"
+
+msgid "Respond to guidance with thoughtful analysis"
+msgstr "Reageer op aanwijzingen met een doordachte analyse"
+
+msgid "Ask clarifying questions before escalating"
+msgstr "Stel verhelderende vragen voordat je escaleert"
+
+msgid "Next time you spot an issue, spend 10 minutes investigating before reporting"
+msgstr "Onderzoek het volgende probleem dat je ziet eerst 10 minuten voordat je het meldt"
+
+msgid "When given a task, propose at least one way to approach it"
+msgstr "Stel bij een nieuwe taak minstens één aanpak voor"
+
+msgid "Research multiple solution options before asking for help"
+msgstr "Zoek meerdere mogelijke oplossingen uit voordat je om hulp vraagt"
+
+msgid "Take ownership of problems you discover"
+msgstr "Toon eigenaarschap voor problemen die je ontdekt"
+
+msgid "Present tradeoffs of different approaches"
+msgstr "Zet de voor- en nadelen van verschillende benaderingen op een rij"
+
+msgid "When facing a problem, list 2-3 possible solutions before asking for help"
+msgstr "Zet bij een probleem 2-3 mogelijke oplossingen op een rij voordat je om hulp vraagt"
+
+msgid "Volunteer to own a small problem end-to-end this sprint"
+msgstr "Bied aan om deze sprint een klein probleem van begin tot eind op te pakken"
+
+msgid "Make clear recommendations backed by reasoning"
+msgstr "Doe duidelijke aanbevelingen en onderbouw ze"
+
+msgid "Proactively identify improvements before issues arise"
+msgstr "Signaleer verbeteringen proactief, voordat er problemen ontstaan"
+
+msgid "Build confidence in decision-making through successful recommendations"
+msgstr "Bouw vertrouwen op in je besluitvorming met aanbevelingen die goed uitpakken"
+
+msgid "Present your next problem-solution with a specific recommendation and why"
+msgstr "Presenteer je volgende oplossing voor een probleem met een concrete aanbeveling en de reden daarvoor"
+
+msgid "Identify one process improvement opportunity this week"
+msgstr "Vind deze week één kans om een proces te verbeteren"
+
+msgid "Execute solutions autonomously within your domain"
+msgstr "Voer oplossingen binnen je eigen domein zelfstandig uit"
+
+msgid "Inform stakeholders after implementing fixes"
+msgstr "Informeer betrokkenen nadat je een oplossing hebt doorgevoerd"
+
+msgid "Drive systemic improvements, not just point solutions"
+msgstr "Werk aan structurele verbeteringen, niet alleen aan losse oplossingen"
+
+msgid "Fix the next issue you discover without asking permission (inform after)"
+msgstr "Los het volgende probleem dat je ontdekt op zonder toestemming te vragen (informeer achteraf)"
+
+msgid "Document your decision-making process for others to learn from"
+msgstr "Leg vast hoe je tot je beslissingen komt, zodat anderen ervan kunnen leren"
+
 msgid "Developing Contributor"
 msgstr "Groeiende bijdrager"
 
@@ -3042,66 +3102,6 @@ msgstr "rapporten"
 #, python-format
 msgid "Report for %(cycle)s"
 msgstr "Rapport voor %(cycle)s"
-
-msgid "When reporting problems, investigate root causes"
-msgstr "Onderzoek de oorzaken wanneer je een probleem meldt"
-
-msgid "Respond to guidance with thoughtful analysis"
-msgstr "Reageer op aanwijzingen met een doordachte analyse"
-
-msgid "Ask clarifying questions before escalating"
-msgstr "Stel verhelderende vragen voordat je escaleert"
-
-msgid "Next time you spot an issue, spend 10 minutes investigating before reporting"
-msgstr "Onderzoek het volgende probleem dat je ziet eerst 10 minuten voordat je het meldt"
-
-msgid "When given a task, propose at least one way to approach it"
-msgstr "Stel bij een nieuwe taak minstens één aanpak voor"
-
-msgid "Research multiple solution options before asking for help"
-msgstr "Zoek meerdere mogelijke oplossingen uit voordat je om hulp vraagt"
-
-msgid "Take ownership of problems you discover"
-msgstr "Toon eigenaarschap voor problemen die je ontdekt"
-
-msgid "Present tradeoffs of different approaches"
-msgstr "Zet de voor- en nadelen van verschillende benaderingen op een rij"
-
-msgid "When facing a problem, list 2-3 possible solutions before asking for help"
-msgstr "Zet bij een probleem 2-3 mogelijke oplossingen op een rij voordat je om hulp vraagt"
-
-msgid "Volunteer to own a small problem end-to-end this sprint"
-msgstr "Bied aan om deze sprint een klein probleem van begin tot eind op te pakken"
-
-msgid "Make clear recommendations backed by reasoning"
-msgstr "Doe duidelijke aanbevelingen en onderbouw ze"
-
-msgid "Proactively identify improvements before issues arise"
-msgstr "Signaleer verbeteringen proactief, voordat er problemen ontstaan"
-
-msgid "Build confidence in decision-making through successful recommendations"
-msgstr "Bouw vertrouwen op in je besluitvorming met aanbevelingen die goed uitpakken"
-
-msgid "Present your next problem-solution with a specific recommendation and why"
-msgstr "Presenteer je volgende oplossing voor een probleem met een concrete aanbeveling en de reden daarvoor"
-
-msgid "Identify one process improvement opportunity this week"
-msgstr "Vind deze week één kans om een proces te verbeteren"
-
-msgid "Execute solutions autonomously within your domain"
-msgstr "Voer oplossingen binnen je eigen domein zelfstandig uit"
-
-msgid "Inform stakeholders after implementing fixes"
-msgstr "Informeer betrokkenen nadat je een oplossing hebt doorgevoerd"
-
-msgid "Drive systemic improvements, not just point solutions"
-msgstr "Werk aan structurele verbeteringen, niet alleen aan losse oplossingen"
-
-msgid "Fix the next issue you discover without asking permission (inform after)"
-msgstr "Los het volgende probleem dat je ontdekt op zonder toestemming te vragen (informeer achteraf)"
-
-msgid "Document your decision-making process for others to learn from"
-msgstr "Leg vast hoe je tot je beslissingen komt, zodat anderen ervan kunnen leren"
 
 #, python-format
 msgid "Insufficient responses (minimum %(count)s required)"
@@ -7218,6 +7218,34 @@ msgstr "Alle anderen"
 msgid "Scale 1 to 5"
 msgstr "Schaal van 1 tot 5"
 
+msgid "of 5"
+msgstr "van 5"
+
+#, python-format
+msgid "To Reach %(stage)s"
+msgstr "Om %(stage)s te bereiken"
+
+msgid "Learn more about the Dreyfus Model"
+msgstr "Meer over het Dreyfus-model"
+
+msgid "Agency & Initiative"
+msgstr "Initiatief"
+
+msgid "Learn more about Agency Levels"
+msgstr "Meer over de niveaus van initiatief"
+
+msgid "Performance matrix"
+msgstr "Prestatiematrix"
+
+msgid "Learn more about the Performance Matrix"
+msgstr "Meer over de prestatiematrix"
+
+msgid "Advice from the questionnaire"
+msgstr "Actiepunten uit de vragenlijst"
+
+msgid "The questionnaire gives this advice for the questions with a low score."
+msgstr "De vragenlijst geeft deze actiepunten bij de vragen met een lage score."
+
 msgid "Results over time"
 msgstr "Resultaten door de tijd heen"
 
@@ -7266,9 +7294,6 @@ msgstr "Laatste feedbackronde in cijfers"
 
 msgid "Overall score (excluding self-assessment)"
 msgstr "Totaalscore (zonder zelfevaluatie)"
-
-msgid "of 5"
-msgstr "van 5"
 
 msgid "Self vs others"
 msgstr "Zelf vs. anderen"
@@ -10381,28 +10406,12 @@ msgstr "Jouw ontwikkelpad"
 msgid "Skill Level"
 msgstr "Vaardigheidsniveau"
 
-msgid "Learn more about the Dreyfus Model"
-msgstr "Meer over het Dreyfus-model"
-
-msgid "Agency & Initiative"
-msgstr "Initiatief"
-
-msgid "Learn more about Agency Levels"
-msgstr "Meer over de niveaus van initiatief"
-
-#, python-format
-msgid "To Reach %(stage)s"
-msgstr "Om %(stage)s te bereiken"
-
 msgid "Action Items"
 msgstr "Actiepunten"
 
 #, python-format
 msgid "To Reach Level %(level)s:"
 msgstr "Om niveau %(level)s te bereiken:"
-
-msgid "Learn more about the Performance Matrix"
-msgstr "Meer over de prestatiematrix"
 
 msgid "Question Format:"
 msgstr "Vraagtype:"
@@ -10639,9 +10648,6 @@ msgstr "Vaardigheid"
 
 msgid "Agency"
 msgstr "Initiatief"
-
-msgid "Performance matrix"
-msgstr "Prestatiematrix"
 
 msgid "How others see you"
 msgstr "Hoe anderen je zien"

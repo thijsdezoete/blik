@@ -307,12 +307,17 @@ The org chart page shows a notice to users who may edit the chart: "N people are
 
 Who sees and changes what on the page is in the [User Guide, "What you see on the page"](USER_GUIDE.md#what-you-see-on-the-page); nobody sees more there than elsewhere in Blik.
 
-Once a report is available, **View latest report** in the header opens the person's newest report. The header also shows the number of reviews. Between the latest figures and the list of reviews, two cards show the results:
+Once a report is available, **View latest report** in the header opens the person's newest report. The header also shows the number of reviews. Between the latest figures and the list of reviews, the page shows these results when available:
 
 - **Results over time** shows up to six reviews with the same questionnaire, oldest first, in a line chart and a table of section scores. The solid line is the other reviewers' average without self-assessment; the dashed self-assessment line and its legend appear only when that score is available. Each reviewer group also has a thin line in its own colour with the average of that group per review; a group has no dot for a review that hides it, so the line never gives away a hidden group. The checkboxes of the legend show or hide a line; when the page opens, the average, the self-assessment and every manager group are on, and the other groups are off. The choice is not saved. One review gives a dot for each available score and no line. If reports use different questionnaires, a select switches between them; it starts with the questionnaire of the newest report.
 - **Scores per group** shows the newest report for the selected questionnaire. Each group has a row of section scores shaded on a scale from 1 to 5; **All others** excludes self-assessment. A hidden group shows its anonymity message and no numbers. The card names the questionnaire and review date, and **View Report** opens that report.
+- **Skill level** and **Agency & Initiative** each show the level, the five stages, a description and the focus for the next stage. A card appears only when the questionnaire measures that level and the newest report contains it. When only one level is measured, its card takes the full width. Stage 5 has no next-stage section.
+- **Performance matrix** appears as a line below the cards, with the result's name and description, when the questionnaire measures both levels and the report contains a matrix result.
+- **Advice from the questionnaire** is a separate card below the levels. It shows the questionnaire's advice for questions with a low score, only when the report contains advice lines.
 
 The lists **Went up most since** and **Went down since**, and the **Change** column, compare sections with the previous comparable review. Blik compares reviews with the same questionnaire only. A change shows only when both reviews have enough answers to keep the reviewers anonymous. When no section has a change, the column is left out. Missing scores show **–**. All scores, changes and hidden-group messages come from the version of the report the reader may see. Selecting another questionnaire does not change the header's **View latest report** link.
+
+The level cards, matrix line and advice also use the reader's version of the newest report, independently of the questionnaire selected in **Results over time**. They never reveal a hidden group's results. Reports from before levels were stored as numbers show no level cards until the report is generated again.
 
 ### Deleting a person's data
 

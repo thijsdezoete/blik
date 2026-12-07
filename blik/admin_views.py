@@ -97,6 +97,7 @@ from reports.dreyfus_service import (
 from reports.models import Report
 from reports.finalize import finalize_cycle
 from reports.line_chart import line_chart
+from reports.levels import level_cards
 from reports.over_time import groups_over_time, results_over_time, scores_per_group
 from reports.services import generate_report, self_vs_others_gap
 from reports.summary import reviewee_summary
@@ -995,6 +996,7 @@ def reviewee_detail(request, reviewee_uuid):
         # Newest first: the header's reminder goes to the newest active cycle this user runs
         'reminder_cycle': next((review['cycle'] for review in current_reviews if review['runs']), None),
         'latest_review': latest_review,
+        'levels': level_cards(latest_review['display_data']) if latest_review else None,
         'results_first': latest_review is not None and not current_reviews,
         'has_cycles': bool(cycles),
         'categories': categories,

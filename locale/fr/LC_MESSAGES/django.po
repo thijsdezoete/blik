@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 11:05+0000\n"
+"POT-Creation-Date: 2026-12-07 15:34+0000\n"
 "PO-Revision-Date: 2026-11-14 12:05+0000\n"
 "Last-Translator: Chris Maugino <maugino@gmail.com>\n"
 "Language-Team: French\n"
@@ -2894,6 +2894,66 @@ msgstr "À l’initiative"
 msgid "Self-directed achiever who consistently improves systems"
 msgstr "Réalisateur autonome qui améliore constamment les systèmes"
 
+msgid "When reporting problems, investigate root causes"
+msgstr "Lorsque vous signalez un problème, recherchez-en les causes profondes"
+
+msgid "Respond to guidance with thoughtful analysis"
+msgstr "Analysez les conseils reçus avec discernement"
+
+msgid "Ask clarifying questions before escalating"
+msgstr "Posez des questions de clarification avant de faire remonter un problème"
+
+msgid "Next time you spot an issue, spend 10 minutes investigating before reporting"
+msgstr "La prochaine fois que vous repérez un problème, consacrez 10 minutes à l’analyser avant de le signaler"
+
+msgid "When given a task, propose at least one way to approach it"
+msgstr "Lorsqu’une tâche vous est confiée, proposez au moins une méthode pour l’aborder"
+
+msgid "Research multiple solution options before asking for help"
+msgstr "Étudiez plusieurs pistes de solution avant de demander de l’aide"
+
+msgid "Take ownership of problems you discover"
+msgstr "Prenez en charge les problèmes que vous repérez"
+
+msgid "Present tradeoffs of different approaches"
+msgstr "Présentez les compromis associés aux différentes approches"
+
+msgid "When facing a problem, list 2-3 possible solutions before asking for help"
+msgstr "Face à un problème, identifiez 2 ou 3 solutions possibles avant de demander de l’aide"
+
+msgid "Volunteer to own a small problem end-to-end this sprint"
+msgstr "Proposez de prendre en charge de bout en bout un problème de moindre ampleur au cours de ce sprint"
+
+msgid "Make clear recommendations backed by reasoning"
+msgstr "Formulez des recommandations claires et étayées"
+
+msgid "Proactively identify improvements before issues arise"
+msgstr "Repérez les améliorations possibles avant que des problèmes ne surviennent"
+
+msgid "Build confidence in decision-making through successful recommendations"
+msgstr "Renforcez votre confiance dans la prise de décision en formulant des recommandations pertinentes"
+
+msgid "Present your next problem-solution with a specific recommendation and why"
+msgstr "Pour votre prochain problème, présentez une solution accompagnée d’une recommandation précise et de sa justification"
+
+msgid "Identify one process improvement opportunity this week"
+msgstr "Repérez cette semaine une possibilité d’améliorer un processus"
+
+msgid "Execute solutions autonomously within your domain"
+msgstr "Mettez en œuvre de façon autonome des solutions dans votre périmètre"
+
+msgid "Inform stakeholders after implementing fixes"
+msgstr "Informez les parties prenantes après la mise en œuvre des correctifs"
+
+msgid "Drive systemic improvements, not just point solutions"
+msgstr "Faites progresser les améliorations de fond, au-delà des solutions ponctuelles"
+
+msgid "Fix the next issue you discover without asking permission (inform after)"
+msgstr "Résolvez le prochain problème identifié sans demander d’autorisation (puis informez les personnes concernées)"
+
+msgid "Document your decision-making process for others to learn from"
+msgstr "Documentez votre processus de décision afin d’en faire bénéficier les autres"
+
 msgid "Developing Contributor"
 msgstr "Contributeur en développement"
 
@@ -3150,66 +3210,6 @@ msgstr "Rapports"
 #, python-format
 msgid "Report for %(cycle)s"
 msgstr "Faites un rapport pour %(cycle)s"
-
-msgid "When reporting problems, investigate root causes"
-msgstr "Lorsque vous signalez un problème, recherchez-en les causes profondes"
-
-msgid "Respond to guidance with thoughtful analysis"
-msgstr "Analysez les conseils reçus avec discernement"
-
-msgid "Ask clarifying questions before escalating"
-msgstr "Posez des questions de clarification avant de faire remonter un problème"
-
-msgid "Next time you spot an issue, spend 10 minutes investigating before reporting"
-msgstr "La prochaine fois que vous repérez un problème, consacrez 10 minutes à l’analyser avant de le signaler"
-
-msgid "When given a task, propose at least one way to approach it"
-msgstr "Lorsqu’une tâche vous est confiée, proposez au moins une méthode pour l’aborder"
-
-msgid "Research multiple solution options before asking for help"
-msgstr "Étudiez plusieurs pistes de solution avant de demander de l’aide"
-
-msgid "Take ownership of problems you discover"
-msgstr "Prenez en charge les problèmes que vous repérez"
-
-msgid "Present tradeoffs of different approaches"
-msgstr "Présentez les compromis associés aux différentes approches"
-
-msgid "When facing a problem, list 2-3 possible solutions before asking for help"
-msgstr "Face à un problème, identifiez 2 ou 3 solutions possibles avant de demander de l’aide"
-
-msgid "Volunteer to own a small problem end-to-end this sprint"
-msgstr "Proposez de prendre en charge de bout en bout un problème de moindre ampleur au cours de ce sprint"
-
-msgid "Make clear recommendations backed by reasoning"
-msgstr "Formulez des recommandations claires et étayées"
-
-msgid "Proactively identify improvements before issues arise"
-msgstr "Repérez les améliorations possibles avant que des problèmes ne surviennent"
-
-msgid "Build confidence in decision-making through successful recommendations"
-msgstr "Renforcez votre confiance dans la prise de décision en formulant des recommandations pertinentes"
-
-msgid "Present your next problem-solution with a specific recommendation and why"
-msgstr "Pour votre prochain problème, présentez une solution accompagnée d’une recommandation précise et de sa justification"
-
-msgid "Identify one process improvement opportunity this week"
-msgstr "Repérez cette semaine une possibilité d’améliorer un processus"
-
-msgid "Execute solutions autonomously within your domain"
-msgstr "Mettez en œuvre de façon autonome des solutions dans votre périmètre"
-
-msgid "Inform stakeholders after implementing fixes"
-msgstr "Informez les parties prenantes après la mise en œuvre des correctifs"
-
-msgid "Drive systemic improvements, not just point solutions"
-msgstr "Faites progresser les améliorations de fond, au-delà des solutions ponctuelles"
-
-msgid "Fix the next issue you discover without asking permission (inform after)"
-msgstr "Résolvez le prochain problème identifié sans demander d’autorisation (puis informez les personnes concernées)"
-
-msgid "Document your decision-making process for others to learn from"
-msgstr "Documentez votre processus de décision afin d’en faire bénéficier les autres"
 
 #, python-format
 msgid "Insufficient responses (minimum %(count)s required)"
@@ -7850,6 +7850,34 @@ msgstr "Tous les autres"
 msgid "Scale 1 to 5"
 msgstr "Échelle de 1 à 5"
 
+msgid "of 5"
+msgstr "sur 5"
+
+#, python-format
+msgid "To Reach %(stage)s"
+msgstr "Pour atteindre %(stage)s"
+
+msgid "Learn more about the Dreyfus Model"
+msgstr "En savoir plus sur le modèle de Dreyfus"
+
+msgid "Agency & Initiative"
+msgstr "Autonomie et initiative"
+
+msgid "Learn more about Agency Levels"
+msgstr "En savoir plus sur les niveaux d’agence"
+
+msgid "Performance matrix"
+msgstr "Matrice de performance"
+
+msgid "Learn more about the Performance Matrix"
+msgstr "En savoir plus sur la matrice de performance"
+
+msgid "Advice from the questionnaire"
+msgstr "Conseils du questionnaire"
+
+msgid "The questionnaire gives this advice for the questions with a low score."
+msgstr "Le questionnaire donne ces conseils pour les questions ayant obtenu un score faible."
+
 msgid "Results over time"
 msgstr "Évolution des résultats"
 
@@ -7898,9 +7926,6 @@ msgstr ""
 
 msgid "Overall score (excluding self-assessment)"
 msgstr "Score global (hors auto-évaluation)"
-
-msgid "of 5"
-msgstr ""
 
 msgid "Self vs others"
 msgstr "Soi contre les autres"
@@ -11098,28 +11123,12 @@ msgstr "Votre parcours de développement"
 msgid "Skill Level"
 msgstr "Niveau de compétence"
 
-msgid "Learn more about the Dreyfus Model"
-msgstr "En savoir plus sur le modèle de Dreyfus"
-
-msgid "Agency & Initiative"
-msgstr "Autonomie et initiative"
-
-msgid "Learn more about Agency Levels"
-msgstr "En savoir plus sur les niveaux d’agence"
-
-#, python-format
-msgid "To Reach %(stage)s"
-msgstr "Pour atteindre %(stage)s"
-
 msgid "Action Items"
 msgstr "Éléments d’action"
 
 #, python-format
 msgid "To Reach Level %(level)s:"
 msgstr "Pour atteindre le niveau %(level)s :"
-
-msgid "Learn more about the Performance Matrix"
-msgstr "En savoir plus sur la matrice de performance"
 
 msgid "Question Format:"
 msgstr "Format de la question :"
@@ -11371,11 +11380,6 @@ msgstr "Niveau de compétence"
 #| msgid "Agency Level"
 msgid "Agency"
 msgstr "Niveau d’agence"
-
-#, fuzzy
-#| msgid "Performance Overview"
-msgid "Performance matrix"
-msgstr "Vue d’ensemble des performances"
 
 #, fuzzy
 #| msgid "Others see you"

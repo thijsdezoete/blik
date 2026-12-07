@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 11:05+0000\n"
+"POT-Creation-Date: 2026-12-07 15:34+0000\n"
 "Language: de_Informal\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -2775,6 +2775,66 @@ msgstr ""
 msgid "Self-directed achiever who consistently improves systems"
 msgstr ""
 
+msgid "When reporting problems, investigate root causes"
+msgstr ""
+
+msgid "Respond to guidance with thoughtful analysis"
+msgstr ""
+
+msgid "Ask clarifying questions before escalating"
+msgstr ""
+
+msgid "Next time you spot an issue, spend 10 minutes investigating before reporting"
+msgstr ""
+
+msgid "When given a task, propose at least one way to approach it"
+msgstr ""
+
+msgid "Research multiple solution options before asking for help"
+msgstr ""
+
+msgid "Take ownership of problems you discover"
+msgstr ""
+
+msgid "Present tradeoffs of different approaches"
+msgstr ""
+
+msgid "When facing a problem, list 2-3 possible solutions before asking for help"
+msgstr ""
+
+msgid "Volunteer to own a small problem end-to-end this sprint"
+msgstr ""
+
+msgid "Make clear recommendations backed by reasoning"
+msgstr ""
+
+msgid "Proactively identify improvements before issues arise"
+msgstr ""
+
+msgid "Build confidence in decision-making through successful recommendations"
+msgstr ""
+
+msgid "Present your next problem-solution with a specific recommendation and why"
+msgstr ""
+
+msgid "Identify one process improvement opportunity this week"
+msgstr ""
+
+msgid "Execute solutions autonomously within your domain"
+msgstr ""
+
+msgid "Inform stakeholders after implementing fixes"
+msgstr ""
+
+msgid "Drive systemic improvements, not just point solutions"
+msgstr ""
+
+msgid "Fix the next issue you discover without asking permission (inform after)"
+msgstr ""
+
+msgid "Document your decision-making process for others to learn from"
+msgstr ""
+
 msgid "Developing Contributor"
 msgstr ""
 
@@ -3030,66 +3090,6 @@ msgstr ""
 
 #, python-format
 msgid "Report for %(cycle)s"
-msgstr ""
-
-msgid "When reporting problems, investigate root causes"
-msgstr ""
-
-msgid "Respond to guidance with thoughtful analysis"
-msgstr ""
-
-msgid "Ask clarifying questions before escalating"
-msgstr ""
-
-msgid "Next time you spot an issue, spend 10 minutes investigating before reporting"
-msgstr ""
-
-msgid "When given a task, propose at least one way to approach it"
-msgstr ""
-
-msgid "Research multiple solution options before asking for help"
-msgstr ""
-
-msgid "Take ownership of problems you discover"
-msgstr ""
-
-msgid "Present tradeoffs of different approaches"
-msgstr ""
-
-msgid "When facing a problem, list 2-3 possible solutions before asking for help"
-msgstr ""
-
-msgid "Volunteer to own a small problem end-to-end this sprint"
-msgstr ""
-
-msgid "Make clear recommendations backed by reasoning"
-msgstr ""
-
-msgid "Proactively identify improvements before issues arise"
-msgstr ""
-
-msgid "Build confidence in decision-making through successful recommendations"
-msgstr ""
-
-msgid "Present your next problem-solution with a specific recommendation and why"
-msgstr ""
-
-msgid "Identify one process improvement opportunity this week"
-msgstr ""
-
-msgid "Execute solutions autonomously within your domain"
-msgstr ""
-
-msgid "Inform stakeholders after implementing fixes"
-msgstr ""
-
-msgid "Drive systemic improvements, not just point solutions"
-msgstr ""
-
-msgid "Fix the next issue you discover without asking permission (inform after)"
-msgstr ""
-
-msgid "Document your decision-making process for others to learn from"
 msgstr ""
 
 #, python-format
@@ -7210,6 +7210,34 @@ msgstr ""
 msgid "Scale 1 to 5"
 msgstr ""
 
+msgid "of 5"
+msgstr ""
+
+#, python-format
+msgid "To Reach %(stage)s"
+msgstr ""
+
+msgid "Learn more about the Dreyfus Model"
+msgstr ""
+
+msgid "Agency & Initiative"
+msgstr ""
+
+msgid "Learn more about Agency Levels"
+msgstr ""
+
+msgid "Performance matrix"
+msgstr ""
+
+msgid "Learn more about the Performance Matrix"
+msgstr ""
+
+msgid "Advice from the questionnaire"
+msgstr ""
+
+msgid "The questionnaire gives this advice for the questions with a low score."
+msgstr ""
+
 msgid "Results over time"
 msgstr ""
 
@@ -7257,9 +7285,6 @@ msgid "Latest review in figures"
 msgstr ""
 
 msgid "Overall score (excluding self-assessment)"
-msgstr ""
-
-msgid "of 5"
 msgstr ""
 
 msgid "Self vs others"
@@ -10376,27 +10401,11 @@ msgstr "Dein Entwicklungsweg"
 msgid "Skill Level"
 msgstr ""
 
-msgid "Learn more about the Dreyfus Model"
-msgstr ""
-
-msgid "Agency & Initiative"
-msgstr ""
-
-msgid "Learn more about Agency Levels"
-msgstr ""
-
-#, python-format
-msgid "To Reach %(stage)s"
-msgstr ""
-
 msgid "Action Items"
 msgstr ""
 
 #, python-format
 msgid "To Reach Level %(level)s:"
-msgstr ""
-
-msgid "Learn more about the Performance Matrix"
 msgstr ""
 
 msgid "Question Format:"
@@ -10633,9 +10642,6 @@ msgid "Skill"
 msgstr ""
 
 msgid "Agency"
-msgstr ""
-
-msgid "Performance matrix"
 msgstr ""
 
 msgid "How others see you"

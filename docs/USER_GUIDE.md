@@ -112,6 +112,12 @@ The page shows:
 - **Reviewers** - the people who get an invitation when you start the next review, per group of your organization. Peers, manager and direct reports are the defaults. Your organization can use its own groups.
 - **Current review** - for each active cycle, how many reviewers were invited and how many answered, per group of that review, and whether the group appears in the report. The page never shows who answered.
 - **Results** - the score of the latest report, the change since the review before it, the gap between the self-assessment and the others, and a list of all reviews with a link to each report.
+- **Results over time** - a line chart and section scores for up to six reviews with the same questionnaire, from oldest to newest. The solid line shows the other reviewers' average, without self-assessment. A dashed line shows self-assessment when available. Choose another questionnaire when the person has reports for more than one.
+- **Scores per group** - the section scores of the newest report for the chosen questionnaire, with one row per group and an **All others** row without self-assessment. The shading follows the scale from 1 to 5. A hidden group shows its anonymity message and no numbers. **View Report** opens that report.
+
+The lists **Went up most since** and **Went down since** show the section changes since the previous comparable review. Blik compares reviews with the same questionnaire only. A change shows only when both reviews have enough answers to keep the reviewers anonymous. If no section has a change, the **Change** column is left out. A missing score shows **–**.
+
+The header shows the number of reviews. **View latest report** opens the person's newest report, even when another questionnaire is selected in the chart. The two score cards appear once a report is available; with one review the chart shows a dot for each available score and no connecting line.
 
 Until the person has a report, four steps at the top of the page show what is done and what comes next: details, reviewers, start review, report.
 

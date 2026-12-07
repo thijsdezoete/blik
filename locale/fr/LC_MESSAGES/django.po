@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 11:47+0000\n"
+"POT-Creation-Date: 2026-12-07 11:05+0000\n"
 "PO-Revision-Date: 2026-11-14 12:05+0000\n"
 "Last-Translator: Chris Maugino <maugino@gmail.com>\n"
 "Language-Team: French\n"
@@ -7838,6 +7838,61 @@ msgstr ""
 msgid "Current review"
 msgstr "Create Review"
 
+msgid "Scores per group"
+msgstr "Scores par groupe"
+
+msgid "Group"
+msgstr "Groupe"
+
+msgid "All others"
+msgstr "Tous les autres"
+
+msgid "Scale 1 to 5"
+msgstr "Échelle de 1 à 5"
+
+msgid "Results over time"
+msgstr "Évolution des résultats"
+
+msgid "Other reviewers (average)"
+msgstr "Autres évaluateurs (moyenne)"
+
+#, python-format
+msgid "Line chart of the score in %(n)s review."
+msgid_plural "Line chart of the score in %(n)s reviews."
+msgstr[0] "Graphique en courbes du score pour %(n)s évaluation."
+msgstr[1] "Graphique en courbes du score pour %(n)s évaluations."
+
+msgid "Other reviewers:"
+msgstr "Autres évaluateurs :"
+
+msgid "Self-assessment:"
+msgstr "Auto-évaluation :"
+
+#, python-format
+msgid "Self-assessment, %(date)s: %(value)s"
+msgstr "Auto-évaluation, %(date)s : %(value)s"
+
+#, python-format
+msgid "Other reviewers, %(date)s: %(value)s"
+msgstr "Autres évaluateurs, %(date)s : %(value)s"
+
+#, python-format
+msgid "Went up most since %(date)s"
+msgstr "Plus fortes hausses depuis le %(date)s"
+
+#, python-format
+msgid "Went down since %(date)s"
+msgstr "Baisses depuis le %(date)s"
+
+msgid "Section"
+msgstr "Section"
+
+msgid "Change"
+msgstr "Variation"
+
+msgid "The scores are the average of the other reviewers, without the self-assessment. Blik compares reviews with the same questionnaire only. A change shows only when both reviews have enough answers to keep the reviewers anonymous."
+msgstr "Les scores correspondent à la moyenne des autres évaluateurs, sans l’auto-évaluation. Blik compare uniquement les évaluations utilisant le même questionnaire. Une variation apparaît uniquement lorsque les deux évaluations ont suffisamment de réponses pour préserver l’anonymat des évaluateurs."
+
 msgid "Latest review in figures"
 msgstr ""
 
@@ -8806,8 +8861,17 @@ msgstr "Département :"
 msgid "Deactivate Reviewee"
 msgstr "Désactiver le réciproque"
 
+#, python-format
+msgid "%(counter)s review"
+msgid_plural "%(counter)s reviews"
+msgstr[0] "%(counter)s évaluation"
+msgstr[1] "%(counter)s évaluations"
+
 msgid "Edit details"
 msgstr "Détails de la modification"
+
+msgid "View latest report"
+msgstr "Voir le dernier rapport"
 
 msgid "Start review"
 msgstr "Commencer la revue"
@@ -8947,9 +9011,6 @@ msgstr "À propos de soi contre les autres"
 
 msgid "Not selected yet"
 msgstr "Pas encore sélectionné"
-
-msgid "View latest report"
-msgstr "Voir le dernier rapport"
 
 msgid "Start a new review"
 msgstr "Commencez une nouvelle évaluation"
@@ -11120,9 +11181,6 @@ msgstr "Basé sur les retours de : %(groups)s"
 #, python-format
 msgid "Compared to %(date)s"
 msgstr "Comparé à %(date)s"
-
-msgid "Self-assessment:"
-msgstr "Auto-évaluation :"
 
 msgid "Your self-assessment:"
 msgstr "Votre auto-évaluation :"

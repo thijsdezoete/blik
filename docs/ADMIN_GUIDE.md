@@ -307,6 +307,13 @@ The org chart page shows a notice to users who may edit the chart: "N people are
 
 Who sees and changes what on the page is in the [User Guide, "What you see on the page"](USER_GUIDE.md#what-you-see-on-the-page); nobody sees more there than elsewhere in Blik.
 
+Once a report is available, **View latest report** in the header opens the person's newest report. The header also shows the number of reviews. Between the latest figures and the list of reviews, two cards show the results:
+
+- **Results over time** shows up to six reviews with the same questionnaire, oldest first, in a line chart and a table of section scores. The solid line is the other reviewers' average without self-assessment; the dashed self-assessment line and its legend appear only when that score is available. One review gives a dot for each available score and no line. If reports use different questionnaires, a select switches between them; it starts with the questionnaire of the newest report.
+- **Scores per group** shows the newest report for the selected questionnaire. Each group has a row of section scores shaded on a scale from 1 to 5; **All others** excludes self-assessment. A hidden group shows its anonymity message and no numbers. The card names the questionnaire and review date, and **View Report** opens that report.
+
+The lists **Went up most since** and **Went down since**, and the **Change** column, compare sections with the previous comparable review. Blik compares reviews with the same questionnaire only. A change shows only when both reviews have enough answers to keep the reviewers anonymous. When no section has a change, the column is left out. Missing scores show **–**. All scores, changes and hidden-group messages come from the version of the report the reader may see. Selecting another questionnaire does not change the header's **View latest report** link.
+
 ### Deleting a person's data
 
 When the data of a reviewee is deleted or anonymized with the GDPR actions, Blik also deletes their saved reviewer list and removes them from the saved lists of other people, by person and by email address.

@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 11:47+0000\n"
+"POT-Creation-Date: 2026-12-07 11:05+0000\n"
 "Language: de_Informal\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -7198,6 +7198,61 @@ msgstr ""
 msgid "Current review"
 msgstr ""
 
+msgid "Scores per group"
+msgstr ""
+
+msgid "Group"
+msgstr ""
+
+msgid "All others"
+msgstr ""
+
+msgid "Scale 1 to 5"
+msgstr ""
+
+msgid "Results over time"
+msgstr ""
+
+msgid "Other reviewers (average)"
+msgstr ""
+
+#, python-format
+msgid "Line chart of the score in %(n)s review."
+msgid_plural "Line chart of the score in %(n)s reviews."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Other reviewers:"
+msgstr ""
+
+msgid "Self-assessment:"
+msgstr ""
+
+#, python-format
+msgid "Self-assessment, %(date)s: %(value)s"
+msgstr ""
+
+#, python-format
+msgid "Other reviewers, %(date)s: %(value)s"
+msgstr ""
+
+#, python-format
+msgid "Went up most since %(date)s"
+msgstr ""
+
+#, python-format
+msgid "Went down since %(date)s"
+msgstr ""
+
+msgid "Section"
+msgstr ""
+
+msgid "Change"
+msgstr "Veränderung"
+
+msgid "The scores are the average of the other reviewers, without the self-assessment. Blik compares reviews with the same questionnaire only. A change shows only when both reviews have enough answers to keep the reviewers anonymous."
+msgstr ""
+
 msgid "Latest review in figures"
 msgstr ""
 
@@ -8121,7 +8176,16 @@ msgstr ""
 msgid "Deactivate Reviewee"
 msgstr ""
 
+#, python-format
+msgid "%(counter)s review"
+msgid_plural "%(counter)s reviews"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "Edit details"
+msgstr ""
+
+msgid "View latest report"
 msgstr ""
 
 msgid "Start review"
@@ -8252,9 +8316,6 @@ msgid "About self vs others"
 msgstr ""
 
 msgid "Not selected yet"
-msgstr ""
-
-msgid "View latest report"
 msgstr ""
 
 msgid "Start a new review"
@@ -10396,9 +10457,6 @@ msgstr ""
 
 #, python-format
 msgid "Compared to %(date)s"
-msgstr ""
-
-msgid "Self-assessment:"
 msgstr ""
 
 msgid "Your self-assessment:"

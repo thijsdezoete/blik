@@ -364,6 +364,127 @@ narrow screen.
 </div>
 ```
 
+#### Results over time: line chart and legend
+
+Use `partials/reviewee_over_time.html` inside the main column, after the figures card. It uses
+the existing `.card`, `.table`, `.table-wrapper` and `.form-control` components. The view passes
+`over_time` from `results_over_time` and `chart` from `line_chart`; both use the reader's version
+of each report. Show at most six reviews with the same questionnaire, oldest first. Offer the
+questionnaire select only when reports use more than one questionnaire.
+
+`.rv-linechart` is a responsive SVG with `viewBox="0 0 960 240"`. The solid line is the other
+reviewers' average, the dashed line the self-assessment. `.rv-legend` wraps its entries on narrow
+screens. Show the self-assessment entry only when `chart.self.dots` is not empty. A missing score
+has no dot; one score has a dot but no line. Use the coordinates from `line_chart`, with
+`unlocalize` on SVG numbers, and the classes below for colours from Blik's variables.
+
+```html
+<div class="rv-legend">
+    <span><svg width="28" height="10" viewBox="0 0 28 10" aria-hidden="true"><line class="rv-linechart-others" x1="0" y1="5" x2="28" y2="5"></line><circle class="rv-linechart-others-dot" cx="14" cy="5" r="4"></circle></svg>{% trans 'Other reviewers (average)' %}</span>
+    {% if chart.self.dots %}
+    <span><svg width="28" height="10" viewBox="0 0 28 10" aria-hidden="true"><line class="rv-linechart-self" x1="0" y1="5" x2="28" y2="5"></line><circle class="rv-linechart-self-dot" cx="14" cy="5" r="4"></circle></svg>{% trans 'Self-assessment' %}</span>
+    {% endif %}
+</div>
+<svg class="rv-linechart" viewBox="0 0 960 240" role="img" aria-label="...">
+    <g class="rv-linechart-grid">
+        {% for tick in chart.grid %}<line x1="40" y1="{{ tick.y|unlocalize }}" x2="930" y2="{{ tick.y|unlocalize }}"></line>{% endfor %}
+    </g>
+    {% if chart.self.line %}<polyline class="rv-linechart-self" points="{{ chart.self.line }}"></polyline>{% endif %}
+    {% if chart.others.line %}<polyline class="rv-linechart-others" points="{{ chart.others.line }}"></polyline>{% endif %}
+    {% for dot in chart.self.dots %}<circle class="rv-linechart-self-dot" cx="{{ dot.x|unlocalize }}" cy="{{ dot.y|unlocalize }}" r="5"><title>...</title></circle>{% endfor %}
+    {% for dot in chart.others.dots %}<circle class="rv-linechart-others-dot" cx="{{ dot.x|unlocalize }}" cy="{{ dot.y|unlocalize }}" r="5"><title>...</title></circle>{% endfor %}
+    {% if chart.others.label %}<text class="rv-linechart-value" x="{{ chart.others.label.x|unlocalize }}" y="{{ chart.others.label.y|unlocalize }}">{{ chart.others.label.value|floatformat:2 }}</text>{% endif %}
+</svg>
+```
+
+The partial supplies the axis labels, dates, both end labels and the accessible text omitted
+from this example. Its `aria-label` gives the review count and the values of each visible series;
+each dot's `<title>` gives the series, month and year, and score. Print scores with two decimal
+places and dates with `M Y`. The section table below the chart provides the scores as text;
+missing scores show `–`.
+
+#### Lists of changes
+
+In the same card, `.rv-two` puts the two lists side by side and stacks them on a narrow screen.
+`.rv-list` aligns each section name with its change. Show a list only when it has entries and
+`over_time.since` exists. The first list has at most three increases, largest first; the second
+has all decreases, most negative first. Use only trends from the reader's version of the newest
+selected report: a comparison needs enough answers in both reviews to preserve anonymity.
+
+```html
+<div class="rv-two">
+    {% if over_time.went_up %}
+    <div>
+        <h3 class="dash-subhead is-first">{% blocktrans trimmed with date=over_time.since|date:'DATE_FORMAT' %}Went up most since {{ date }}{% endblocktrans %}</h3>
+        <ul class="rv-list">
+            {% for section in over_time.went_up %}<li><span>{{ section.title }}</span><span class="rv-up"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1l4 7H1z" fill="currentColor"></path></svg>+{{ section.change|floatformat:1 }}</span></li>{% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+    {% if over_time.went_down %}
+    <div>
+        <h3 class="dash-subhead is-first">{% blocktrans trimmed with date=over_time.since|date:'DATE_FORMAT' %}Went down since {{ date }}{% endblocktrans %}</h3>
+        <ul class="rv-list">
+            {% for section in over_time.went_down %}<li><span>{{ section.title }}</span><span class="rv-down"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 9L1 2h8z" fill="currentColor"></path></svg>{{ section.change|floatformat:1 }}</span></li>{% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+</div>
+```
+
+Round changes to one decimal before choosing a list. A value that rounds to zero appears in
+neither list and uses `.rv-same` in the section table. Leave out the table's **Change** column
+when every change is missing; otherwise show `–` for a missing change. Use `DATE_FORMAT` for
+the date in each list heading.
+
+#### Scores per group: heat table
+
+Use `partials/reviewee_group_scores.html` after Results over time and before Reviews. Its
+`group_scores` comes from `scores_per_group` for the newest report of the chosen questionnaire.
+The card header names that questionnaire and the review date in `DATE_FORMAT`; the footer's
+**View Report** link opens that report. Leave both score cards out when there is no report.
+
+Add `.rv-heat` to the existing `.table` inside `.table-wrapper`. Rows follow the review's group
+order and use the existing group badges. A hidden row has only its anonymity message spanning
+the section columns, with no numbers. Missing scores show `–`. `.rv-heat-all` marks the final
+**All others** row, which excludes self-assessment.
+
+```html
+<div class="table-wrapper">
+    <table class="table rv-heat" aria-labelledby="group-scores-title group-scores-about">
+        <thead><tr><th scope="col">{% trans 'Group' %}</th>{% for section in group_scores.sections %}<th scope="col">{{ section }}</th>{% endfor %}</tr></thead>
+        <tbody>
+            {% for row in group_scores.rows %}
+            <tr>
+                <th scope="row"><span class="badge badge-group group-{{ row.colour }}">{{ row.label }}</span></th>
+                {% if row.hidden is not None %}
+                <td colspan="{{ group_scores.sections|length }}"><span class="help-text">{{ row.hidden }}</span></td>
+                {% else %}
+                {% for cell in row.cells %}<td style="--v:{{ cell.heat }}">{% if cell.score is None %}–{% else %}{{ cell.score|floatformat:2 }}{% endif %}</td>{% endfor %}
+                {% endif %}
+            </tr>
+            {% endfor %}
+            <tr class="rv-heat-all">
+                <th scope="row">{% trans 'All others' %}</th>
+                {% for cell in group_scores.all_others %}<td style="--v:{{ cell.heat }}">{% if cell.score is None %}–{% else %}{{ cell.score|floatformat:2 }}{% endif %}</td>{% endfor %}
+            </tr>
+        </tbody>
+    </table>
+</div>
+<p class="rv-heat-legend">
+    <span><i class="rv-heat-swatch" aria-hidden="true"></i>3.0</span>
+    <span><i class="rv-heat-swatch" aria-hidden="true"></i>4.0</span>
+    <span><i class="rv-heat-swatch" aria-hidden="true"></i>5.0</span>
+    <span>{% trans 'Scale 1 to 5' %}</span>
+</p>
+```
+
+The only inline style is the heat strength `--v`, supplied by the helper as
+`max(0, round(24 * score - 55))`, or zero for a missing score. The stylesheet mixes Blik's
+`--primary` and `--bg-card`; do not supply a literal colour. The three legend swatches get
+strengths 17, 41 and 65 from `.rv-heat-swatch` in `reviewees.css`, in that order. Keep the
+numeric score visible so colour is never the only way to read a cell.
+
 ### New cycle page
 
 Two cards side by side, "One person" and "Several people". They stack when a card has no room

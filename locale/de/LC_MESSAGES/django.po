@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 11:47+0000\n"
+"POT-Creation-Date: 2026-12-07 11:05+0000\n"
 "Language: de\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -7197,6 +7197,61 @@ msgstr "%(manager)s ebenfalls zur Führungskraft von %(person)s machen."
 msgid "Current review"
 msgstr "Aktuelle Feedbackrunde"
 
+msgid "Scores per group"
+msgstr "Werte pro Gruppe"
+
+msgid "Group"
+msgstr "Gruppe"
+
+msgid "All others"
+msgstr "Alle anderen"
+
+msgid "Scale 1 to 5"
+msgstr "Skala von 1 bis 5"
+
+msgid "Results over time"
+msgstr "Ergebnisse im Zeitverlauf"
+
+msgid "Other reviewers (average)"
+msgstr "Andere Feedbackgebende (Durchschnitt)"
+
+#, python-format
+msgid "Line chart of the score in %(n)s review."
+msgid_plural "Line chart of the score in %(n)s reviews."
+msgstr[0] "Liniendiagramm des Werts in %(n)s Feedbackrunde."
+msgstr[1] "Liniendiagramm des Werts in %(n)s Feedbackrunden."
+
+msgid "Other reviewers:"
+msgstr "Andere Feedbackgebende:"
+
+msgid "Self-assessment:"
+msgstr "Selbsteinschätzung:"
+
+#, python-format
+msgid "Self-assessment, %(date)s: %(value)s"
+msgstr "Selbsteinschätzung, %(date)s: %(value)s"
+
+#, python-format
+msgid "Other reviewers, %(date)s: %(value)s"
+msgstr "Andere Feedbackgebende, %(date)s: %(value)s"
+
+#, python-format
+msgid "Went up most since %(date)s"
+msgstr "Am stärksten gestiegen seit %(date)s"
+
+#, python-format
+msgid "Went down since %(date)s"
+msgstr "Gesunken seit %(date)s"
+
+msgid "Section"
+msgstr "Abschnitt"
+
+msgid "Change"
+msgstr "Veränderung"
+
+msgid "The scores are the average of the other reviewers, without the self-assessment. Blik compares reviews with the same questionnaire only. A change shows only when both reviews have enough answers to keep the reviewers anonymous."
+msgstr "Die Werte sind der Durchschnitt der anderen Feedbackgebenden, ohne die Selbsteinschätzung. Blik vergleicht nur Feedbackrunden mit demselben Fragebogen. Eine Veränderung wird nur angezeigt, wenn beide Feedbackrunden genügend Antworten haben, um die Anonymität der Feedbackgebenden zu wahren."
+
 msgid "Latest review in figures"
 msgstr "Letzte Feedbackrunde in Zahlen"
 
@@ -8120,8 +8175,17 @@ msgstr "Bereich:"
 msgid "Deactivate Reviewee"
 msgstr "Feedbacknehmende Person deaktivieren"
 
+#, python-format
+msgid "%(counter)s review"
+msgid_plural "%(counter)s reviews"
+msgstr[0] "%(counter)s Feedbackrunde"
+msgstr[1] "%(counter)s Feedbackrunden"
+
 msgid "Edit details"
 msgstr "Angaben bearbeiten"
+
+msgid "View latest report"
+msgstr "Neuesten Bericht ansehen"
 
 msgid "Start review"
 msgstr "Feedbackrunde starten"
@@ -8252,9 +8316,6 @@ msgstr "Zur Selbst- und Fremdeinschätzung"
 
 msgid "Not selected yet"
 msgstr "Noch nicht ausgewählt"
-
-msgid "View latest report"
-msgstr "Neuesten Bericht ansehen"
 
 msgid "Start a new review"
 msgstr "Neue Feedbackrunde starten"
@@ -10396,9 +10457,6 @@ msgstr "Basierend auf Feedback von: %(groups)s"
 #, python-format
 msgid "Compared to %(date)s"
 msgstr "Verglichen mit %(date)s"
-
-msgid "Self-assessment:"
-msgstr "Selbsteinschätzung:"
 
 msgid "Your self-assessment:"
 msgstr "Ihre Selbsteinschätzung:"

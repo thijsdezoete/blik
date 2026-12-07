@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 11:47+0000\n"
+"POT-Creation-Date: 2026-12-07 11:05+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -7206,6 +7206,61 @@ msgstr "%(manager)s ook leidinggevende van %(person)s maken."
 msgid "Current review"
 msgstr "Huidige feedbackronde"
 
+msgid "Scores per group"
+msgstr "Scores per groep"
+
+msgid "Group"
+msgstr "Groep"
+
+msgid "All others"
+msgstr "Alle anderen"
+
+msgid "Scale 1 to 5"
+msgstr "Schaal van 1 tot 5"
+
+msgid "Results over time"
+msgstr "Resultaten door de tijd heen"
+
+msgid "Other reviewers (average)"
+msgstr "Andere feedbackgevers (gemiddelde)"
+
+#, python-format
+msgid "Line chart of the score in %(n)s review."
+msgid_plural "Line chart of the score in %(n)s reviews."
+msgstr[0] "Lijngrafiek van de score in %(n)s feedbackronde."
+msgstr[1] "Lijngrafiek van de score in %(n)s feedbackrondes."
+
+msgid "Other reviewers:"
+msgstr "Andere feedbackgevers:"
+
+msgid "Self-assessment:"
+msgstr "Zelfevaluatie:"
+
+#, python-format
+msgid "Self-assessment, %(date)s: %(value)s"
+msgstr "Zelfevaluatie, %(date)s: %(value)s"
+
+#, python-format
+msgid "Other reviewers, %(date)s: %(value)s"
+msgstr "Andere feedbackgevers, %(date)s: %(value)s"
+
+#, python-format
+msgid "Went up most since %(date)s"
+msgstr "Het meest gestegen sinds %(date)s"
+
+#, python-format
+msgid "Went down since %(date)s"
+msgstr "Gedaald sinds %(date)s"
+
+msgid "Section"
+msgstr "Onderdeel"
+
+msgid "Change"
+msgstr "Verandering"
+
+msgid "The scores are the average of the other reviewers, without the self-assessment. Blik compares reviews with the same questionnaire only. A change shows only when both reviews have enough answers to keep the reviewers anonymous."
+msgstr "De scores zijn het gemiddelde van de andere feedbackgevers, zonder de zelfevaluatie. Blik vergelijkt alleen feedbackrondes met dezelfde vragenlijst. Een verandering wordt alleen getoond als beide feedbackrondes genoeg antwoorden hebben om de feedbackgevers anoniem te houden."
+
 msgid "Latest review in figures"
 msgstr "Laatste feedbackronde in cijfers"
 
@@ -8128,8 +8183,17 @@ msgstr "Afdeling:"
 msgid "Deactivate Reviewee"
 msgstr "Feedbackontvanger deactiveren"
 
+#, python-format
+msgid "%(counter)s review"
+msgid_plural "%(counter)s reviews"
+msgstr[0] "%(counter)s feedbackronde"
+msgstr[1] "%(counter)s feedbackrondes"
+
 msgid "Edit details"
 msgstr "Gegevens bewerken"
+
+msgid "View latest report"
+msgstr "Laatste rapport bekijken"
 
 msgid "Start review"
 msgstr "Feedbackronde starten"
@@ -8259,9 +8323,6 @@ msgstr "Over zelf vs. anderen"
 
 msgid "Not selected yet"
 msgstr "Nog niet gekozen"
-
-msgid "View latest report"
-msgstr "Laatste rapport bekijken"
 
 msgid "Start a new review"
 msgstr "Nieuwe feedbackronde starten"
@@ -10402,9 +10463,6 @@ msgstr "Gebaseerd op feedback van: %(groups)s"
 #, python-format
 msgid "Compared to %(date)s"
 msgstr "Vergeleken met %(date)s"
-
-msgid "Self-assessment:"
-msgstr "Zelfevaluatie:"
 
 msgid "Your self-assessment:"
 msgstr "Jouw zelfevaluatie:"

@@ -187,6 +187,13 @@ class ScoresPerGroupTests(TestCase):
             reviewee=reviewee, questionnaire=questionnaire, status='completed',
         )
 
+    def test_an_empty_or_absent_section_summary_gives_no_card(self):
+        for data in (None, {}, {'section_summary': None}, {'section_summary': {}}):
+            with self.subTest(display_data=data):
+                review = {'cycle': self.cycle, 'display_data': data}
+
+                self.assertIsNone(scores_per_group(review))
+
     def test_a_hidden_group_has_no_numbers(self):
         review = {'cycle': self.cycle, 'display_data': {'section_summary': {
             'Growth': {'manager': 3.0, 'peer': {'insufficient': True, 'message': 'm'}, 'self': 5.0},
@@ -206,6 +213,37 @@ class ScoresPerGroupTests(TestCase):
         ])
         self.assertEqual(result['all_others'], [{'score': 3.0, 'heat': 17}, {'score': 4.0, 'heat': 41}])
 
+    def test_unknown_groups_get_one_row_each_after_the_known_groups(self):
+        review = {'cycle': self.cycle, 'display_data': {'section_summary': {
+            'Growth': {'customers': 5.0, 'manager': 3.0},
+            'Teamwork': {'customers': 3.0, 'partners': 5.0, 'manager': 4.0},
+        }}}
+
+        result = scores_per_group(review)
+
+        self.assertEqual(result['rows'], [
+            {'label': 'Manager', 'colour': 'amber', 'hidden': None,
+             'cells': [{'score': 3.0, 'heat': 17}, {'score': 4.0, 'heat': 41}]},
+            {'label': 'customers', 'colour': 'none', 'hidden': None,
+             'cells': [{'score': 5.0, 'heat': 65}, {'score': 3.0, 'heat': 17}]},
+            {'label': 'partners', 'colour': 'none', 'hidden': None,
+             'cells': [{'score': None, 'heat': 0}, {'score': 5.0, 'heat': 65}]},
+        ])
+        self.assertEqual(result['all_others'], [{'score': 4.0, 'heat': 41}, {'score': 4.0, 'heat': 41}])
+
+    def test_a_hidden_unknown_group_has_no_cells(self):
+        review = {'cycle': self.cycle, 'display_data': {'section_summary': {
+            'Growth': {'customers': {'insufficient': True, 'message': 'm'}, 'manager': 3.0},
+            'Teamwork': {'customers': {'insufficient': True, 'message': 'm'}, 'manager': 4.0},
+        }}}
+
+        result = scores_per_group(review)
+
+        self.assertEqual(result['rows'][-1], {
+            'label': 'customers', 'colour': 'none', 'hidden': 'm', 'cells': [],
+        })
+        self.assertEqual(result['all_others'], [{'score': 3.0, 'heat': 17}, {'score': 4.0, 'heat': 41}])
+
     def test_heat_follows_the_score(self):
         review = {'cycle': self.cycle, 'display_data': {'section_summary': {
             'Growth': {'manager': 3.0},
@@ -214,12 +252,13 @@ class ScoresPerGroupTests(TestCase):
             'Delivery': {'manager': 1.0},
             'Communication': {'self': 5.0},
             'Boolean value': {'manager': True},
+            'Old score': {'manager': 7.9},
         }}}
 
         result = scores_per_group(review)
 
         expected = [{'score': 3.0, 'heat': 17}, {'score': 4.0, 'heat': 41},
                     {'score': 5.0, 'heat': 65}, {'score': 1.0, 'heat': 0}, {'score': None, 'heat': 0},
-                    {'score': None, 'heat': 0}]
+                    {'score': None, 'heat': 0}, {'score': 7.9, 'heat': 100}]
         self.assertEqual(result['rows'][-1]['cells'], expected)
         self.assertEqual(result['all_others'], expected)

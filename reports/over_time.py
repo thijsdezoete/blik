@@ -79,8 +79,17 @@ def scores_per_group(review):
     """The newest selected review's section scores, in the cycle's group order."""
     cycle = review['cycle']
     summary = _section_summary(review)
+    if not summary:
+        return None
+    groups = report_group_data(groups_for(cycle))
+    known = {group['code'] for group in groups}
+    codes = dict.fromkeys(code for scores in summary.values() for code in scores)
+    groups.extend(
+        {'code': code, 'label': code, 'colour': 'none'}
+        for code in codes if code not in known
+    )
     rows = []
-    for group in report_group_data(groups_for(cycle)):
+    for group in groups:
         code = group['code']
         if not any(code in scores for scores in summary.values()):
             continue
@@ -116,4 +125,4 @@ def _section_score(scores):
 def _cell(score):
     if not isinstance(score, (int, float)) or isinstance(score, bool):
         score = None
-    return {'score': score, 'heat': max(0, round(24 * score - 55)) if score is not None else 0}
+    return {'score': score, 'heat': min(100, max(0, round(24 * score - 55))) if score is not None else 0}

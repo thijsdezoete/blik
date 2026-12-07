@@ -15,7 +15,7 @@ def line_chart(points):
         dots = [
             {
                 'x': column['x'],
-                'y': round(200.0 - 45 * (point[series] - 1), 10),
+                'y': round(200.0 - 45 * (min(5, max(1, point[series])) - 1), 10),
                 'value': point[series],
                 'date': point['date'],
             }

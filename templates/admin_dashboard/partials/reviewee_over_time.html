@@ -1,6 +1,6 @@
 {% load i18n l10n %}
 {# over_time and chart contain only the reader's version of the reports. #}
-{% if over_time %}
+{% if chart.others.dots or chart.self.dots or over_time.sections %}
 <section class="card" aria-labelledby="over-time-title">
     <div class="card-header">
         <h2 class="card-title" id="over-time-title">{% trans 'Results over time' %}</h2>
@@ -16,6 +16,7 @@
         {% endif %}
     </div>
     <div class="card-body">
+        {% if chart.others.dots or chart.self.dots %}
         <div class="rv-legend">
             <span><svg width="28" height="10" viewBox="0 0 28 10" aria-hidden="true"><line class="rv-linechart-others" x1="0" y1="5" x2="28" y2="5"></line><circle class="rv-linechart-others-dot" cx="14" cy="5" r="4"></circle></svg>{% trans 'Other reviewers (average)' %}</span>
             {% if chart.self.dots %}
@@ -43,6 +44,7 @@
             {% if chart.self.label %}<text class="rv-linechart-value" x="{{ chart.self.label.x|unlocalize }}" y="{{ chart.self.label.y|unlocalize }}">{{ chart.self.label.value|floatformat:2 }}</text>{% endif %}
             {% if chart.others.label %}<text class="rv-linechart-value" x="{{ chart.others.label.x|unlocalize }}" y="{{ chart.others.label.y|unlocalize }}">{{ chart.others.label.value|floatformat:2 }}</text>{% endif %}
         </svg>
+        {% endif %}
         {% if over_time.since %}
         {% if over_time.went_up or over_time.went_down %}
         <div class="rv-two">

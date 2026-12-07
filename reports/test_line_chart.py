@@ -30,6 +30,14 @@ class LineChartTests(SimpleTestCase):
             {'y': 20.0, 'label': '5'},
         ])
 
+    def test_out_of_scale_scores_keep_their_values_and_put_dots_on_the_scale(self):
+        chart = line_chart(self.points([7.9, 0.4], [0.4, 7.9]))
+
+        self.assertEqual([dot['y'] for dot in chart['others']['dots']], [20.0, 200.0])
+        self.assertEqual([dot['value'] for dot in chart['others']['dots']], [7.9, 0.4])
+        self.assertEqual([dot['y'] for dot in chart['self']['dots']], [200.0, 20.0])
+        self.assertEqual([dot['value'] for dot in chart['self']['dots']], [0.4, 7.9])
+
     def test_four_points_are_spread_evenly(self):
         points = self.points([3.4, 3.6, 3.5, 3.9])
         chart = line_chart(points)

@@ -96,6 +96,8 @@ from reports.dreyfus_service import (
 )
 from reports.models import Report
 from reports.finalize import finalize_cycle
+from reports.line_chart import line_chart
+from reports.over_time import results_over_time, scores_per_group
 from reports.services import generate_report, self_vs_others_gap
 from reports.summary import reviewee_summary
 from reviews.groups import (
@@ -942,6 +944,7 @@ def reviewee_detail(request, reviewee_uuid):
     ).select_related('cycle').order_by('-cycle__created_at', '-pk'))
 
     summary = reviewee_summary(reviewee, access['reader'])
+    over_time = results_over_time(summary['reviews'], request.GET.get('questionnaire'))
     latest_review = next((review for review in summary['reviews'] if review['report']), None)
     runs = set(runnable_cycles(request).filter(reviewee=reviewee, status='active').values_list('pk', flat=True))
     current_reviews = [{
@@ -985,6 +988,9 @@ def reviewee_detail(request, reviewee_uuid):
         'active_cycles': active_cycles,
         'reports': reports,
         'summary': summary,
+        'over_time': over_time,
+        'chart': line_chart(over_time['points']) if over_time is not None else None,
+        'group_scores': scores_per_group(over_time['reviews'][-1]) if over_time is not None else None,
         'current_reviews': current_reviews,
         # Newest first: the header's reminder goes to the newest active cycle this user runs
         'reminder_cycle': next((review['cycle'] for review in current_reviews if review['runs']), None),

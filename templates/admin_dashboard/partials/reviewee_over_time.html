@@ -18,7 +18,9 @@
     <div class="card-body">
         <div class="rv-legend">
             <span><svg width="28" height="10" viewBox="0 0 28 10" aria-hidden="true"><line class="rv-linechart-others" x1="0" y1="5" x2="28" y2="5"></line><circle class="rv-linechart-others-dot" cx="14" cy="5" r="4"></circle></svg>{% trans 'Other reviewers (average)' %}</span>
+            {% if chart.self.dots %}
             <span><svg width="28" height="10" viewBox="0 0 28 10" aria-hidden="true"><line class="rv-linechart-self" x1="0" y1="5" x2="28" y2="5"></line><circle class="rv-linechart-self-dot" cx="14" cy="5" r="4"></circle></svg>{% trans 'Self-assessment' %}</span>
+            {% endif %}
         </div>
         <svg class="rv-linechart" viewBox="0 0 960 240" role="img" aria-label="{% blocktrans trimmed count n=over_time.reviews|length %}Line chart of the score in {{ n }} review.{% plural %}Line chart of the score in {{ n }} reviews.{% endblocktrans %} {% trans 'Other reviewers:' %} {% for point in over_time.points %}{% if point.others is None %}–{% else %}{{ point.others|floatformat:2 }}{% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}.{% if chart.self.dots %} {% trans 'Self-assessment:' %} {% for point in over_time.points %}{% if point.self is None %}–{% else %}{{ point.self|floatformat:2 }}{% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}.{% endif %}">
             <g class="rv-linechart-grid">

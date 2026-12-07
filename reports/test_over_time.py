@@ -97,6 +97,7 @@ class ResultsOverTimeTests(SimpleTestCase):
             'Teamwork': {'self': 5.0, 'peer': 3.33, 'manager': 4.0},
             'Growth': {'self': 5.0, 'peer': {'insufficient': True, 'message': 'm'}, 'manager': 3.0},
             'Self only': {'self': 5.0, 'peer': None, 'manager': 'missing'},
+            'Boolean value': {'peer': True, 'manager': 4.0},
         }})
 
         result = results_over_time([latest, oldest])
@@ -105,12 +106,13 @@ class ResultsOverTimeTests(SimpleTestCase):
             {'title': 'Teamwork', 'scores': [None, 3.67], 'change': None},
             {'title': 'Growth', 'scores': [3.5, 3.0], 'change': None},
             {'title': 'Self only', 'scores': [None, None], 'change': None},
+            {'title': 'Boolean value', 'scores': [None, 4.0], 'change': None},
             {'title': 'Retired section', 'scores': [4.0, None], 'change': None},
         ])
 
     def test_trends_fill_the_change_and_the_two_lists(self):
         changes = {'Growth': 0.7, 'Teamwork': 0.5, 'Planning': 0.5,
-                   'Delivery': 0.2, 'Communication': -0.1, 'Leadership': 0.04}
+                   'Delivery': 0.2, 'Communication': -0.1, 'Leadership': 0.04, 'Initiative': -0.04}
         latest = self.review(day=2, display_data={
             'section_summary': {title: {'manager': 4.0} for title in changes},
             'comparison': {
@@ -121,7 +123,10 @@ class ResultsOverTimeTests(SimpleTestCase):
 
         result = results_over_time([latest, self.review()])
 
-        self.assertEqual({section['title']: section['change'] for section in result['sections']}, changes)
+        self.assertEqual({section['title']: section['change'] for section in result['sections']}, {
+            'Growth': 0.7, 'Teamwork': 0.5, 'Planning': 0.5, 'Delivery': 0.2,
+            'Communication': -0.1, 'Leadership': 0.0, 'Initiative': 0.0,
+        })
         self.assertEqual(result['went_up'], [
             {'title': 'Growth', 'change': 0.7},
             {'title': 'Teamwork', 'change': 0.5},
@@ -208,11 +213,13 @@ class ScoresPerGroupTests(TestCase):
             'Planning': {'manager': 5.0},
             'Delivery': {'manager': 1.0},
             'Communication': {'self': 5.0},
+            'Boolean value': {'manager': True},
         }}}
 
         result = scores_per_group(review)
 
         expected = [{'score': 3.0, 'heat': 17}, {'score': 4.0, 'heat': 41},
-                    {'score': 5.0, 'heat': 65}, {'score': 1.0, 'heat': 0}, {'score': None, 'heat': 0}]
+                    {'score': 5.0, 'heat': 65}, {'score': 1.0, 'heat': 0}, {'score': None, 'heat': 0},
+                    {'score': None, 'heat': 0}]
         self.assertEqual(result['rows'][-1]['cells'], expected)
         self.assertEqual(result['all_others'], expected)

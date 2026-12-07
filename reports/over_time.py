@@ -48,16 +48,19 @@ def results_over_time(reviews, questionnaire_id=None):
         }
         for title in titles
     ]
+    for section in sections:
+        if section['change'] is not None:
+            section['change'] = round(section['change'], 1)
     changes = [
         {'title': section['title'], 'change': section['change']}
         for section in sections if section['change'] is not None
     ]
     went_up = sorted(
-        (item for item in changes if round(item['change'], 1) > 0),
+        (item for item in changes if item['change'] > 0),
         key=lambda item: item['change'], reverse=True,
     )[:3]
     went_down = sorted(
-        (item for item in changes if round(item['change'], 1) < 0),
+        (item for item in changes if item['change'] < 0),
         key=lambda item: item['change'],
     )
     return {
@@ -105,11 +108,12 @@ def _section_summary(review):
 
 
 def _section_score(scores):
-    values = [value for code, value in scores.items() if code != SELF and isinstance(value, (int, float))]
+    values = [value for code, value in scores.items()
+              if code != SELF and isinstance(value, (int, float)) and not isinstance(value, bool)]
     return round(mean(values), 2) if values else None
 
 
 def _cell(score):
-    if not isinstance(score, (int, float)):
+    if not isinstance(score, (int, float)) or isinstance(score, bool):
         score = None
     return {'score': score, 'heat': max(0, round(24 * score - 55)) if score is not None else 0}

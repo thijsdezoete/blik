@@ -492,6 +492,44 @@ The only inline style is the heat strength `--v`, supplied by the helper as
 strengths 17, 41 and 65 from `.rv-heat-swatch` in `reviewees.css`, in that order. Keep the
 numeric score visible so colour is never the only way to read a cell.
 
+#### Skill level, agency and questionnaire advice
+
+Use `partials/reviewee_levels.html` in the main column after Scores per group and before Reviews.
+It consumes `levels`, built from the reader's version of the newest report, independently of
+the Results over time questionnaire select. It renders nothing when `levels` is `None`.
+
+`.rv-pair` holds the available skill and agency `.card` sections. Two cards have the same height,
+with their footers at the bottom, and stack when each would have less than 20rem of width. A
+single card fills the row; on narrower screens it can shrink below 20rem without overflowing.
+Each section uses the existing card header, title, body and footer, an `aria-labelledby` heading,
+and a `.badge.badge-info` with the stage name and level to two decimal places.
+
+`.rv-scale` is an ordered list of five stages. Add `.is-reached` to stages below the current one
+and `.is-now` with `aria-current="step"` to the current stage. The bars use Blik's primary and
+border colours; the current stage also has a bold label. Stage names wrap on narrow screens.
+`.rv-tips` is a compact bulleted list for the focus lines below a `.dash-subhead` and for Advice.
+Show the next-stage heading and focus list only when the card's `next` value is present.
+
+When present, `levels.matrix` follows the pair in an existing `.rv-note`, with its name in bold,
+description and `.rv-link`. Nonempty `levels.advice` follows in its own `.card`, outside the pair,
+with an `.rv-tips` list and `.help-text`. Use the supplied report texts for every stage,
+description, focus line, matrix and advice line.
+
+- Classes: `.rv-pair`, `.rv-scale`, `.is-reached`, `.is-now`, `.rv-tips`
+- Stylesheet: `reviewees.css`
+- Template: `templates/admin_dashboard/partials/reviewee_levels.html`
+
+```html
+<ol class="rv-scale">
+    {% for step in levels.skill.steps %}
+    <li{% if step.now %} class="is-now" aria-current="step"{% elif step.reached %} class="is-reached"{% endif %}>{{ step.name }}</li>
+    {% endfor %}
+</ol>
+<ul class="rv-tips">
+    {% for line in levels.skill.focus %}<li>{{ line }}</li>{% endfor %}
+</ul>
+```
+
 ### New cycle page
 
 Two cards side by side, "One person" and "Several people". They stack when a card has no room

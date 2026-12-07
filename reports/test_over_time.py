@@ -111,7 +111,7 @@ class ResultsOverTimeTests(SimpleTestCase):
         ])
 
     def test_trends_fill_the_change_and_the_two_lists(self):
-        changes = {'Growth': 0.7, 'Teamwork': 0.5, 'Planning': 0.5,
+        changes = {'Growth': 0.74, 'Teamwork': 0.5, 'Planning': 0.5,
                    'Delivery': 0.2, 'Communication': -0.1, 'Leadership': 0.04, 'Initiative': -0.04}
         latest = self.review(day=2, display_data={
             'section_summary': {title: {'manager': 4.0} for title in changes},

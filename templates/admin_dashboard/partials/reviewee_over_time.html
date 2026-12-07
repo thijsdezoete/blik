@@ -71,6 +71,7 @@
         {% endif %}
         {# No change column only when there are no sections or all changes are None; zero is a change. #}
         {% regroup over_time.sections by change as section_changes %}
+        {% if over_time.sections %}
         <div class="table-wrapper">
             <table class="table" aria-labelledby="over-time-title">
                 <thead>
@@ -93,6 +94,7 @@
                 </tbody>
             </table>
         </div>
+        {% endif %}
         <p class="help-text">{% trans 'The scores are the average of the other reviewers, without the self-assessment. Blik compares reviews with the same questionnaire only. A change shows only when both reviews have enough answers to keep the reviewers anonymous.' %}</p>
     </div>
 </section>

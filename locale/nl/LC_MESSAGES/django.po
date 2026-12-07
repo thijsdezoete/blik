@@ -7253,7 +7253,7 @@ msgid "Went down since %(date)s"
 msgstr "Gedaald sinds %(date)s"
 
 msgid "Section"
-msgstr "Onderdeel"
+msgstr "Sectie"
 
 msgid "Change"
 msgstr "Verandering"

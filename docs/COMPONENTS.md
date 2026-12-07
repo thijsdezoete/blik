@@ -472,9 +472,9 @@ the section columns, with no numbers. Missing scores show `–`. `.rv-heat-all` 
     </table>
 </div>
 <p class="rv-heat-legend">
-    <span><i class="rv-heat-swatch" aria-hidden="true"></i>3.0</span>
-    <span><i class="rv-heat-swatch" aria-hidden="true"></i>4.0</span>
-    <span><i class="rv-heat-swatch" aria-hidden="true"></i>5.0</span>
+    <span><i class="rv-heat-swatch" aria-hidden="true"></i>{{ 3.0|floatformat:1 }}</span>
+    <span><i class="rv-heat-swatch" aria-hidden="true"></i>{{ 4.0|floatformat:1 }}</span>
+    <span><i class="rv-heat-swatch" aria-hidden="true"></i>{{ 5.0|floatformat:1 }}</span>
     <span>{% trans 'Scale 1 to 5' %}</span>
 </p>
 ```

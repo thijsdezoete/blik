@@ -133,7 +133,8 @@
 .rv-current .table-wrapper { margin-top: 1.5rem; }
 .rv-current .table { min-width: 0; }
 .rv-current .table th, .rv-current .badge { white-space: normal; }
-.rv-current tbody th { font-weight: 400; font-size: 0.875rem; color: inherit; border-bottom: 1px solid var(--border); }
+/* A row title of a table on the person's page looks like the cells of its row */
+.rv-current tbody th, :where(.rv-main) .table tbody th { font-weight: 400; font-size: 0.875rem; color: inherit; border-bottom: 1px solid var(--border); }
 .rv-current-note { margin-top: 0.75rem; }
 .rv-current .card-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
 .rv-close { margin: 0; }
@@ -218,7 +219,13 @@
 
 /* Scores per group: the primary colour grows stronger with the score. */
 .rv-heat td, .rv-heat th { text-align: center; }
-.rv-heat th:first-child { text-align: left; }
+.rv-heat { table-layout: fixed; }
+.rv-heat thead th { white-space: normal; vertical-align: bottom; overflow-wrap: break-word; hyphens: auto; }
+.rv-heat thead th:not(:first-child) { font-size: 0.6875rem; padding-left: 0.125rem; padding-right: 0.125rem; }
+.rv-heat th:first-child { text-align: left; width: 9rem; }
+.rv-heat tbody th .badge { white-space: normal; }
+.rv-heat tbody th { border-bottom: 0; }
+.rv-heat td[colspan] { text-align: left; }
 .rv-heat td { font-variant-numeric: tabular-nums; background: color-mix(in srgb, var(--primary) calc(var(--v, 0) * 1%), var(--bg-card)); border: 2px solid var(--bg-card); border-radius: 6px; }
 .rv-heat .help-text { margin-top: 0; }
 .rv-heat .rv-heat-all td, .rv-heat .rv-heat-all th { font-weight: 600; }

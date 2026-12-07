@@ -6193,5 +6193,1032 @@
   ],
   "checked": "22 November 2026",
   "checked_iso": "2026-11-22"
+ },
+ {
+  "slug": "horilla",
+  "name": "Horilla",
+  "group": "hr",
+  "what": "Horilla is an open-source HR system made by Cybrosys Technologies Pvt. Ltd., a software company in Kerala, India. It covers employees, attendance, leave, payroll, recruitment, onboarding, performance, assets and helpdesk. The Performance module holds 360 feedback, next to objectives, key results and meetings. The code is on GitHub under the LGPL-2.1 licence. Cybrosys also sells a hosted version, Horilla Cloud.",
+  "summary": "Horilla includes 360 feedback in the Performance module of its open-source HR system. Self-hosting is free under the LGPL-2.1 licence, with unlimited users, and the data stays on the customer's own server. Horilla Cloud costs $7 per user per month, so 50 users cost $4,200 a year. The Cloud pages name no hosting region and no provider. The 360 feedback is not anonymous: the Feedback Overview shows each reviewer's name next to the answer. A separate anonymous feedback form records no author. Horilla says SOC 2 Type II is in progress. No AI feature on feedback was found.",
+  "sold_as": "Performance module of an open-source HR suite",
+  "entry": "Free self-hosted. Cloud $7/user/month, 30-day trial.",
+  "eu": "Own server if self-hosted. Cloud region not named.",
+  "ai": "None found",
+  "certs": "None. SOC 2 Type II in progress (Cloud)",
+  "flags": {
+   "published_price": true,
+   "standalone_360": false,
+   "eu_hosting": "unknown",
+   "ai_on_feedback": "no",
+   "certified": "no"
+  },
+  "pricing": {
+   "plans": [
+    {
+     "name": "Self-Hosted",
+     "price": "$0",
+     "includes_360": true,
+     "notes": "Free under the LGPL-2.1 licence. The pricing page lists full feature access, unlimited users and companies, community support on GitHub and all future updates. The customer runs the server, the backups and the updates."
+    },
+    {
+     "name": "Horilla Cloud",
+     "price": "$7/user/month",
+     "includes_360": true,
+     "notes": "Hosted by Cybrosys. Everything in Self-Hosted, plus managed infrastructure, daily backups with 7-day retention and automatic updates. Also SSL, a custom domain, priority email support with a 48-hour SLA and a 99.9% uptime guarantee. 30-day free trial."
+    },
+    {
+     "name": "Enterprise",
+     "price": "Quote only",
+     "includes_360": true,
+     "notes": "Everything in Cloud, plus on-premises or private cloud deployment and SSO (SAML 2.0, OAuth, LDAP). Also a dedicated account manager, a custom SLA, white-labelling and custom integrations."
+    }
+   ],
+   "cost": {
+    "10": {
+     "cost": "$0 licence",
+     "basis": "Self-hosted: no licence fee, unlimited users. The customer pays for its own server. Horilla Cloud costs $840: $7 × 10 users × 12 months."
+    },
+    "50": {
+     "cost": "$0 licence",
+     "basis": "Self-hosted: no licence fee, unlimited users. The customer pays for its own server. Horilla Cloud costs $4,200: $7 × 50 users × 12 months."
+    },
+    "200": {
+     "cost": "$0 licence",
+     "basis": "Self-hosted: no licence fee, unlimited users. The customer pays for its own server. Horilla Cloud costs $16,800: $7 × 200 users × 12 months."
+    }
+   },
+   "sort_eur_50": 0,
+   "notes": [
+    "List prices in USD, seen on 7 December 2026.",
+    "The pricing page says every feature is in every plan. It says there are no per-module fees and no seat minimums.",
+    "The pricing page says Horilla Cloud is 'Billed monthly'. The Cloud page shows the $7 figure with 'annual billing'. The two pages disagree.",
+    "A user is any person with a login. Deactivated accounts are not billed.",
+    "Discounts on Cloud plans: 40% for registered nonprofits and 25% for startups under $1M ARR.",
+    "Paid support packs: Basic $900 for 25 hours, Standard $1,700 for 50 hours, Advance $3,200 for 100 hours.",
+    "Implementation packages: Starter $1,999, Professional $3,999, Enterprise $7,999.",
+    "Free trial: 30 days on Horilla Cloud, on the pricing, Cloud and sign-up pages. The about page says 14 days.",
+    "The terms (last updated April 2025) say prices exclude taxes. Cybrosys gives 30 days' notice of price changes.",
+    "Self-hosting has no licence fee. The cost of the server, backups and maintenance is the customer's."
+   ]
+  },
+  "features": {
+   "raters": "The docs (written for version 2.4.0) list four reviewer fields on a cycle: the employee, the manager, subordinates and colleagues. The detail page also shows a group named Other Employees. The performance page lists self, peer, manager and 360° reviews. In the code, all reviewer fields link to employee records. External reviewers without an employee record: Not found.",
+   "nomination": "The person who creates the cycle picks the reviewers. The docs say this needs the add feedback permission or a reporting manager role. Reviewers answer under Requested Feedback. The code has a bulk request form for several employees. It can include the manager, all subordinates and all colleagues. The docs do not describe that form. A step where the employee proposes reviewers: Not found. A manager approval step: Not found.",
+   "anonymity": "The 360 feedback is not anonymous. The docs say the Feedback Overview shows each reviewer's answer side by side. In the code, that table has an Employee column with the reviewer's name next to each answer. The code opens this view for four groups. They are the reviewed employee, the cycle's manager, the reporting manager and users with the view feedback permission. A minimum number of responses: Not found. Anonymous Feedback is a separate tab. The docs call it 'a separate, lighter feature'. It is a free-text note about the company, an employee, a department or a job position. The docs say the saved entry has no author field. On the docs' test workspace an administrator saw all entries and a plain employee saw none.",
+   "questions": "Question templates are reusable sets of questions for feedback cycles and meetings. Each question has one of five types. They are text, star rating from one to five, yes or no, multiple choice and Likert scale. A cycle can also link to the employee's key results. The performance page lists competency frameworks. The docs for version 2.4.0 do not describe them. A library of ready-made 360 questions: Not found.",
+   "reports": "The detail page of a cycle shows who has answered and who has not. The Feedback Overview lists every question with each reviewer's answer. The employee profile has a Performance tab that lists the employee's feedback cycles. The performance dashboard shows a count of feedback cycles and a chart of cycles by status. A report with average scores per reviewer group: Not found. A PDF report for the employee: Not found. The list of 34 standard reports has one on objectives and key results and none on 360 feedback.",
+   "languages": "The docs list thirteen interface languages. They are English (US), German, Spanish, French, Arabic, Portuguese (Brazil), Simplified and Traditional Chinese, Italian, Turkish, Ukrainian, Romanian and Russian. An administrator chooses which languages the language switcher offers. Questions in more than one language: Not found.",
+   "integrations": "The README lists a REST API, LDAP, Google Meet, Google Drive backup and WhatsApp. The docs also describe Microsoft sign-in, Google sign-in and LinkedIn job posting. The docs say the Google Drive backup page does not complete a backup in version 2.4.0. The pricing page lists SSO (SAML, OAuth, LDAP) under Enterprise only. Slack and Microsoft Teams: Not found.",
+   "ai": "No AI feature on feedback was found on the product pages, in the docs or in the code. The requirements file names no LLM provider library. It names spaCy, which the recruitment code loads to read résumés. The about page lists 'AI-assisted HR workflows' under version 2.0 development and gives no details."
+  },
+  "security": {
+   "hosting": "Self-hosted Horilla runs on the customer's own server, so the customer chooses the location. The README gives a Docker image and a manual installation. For Horilla Cloud, the Cloud page says Cybrosys starts an instance 'on your chosen data region'. It names no regions and no hosting provider. The sign-up form has no region field. The sign-up page says each company gets its own application and its own database. The pricing page lists daily backups with 7-day retention. Enterprise lists on-premises or private cloud deployment.",
+   "certificates": "The Cloud page says 'SOC 2 Type II in progress'. ISO 27001: Not found on the Horilla pages or on the Cybrosys about page. The Cloud page says data is encrypted at rest (AES-256) and in transit (TLS 1.3). The terms page links to a security page that returns a 404 error. The repository has a security policy for reports of vulnerabilities.",
+   "ai_subprocessors": "Not found. Horilla publishes no sub-processor list. No AI provider is named on the pages checked, and the requirements file names no LLM provider library.",
+   "gdpr": "The terms (last updated April 2025) cover Horilla Cloud and not self-hosted instances. They say Cybrosys Technologies Pvt. Ltd. processes customer data as a data processor. The Cloud page says a 'GDPR-ready data processing agreement' is available on request. Its text is not published. After termination, the customer has 30 days to export data before deletion. The terms fall under the laws of India and the courts of Kochi, Kerala. The terms link to a privacy policy that returns a 404 error. Sub-processor list and EU representative: Not found. With self-hosting, all data stays on the customer's own server."
+  },
+  "strengths": [
+   "Self-hosting is free under the LGPL-2.1 licence, with unlimited users and all modules.",
+   "With self-hosting, the data stays on a server that the customer chooses.",
+   "The Cloud price is published: $7 per user per month for all modules, with a 30-day free trial.",
+   "A 360 cycle can include the employee, the manager, subordinates, colleagues and other employees.",
+   "Question templates take five question types: text, star rating, yes or no, multiple choice and Likert scale.",
+   "The interface offers thirteen languages, and the source code is public on GitHub.",
+   "Support packs and implementation packages have published prices."
+  ],
+  "limitations": [
+   "The 360 feedback is not anonymous. The Feedback Overview shows each reviewer's name next to the answer.",
+   "The anonymous feedback form is a separate feature and is not part of a 360 cycle.",
+   "No minimum number of responses is documented.",
+   "All reviewers are employee records. External reviewers were not found.",
+   "The docs say a repeating cycle does not copy the reviewers to the next cycle.",
+   "No report with average scores per reviewer group and no PDF report were found.",
+   "Horilla Cloud names no hosting region and no provider. SOC 2 Type II is in progress, not complete.",
+   "On 7 December 2026, the privacy policy and security page links on the terms page gave a 404 error.",
+   "The vendor's pages disagree on the licence. The LICENSE file says LGPL-2.1 and the terms page says Apache 2.0."
+  ],
+  "fit": "Organisations that can run their own server and want a free HR system with 360 feedback inside it, where reviewers are named.",
+  "faq": [
+   {
+    "q": "How much does Horilla cost for 50 employees?",
+    "a": "$0 in licence fees when self-hosted. The customer pays for its own server. Horilla Cloud costs $4,200 a year: $7 per user per month × 50 users × 12 months. The pricing page says every feature is in every plan, so both include 360 feedback."
+   },
+   {
+    "q": "Is Horilla 360 feedback anonymous?",
+    "a": "No. The Feedback Overview of a cycle shows each reviewer's name next to the answer. Horilla has a separate anonymous feedback form, and the docs say it records no author. That form is not part of a 360 cycle. No minimum number of responses is documented."
+   },
+   {
+    "q": "Where does Horilla store data?",
+    "a": "Self-hosted Horilla stores data on the customer's own server. For Horilla Cloud, the Cloud page mentions a 'chosen data region'. It names no regions and no hosting provider, and the sign-up form has no region field."
+   },
+   {
+    "q": "Does Horilla use AI on feedback?",
+    "a": "No AI feature on feedback was found on the product pages, in the docs or in the code. The recruitment code uses the spaCy library to read résumés."
+   },
+   {
+    "q": "Is Horilla open source and free?",
+    "a": "Yes, when self-hosted. The LICENSE file in the GitHub repository is the GNU Lesser General Public License, version 2.1. The pricing page says self-hosting is free with unlimited users. The terms page names Apache 2.0 instead. Cybrosys sells hosting, support packs and implementation packages."
+   }
+  ],
+  "sources": [
+   [
+    "Horilla home page",
+    "https://www.horilla.com/"
+   ],
+   [
+    "Horilla pricing",
+    "https://www.horilla.com/pricing/"
+   ],
+   [
+    "Horilla Cloud",
+    "https://www.horilla.com/cloud/"
+   ],
+   [
+    "Horilla Cloud sign-up page",
+    "https://cloud.horilla.com/user/register"
+   ],
+   [
+    "Horilla Performance Management page",
+    "https://www.horilla.com/features/performance/"
+   ],
+   [
+    "Horilla support plans",
+    "https://www.horilla.com/support-plans/"
+   ],
+   [
+    "Horilla implementation packages",
+    "https://www.horilla.com/implementation/"
+   ],
+   [
+    "Horilla terms of service (last updated April 2025)",
+    "https://www.horilla.com/terms-and-conditions/"
+   ],
+   [
+    "Horilla about page",
+    "https://www.horilla.com/about/"
+   ],
+   [
+    "Horilla privacy policy link (404 error)",
+    "https://www.horilla.com/privacy-policy/"
+   ],
+   [
+    "Horilla security page link (404 error)",
+    "https://www.horilla.com/security/"
+   ],
+   [
+    "Horilla Docs: Performance (version 2.4.0)",
+    "https://docs.horilla.com/hr/functional/v2/performance"
+   ],
+   [
+    "Horilla Docs: 360 Feedback",
+    "https://docs.horilla.com/hr/functional/v2/performance/feedback"
+   ],
+   [
+    "Horilla Docs: Performance Configuration",
+    "https://docs.horilla.com/hr/functional/v2/performance/configuration"
+   ],
+   [
+    "Horilla Docs: Performance FAQ",
+    "https://docs.horilla.com/hr/functional/v2/performance/faq"
+   ],
+   [
+    "Horilla Docs: Performance Dashboard",
+    "https://docs.horilla.com/hr/functional/v2/performance/dashboard"
+   ],
+   [
+    "Horilla Docs: The Performance Tab on a Profile",
+    "https://docs.horilla.com/hr/functional/v2/performance/profile-tab"
+   ],
+   [
+    "Horilla Docs: What an Employee Sees",
+    "https://docs.horilla.com/hr/functional/v2/performance/employee-view"
+   ],
+   [
+    "Horilla Docs: System Preferences (languages)",
+    "https://docs.horilla.com/hr/functional/v2/settings/system-preferences"
+   ],
+   [
+    "Horilla Docs: Integrations",
+    "https://docs.horilla.com/hr/functional/v2/settings/integrations"
+   ],
+   [
+    "Horilla Docs: Sign-In and LDAP",
+    "https://docs.horilla.com/hr/functional/v2/settings/sign-in-ldap"
+   ],
+   [
+    "Horilla Docs: The 34 Reports",
+    "https://docs.horilla.com/hr/functional/v2/report/report-list"
+   ],
+   [
+    "GitHub: horilla/horilla-hr (github.com/horilla-opensource/horilla redirects here)",
+    "https://github.com/horilla/horilla-hr"
+   ],
+   [
+    "GitHub: LICENSE (LGPL 2.1)",
+    "https://github.com/horilla/horilla-hr/blob/2.0/LICENSE"
+   ],
+   [
+    "GitHub: README",
+    "https://github.com/horilla/horilla-hr/blob/2.0/README.md"
+   ],
+   [
+    "GitHub: SECURITY.md",
+    "https://github.com/horilla/horilla-hr/blob/2.0/SECURITY.md"
+   ],
+   [
+    "GitHub: pms/models.py (feedback models)",
+    "https://github.com/horilla/horilla-hr/blob/2.0/pms/models.py"
+   ],
+   [
+    "GitHub: pms/methods.py (who can open a feedback cycle)",
+    "https://github.com/horilla/horilla-hr/blob/2.0/pms/methods.py"
+   ],
+   [
+    "GitHub: pms/forms.py (bulk feedback form)",
+    "https://github.com/horilla/horilla-hr/blob/2.0/pms/forms.py"
+   ],
+   [
+    "GitHub: Feedback Overview template",
+    "https://github.com/horilla/horilla-hr/blob/2.0/pms/templates/feedback/feedback_overview.html"
+   ],
+   [
+    "GitHub: requirements.txt",
+    "https://github.com/horilla/horilla-hr/blob/2.0/requirements.txt"
+   ],
+   [
+    "Cybrosys Technologies: About us",
+    "https://www.cybrosys.com/about-us/"
+   ]
+  ],
+  "checked": "7 December 2026",
+  "checked_iso": "2026-12-07"
+ },
+ {
+  "slug": "humaans",
+  "name": "Humaans",
+  "group": "hr",
+  "what": "Humaans is an HR information system (HRIS) from Humaans Software UK Ltd in London. The about page gives 2020 as the year founded. Performance Management is one of five HRIS add-ons on the pricing page. It runs review cycles with self, manager, peer and upward reviews. No acquisition of Humaans was found.",
+  "summary": "Humaans sells 360 reviews in its Performance Management add-on to the HRIS. Humaans does not publish prices, so the cost for 50 employees is quote only. A cycle can hold self, manager, peer and upward reviews. The help centre calls only the upward review anonymous and gives no minimum number of responses. Humaans says its infrastructure is hosted in the European Union on Google Cloud Platform. It states ISO 27001:2022 certification and a SOC 2 Type 2 report. AI summaries of reviews are part of Performance, and the AI terms name Google, OpenAI and Anthropic.",
+  "sold_as": "Performance Management add-on to the HRIS",
+  "entry": "Quote only. Plans show 'Talk to sales'. No free trial found.",
+  "eu": "Yes, Google Cloud in the EU",
+  "ai": "Yes: AI summaries of reviews; admin can disable",
+  "certs": "ISO 27001:2022 and SOC 2 Type 2",
+  "flags": {
+   "published_price": false,
+   "standalone_360": false,
+   "eu_hosting": "default",
+   "ai_on_feedback": "yes",
+   "certified": "yes"
+  },
+  "pricing": {
+   "plans": [
+    {
+     "name": "Growth",
+     "price": "Quote only",
+     "includes_360": false,
+     "notes": "HRIS base plan with a 'Talk to sales' button. The page lists the people directory, documents, absence tracking, timesheets, onboarding and offboarding. It also lists workflows, up to 2 custom permission roles, analytics, the org chart, integrations and API access. It does not list performance reviews in the plan."
+    },
+    {
+     "name": "Enterprise",
+     "price": "Quote only",
+     "includes_360": false,
+     "notes": "HRIS plan with a 'Talk to sales' button. It adds all integrations (including Okta and Entra ID), SAML single sign-on and unlimited custom permission roles. It also adds audit logs, webhooks, a sandbox and a customer success manager. It does not list performance reviews in the plan."
+    },
+    {
+     "name": "Performance Management (HRIS add-on)",
+     "price": "Quote only",
+     "includes_360": true,
+     "notes": "Listed under 'HRIS Add-ons' with a 'Learn more' link and no price. The feature page lists 360 review forms with self, peer, upward and manager reviews. The pricing page does not say which plan the add-on needs. The other add-ons are AI Companion, Headcount and Compensation Planning, DE&I Insights and Analytics, and Data Tables and Data Validation."
+    },
+    {
+     "name": "Athena",
+     "price": "Quote only",
+     "includes_360": false,
+     "notes": "The pricing page calls Athena an agentic AI platform for People Ops automation. It shows a 'Talk to sales' button. It does not list performance reviews."
+    }
+   ],
+   "cost": {
+    "10": {
+     "cost": null,
+     "basis": "Quote only. Humaans publishes no price for the HRIS plans or the Performance Management add-on."
+    },
+    "50": {
+     "cost": null,
+     "basis": "Quote only. Humaans publishes no price for the HRIS plans or the Performance Management add-on."
+    },
+    "200": {
+     "cost": null,
+     "basis": "Quote only. Humaans publishes no price for the HRIS plans or the Performance Management add-on."
+    }
+   },
+   "sort_eur_50": null,
+   "notes": [
+    "No prices are published. The Growth, Enterprise and Athena plans each show a 'Talk to sales' button.",
+    "Performance Management is listed under 'HRIS Add-ons' with no price. The page does not say which plan it needs.",
+    "A help article (10 December 2024) says Humaans charges the subscription once a year.",
+    "The same article says a seat is an active member or employee on the account. The customer pays for at least the seat floor set at sign-up.",
+    "The terms (effective 2 November 2026) say the subscription renews automatically. The customer must give at least 90 days' written notice to stop it.",
+    "Free plan and free trial: Not found. The website offers 'Book a demo'.",
+    "A help article (29 September 2026) says Performance AI is included in the subscription and does not use AI credits."
+   ]
+  },
+  "features": {
+   "raters": "The feature page lists 360 review forms with self review, peer review, upward review and manager review. The help centre says a cycle can hold up to four review types, in any combination. In an upward review, direct reports give feedback on their manager. External reviewers: Not found.",
+   "nomination": "The help centre says the reviewee or the manager selects the peers, as the admin sets for the cycle. The admin sets a minimum (1) and a maximum (20) number of peers per reviewee. Two help articles (14 April 2026) say the manager must approve the peers that a direct report picks. Nomination has the first deadline in a cycle.",
+   "anonymity": "The help centre overview says: 'Direct reports provide anonymous feedback on their manager.' That is the only statement on anonymity found for performance reviews. A minimum number of responses before upward feedback shows: Not found. Whether the reviewee sees the names of peer reviewers: Not found. For each review type, the admin chooses whether the reviewee, the manager or both can see the feedback. Access starts 'Immediately after submission' or 'Once published by admin'. For an upward review, the manager's manager is the 'manager' in these settings. A separate help article (6 July 2026) covers engagement surveys only. It gives an anonymity threshold with a default of five responses and a minimum of three.",
+   "questions": "A form builder holds the questions. The help centre lists rating, scale, text, long text, single choice and multiple choice fields. Scale fields accept values from 0 to 20. Weighted scale fields are for manager reviews only. A field can be required, and a field can be hidden from the reviewee. An admin can copy a past review cycle. Ready-made question templates and a competency library: Not found.",
+   "reports": "Published feedback appears as a review packet in the employee's profile, with an overall performance rating summary. An admin sees an Overview table with progress, feedback status and an average upward rating per person. The Reporting tab has table views with a 'Download CSV' button. A graph shows the distribution of manager ratings. The feature page shows a bell curve chart, a heatmap and a nine box grid. PDF export: Not found. A sample report: Not found.",
+   "languages": "Not found. The website and help centre pages checked are in English.",
+   "integrations": "The integrations page lists Google SSO, Microsoft SSO and SAML. It lists user provisioning with Google, Microsoft Entra ID, Okta and JumpCloud. It also lists Slack, Microsoft Teams, Google Calendar and Zapier. Payroll names include Deel, Remote, Oyster and Papaya Global. ATS names include Greenhouse, Lever, Workable, Teamtailor and Ashby. The page also lists other performance tools: Lattice, Culture Amp, Leapsome and 15Five. The pricing page lists API access in Growth, and SAML single sign-on and webhooks in Enterprise. A help article says review notifications go out by email and Slack. An MCP page describes access for AI clients such as Claude and ChatGPT.",
+   "ai": "The feature page says 'Humaans AI helps your managers uncover their team's performance insights in seconds' with 'AI Summaries'. The help centre says an admin can enable or disable AI summaries under Settings, Performance. The summaries never include self reviews. They include manager, peer and upward reviews only when the reviewee can see those reviews. Fields marked 'Hidden from reviewee' are left out. A participant can open a report with key strengths, growth areas and achievements from past cycles. The AI terms (effective 6 October 2026) say Humaans AI is enabled by default when a customer account is created. They say authorised administrators can enable or disable it. They also say Humaans does not use input or output to train generative AI models. The MCP page says a user can start performance review cycles from a prompt in an AI client."
+  },
+  "security": {
+   "hosting": "The security page says Humaans infrastructure is hosted on servers in the European Union, on Google Cloud Platform. The data processing addendum (effective 6 October 2026) says application databases and file storage are hosted in the EU. Its sub-processor list names Google Cloud EMEA Limited (Ireland, EU data centre) for infrastructure. It names Amazon Web Services (EU data centre) for back-ups. The list gives the USA as the location for some sub-processors. Examples are Postmark (transactional emails), Honeycomb (application monitoring) and pganalyze (database monitoring). The privacy policy says data may be transferred to a destination outside the European Economic Area. Region choice for the application data: Not found.",
+   "certificates": "The security page says: 'We proudly maintain an ISO27001:2022 certification' and 'SOC2 Type 2 certified'. The trust centre lists an ISO 27001 certificate and a SOC 2 Type 2 report. It also lists a SOC 2 bridge letter (November 2026). The reports and the penetration test letters need an access request. The pages checked give no certification body. Humaans says it uses external providers for regular penetration tests.",
+   "ai_subprocessors": "The sub-processor list names three providers of AI models. They are Google Cloud EMEA Limited, Anthropic Ireland Limited, and OpenAI (OpenAI OpCo, LLC and OpenAI Ireland Limited). A footnote says: 'AI processing defaults to the EEA or Switzerland, with US processing available by agreement.' The AI terms say Humaans can select and change the AI platform and model providers. Which provider makes the performance summaries: Not found. The list also names Anthropic and OpenAI for customer support, with global data centres.",
+   "gdpr": "Humaans publishes a data processing addendum with a sub-processor list (effective 6 October 2026). The provider in it is Humaans Software UK LTD. The customer can ask for the return of personal data within 30 days of termination. Humaans purges remaining copies within 90 days. Humaans reports a security incident within 72 hours of becoming aware of it. The GDPR page says Humaans has a Data Protection Officer and that employee data can be exported at any time. The privacy policy gives a registered office in London and company number 11496946. The terms are governed by the laws of England and Wales. An EU representative: Not found."
+  },
+  "strengths": [
+   "A cycle can hold self, manager, peer and upward reviews in any combination.",
+   "The reviewee or the manager selects peers, with a minimum and maximum the admin sets. The manager approves the peers an employee picks.",
+   "Humaans states that all infrastructure is hosted in the European Union on Google Cloud Platform.",
+   "Humaans states ISO 27001:2022 certification and a SOC 2 Type 2 report. The trust centre lists both documents.",
+   "The sub-processor list names the AI providers: Google, Anthropic and OpenAI. AI processing defaults to the EEA or Switzerland.",
+   "The AI terms say Humaans does not use input or output to train generative AI models.",
+   "An admin can enable or disable AI summaries for Performance. The summaries leave out self reviews and hidden fields.",
+   "The data processing addendum and the sub-processor list are public."
+  ],
+  "limitations": [
+   "Humaans publishes no prices. Every plan shows 'Talk to sales'.",
+   "Performance Management is an add-on to the HRIS. A way to buy it without the HRIS was not found.",
+   "The help centre calls only the upward review anonymous. No minimum number of responses is documented for it.",
+   "The pages checked do not say if the reviewee sees the names of peer reviewers.",
+   "External reviewers, ready-made question templates and PDF export were not found.",
+   "Interface languages are not published on the pages checked.",
+   "The pages checked do not say which AI provider makes the review summaries, or if the summaries are on by default.",
+   "The subscription has a seat floor and renews automatically. Notice to stop it is at least 90 days.",
+   "The sub-processor list gives the USA as the location of some sub-processors, such as Postmark for transactional emails.",
+   "No free plan or free trial was found."
+  ],
+  "fit": "Companies that use Humaans as their HR system and want review cycles with peer and upward reviews inside it.",
+  "faq": [
+   {
+    "q": "How much does Humaans cost for 50 employees?",
+    "a": "Quote only. Humaans does not publish prices. The Growth and Enterprise plans show 'Talk to sales'. Performance Management, which holds 360 reviews, is an HRIS add-on with no listed price. A help article says Humaans bills once a year, with a seat floor."
+   },
+   {
+    "q": "Is Humaans 360 feedback anonymous?",
+    "a": "In part. The help centre says direct reports give anonymous feedback on their manager in an upward review. It gives no minimum number of responses for that. The pages checked do not say if peer reviews are anonymous. The admin sets who can see each review type."
+   },
+   {
+    "q": "Where does Humaans store data?",
+    "a": "In the European Union. The security page says the infrastructure is hosted in the EU on Google Cloud Platform. The sub-processor list names Google Cloud in Ireland and Amazon Web Services for back-ups in an EU data centre. Some sub-processors, such as Postmark for emails, are in the USA."
+   },
+   {
+    "q": "Does Humaans use AI on feedback?",
+    "a": "Yes. Performance has AI summaries of manager, peer and upward reviews. An admin can enable or disable them. The sub-processor list names Google, Anthropic and OpenAI for AI models. AI processing defaults to the EEA or Switzerland. Humaans says it does not use input or output to train generative AI models."
+   },
+   {
+    "q": "Can I buy Humaans 360 reviews without the HRIS?",
+    "a": "A standalone option was not found. The pricing page lists Performance Management under 'HRIS Add-ons'. The feature page describes the reviews as 'right in your HRIS'. A free trial was not found. The website offers a demo."
+   }
+  ],
+  "sources": [
+   [
+    "Humaans performance reviews feature page",
+    "https://humaans.io/features/performance-reviews"
+   ],
+   [
+    "Humaans pricing",
+    "https://humaans.io/pricing"
+   ],
+   [
+    "Humaans home page",
+    "https://humaans.io/"
+   ],
+   [
+    "Humaans security page",
+    "https://humaans.io/security"
+   ],
+   [
+    "Humaans trust centre",
+    "https://trust.humaans.io/"
+   ],
+   [
+    "Humaans data processing addendum and sub-processor list",
+    "https://humaans.io/data-processing"
+   ],
+   [
+    "Humaans privacy policy",
+    "https://humaans.io/privacy"
+   ],
+   [
+    "Humaans GDPR page",
+    "https://humaans.io/gdpr"
+   ],
+   [
+    "Humaans terms",
+    "https://humaans.io/terms"
+   ],
+   [
+    "Humaans AI terms",
+    "https://humaans.io/ai-terms"
+   ],
+   [
+    "Humaans AI page",
+    "https://humaans.io/ai"
+   ],
+   [
+    "Humaans MCP integration page",
+    "https://humaans.io/mcp"
+   ],
+   [
+    "Humaans integrations",
+    "https://humaans.io/integrations"
+   ],
+   [
+    "Humaans about page",
+    "https://humaans.io/about"
+   ],
+   [
+    "Humaans help: Performance review cycle overview",
+    "https://intercom.help/humaans/en/articles/14619596-performance-review-cycle-overview"
+   ],
+   [
+    "Humaans help: Creating a performance review cycle",
+    "https://intercom.help/humaans/en/articles/14619675-creating-a-performance-review-cycle"
+   ],
+   [
+    "Humaans help: Creating a performance review cycle (article dated 17 April 2026)",
+    "https://intercom.help/humaans/en/articles/10489781-creating-a-performance-review-cycle"
+   ],
+   [
+    "Humaans help: Participating in a performance review cycle",
+    "https://intercom.help/humaans/en/articles/14623309-participating-in-a-performance-review-cycle"
+   ],
+   [
+    "Humaans help: Managing performance reviews for your team",
+    "https://intercom.help/humaans/en/articles/14625480-managing-performance-reviews-for-your-team"
+   ],
+   [
+    "Humaans help: Overseeing an active performance review cycle",
+    "https://intercom.help/humaans/en/articles/14623576-overseeing-an-active-performance-review-cycle"
+   ],
+   [
+    "Humaans help: Publishing performance feedback",
+    "https://intercom.help/humaans/en/articles/14625638-publishing-performance-feedback"
+   ],
+   [
+    "Humaans help: Completing a performance cycle",
+    "https://intercom.help/humaans/en/articles/10494270-completing-a-performance-cycle"
+   ],
+   [
+    "Humaans help: AI credits",
+    "https://intercom.help/humaans/en/articles/17096531-ai-credits"
+   ],
+   [
+    "Humaans help: Enable AI features",
+    "https://intercom.help/humaans/en/articles/17215323-enable-ai-features"
+   ],
+   [
+    "Humaans help: Humaans annual billing",
+    "https://intercom.help/humaans/en/articles/8911011-humaans-annual-billing"
+   ],
+   [
+    "Humaans help: How anonymity works in engagement surveys",
+    "https://intercom.help/humaans/en/articles/15690618-how-anonymity-works-in-engagement-surveys"
+   ]
+  ],
+  "checked": "7 December 2026",
+  "checked_iso": "2026-12-07"
+ },
+ {
+  "slug": "deel-engage",
+  "name": "Deel Engage (Zavvy)",
+  "group": "hr",
+  "what": "Deel Engage is the talent management part of Deel HR. Deel Inc., a payroll and HR company in San Francisco, sells it. It was Zavvy, a Munich company founded in 2021, until Deel bought it in February 2024. Engage covers performance reviews with 360 feedback, goals and check-ins. It also covers learning, career frameworks and surveys. zavvy.io now redirects to the Engage page on deel.com.",
+  "summary": "Deel sells 360 feedback inside Engage, the talent part of Deel HR. Deel HR Advanced is the cheapest plan that lists performance reviews. It costs $19 per employee per month. For 50 employees that is $11,400 a year. Deel says Engage is only sold as one bundle and needs Deel's HRIS. Deel states that its platform runs on AWS, with primary operations in Ireland. Deel lists ISO 27001 and SOC 2 Type II. AI can set up a review cycle and writes a review summary. The public pages do not name the LLM providers. No minimum number of responses is documented for anonymous feedback.",
+  "sold_as": "Bundled in Deel HR Advanced (needs Deel HRIS)",
+  "entry": "$19/employee/month (Deel HR Advanced). No trial found.",
+  "eu": "Yes, AWS Ireland; recovery site in France",
+  "ai": "Yes: AI review summary, AI cycle set-up",
+  "certs": "ISO 27001, SOC 2 Type II (report under NDA)",
+  "flags": {
+   "published_price": true,
+   "standalone_360": false,
+   "eu_hosting": "default",
+   "ai_on_feedback": "yes",
+   "certified": "yes"
+  },
+  "pricing": {
+   "plans": [
+    {
+     "name": "Deel HR Core",
+     "price": "$5/employee/month",
+     "includes_360": false,
+     "notes": "Worker profiles and org chart, roles and permissions, time off and approvals, time and attendance. Also job architecture, anonymous reporting, global compliance, and AI analytics and reporting."
+    },
+    {
+     "name": "Deel HR Advanced",
+     "price": "$19/employee/month",
+     "includes_360": true,
+     "notes": "The page lists it as Core plus the performance tools. These are performance reviews, goals and OKRs, check-ins and continuous feedback, and recognition. They also include an LMS with external content providers, career frameworks, engagement surveys and development plans. The Reviews module of Engage holds 360 feedback."
+    },
+    {
+     "name": "Deel HR Elite",
+     "price": "$29/employee/month",
+     "includes_360": true,
+     "notes": "Advanced plus pay bands, compensation cycles, pay review approvals, a total rewards portal, headcount planning, scenario modelling and cost forecasting."
+    },
+    {
+     "name": "Add-on: Deel's ATS",
+     "price": "From $10/employee/month",
+     "includes_360": false,
+     "notes": "Applicant tracking. It can be added to any HR plan."
+    }
+   ],
+   "cost": {
+    "10": {
+     "cost": "$2,280",
+     "basis": "Deel HR Advanced: $19 × 10 employees × 12 months. No minimum number of employees is published."
+    },
+    "50": {
+     "cost": "$11,400",
+     "basis": "Deel HR Advanced: $19 × 50 employees × 12 months. Deel HR Core costs $3,000 ($5 × 50 × 12) but does not list performance reviews."
+    },
+    "200": {
+     "cost": "$45,600",
+     "basis": "Deel HR Advanced: $19 × 200 employees × 12 months. A volume discount is not published."
+    }
+   },
+   "sort_eur_50": 9804,
+   "notes": [
+    "List prices in USD, seen on 7 December 2026. They are on the Deel pricing page (Manage tab) and on the Engage page.",
+    "The price is per employee per month. A help article (edited 7 December 2025) says Engage is charged per active user. The charge uses the highest number of active users in the month. It says admins with Engage permissions also count as active users.",
+    "The German Engage page shows $14 for the Advanced plan, per employee per cycle. The US and UK English pages show $19 per employee per month.",
+    "The 2024 announcement said Engage would cost $20 per user per month. The pages checked no longer show a separate Engage price.",
+    "The pricing FAQ says Deel offers month-to-month pricing with no long-term commitment. The HR terms (effective 21 August 2026) say fees are non-cancellable and non-refundable.",
+    "Minimum number of employees, annual billing and discounts: Not found.",
+    "Free plan or free trial for Engage: Not found. The pages offer a demo.",
+    "Deel says AI is included in the plan, with no separate AI add-on.",
+    "An implementation fee is not stated. An FAQ says the set-up of a review process can take up to four weeks."
+   ]
+  },
+  "features": {
+   "raters": "A review cycle has four feedback types: self review, downward feedback, upward feedback and peer feedback. Downward and upward feedback follow the reporting lines in the org chart. More than one role can write downward feedback, for example Manager, HRBP and Head of Department. Their scores are averaged. Help articles dated 4 November 2026 describe this. External raters from outside the organisation: Not found.",
+   "nomination": "The admin chooses how peers are selected. In the first option, workers nominate their own peers, and direct managers and admins approve or replace them. In the second option, direct managers and admins nominate the peers. A participant with no direct manager nominates peers with automatic approval. The admin can limit the number of peers per reviewee and how often one person is nominated. The admin can let a nominated peer decline. An older article (edited 7 December 2025) says nominations are approved automatically when the manager misses the deadline.",
+   "anonymity": "The admin sets visibility per feedback type, in one tab for the direct manager and one for the reviewee. An Anonymize switch shows the scores but not who gave them. Peer feedback and upward feedback can be anonymous. Downward feedback cannot be anonymous, because it comes from one manager. When self review is visible to the direct manager, it cannot be anonymised. The help centre (4 November 2026) says admins can view all feedback in a review cycle. A switch can show reviewers who will see their responses and whether these are anonymous. A minimum number of responses before anonymous feedback shows: Not found. Whether admins see the names behind anonymous feedback: Not found.",
+   "questions": "Each feedback type has its own form. Question types are rating scale, open-ended, single choice and multiple choice. A rating scale goes up to 10, with labels per point and an N/A option. A question library holds questions made by the Deel People team and the customer's own questions. A question can show the employee's goals and competencies. Competencies come from the frameworks in the Career module, and employees are rated only on competencies that match their role. Deel says AI can draft competency models. A cycle starts from scratch, from a template or with AI. Questions and feedback types can have weights. After launch, the admin can edit question text but cannot add or remove questions.",
+   "reports": "The admin opens a feedback summary per reviewee. The admin can hide average scores from reviewees or show them a final score. Cycle insights give four views: heatmap, distribution, radar chart and N-box. The heatmap and radar chart segment by reviewee, manager, department or feedback type. The final score is a weighted average across feedback types. A calibration step is available. The admin can export reviewee scores, task statuses and calibration results as a .csv file. An older article (edited 7 December 2025) says analytics export as CSV or PDF. A sample report and a PDF report per reviewee: Not found.",
+   "languages": "Not found for the product. The Deel website has versions in English, German, Spanish, French, Italian, Dutch, Portuguese, Swedish, Danish, Japanese, Korean and Chinese. The pages checked do not list the languages of Engage or say if questions can be translated.",
+   "integrations": "Engage runs on Deel's HRIS, which Deel calls a required foundation. Deel says Engage can also integrate with an existing HRIS. Deel says reminders and notifications go by email or Slack. With the Deel Plugin for Slack, people give kudos and give or request instant feedback in Slack. The help centre (4 November 2026) says the older Engage Slack plugins move to this plugin step by step. Instant feedback appears in the context panel when a reviewer writes a review. Workflows can assign a reviewee to a cycle, for example 90 days after onboarding. The Deel marketplace says it has more than 200 integrations. It lists Slack, Google Workspace, Workday, HiBob, Personio and a SAML 2.0 connector. Engage features in Microsoft Teams: Not found.",
+   "ai": "Deel says AI is built into every Deel product and is included in the plan. In Reviews, Create with AI makes a full cycle draft from a preset or a prompt. The presets include a 360 review with anonymous upward and peer feedback. The admin can edit the draft before launch. Deel says instant feedback appears in an AI-generated review summary when a formal review is written. The Engage page says AI drafts competency libraries, training content and feedback. The AI terms (effective 1 July 2026) say Deel does not use customers' personal data to train AI models. They say Deel may use anonymised, aggregated usage data to improve its AI systems. They also say outputs may come from third-party AI models. A setting to switch AI off in Engage: Not found."
+  },
+  "security": {
+   "hosting": "The Deel security page says the infrastructure is fully hosted on AWS. It names Ireland for primary operations and France for the disaster recovery site. The privacy FAQ (effective 28 October 2024) says the servers of the Deel platform are in Ireland. It says personal data is stored predominantly within the EU. It also says sub-processors process personal data in the USA and that Deel's marketing data is in the USA. These pages describe the Deel platform and do not name Engage separately. A choice of region: Not found.",
+   "certificates": "The Deel security page lists SOC 1, SOC 2, SOC 3 and ISO 27001. The Deel Trust Center lists ISO 27001, ISO 27701, ISO 42001 and CSA STAR Level 1. It also lists SOC 1 Type II and SOC 2 Type II. It offers an ISO 27001 certificate dated 2026 for download. The SOC 2 Type II report and the penetration test letter need a signed NDA. The certificate files were not opened, so the certification body and the scope were not checked.",
+   "ai_subprocessors": "Not named on the pages checked. The Deel AI page says its LLM providers work under zero data retention agreements. It says they do not store customer data or use it to train their models. The Trust Center holds the sub-processor list as a PDF dated November 2026, and a Deel Engage AI transparency document. These files were not opened. The privacy FAQ says the sub-processor list is also in the client account after log-in.",
+   "gdpr": "Deel publishes a data processing addendum (effective 25 September 2026). It names Deel Engage as a service where Deel acts as processor. Deel informs the customer within 48 hours after it becomes aware of a personal data breach. Deel aims to give 30 days of notice for a new sub-processor, and at least 15 days. The customer can object within 15 days. At the end of the processing, Deel deletes or returns the personal data. Transfers outside the EEA use the Standard Contractual Clauses under Irish law. Deel says it is self-certified under the EU-US Data Privacy Framework. The contracting party is Deel Inc. in San Francisco and its affiliates. Deel has a data protection officer at dpo@deel.com. EU representative: Not found."
+  },
+  "strengths": [
+   "A review cycle combines self, downward, upward and peer feedback, each with its own form.",
+   "The admin sets visibility and anonymity per feedback type, separately for the direct manager and the reviewee.",
+   "Peer nomination has rules: manager approval, a limit per reviewee, a limit per nominated person and an option to decline.",
+   "The Deel HR prices are public: $5, $19 and $29 per employee per month.",
+   "Deel lists ISO 27001 and SOC 2 Type II, and states that primary operations run on AWS in Ireland.",
+   "People can give and request instant feedback in Slack, and it appears in the review context panel.",
+   "Cycle insights include a heatmap, a distribution view, a radar chart and an N-box, with a calibration step."
+  ],
+  "limitations": [
+   "Engage is only sold as one bundle, and Deel's HRIS is a required foundation. A separate Engage price is not shown.",
+   "No minimum number of responses is documented for anonymous feedback. Admins can view all feedback in a review cycle.",
+   "External raters from outside the organisation are not documented.",
+   "The public pages do not name the LLM providers. The sub-processor list is a PDF in the Trust Center.",
+   "No free trial for Engage was found. The pages offer a demo.",
+   "The languages of the product are not listed.",
+   "After launch, the admin cannot add or remove questions in a review cycle."
+  ],
+  "fit": "Companies that run HR on Deel, or plan to, and want 360 feedback inside the same platform.",
+  "faq": [
+   {
+    "q": "How much does Deel Engage cost for 50 employees?",
+    "a": "$11,400 a year on the Deel HR Advanced plan: $19 per employee per month × 50 × 12. Advanced is the cheapest Deel HR plan that lists performance reviews. Deel does not show a separate price for Engage. No minimum number of employees is published."
+   },
+   {
+    "q": "Is Deel Engage 360 feedback anonymous?",
+    "a": "The admin decides per feedback type. Peer feedback and upward feedback can be anonymous. Downward feedback and self review cannot. The help centre says admins can view all feedback in a review cycle. No minimum number of responses is documented."
+   },
+   {
+    "q": "Where does Deel store data?",
+    "a": "On Amazon Web Services. The Deel security page names Ireland for primary operations and France for disaster recovery. The privacy FAQ says personal data is stored predominantly within the EU. It says sub-processors process personal data in the USA. Deel does not state a region choice."
+   },
+   {
+    "q": "Does Deel Engage use AI on feedback?",
+    "a": "Yes. AI can create a review cycle draft, and Deel says instant feedback appears in an AI-generated review summary. Deel says its LLM providers work under zero data retention agreements. The public pages do not name these providers. A setting to switch AI off was not found."
+   },
+   {
+    "q": "Can I buy Deel Engage 360 feedback on its own?",
+    "a": "No. Deel says Engage is only sold as one bundle with reviews, goals, surveys, development plans, learning and career management. Deel also says its HRIS is a required foundation. Zavvy is no longer sold under its own name, and zavvy.io redirects to the Deel Engage page."
+   }
+  ],
+  "sources": [
+   [
+    "Deel Engage product page",
+    "https://www.deel.com/solutions/engage/"
+   ],
+   [
+    "Deel Engage: performance reviews",
+    "https://www.deel.com/solutions/engage/performance-reviews/"
+   ],
+   [
+    "Deel Engage: instant feedback",
+    "https://www.deel.com/solutions/engage/instant-feedback/"
+   ],
+   [
+    "Deel pricing (Manage tab)",
+    "https://www.deel.com/pricing/"
+   ],
+   [
+    "Deel HR page",
+    "https://www.deel.com/solutions/hr/"
+   ],
+   [
+    "Deel Engage product page (German)",
+    "https://www.deel.com/de/solutions/engage/"
+   ],
+   [
+    "Deel Engage product page (UK English)",
+    "https://www.deel.com/en-gb/solutions/engage/"
+   ],
+   [
+    "zavvy.io (301 redirect to deel.com/hr/engage/, then to the Engage page)",
+    "http://zavvy.io/"
+   ],
+   [
+    "Deel blog: Deel acquires people development platform Zavvy",
+    "https://www.deel.com/blog/deel-acquires-people-development-platform-zavvy/"
+   ],
+   [
+    "UNLEASH: Deel acquires Zavvy (29 February 2024)",
+    "https://unleash.ai/hr-technology/news/deel-acquires-zavvy-to-fill-in-that-missing-piece-of-our-global-hr-offering"
+   ],
+   [
+    "Deel blog: Introducing Engage (updated 16 April 2026)",
+    "https://www.deel.com/blog/introducing-deel-engage/"
+   ],
+   [
+    "Deel Help Center: Review cycles in Engage, overview",
+    "https://help.letsdeel.com/hc/en-gb/articles/52687369154193-Review-cycles-in-Engage-Overview-Common-Configurations-and-Org-level-settings"
+   ],
+   [
+    "Deel Help Center: How to build feedback forms and configure feedback type settings in Engage",
+    "https://help.letsdeel.com/hc/en-gb/articles/52687588749713-How-to-build-feedback-forms-and-configure-feedback-type-settings-in-Engage"
+   ],
+   [
+    "Deel Help Center: How to set visibility, access and timeline, then launch a review cycle in Engage",
+    "https://help.letsdeel.com/hc/en-gb/articles/52687624182417-How-to-set-visibility-access-and-timeline-then-launch-a-review-cycle-in-Engage"
+   ],
+   [
+    "Deel Help Center: How to assign reviewees and automate assignment in Engage reviews",
+    "https://help.letsdeel.com/hc/en-gb/articles/52687627759377-How-to-assign-reviewees-and-automate-assignment-in-Engage-reviews"
+   ],
+   [
+    "Deel Help Center: How to analyze review results with cycle insights in Engage",
+    "https://help.letsdeel.com/hc/en-gb/articles/52687700973201-How-to-analyze-review-results-with-cycle-insights-in-Engage"
+   ],
+   [
+    "Deel Help Center: How to monitor and manage an active review cycle in Engage",
+    "https://help.letsdeel.com/hc/en-gb/articles/52687690381585-How-to-monitor-and-manage-an-active-review-cycle-in-Engage"
+   ],
+   [
+    "Deel Help Center: How to set up calibration and weighting in Engage reviews",
+    "https://help.letsdeel.com/hc/en-gb/articles/52687614018705-How-to-set-up-calibration-and-weighting-in-Engage-reviews"
+   ],
+   [
+    "Deel Help Center: Reviews: How to create a review cycle in Engage",
+    "https://help.letsdeel.com/hc/en-gb/articles/26578128019601-Reviews-How-to-create-a-review-cycle-in-Engage"
+   ],
+   [
+    "Deel Help Center: How to visualize results and calibrate answers on Deel",
+    "https://help.letsdeel.com/hc/en-gb/articles/26578611975313-How-to-visualize-results-and-calibrate-answers-on-Deel"
+   ],
+   [
+    "Deel Help Center: Kudos and Instant Feedback in Deel",
+    "https://help.letsdeel.com/hc/en-gb/articles/52687164215057-Kudos-and-Instant-Feedback-in-Deel"
+   ],
+   [
+    "Deel Help Center: How to set up and manage the Deel Plugin for Slack",
+    "https://help.letsdeel.com/hc/en-gb/articles/52687154661009-How-to-Set-up-and-manage-the-Deel-Plugin-for-Slack"
+   ],
+   [
+    "Deel Help Center: How to set workers as active Engage users",
+    "https://help.letsdeel.com/hc/en-gb/articles/28558843694225-How-to-set-workers-as-active-Engage-users"
+   ],
+   [
+    "Deel Help Center: Setting up Engage on Deel",
+    "https://help.letsdeel.com/hc/en-gb/articles/30098713323921-Setting-up-Engage-on-Deel"
+   ],
+   [
+    "Deel marketplace (integrations)",
+    "https://marketplace.deel.com/"
+   ],
+   [
+    "AI at Deel",
+    "https://www.deel.com/solutions/ai/"
+   ],
+   [
+    "Deel AI Terms of Service",
+    "https://www.deel.com/legal/ai-terms-of-service/"
+   ],
+   [
+    "Deel HR Terms of Service",
+    "https://www.deel.com/legal/hr-terms-of-service/"
+   ],
+   [
+    "Deel security page",
+    "https://www.deel.com/security/"
+   ],
+   [
+    "Deel Trust Center",
+    "https://trust.deel.com/"
+   ],
+   [
+    "Deel Data Processing Addendum",
+    "https://www.deel.com/legal/data-processing-addendum/"
+   ],
+   [
+    "Deel Privacy FAQ",
+    "https://www.deel.com/legal/privacy-faq/"
+   ],
+   [
+    "Deel DPA FAQs",
+    "https://www.deel.com/legal/dpa-faqs/"
+   ]
+  ],
+  "checked": "7 December 2026",
+  "checked_iso": "2026-12-07"
+ },
+ {
+  "slug": "zest",
+  "name": "Zest",
+  "group": "performance",
+  "what": "Zest is employee engagement and performance software made by Zestmeup SAS, a French company with offices in Paris and Biarritz. The vendor also writes its name as ZestMeUp. The product covers engagement surveys, pulse surveys, annual and professional reviews, and objectives and OKRs. It also covers 180° and 360° feedback and People Review. Zest press releases announce that Bloomin joined Zest (15 January 2024) and a merger with Supermood (18 March 2025).",
+  "summary": "Zest lists 180° and 360° feedback in its Performance Module. The help centre says the 360 Feedback module is an add-on that Zest enables per workspace. All three offers on the pricing page are on quote, and no price is published. Zest says data is hosted in France at OVH. Zest says its AI model is built in-house and runs on its own servers in France. Customers can switch AI off. One Zest page says ZestMeUp is ISO 27001 certified, but the security page names only the certificates of OVH. Zest says a 360 report needs a minimum number of contributors. It does not publish the number.",
+  "sold_as": "Performance Module; help centre calls 360 an add-on",
+  "entry": "Quote only. Trial access depends on the project.",
+  "eu": "Yes, France (OVH)",
+  "ai": "Yes: in-house model in France; can be switched off",
+  "certs": "ISO 27001 stated on one page only; OVH certified",
+  "flags": {
+   "published_price": false,
+   "standalone_360": false,
+   "eu_hosting": "default",
+   "ai_on_feedback": "yes",
+   "certified": "unknown"
+  },
+  "pricing": {
+   "plans": [
+    {
+     "name": "Listening Module",
+     "price": "Quote only",
+     "includes_360": false,
+     "notes": "Quarterly barometer, monthly pulse surveys and eNPS, early-warning alerts (attrition risk, absenteeism) and AI-generated action plans. The pricing page does not list 360 feedback in this module."
+    },
+    {
+     "name": "Performance Module",
+     "price": "Quote only",
+     "includes_360": true,
+     "notes": "Annual and mid-year reviews, 180°/360° feedback, individual and team objectives and OKRs, People Review and 9-box talent mapping. A help centre article (6 August 2026) says the 360 Feedback module must be enabled as an add-on."
+    },
+    {
+     "name": "Full Platform",
+     "price": "Quote only",
+     "includes_360": true,
+     "notes": "Listening, performance and executive reporting. The page lists barometer, pulse surveys and eNPS, reviews, OKRs and People Review, manager alerts and automated ROI reports. It does not name 360 feedback in this list. A release note (10 April 2026) says 360 Feedback is available as an add-on for all clients."
+    }
+   ],
+   "cost": {
+    "10": {
+     "cost": null,
+     "basis": "Quote only. Zest publishes no prices."
+    },
+    "50": {
+     "cost": null,
+     "basis": "Quote only. Zest publishes no prices."
+    },
+    "200": {
+     "cost": null,
+     "basis": "Quote only. Zest publishes no prices."
+    }
+   },
+   "sort_eur_50": null,
+   "notes": [
+    "No list prices are published. The pricing page says the price scales with the number of users and modules.",
+    "The pricing FAQ says the price decreases with company size, the number of modules and the length of the contract.",
+    "Minimum budget: the pricing FAQ gives no figure and refers to the Zest team.",
+    "Free trial: the pricing FAQ says trial access may be available depending on the project. No free plan. The platform page says the software is not free.",
+    "The pricing page lists as included: integrations and SSO, data hosting in France, real-time dashboards and a template library. It also lists a mobile app and 23 languages.",
+    "The terms of use say the contract renews for one year. A party can stop this with written notice 45 days before the end.",
+    "The terms of use allow a fee revision of up to 10% at each renewal. Payment is by bank transfer.",
+    "The pricing FAQ says a project launch takes 3 to 6 weeks. The 360 page says 21 days on average from signature to the first result.",
+    "A Zest blog article (8 June 2026) lists 'Pricing not publicly available' as a limitation of Zest.",
+    "Directory figure: Not found."
+   ]
+  },
+  "features": {
+   "raters": "The 360 page describes two formats. 180° feedback collects the views of the direct manager and the immediate team members. 360° feedback adds peers and internal clients. The person reviewed completes a self-assessment before the contributors answer. Zest says it does not limit the number of contributors. Raters from outside the organisation: Not found for the Zest product.",
+   "nomination": "A help centre article (6 August 2026) says a SuperAdmin or HR Admin creates the campaign. That person adds the employees and defines the contributors. The 360 page says the direct manager and the employees they supervise are included by default. The person reviewed can suggest more contributors within a framework that HR defines. A Zest blog article (4 May 2026, in French) says the manager can also add contributors. An approval step for suggested contributors: Not found. Invitations go out by email when the campaign starts.",
+   "anonymity": "The 360 page says a minimum number of contributors is required, and that no results are shared below it. Zest does not publish this number for 360 feedback. The help centre (6 August 2026) describes an anonymity setting per campaign that cannot change after launch. It says individual responses cannot be identified when anonymous mode is on. The Zest employee feedback page says customers can choose confidentiality or transparency for 360 feedback. A help article (15 October 2025) describes an anonymity threshold that a Super Admin sets, with 3 as an example. That article names surveys, the Engagement Meter and Levers, not 360 feedback. A release note (15 October 2026) says a badge per employee shows if the report will be displayable at closing. Whether the manager's answers show separately: Not found.",
+   "questions": "Zest says its Lab of occupational psychologists and HR experts designed the questionnaire templates. Customers can adapt a template, mix their own questions with those of Zest, or build a custom questionnaire. A Zest blog article (4 May 2026, in French) names simple, slider and weather question types. A competency library for 360 feedback: Not found.",
+   "reports": "Zest generates a consolidated report per person when the campaign closes. The 360 page says the report sets the self-assessment against contributor feedback, source by source. A release note (15 October 2026) adds an overview with the average score per perspective, strengths and areas for improvement. The campaign creator chooses who can view the report first. HR and the direct manager get a consolidated view of their scope that can be exported. A sample report: Not found. A PDF export of the 360 report: Not found.",
+   "languages": "Zest gives different numbers. The home page and the platform page say 25 languages. The pricing page says 23. The performance review page says 36 languages with automatic translation. The pages do not name the languages. A help article (23 November 2026) says each user sets a profile language. It says 360 questions show in the languages that the campaign creator translated them into.",
+   "integrations": "The 360 page names native HRIS connectors for ADP, Talentsoft and SAP SuccessFactors. The help centre (12 November 2026) describes an SFTP sync of users, departments and locations from CSV files. Zest sets it up on request. It describes SSO through an identity provider and names Microsoft Entra ID, Google and Okta (20 April 2026). The performance review page lists automatic reminders by email, Slack or Teams. The help article 'Connection with Teams' (16 April 2026) has no text. A release note (22 October 2026) describes an LMS connection with Training Square. The pricing page lists integrations and SSO as included. A public API: Not found.",
+   "ai": "The 360 page says built-in AI analyses open comments, puts them into themes and flags sensitive comments. A release note (15 October 2026) adds an AI summary to 360 reports, which the administrator enables. The AI page says Zest designs the model itself and runs it on its servers in France. It says nothing is sent to ChatGPT, Claude or any other third-party provider. It says employee data is never used to train the AI. It says AI features can be fully disabled. A help article (6 August 2026) says sensitive-comment detection uses a library of monitored words. It names surveys and interviews, and says results can differ from a human analysis."
+  },
+  "security": {
+   "hosting": "The security page says data is hosted in France by OVH. The pricing page says employee data never leaves the country. The security page says data is stored during the contract and for up to 60 days after termination. Region choice: Not found.",
+   "certificates": "The security page says OVH is certified ISO 27001, SOC 1 and SOC 2. It names no certificate of Zest itself. An FAQ on the Zest employee feedback page says 'ZestMeUp is ISO 27001 certified and hosted by certified providers'. The pages give no certification body, scope or date. A SOC 2 report of Zest itself: Not found. The platform page says Zest carries out regular security audits and penetration tests.",
+   "ai_subprocessors": "Zest says its AI model is proprietary and runs on Zest servers in France, with no external AI provider. A sub-processor list: Not found. The security page names OVH as the host. The privacy policy says ZestMeUp uses third-party applications, web services and external hosting services. It does not name them.",
+   "gdpr": "The security page says Zestmeup is a company under French law and its teams are based in France. It gives legitimate interest as the legal basis. It lists the rights of access, rectification and erasure. A help article (15 October 2025) mentions a dedicated Data Protection Officer. A published data processing agreement: Not found. The terms of use apply French law and name the courts of Paris. The English imprint gives Zestmeup SAS in Asnières-sur-Seine (RCS Nanterre 811 632 777). The French legal notice gives an address in Paris."
+  },
+  "strengths": [
+   "Zest says data is hosted in France at OVH and that employee data never leaves the country.",
+   "Zest says its AI model is built in-house and runs on its servers in France. It says nothing goes to an external AI provider. AI features can be fully disabled.",
+   "Zest says a 360 report needs a minimum number of contributors, and that no results are shared below it.",
+   "Two formats, 180° and 360°, with a self-assessment stage before the contributor stage.",
+   "The person reviewed can suggest contributors within a framework that HR defines.",
+   "The 360 page names native HRIS connectors for ADP, Talentsoft and SAP SuccessFactors. The pricing page lists integrations and SSO as included.",
+   "The help centre has dated articles and monthly release notes on 360 feedback (April to November 2026)."
+  ],
+  "limitations": [
+   "No price is published. All three offers on the pricing page are on quote.",
+   "The help centre says 360 Feedback is an add-on that Zest enables per workspace. A standalone 360 purchase is not described.",
+   "The minimum number of contributors for a 360 report is not published.",
+   "One Zest page states ISO 27001 certification. The security page names only the certificates of OVH. No certification body or date is given.",
+   "No sub-processor list and no data processing agreement are published on the pages checked.",
+   "The number of languages differs between Zest pages: 23, 25 and 36.",
+   "A free trial is not standard. Trial access depends on the project.",
+   "The 360 Feedback module is new. A release note dated 10 April 2026 introduces it."
+  ],
+  "fit": "Companies of 250 to 5,000 employees and large groups that want 360 feedback next to reviews and surveys, hosted in France.",
+  "faq": [
+   {
+    "q": "How much does Zest cost for 50 employees?",
+    "a": "Zest publishes no price. The pricing page lists three offers, all on quote: Listening Module, Performance Module and Full Platform. The price scales with the number of users and modules. It decreases with company size, the number of modules and the length of the contract."
+   },
+   {
+    "q": "Is Zest 360 feedback anonymous?",
+    "a": "Zest says a minimum number of contributors is required, and that no results are shared below it. It does not publish the number. The help centre describes an anonymity setting per campaign that cannot change after launch. Another Zest page says customers can choose confidentiality or transparency for 360 feedback."
+   },
+   {
+    "q": "Where does Zest store data?",
+    "a": "In France. The security page says OVH hosts the data. The pricing page says employee data never leaves the country. Data is stored during the contract and for up to 60 days after termination."
+   },
+   {
+    "q": "Does Zest use AI on feedback?",
+    "a": "Yes. The 360 page says built-in AI puts open comments into themes and flags sensitive comments. An AI summary in 360 reports is enabled by the administrator. Zest says the model is its own and runs on its servers in France. It says nothing is sent to an external AI provider and that AI can be fully disabled."
+   },
+   {
+    "q": "Can I buy Zest 360 feedback on its own?",
+    "a": "The pricing page lists 180° and 360° feedback in the Performance Module, with reviews, OKRs and People Review. The help centre says 360 Feedback is an add-on that Zest enables in a workspace. A standalone 360 purchase is not described. The pricing FAQ says trial access may be available depending on the project."
+   }
+  ],
+  "sources": [
+   [
+    "Zest pricing",
+    "https://zestmeup.com/en/pricing/"
+   ],
+   [
+    "Zest pricing (in French)",
+    "https://zestmeup.com/tarifs/"
+   ],
+   [
+    "Zest 360° feedback software page",
+    "https://zestmeup.com/en/solution/360-feedback-software-reveal-the-real-blind-spots/"
+   ],
+   [
+    "Zest 360° feedback software page (in French)",
+    "https://zestmeup.com/solution/logiciel-de-feedback-360-zest/"
+   ],
+   [
+    "Zest employee feedback software page",
+    "https://zestmeup.com/en/solution/employee-feedback-software/"
+   ],
+   [
+    "Zest performance review software page",
+    "https://zestmeup.com/en/solution/performance-review-software-for-annual-professional-and-11-interviews-data-you-can-finally-use/"
+   ],
+   [
+    "Zest annual performance review page",
+    "https://zestmeup.com/en/solution/annual-performance-review/"
+   ],
+   [
+    "Zest HR analytics and AI page",
+    "https://zestmeup.com/en/solution/hr-analytics-and-ai-less-reprocessing-more-decisions/"
+   ],
+   [
+    "Zest semantic analysis page",
+    "https://zestmeup.com/en/solution/semantic-analysis-understand-what-your-employees-are-really-saying/"
+   ],
+   [
+    "Zest platform page",
+    "https://zestmeup.com/en/solution/"
+   ],
+   [
+    "Zest home page",
+    "https://zestmeup.com/en/"
+   ],
+   [
+    "Zest security and protection of your data",
+    "https://zestmeup.com/en/security-and-protection-of-your-data/"
+   ],
+   [
+    "Zest privacy policy",
+    "https://zestmeup.com/en/privacy-policy/"
+   ],
+   [
+    "Zest terms of use",
+    "https://zestmeup.com/en/terms-of-use/"
+   ],
+   [
+    "Zest imprint",
+    "https://zestmeup.com/en/imprint/"
+   ],
+   [
+    "Zest legal notice (in French)",
+    "https://zestmeup.com/mentions-legales/"
+   ],
+   [
+    "Zest about page (in French)",
+    "https://zestmeup.com/a-propos/"
+   ],
+   [
+    "Zest blog: Feedback 360° avec Zest, mode d'emploi pas à pas (4 May 2026, in French)",
+    "https://zestmeup.com/blog/feedback-360-avec-zest-mode-demploi-pas-a-pas/"
+   ],
+   [
+    "Zest blog: Best 360 Feedback Software in 2026 (8 June 2026)",
+    "https://zestmeup.com/en/blog/best-360-feedback-software-in-2026-top-tools-compared-and-buyers-guide/"
+   ],
+   [
+    "Zest press release: Bloomin has joined Zest (15 January 2024)",
+    "https://zestmeup.com/en/press-release/bloomin-has-joined-zest-making-zest-the-the-leading-employee-engagement-and-experience-solution-on-the-french-market/"
+   ],
+   [
+    "Zest press release: Zest et Supermood s'associent (18 March 2025, in French)",
+    "https://zestmeup.com/press-release/zest-et-supermood-sassocient-pour-creer-le-champion-europeen-de-lengagement-et-de-la-performance-collaborateurs/"
+   ],
+   [
+    "Zest Help Center: How do I launch a 360 Feedback campaign? (6 August 2026)",
+    "https://help.zestmeup.com/en/articles/1786076898-how-do-i-launch-a-360-feedback-campaign"
+   ],
+   [
+    "Zest Help Center: Feedback 360 collection",
+    "https://help.zestmeup.com/en/collections/1786064887-feedback-360"
+   ],
+   [
+    "Zest Help Center: PERFORM - APRIL 2026 (10 April 2026)",
+    "https://help.zestmeup.com/en/articles/1776223904-perform-april-2026"
+   ],
+   [
+    "Zest Help Center: Feedback Improvements (15 October 2026)",
+    "https://help.zestmeup.com/en/articles/1792024877-feedback-improvements"
+   ],
+   [
+    "Zest Help Center: Changing the Anonymity Threshold in Zest (15 October 2025)",
+    "https://help.zestmeup.com/en/articles/1760603616-changing-the-anonymity-threshold-in-zest"
+   ],
+   [
+    "Zest Help Center: Sensitive Comment Detection (6 August 2026)",
+    "https://help.zestmeup.com/en/articles/1786378445-sensitive-comment-detection-automatic-sentiment-and-theme-analysis"
+   ],
+   [
+    "Zest Help Center: How do automatic reminders work for Reviews and 360° Feedbacks? (13 November 2026)",
+    "https://help.zestmeup.com/en/articles/1794633209-how-do-automatic-reminders-work-for-reviews-and-3600-feedbacks"
+   ],
+   [
+    "Zest Help Center: How do I change the language of my Zest profile? (23 November 2026)",
+    "https://help.zestmeup.com/en/articles/1795515628-how-do-i-change-the-language-of-my-zest-profile"
+   ],
+   [
+    "Zest Help Center: Configure SSO (20 April 2026)",
+    "https://help.zestmeup.com/en/articles/1765410058-configure-sso"
+   ],
+   [
+    "Zest Help Center: SFTP Integration (12 November 2026)",
+    "https://help.zestmeup.com/en/articles/1753610197-sftp-integration"
+   ],
+   [
+    "Zest Help Center: Connection with Teams (16 April 2026)",
+    "https://help.zestmeup.com/en/articles/1753605309-connection-with-teams"
+   ],
+   [
+    "Zest Help Center: Intégration Zest x LMS (Training Square) (22 October 2026)",
+    "https://help.zestmeup.com/en/articles/1792740745-integration-zest-x-lms-training-square"
+   ]
+  ],
+  "checked": "7 December 2026",
+  "checked_iso": "2026-12-07"
  }
 ]

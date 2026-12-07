@@ -44,7 +44,7 @@
         "name": "Free 360 Feedback Tools Compared ({% now "Y" %})",
         "description": "Comparison of free and affordable 360 degree feedback tools",
         "url": "{{ site_protocol }}://{{ site_domain }}{% landing_url 'free_360_tools' %}",
-        "numberOfItems": 6,
+        "numberOfItems": 7,
         "itemListElement": [
             {
                 "@type": "ListItem",
@@ -81,6 +81,12 @@
                 "position": 6,
                 "name": "Trakstar / Engagedly",
                 "url": "https://www.engagedly.com"
+            },
+            {
+                "@type": "ListItem",
+                "position": 7,
+                "name": "Horilla",
+                "url": "https://www.horilla.com"
             }
         ]
     }
@@ -101,7 +107,7 @@
             <div class="hero-content">
                 <h1 class="hero-title">Free 360 Feedback Tools Compared ({% now "Y" %})</h1>
                 <p class="hero-subtitle">
-                    Most 360 feedback platforms charge per user per month, and several don't publish prices. This page compares the tools that market themselves as free or affordable — Google Forms, SurveyMonkey, Spidergap, Primalogik, and Engagedly/Trakstar — so you can see what each one actually costs and where it fits.
+                    Most 360 feedback platforms charge per user per month, and several don't publish prices. This page compares the tools that market themselves as free or affordable — Google Forms, SurveyMonkey, Horilla, Spidergap, Primalogik, and Engagedly/Trakstar — so you can see what each one actually costs and where it fits.
                 </p>
                 <div class="hero-cta">
                     <a href="#comparison" class="btn btn-primary">See the Comparison</a>
@@ -155,6 +161,14 @@
                             <td data-label="Anonymous?">Partial</td>
                             <td data-label="360-Specific?">&#10007; Generic survey</td>
                             <td data-label="Pricing"><strong>Free tier</strong> / paid plans</td>
+                        </tr>
+                        <tr>
+                            <td data-label="Tool"><strong>Horilla</strong></td>
+                            <td data-label="Truly Free?">&#10003; Self-host free</td>
+                            <td data-label="Self-Hosted?">&#10003;</td>
+                            <td data-label="Anonymous?">&#10007; Reviewers are named</td>
+                            <td data-label="360-Specific?">&#10007; HR suite with a 360 module</td>
+                            <td data-label="Pricing"><strong>Free</strong> (self-host) / <a href="https://www.horilla.com/pricing/">$7 per user/mo (Cloud)</a> (as of December 2026)</td>
                         </tr>
                         <tr>
                             <td data-label="Tool"><strong>Spidergap</strong></td>
@@ -250,6 +264,21 @@
     <section class="section section-alt">
         <div class="container">
             <div class="comparison-stack content-wide">
+                <!-- Horilla -->
+                <div class="feature-card">
+                    <h3>Horilla</h3>
+                    <p class="mb-4">
+                        <a href="https://www.horilla.com/" target="_blank" rel="noopener">Horilla</a> is an open-source HR system. Its Performance module has 360° feedback. Self-hosting is free under the LGPL-2.1 license, with no limit on users. A hosted version, Horilla Cloud, costs $7 per user per month (checked December 2026).
+                    </p>
+                    <p class="mb-4">
+                        The 360 feedback is not anonymous. The overview of a cycle shows the name of each reviewer next to the answer. Horilla also has an anonymous feedback form, but that form is not part of a 360 cycle.
+                    </p>
+                    <p class="mb-6">
+                        <strong>Best for:</strong> Teams that want a free HR system on their own server and do not need anonymous 360 feedback.
+                    </p>
+                    <a href="{% landing_url 'compare_tool' 'horilla' %}" class="btn btn-secondary comparison-inline-link">Horilla Pricing and Features</a>
+                </div>
+
                 <!-- Spidergap -->
                 <div class="feature-card">
                     <h3>Spidergap</h3>

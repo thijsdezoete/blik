@@ -73,7 +73,7 @@
                 <p class="hero-subtitle">
                     A factual, side-by-side comparison of Blik against Lattice, Culture Amp, 15Five, Engagedly, and Small Improvements, plus the main open-source options. Real pricing, genuine feature differences, and honest notes on where each platform fits best.
                 </p>
-                <p class="hero-subtitle"><a href="{% landing_url 'compare' %}">See all 31 tools with prices for 50 people →</a></p>
+                <p class="hero-subtitle"><a href="{% landing_url 'compare' %}">See all {{ tool_count }} tools with prices for 50 people →</a></p>
             </div>
         </div>
     </section>
@@ -284,6 +284,26 @@
                         <li>You want anonymous token-based reviews (Odoo doesn't have this)</li>
                     </ul>
                     <a href="{% landing_url 'vs_odoo' %}" class="btn btn-secondary comparison-inline-link">Read Full Comparison →</a>
+                </div>
+
+                <!-- Horilla -->
+                <div class="feature-card">
+                    <h3>Blik vs Horilla</h3>
+                    <p class="text-secondary mb-6">
+                        Horilla is an open-source HR system. It covers employees, leave, attendance, payroll, recruitment and performance. The Performance module has 360° feedback. Self-hosting is free, and a hosted version costs $7 per user per month (December 2026).
+                    </p>
+                    <p class="font-semibold mb-4">When to choose Horilla:</p>
+                    <ul class="mb-4">
+                        <li>You need a full HR system on your own server</li>
+                        <li>Named feedback is fine: a 360 cycle shows the name of each reviewer next to the answer</li>
+                    </ul>
+                    <p class="font-semibold mb-4">When to choose Blik:</p>
+                    <ul class="mb-6">
+                        <li>You only need 360-degree feedback</li>
+                        <li>You want reports that do not show who gave which answer</li>
+                        <li>You already have an HR system</li>
+                    </ul>
+                    <a href="{% landing_url 'compare_tool' 'horilla' %}" class="btn btn-secondary comparison-inline-link">See Horilla Pricing and Features →</a>
                 </div>
             </div>
         </div>

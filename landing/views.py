@@ -204,7 +204,8 @@ def faq(request):
 
 def alternatives(request):
     """Alternatives comparison hub - compare Blik to all competitors."""
-    return render(request, 'landing/alternatives.html')
+    from .competitors import VENDORS
+    return render(request, 'landing/alternatives.html', {'tool_count': len(VENDORS) + 1})  # + Blik
 
 
 def _compare_tools():

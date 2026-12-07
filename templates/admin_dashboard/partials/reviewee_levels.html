@@ -1,0 +1,65 @@
+{% load i18n landing_tags %}
+{% if levels %}
+<div class="rv-pair">
+    {% if levels.skill %}
+    <section class="card" aria-labelledby="skill-level-title">
+        <div class="card-header">
+            <h2 class="card-title" id="skill-level-title">{% trans 'Skill level' %}</h2>
+            <span class="badge badge-info">{{ levels.skill.name }} · {{ levels.skill.level|floatformat:2 }} {% trans 'of 5' %}</span>
+        </div>
+        <div class="card-body">
+            <ol class="rv-scale">
+                {% for step in levels.skill.steps %}
+                <li{% if step.now %} class="is-now" aria-current="step"{% elif step.reached %} class="is-reached"{% endif %}>{{ step.name }}</li>
+                {% endfor %}
+            </ol>
+            <p>{{ levels.skill.description }}</p>
+            {% if levels.skill.next %}
+            <p class="dash-subhead">{% blocktrans trimmed with stage=levels.skill.next %}To Reach {{ stage }}{% endblocktrans %}</p>
+            <ul class="rv-tips">
+                {% for line in levels.skill.focus %}<li>{{ line }}</li>{% endfor %}
+            </ul>
+            {% endif %}
+        </div>
+        <div class="card-footer"><a href="{% landing_url 'dreyfus_model' %}" class="rv-link" target="_blank" rel="noopener">{% trans 'Learn more about the Dreyfus Model' %}</a></div>
+    </section>
+    {% endif %}
+    {% if levels.agency %}
+    <section class="card" aria-labelledby="agency-level-title">
+        <div class="card-header">
+            <h2 class="card-title" id="agency-level-title">{% trans 'Agency & Initiative' %}</h2>
+            <span class="badge badge-info">{{ levels.agency.name }} · {{ levels.agency.level|floatformat:2 }} {% trans 'of 5' %}</span>
+        </div>
+        <div class="card-body">
+            <ol class="rv-scale">
+                {% for step in levels.agency.steps %}
+                <li{% if step.now %} class="is-now" aria-current="step"{% elif step.reached %} class="is-reached"{% endif %}>{{ step.name }}</li>
+                {% endfor %}
+            </ol>
+            <p>{{ levels.agency.description }}</p>
+            {% if levels.agency.next %}
+            <p class="dash-subhead">{% blocktrans trimmed with stage=levels.agency.next %}To Reach {{ stage }}{% endblocktrans %}</p>
+            <ul class="rv-tips">
+                {% for line in levels.agency.focus %}<li>{{ line }}</li>{% endfor %}
+            </ul>
+            {% endif %}
+        </div>
+        <div class="card-footer"><a href="{% landing_url 'agency_levels' %}" class="rv-link" target="_blank" rel="noopener">{% trans 'Learn more about Agency Levels' %}</a></div>
+    </section>
+    {% endif %}
+</div>
+{% if levels.matrix %}
+<p class="rv-note"><strong>{% trans 'Performance matrix' %}: {{ levels.matrix.name }}.</strong> {{ levels.matrix.description }} <a href="{% landing_url 'performance_matrix' %}" class="rv-link" target="_blank" rel="noopener">{% trans 'Learn more about the Performance Matrix' %}</a></p>
+{% endif %}
+{% if levels.advice %}
+<section class="card" aria-labelledby="questionnaire-advice-title">
+    <div class="card-header"><h2 class="card-title" id="questionnaire-advice-title">{% trans 'Advice from the questionnaire' %}</h2></div>
+    <div class="card-body">
+        <ul class="rv-tips">
+            {% for line in levels.advice %}<li>{{ line }}</li>{% endfor %}
+        </ul>
+        <p class="help-text">{% trans 'The questionnaire gives this advice for the questions with a low score.' %}</p>
+    </div>
+</section>
+{% endif %}
+{% endif %}

@@ -13,11 +13,12 @@
             {% elif status == 'completed' %}<span class="badge badge-success">{% trans 'Completed' %}</span>
             {% else %}<span class="badge badge-secondary">{% trans 'Not started' %}</span>{% endif %}
         </div>
-        <p>{{ reviewee.email }}{% if reviewee.department %} · {{ reviewee.department }}{% endif %}</p>
+        <p>{{ reviewee.email }}{% if reviewee.department %} · {{ reviewee.department }}{% endif %}{% if summary.reviews %} · {% blocktrans trimmed count counter=summary.reviews|length %}{{ counter }} review{% plural %}{{ counter }} reviews{% endblocktrans %}{% endif %}</p>
     </div>
-    {% if access.manage or access.setup or reminder_cycle %}
+    {% if access.manage or access.setup or reminder_cycle or latest_review %}
     <div class="rv-actions">
         {% if access.manage %}<a href="{% url 'reviewee_edit' reviewee.uuid %}" class="btn btn-secondary">{% trans 'Edit details' %}</a>{% endif %}
+        {% if latest_review %}<a href="{% url 'reports:view_report' latest_review.cycle.uuid %}" class="btn btn-secondary">{% trans 'View latest report' %}</a>{% endif %}
         {% if reminder_cycle %}<a href="{% url 'send_reminder_form' reminder_cycle.uuid %}" class="btn btn-primary">{% trans 'Send Reminder' %}</a>
         {% elif access.setup and questionnaires %}<button type="button" class="btn btn-primary" data-reviewee-dialog="start-review-detail" aria-haspopup="dialog">{% trans 'Start review' %}</button>{% endif %}
         {% if access.manage or reminder_cycle and access.setup and questionnaires %}

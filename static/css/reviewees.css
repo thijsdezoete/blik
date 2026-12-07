@@ -194,3 +194,14 @@
 .rv-text-perception { color: var(--insight-perception); font-weight: 500; }
 .rv-text-warning { color: var(--warning); font-weight: 500; }
 .rv-text-muted { color: var(--text-secondary); }
+
+/* Scores per group: the primary colour grows stronger with the score. */
+.rv-heat td, .rv-heat th { text-align: center; }
+.rv-heat th:first-child { text-align: left; }
+.rv-heat td { font-variant-numeric: tabular-nums; background: color-mix(in srgb, var(--primary) calc(var(--v, 0) * 1%), var(--bg-card)); border: 2px solid var(--bg-card); border-radius: 6px; }
+.rv-heat .help-text { margin-top: 0; }
+.rv-heat .rv-heat-all td, .rv-heat .rv-heat-all th { font-weight: 600; }
+.rv-heat-legend { display: flex; flex-wrap: wrap; gap: 1.25rem; margin: 0.75rem 0 0; font-size: 0.8125rem; color: var(--text-secondary); }
+.rv-heat-swatch { --v: 17; display: inline-block; width: 1.25rem; height: 0.75rem; border-radius: 3px; margin-right: 0.35rem; vertical-align: middle; background: color-mix(in srgb, var(--primary) calc(var(--v) * 1%), var(--bg-card)); border: 1px solid var(--border); }
+.rv-heat-legend > span:nth-child(2) .rv-heat-swatch { --v: 41; }
+.rv-heat-legend > span:nth-child(3) .rv-heat-swatch { --v: 65; }

@@ -147,6 +147,27 @@
 .rv-up { color: var(--success-700); }
 .rv-down { color: var(--danger-700); }
 .rv-same { color: var(--text-secondary); }
+.rv-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+.rv-list { list-style: none; margin: 0; padding: 0; }
+.rv-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 0.625rem 0; border-top: 1px solid var(--border); font-size: 0.875rem; }
+.rv-list li:first-child { border-top: 0; padding-top: 0; }
+.rv-legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; font-size: 0.8125rem; color: var(--text-secondary); }
+.rv-legend span { display: inline-flex; align-items: center; gap: 0.5rem; }
+.rv-legend svg { flex-shrink: 0; }
+.rv-linechart { display: block; width: 100%; height: auto; margin-top: 0.75rem; }
+.rv-linechart text { font-family: inherit; font-size: 12px; fill: var(--text-secondary); }
+.rv-linechart .rv-linechart-value { font-weight: 600; fill: var(--text-primary); }
+.rv-linechart-grid { stroke: var(--border); stroke-width: 1; }
+.rv-linechart-others, .rv-linechart-self { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.rv-linechart-others { stroke: var(--primary); }
+.rv-linechart-self { stroke: var(--text-secondary); stroke-dasharray: 5 4; }
+.rv-linechart-others-dot, .rv-linechart-self-dot { stroke: var(--bg-card); stroke-width: 2; }
+.rv-linechart-others-dot { fill: var(--primary); }
+.rv-linechart-self-dot { fill: var(--text-secondary); }
+.rv-linechart + .rv-two, .rv-linechart + .table-wrapper, .rv-two + .table-wrapper { margin-top: 1.5rem; }
+@media (max-width: 900px) {
+    .rv-two { grid-template-columns: minmax(0, 1fr); }
+}
 .rv-reviews .table th:first-child, .rv-reviews .table td:first-child { padding-left: 1.5rem; }
 .rv-reviews .table { min-width: 0; }
 .rv-stacked { display: none; }

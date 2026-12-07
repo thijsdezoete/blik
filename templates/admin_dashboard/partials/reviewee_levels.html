@@ -49,7 +49,7 @@
     {% endif %}
 </div>
 {% if levels.matrix %}
-<p class="rv-note"><strong>{% trans 'Performance matrix' %}: {{ levels.matrix.name }}.</strong> {{ levels.matrix.description }} <a href="{% landing_url 'performance_matrix' %}" class="rv-link" target="_blank" rel="noopener">{% trans 'Learn more about the Performance Matrix' %}</a></p>
+<p class="rv-note"><strong>{% trans 'Performance matrix' %}: {{ levels.matrix.name }}.</strong> {{ levels.matrix.description }} · <a href="{% landing_url 'performance_matrix' %}" class="rv-link" target="_blank" rel="noopener">{% trans 'Learn more about the Performance Matrix' %}</a></p>
 {% endif %}
 {% if levels.advice %}
 <section class="card" aria-labelledby="questionnaire-advice-title">

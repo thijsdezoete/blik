@@ -116,7 +116,7 @@ The page shows:
 - **Scores per group** - the section scores of the newest report for the chosen questionnaire, with one row per group and an **All others** row without self-assessment. The shading follows the scale from 1 to 5. A hidden group shows its anonymity message and no numbers. **View Report** opens that report.
 - **Skill level** and **Agency & Initiative** - the level, the five stages, a description and the focus for reaching the next stage. Each card appears only when the questionnaire measures that level and the newest report contains it. A single card takes the full width. At stage 5 there is no next-stage section.
 - **Performance matrix** - a line below the level cards with the name and description of the result, when the questionnaire measures both levels and the report contains a matrix result.
-- **Advice from the questionnaire** - a separate card below the levels, with the questionnaire's advice for questions with a low score. It appears only when the report contains advice lines.
+- **Advice from the questionnaire** - a separate card below the levels, with the questionnaire's advice for questions with a low score. It appears only when the report contains advice lines and at least one level card shows.
 
 The lists **Went up most since** and **Went down since** show the section changes since the previous comparable review. Blik compares reviews with the same questionnaire only. A change shows only when both reviews have enough answers to keep the reviewers anonymous. If no section has a change, the **Change** column is left out. A missing score shows **–**.
 

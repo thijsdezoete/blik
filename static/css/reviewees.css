@@ -154,7 +154,7 @@
 .rv-pair > .card > .card-body { flex: 1; }
 .rv-pair + .rv-note { margin: 0; }
 .rv-scale { list-style: none; margin: 1rem 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; font-size: 0.75rem; color: var(--text-secondary); text-align: center; }
-.rv-scale li { overflow-wrap: anywhere; }
+.rv-scale li { overflow-wrap: anywhere; hyphens: auto; }
 .rv-scale li::before { content: ""; display: block; height: 6px; margin-bottom: 0.375rem; border-radius: 3px; background: var(--border); }
 .rv-scale li.is-reached::before { background: color-mix(in srgb, var(--primary) 45%, var(--bg-card)); }
 .rv-scale li.is-now::before { background: var(--primary); }

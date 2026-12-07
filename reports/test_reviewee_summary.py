@@ -8,6 +8,7 @@ from core.models import Organization
 from questionnaires.models import Question, Questionnaire, QuestionSection
 from reviews.models import ReviewCycle, ReviewerToken, Response
 
+from .context import _leave_out_trends_from_hidden_previous
 from .over_time import results_over_time
 from .services import generate_report
 from .summary import reviewee_summary
@@ -62,6 +63,7 @@ class RevieweeSummaryTests(TestCase):
         summary = reviewee_summary(self.reviewee, 'all')
 
         self.assertEqual((summary['latest_score'], summary['change']), (4.1, 0.3))
+        self.assertEqual(reviewee_summary(self.reviewee, 'own')['change'], 0.3)
         self.assertEqual(summary['change_since'], first.created_at.date())
         self.assertEqual([review['cycle'] for review in summary['reviews']], [running, latest, first])
         self.assertEqual([(review['answered'], review['invited']) for review in summary['reviews']],
@@ -115,6 +117,97 @@ class RevieweeSummaryTests(TestCase):
         own = reviewee_summary(self.reviewee, 'own')
         self.assertIsNone(own['change'])
         self.assertIsNone(own['change_since'])
+
+    def test_the_reviewee_gets_no_change_when_the_report_the_trend_compares_with_hid_a_group(self):
+        previous = self.review([('manager', 5), ('peer', 1), ('peer', 1)], days_ago=200)
+        everyone = [('manager', 4), ('peer', 4), ('peer', 4), ('peer', 4)]
+        delayed = self.review(everyone, days_ago=100, status='active')
+        latest = self.review(everyone, days_ago=10)
+        self.assertEqual(latest.report.report_data['comparison']['previous_cycle_date'],
+                         previous.created_at.strftime('%Y-%m-%d'))
+        self.assertIsNotNone(latest.report.report_data['comparison']['overall_trend'])
+
+        delayed.status = 'completed'
+        delayed.save()
+        generate_report(delayed)
+
+        own = reviewee_summary(self.reviewee, 'own')
+        self.assertIsNone(own['change'])
+        self.assertIsNone(own['change_since'])
+        over_time = results_over_time(own['reviews'])
+        self.assertEqual([section['change'] for section in over_time['sections']], [None])
+        self.assertEqual(over_time['went_up'], [])
+        self.assertEqual(over_time['went_down'], [])
+        self.assertIsNone(over_time['since'])
+
+    def test_the_reviewee_gets_no_change_when_any_report_on_the_comparison_date_hid_a_group(self):
+        hidden = self.review([('manager', 5), ('peer', 1), ('peer', 1)], days_ago=200)
+        visible = self.review([('manager', 4)], days_ago=100)
+        same_day = hidden.created_at.replace(hour=0, minute=0, second=0, microsecond=0)
+        ReviewCycle.objects.filter(pk=hidden.pk).update(created_at=same_day)
+        ReviewCycle.objects.filter(pk=visible.pk).update(created_at=same_day + timedelta(hours=1))
+        self.review([('manager', 5)], days_ago=10)
+
+        own = reviewee_summary(self.reviewee, 'own')
+
+        self.assertIsNone(own['change'])
+        self.assertIsNone(results_over_time(own['reviews'])['sections'][0]['change'])
+
+    def test_the_reviewee_gets_no_change_when_the_comparison_report_is_unavailable_or_missing(self):
+        previous = self.review([('manager', 3)], days_ago=200)
+        self.review([('manager', 4)], days_ago=10)
+        report = previous.report
+        report.available = False
+        report.save()
+
+        for state in ('unavailable', 'missing'):
+            with self.subTest(state=state):
+                if state == 'missing':
+                    report.delete()
+                own = reviewee_summary(self.reviewee, 'own')
+
+                self.assertIsNone(own['change'])
+                self.assertIsNone(results_over_time(own['reviews'])['sections'][0]['change'])
+
+    def test_the_reviewee_gets_no_change_when_no_cycle_matches_the_comparison_date(self):
+        self.review([('manager', 3)], days_ago=200)
+        latest = self.review([('manager', 4)], days_ago=10)
+        report = latest.report
+        report.report_data['comparison']['previous_cycle_date'] = '2000-01-01'
+        report.save()
+
+        own = reviewee_summary(self.reviewee, 'own')
+
+        self.assertIsNone(own['change'])
+        self.assertIsNone(results_over_time(own['reviews'])['sections'][0]['change'])
+
+    def test_comparison_dates_use_the_stored_date_without_local_timezone_conversion(self):
+        previous = self.review([('manager', 3)], days_ago=200)
+        ReviewCycle.objects.filter(pk=previous.pk).update(
+            created_at=previous.created_at.replace(hour=23, minute=30),
+        )
+        self.review([('manager', 4)], days_ago=10)
+
+        with timezone.override('Pacific/Kiritimati'):
+            self.assertEqual(reviewee_summary(self.reviewee, 'own')['change'], 1.0)
+
+    def test_old_trends_without_a_comparison_date_still_check_the_previous_report(self):
+        self.review([('manager', 5), ('peer', 1), ('peer', 1)], days_ago=200)
+        latest = self.review([('manager', 4)], days_ago=10)
+        data = latest.report.report_data
+        del data['comparison']['previous_cycle_date']
+
+        _leave_out_trends_from_hidden_previous(data, latest, 3)
+
+        self.assertNotIn('overall_trend', data['comparison'])
+        self.assertNotIn('section_trends', data['comparison'])
+
+    def test_a_report_without_trends_needs_no_previous_report_query(self):
+        latest = self.review([('manager', 4)], days_ago=10)
+        data = {'comparison': {'previous_cycle_date': '2000-01-01'}}
+
+        with self.assertNumQueries(0):
+            _leave_out_trends_from_hidden_previous(data, latest, 3)
 
     def test_unavailable_report_gives_no_numbers(self):
         cycle = self.review([('self', 3), ('manager', 4), ('peer', 4), ('peer', 4), ('peer', 4)], days_ago=10)

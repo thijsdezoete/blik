@@ -7,6 +7,7 @@ from .services import (
     radar_axes,
 )
 from reviews.groups import collected, exempt_codes, groups_for, others
+from reviews.models import ReviewCycle
 from reviews.palette import PALETTE
 
 
@@ -82,7 +83,30 @@ def _leave_out_trends_from_hidden_previous(display_data, cycle, threshold):
     comparison = display_data.get('comparison') or {}
     if 'overall_trend' not in comparison and 'section_trends' not in comparison:
         return
-    previous = _get_previous_cycle_report(cycle)
-    if previous and _hidden_groups(previous.report_data, threshold, exempt_codes(groups_for(previous.cycle))):
+    if 'previous_cycle_date' in comparison:
+        # A later completion can change which report is previous. The stored date is
+        # the only reference we have; every cycle on that date must be safe to compare.
+        previous_cycles = ReviewCycle.objects.filter(
+            reviewee_id=cycle.reviewee_id,
+            questionnaire_id=cycle.questionnaire_id,
+            status='completed',
+            created_at__lt=cycle.created_at,
+        ).select_related('report').prefetch_related('groups')
+        previous_reports = [
+            getattr(previous, 'report', None)
+            for previous in previous_cycles
+            if previous.created_at.strftime('%Y-%m-%d') == comparison['previous_cycle_date']
+        ]
+    else:
+        previous = _get_previous_cycle_report(cycle)
+        if previous is None:
+            return
+        previous_reports = [previous]
+
+    if not previous_reports or any(
+        previous is None or not previous.available
+        or _hidden_groups(previous.report_data, threshold, exempt_codes(groups_for(previous.cycle)))
+        for previous in previous_reports
+    ):
         comparison.pop('overall_trend', None)
         comparison.pop('section_trends', None)

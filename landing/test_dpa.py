@@ -37,6 +37,14 @@ class DpaDocumentTests(SimpleTestCase):
         self.assertIn('Acme &lt;b&gt;Tools&lt;/b&gt; &amp; Co B.V.', html)
         self.assertNotIn('<b>Tools</b>', html)
 
+    def test_document_carries_the_colour_scheme_of_the_application(self):
+        scheme = dpa.colour_scheme_css()
+        self.assertTrue(scheme.startswith(':root'))
+        for name in ('--text-primary:', '--text-secondary:', '--text-tertiary:', '--border:'):
+            self.assertIn(name, scheme)
+        self.assertNotIn('data-theme', scheme)  # the light theme only: the document is for paper
+        self.assertIn(scheme, dpa.render_dpa_html(DETAILS, DAY))
+
     def test_pdf_renders(self):
         self.assertTrue(dpa.render_dpa_pdf(DETAILS, DAY).startswith(b'%PDF'))
 

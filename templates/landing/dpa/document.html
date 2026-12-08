@@ -8,23 +8,26 @@
 @font-face { font-family: Roboto; font-weight: 500; src: url("{{ font_dir }}/Roboto-Medium.ttf"); }
 @font-face { font-family: Roboto; font-weight: 700; src: url("{{ font_dir }}/Roboto-Bold.ttf"); }
 
+/* The colour variables of the application (main.css), see landing/dpa.py */
+{{ scheme_css|safe }}
+
 @page {
     size: A4;
     margin: 22mm 22mm 24mm;
     @bottom-left {
         content: "Blik360 Data Processing Agreement, version {{ version }}";
-        font: 7.5pt Roboto; color: #6b7280;
-        border-top: 0.5pt solid #d1d5db; vertical-align: top; padding-top: 2mm;
+        font: 7.5pt Roboto; color: var(--text-secondary);
+        border-top: 0.5pt solid var(--border); vertical-align: top; padding-top: 2mm;
     }
     @bottom-right {
         content: "Page " counter(page) " of " counter(pages);
-        font: 7.5pt Roboto; color: #6b7280;
-        border-top: 0.5pt solid #d1d5db; vertical-align: top; padding-top: 2mm;
+        font: 7.5pt Roboto; color: var(--text-secondary);
+        border-top: 0.5pt solid var(--border); vertical-align: top; padding-top: 2mm;
     }
 }
 
 * { box-sizing: border-box; }
-html { font-family: Roboto, sans-serif; font-size: 10pt; line-height: 1.45; color: #111827; }
+html { font-family: Roboto, sans-serif; font-size: 10pt; line-height: 1.45; color: var(--text-primary); }
 body { margin: 0; }
 p { margin: 0 0 2.2mm; }
 h1 { font-size: 22pt; font-weight: 700; line-height: 1.2; margin: 0 0 3mm; }
@@ -35,11 +38,11 @@ ul { margin: 0 0 2.2mm; padding-left: 5mm; }
 li { margin-bottom: 1mm; }
 
 .cover { break-after: page; padding-top: 30mm; }
-.cover .sub { font-size: 11pt; color: #4b5563; margin-bottom: 14mm; }
-.cover .between { color: #4b5563; margin: 5mm 0 2mm; }
+.cover .sub { font-size: 11pt; color: var(--text-secondary); margin-bottom: 14mm; }
+.cover .between { color: var(--text-secondary); margin: 5mm 0 2mm; }
 .cover .party { font-size: 11pt; }
 .cover .party strong { font-weight: 500; }
-.cover .meta { margin-top: 16mm; color: #4b5563; }
+.cover .meta { margin-top: 16mm; color: var(--text-secondary); }
 
 .dpa-section { text-align: center; font-size: 11pt; letter-spacing: 0.04em; margin-top: 9mm; }
 .dpa-clause { text-align: center; }
@@ -47,23 +50,23 @@ li { margin-bottom: 1mm; }
 .dpa-sub { padding-left: 18mm; position: relative; }
 .dpa-marker { position: absolute; left: 0; }
 .dpa-sub .dpa-marker { left: 9mm; }
-.dpa-note { color: #4b5563; font-style: italic; text-align: center; }
+.dpa-note { color: var(--text-secondary); font-style: italic; text-align: center; }
 
 .annex { break-before: page; }
 .annex-title { text-align: center; font-size: 13pt; margin-top: 0; }
 .annex-sub { text-align: center; font-weight: 500; margin-bottom: 6mm; }
 
-.party-box { border: 0.5pt solid #9ca3af; padding: 4mm 5mm; margin-bottom: 5mm; break-inside: avoid; }
+.party-box { border: 0.5pt solid var(--text-tertiary); padding: 4mm 5mm; margin-bottom: 5mm; break-inside: avoid; }
 .party-box h3 { margin-top: 0; }
 .party-box table { width: 100%; border-collapse: collapse; }
 .party-box td { padding: 1mm 0; vertical-align: top; }
-.party-box td:first-child { width: 38mm; color: #4b5563; }
+.party-box td:first-child { width: 38mm; color: var(--text-secondary); }
 .sign-line td { padding-top: 9mm; }
-.sign-line td:last-child { border-bottom: 0.5pt solid #111827; }
+.sign-line td:last-child { border-bottom: 0.5pt solid var(--text-primary); }
 
 table.list { width: 100%; border-collapse: collapse; font-size: 9pt; }
-table.list th { text-align: left; font-weight: 500; border-bottom: 0.75pt solid #111827; padding: 1.5mm 2mm 1.5mm 0; }
-table.list td { border-bottom: 0.5pt solid #d1d5db; padding: 1.5mm 2mm 1.5mm 0; vertical-align: top; }
+table.list th { text-align: left; font-weight: 500; border-bottom: 0.75pt solid var(--text-primary); padding: 1.5mm 2mm 1.5mm 0; }
+table.list td { border-bottom: 0.5pt solid var(--border); padding: 1.5mm 2mm 1.5mm 0; vertical-align: top; }
 </style>
 </head>
 <body>

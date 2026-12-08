@@ -91,9 +91,22 @@ def annex_subprocessors():
     return [entry for entry in SUBPROCESSORS if entry['annex']]
 
 
+def colour_scheme_css():
+    """
+    The colour variables of the application, for the PDF: the :root block of
+    main.css, which is the light theme. The document does not load main.css
+    itself, because the rest of that stylesheet is for screens.
+    """
+    css = (settings.BASE_DIR / 'static' / 'css' / 'main.css').read_text()
+    # ponytail: the block has no braces inside it; a nested rule there needs a real parser
+    start = css.index(':root {')
+    return css[start:css.index('}', start) + 1]
+
+
 def render_dpa_html(details, today):
     """The agreement for one controller. details: the cleaned data of the request form."""
     return render_to_string('landing/dpa/document.html', {
+        'scheme_css': colour_scheme_css(),
         'details': details,
         'processor': PROCESSOR,
         'subprocessors': annex_subprocessors(),

@@ -499,6 +499,7 @@ def reviewee_list(request):
     if not sees_all_reports:
         # Everyone else sees themselves and, as a manager, their direct reports.
         scope = direct_report_emails(request.user, org) | {(request.user.email or '').lower()}
+        scope.discard('')  # a user without an email has no row of their own, as on the person's page
         people = people.annotate(email_lower=Lower('email')).filter(email_lower__in=scope)
     latest_cycles = ReviewCycle.objects.filter(reviewee=OuterRef('pk')).order_by('-created_at', '-pk')
     latest_reports = Report.objects.filter(
@@ -622,7 +623,8 @@ def reviewee_list(request):
             is_admin_view=sees_all_reports or (person.email or '').lower() != (request.user.email or '').lower(),
         )
         if scores is not None:
-            scores['spark'] = sparkline(scores['points'])
+            # Without a score in the newest report, the last point would be an older review
+            scores['spark'] = sparkline(scores['points']) if scores['score'] is not None else None
         reviewees_with_latest.append({
             'reviewee': person,
             'latest_questionnaire': latest_questionnaire,

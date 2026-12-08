@@ -163,7 +163,7 @@ The **Reviewees** list shows each person's review status and two result columns:
 - **Score** is the latest overall score and its change, the same numbers as on the person's page. A change appears only when the report includes it.
 - **Trend** has one point per closed review with an available score and the questionnaire of the latest report, up to six reviews, oldest first. One review gives one dot. The line uses the same rise per score point across rows, with very wide ranges compressed to fit. It shows the direction and size of change; **Score** shows the level.
 
-Both columns are visible at first and can be switched off under **Columns**. They use the version of the report the reader may open. A manager sees for a direct report the version of that person's report page. A person without permission to view all reports sees their own row's reviewee version, including its anonymity rules. A person without a report has **—** in **Score** and an empty **Trend** cell. Results change only when a closed review has an available report, not as invitations or answers arrive.
+Both columns are visible at first and can be switched off under **Columns**. They use the version of the report the reader may open. A manager sees for a direct report the same version as when the manager opens that person's report. A person without permission to view all reports sees their own row's reviewee version, including its anonymity rules. A person without a report has **—** in **Score** and an empty **Trend** cell. Results change only when a closed review has an available report, not as invitations or answers arrive.
 
 ### Creating Reviewees
 

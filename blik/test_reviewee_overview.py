@@ -277,6 +277,16 @@ class RevieweeOverviewTests(TestCase):
         self.assertIs(response.context['shows_reviewers'], False)
         self.assertTrue(all(item['reviewers'] is None for item in response.context['reviewees_with_latest']))
 
+    def test_a_user_without_an_email_gets_no_row_of_a_person_without_an_email(self):
+        assign_organization_member(self.user)
+        self.user.email = ''
+        self.user.save()
+        RevieweeFactory(organization=self.org, name='No Address', email='')
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.context['reviewees_with_latest'], [])
+
     def test_query_count_does_not_grow_per_row(self):
         with CaptureQueriesContext(connection) as small:
             self.client.get(self.url)

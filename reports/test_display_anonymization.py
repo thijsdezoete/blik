@@ -4,7 +4,7 @@ from django.test import SimpleTestCase, TestCase
 
 from reviews.templatetags.feedback_tags import others_average
 
-from .services import REPORT_SCHEMA, apply_display_anonymization, reviewer_counts
+from .services import REPORT_SCHEMA, _calculate_chart_data, apply_display_anonymization, reviewer_counts
 
 SCORES = {'self': 4.0, 'peer': 2.0, 'manager': 2.8, 'direct_report': 3.6}
 
@@ -170,3 +170,17 @@ class OthersAverageTests(SimpleTestCase):
         categories = {'self': 5.0, 'peer': {'insufficient': True}, 'manager': 3.0, 'direct_report': 4.0}
 
         self.assertEqual(others_average(categories), 3.5)
+
+
+class ChartDataQueriesTest(TestCase):
+    def test_the_chart_settings_of_all_questions_come_from_one_query(self):
+        """The people list builds this for every report with a hidden group: no query per question."""
+        data = {'by_section': {'1': {'title': 'Craft', 'questions': {
+            str(number): {'question_type': 'rating', 'by_category': {'peer': {'count': 3, 'avg': 4.0}}}
+            for number in range(1, 6)
+        }}}}
+
+        with self.assertNumQueries(1):
+            charts = _calculate_chart_data(data)
+
+        self.assertEqual(charts['section_scores']['Craft']['peer'], 4.0)

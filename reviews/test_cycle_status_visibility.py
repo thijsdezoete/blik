@@ -84,7 +84,6 @@ class CycleStatusVisibilityTests(TestCase):
                 html = response.content.decode()
 
                 self.assertIs(response.context['shows_reviewer_status'], True)
-                self.assertNotIn('progress', response.context)
                 self.assertNotEqual(self.row(html, self.done), self.row(html, self.open))
                 self.assertIn(reverse('send_individual_reminder', args=[self.cycle.uuid, self.open.pk]), html)
 
@@ -207,6 +206,21 @@ class CycleStatusVisibilityTests(TestCase):
         # only the counts of cycle_progress, above the list, do
         part = lambda html: html[html.index('<!-- Reviewer Response Status -->'):html.index('<!-- Confirmation Modal -->')]
         self.assertEqual(part(pages[0]), part(open_page))
+
+    def test_the_page_of_the_reviewee_is_the_same_whatever_invitation_went_out(self):
+        tokens = self.three_peers()
+        user = self.reviewee_user()
+        page = lambda: re.sub(r'name="csrfmiddlewaretoken" value="[^"]*"', '', self.get(user).content.decode())
+
+        ReviewerToken.objects.filter(pk__in=[t.pk for t in tokens]).update(invitation_sent_at=None, invitation_queued_at=None)
+        nothing_sent = page()
+        ReviewerToken.objects.filter(pk=tokens[0].pk).update(invitation_queued_at=timezone.now())
+        one_queued = page()
+        ReviewerToken.objects.filter(pk__in=[t.pk for t in tokens]).update(invitation_sent_at=timezone.now())
+        all_sent = page()
+
+        self.assertEqual(nothing_sent, one_queued)
+        self.assertEqual(nothing_sent, all_sent)
 
     def test_send_invitation_for_one_person_is_refused_for_the_reviewee(self):
         never_invited = self.three_peers()[0]

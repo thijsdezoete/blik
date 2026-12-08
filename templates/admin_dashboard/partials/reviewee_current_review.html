@@ -11,6 +11,9 @@
         <div class="progress" aria-hidden="true"><div class="progress-bar" style="width: {% widthratio review.answered review.invited 100 %}%"></div></div>
 
         {% include 'admin_dashboard/partials/cycle_progress_table.html' with cycle=review.cycle progress=review.progress %}
+
+        <h3 class="dash-subhead">{% trans 'When this review closes' %}</h3>
+        {% include 'admin_dashboard/partials/_review_close_email.html' with cycle=review.cycle %}
     </div>
     {% if review.runs %}
     <div class="card-footer">

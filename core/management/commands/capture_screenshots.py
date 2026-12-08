@@ -71,20 +71,11 @@ EMAIL_PREVIEWS = [
       'report_url': f'{SAMPLE_URL}/my-report/c4e8b2a1-7d3f-4a6e-9b5c-1f2d3e4a5b6c/'}),
 ]
 
-# Fill the cycle form so the shot shows a ready-to-submit round
+# Pick the questionnaire of the card "Several people" on the page New cycle
 CYCLE_FORM_JS = '''() => {
-    const pick = (id, label) => {
-        const sel = document.getElementById(id);
-        const opt = Array.from(sel.options).find(o => o.text.includes(label)) || sel.options[1];
-        sel.value = opt.value;
-        sel.dispatchEvent(new Event('change'));
-    };
-    pick('reviewee', 'Emma Davis');
-    pick('questionnaire', 'Software Engineering');
-    toggleInviteForm();
-    document.querySelector('[name="manager_emails"]').value = 'sarah.johnson@acme.example.com';
-    document.querySelector('[name="peer_emails"]').value =
-        ['michael.chen', 'emily.rodriguez', 'david.kim'].map(n => n + '@acme.example.com').join(', ');
+    const sel = document.getElementById('questionnaire');
+    sel.value = (Array.from(sel.options).find(o => o.text.includes('Software Engineering')) || sel.options[1]).value;
+    sel.dispatchEvent(new Event('change'));
 }'''
 
 # Switch the cycle form to bulk creation with reviewers from the org chart and
@@ -95,7 +86,6 @@ BULK_FORM_JS = '''() => {
         input.checked = true;
         input.dispatchEvent(new Event('change'));
     };
-    check('creation_mode', 'bulk');
     check('bulk_source', 'chart');
     const sel = document.getElementById('questionnaire');
     sel.value = (Array.from(sel.options).find(o => o.text.includes('Software Engineering')) || sel.options[1]).value;
@@ -546,14 +536,14 @@ class Command(BaseCommand):
                 # the column is not shown.
                 ('reviewees_gap_desktop', '/dashboard/reviewees/?sort=gap', 'table',
                  {'skip_unless': '[data-reviewee-column="gap"]:not([hidden])'}),
-                ('cycle_create_desktop', '/dashboard/cycles/create/', '#cycleForm',
+                ('cycle_create_desktop', '/dashboard/cycles/create/', '.new-cycle',
                  {'prepare_js': CYCLE_FORM_JS, 'viewport': {'width': 1920, 'height': 1600}}),
             ]
             # Homepage "How it works" cards: one element per step, see _focus_clip()
             report_tokens = list(config.get('report_tokens', {}).values())
             step_cards = [
-                ('step_people', '/dashboard/cycles/create/', '.card:has(#reviewee)',
-                 {'prepare_js': CYCLE_FORM_JS}),
+                ('step_people', f'/dashboard/reviewees/{config["partial_reviewee_uuid"]}/'
+                 if config.get('partial_reviewee_uuid') else None, '.card:has(#reviewers-form)', {}),
                 ('step_answer', f'/feedback/{config.get("feedback_token")}/', '.section',
                  {}),
                 ('step_report', f'/my-report/{report_tokens[0]}/' if report_tokens else None,

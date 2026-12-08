@@ -32,29 +32,52 @@
             .catch(function () { /* The preview is a help. The form works without it. */ });
     }
 
-    document.querySelectorAll('[data-email-preview]').forEach(function (box) {
-        let timer;
-        function later(event) {
-            if (!event.target.matches('[data-preview-field]')) return;
-            clearTimeout(timer);
-            timer = setTimeout(function () { refresh(box); }, 250);
-        }
-        scopeOf(box).addEventListener('input', later);
-        scopeOf(box).addEventListener('change', later);
-        // The HTML version or the plain-text version of the email.
-        box.querySelectorAll('[data-email-view]').forEach(function (button) {
-            button.addEventListener('click', function () {
-                const asText = button.dataset.emailView === 'text';
-                box.querySelector('iframe').hidden = asText;
-                box.querySelector('[data-email-text]').hidden = !asText;
-                box.querySelectorAll('[data-email-view]').forEach(function (other) {
-                    if (other === button) other.setAttribute('aria-current', 'true');
-                    else other.removeAttribute('aria-current');
+    // Binds the preview boxes inside an element. A box is bound once, so a second call for the same box does nothing.
+    // The pages that put a dialog on the screen after load (a search) call it for that dialog.
+    function bindPreviews(root) {
+        root.querySelectorAll('[data-email-preview]').forEach(function (box) {
+            if (box.dataset.emailPreviewBound) return;
+            box.dataset.emailPreviewBound = '1';
+            let timer;
+            function later(event) {
+                if (!event.target.matches('[data-preview-field]')) return;
+                clearTimeout(timer);
+                timer = setTimeout(function () { refresh(box); }, 250);
+            }
+            scopeOf(box).addEventListener('input', later);
+            scopeOf(box).addEventListener('change', later);
+            // The HTML version or the plain-text version of the email.
+            box.querySelectorAll('[data-email-view]').forEach(function (button) {
+                button.addEventListener('click', function () {
+                    const asText = button.dataset.emailView === 'text';
+                    box.querySelector('iframe').hidden = asText;
+                    box.querySelector('[data-email-text]').hidden = !asText;
+                    box.querySelectorAll('[data-email-view]').forEach(function (other) {
+                        if (other === button) other.setAttribute('aria-current', 'true');
+                        else other.removeAttribute('aria-current');
+                    });
                 });
             });
+            if (box.hasAttribute('data-email-preview-shown')) {
+                // A box in a closed dialog or a hidden element is not on the screen: fill it the first time it is.
+                if (!('IntersectionObserver' in window)) {
+                    refresh(box);
+                } else {
+                    const observer = new IntersectionObserver(function (entries) {
+                        if (!entries.some(function (entry) { return entry.isIntersecting; })) return;
+                        observer.disconnect();
+                        refresh(box);
+                    });
+                    observer.observe(box);
+                }
+            } else if (!box.hasAttribute('data-email-preview-lazy')) {
+                refresh(box);
+            }
         });
-        if (!box.hasAttribute('data-email-preview-lazy')) refresh(box);
-    });
+    }
+
+    window.bindEmailPreviews = bindPreviews;
+    bindPreviews(document);
 
     const dialog = document.getElementById('senderIdentityDialog');
     if (!dialog) return;

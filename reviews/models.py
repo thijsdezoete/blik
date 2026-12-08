@@ -130,6 +130,13 @@ class ReviewCycle(TimeStampedModel):
     )
 
     @property
+    def closes_by_itself(self):
+        """The review has places and every place has an address: it closes after the last answer.
+        A place for the shared link (no address) keeps it open for new reviewers."""
+        tokens = self.tokens.all()
+        return tokens.exists() and not tokens.filter(reviewer_email__isnull=True).exists()
+
+    @property
     def organization(self):
         """Get organization through reviewee relationship"""
         return self.reviewee.organization

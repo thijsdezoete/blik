@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 12:15+0000\n"
+"POT-Creation-Date: 2026-12-08 08:20+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1244,12 +1244,12 @@ msgstr[1] "%(count)s feedbackrondes aangemaakt, elk met de vragenlijst en de fee
 msgid "Created %(count)s review cycles. No invitations have been sent yet."
 msgstr "%(count)s feedbackrondes aangemaakt. Er zijn nog geen uitnodigingen verzonden."
 
-msgid "Reviewee is required for single cycle creation."
-msgstr "Voor een enkele feedbackronde is een feedbackontvanger verplicht."
-
 #, python-format
 msgid "Error creating review cycle: %(error)s"
 msgstr "Fout bij het aanmaken van de feedbackronde: %(error)s"
+
+msgid "You are not in the list of reviewees, so you cannot start a review for yourself. Ask an administrator of your organization."
+msgstr "Je staat niet in de lijst met feedbackontvangers, dus je kunt geen feedbackronde voor jezelf starten. Vraag het aan een beheerder van je organisatie."
 
 msgid "No pending cycles to send invitations for."
 msgstr "Er zijn geen openstaande feedbackrondes om uitnodigingen voor te verzenden."
@@ -2786,6 +2786,66 @@ msgstr "Zelfsturend"
 msgid "Self-directed achiever who consistently improves systems"
 msgstr "Werkt zelfsturend, boekt resultaat en verbetert systemen voortdurend"
 
+msgid "When reporting problems, investigate root causes"
+msgstr "Onderzoek de oorzaken wanneer je een probleem meldt"
+
+msgid "Respond to guidance with thoughtful analysis"
+msgstr "Reageer op aanwijzingen met een doordachte analyse"
+
+msgid "Ask clarifying questions before escalating"
+msgstr "Stel verhelderende vragen voordat je escaleert"
+
+msgid "Next time you spot an issue, spend 10 minutes investigating before reporting"
+msgstr "Onderzoek het volgende probleem dat je ziet eerst 10 minuten voordat je het meldt"
+
+msgid "When given a task, propose at least one way to approach it"
+msgstr "Stel bij een nieuwe taak minstens één aanpak voor"
+
+msgid "Research multiple solution options before asking for help"
+msgstr "Zoek meerdere mogelijke oplossingen uit voordat je om hulp vraagt"
+
+msgid "Take ownership of problems you discover"
+msgstr "Toon eigenaarschap voor problemen die je ontdekt"
+
+msgid "Present tradeoffs of different approaches"
+msgstr "Zet de voor- en nadelen van verschillende benaderingen op een rij"
+
+msgid "When facing a problem, list 2-3 possible solutions before asking for help"
+msgstr "Zet bij een probleem 2-3 mogelijke oplossingen op een rij voordat je om hulp vraagt"
+
+msgid "Volunteer to own a small problem end-to-end this sprint"
+msgstr "Bied aan om deze sprint een klein probleem van begin tot eind op te pakken"
+
+msgid "Make clear recommendations backed by reasoning"
+msgstr "Doe duidelijke aanbevelingen en onderbouw ze"
+
+msgid "Proactively identify improvements before issues arise"
+msgstr "Signaleer verbeteringen proactief, voordat er problemen ontstaan"
+
+msgid "Build confidence in decision-making through successful recommendations"
+msgstr "Bouw vertrouwen op in je besluitvorming met aanbevelingen die goed uitpakken"
+
+msgid "Present your next problem-solution with a specific recommendation and why"
+msgstr "Presenteer je volgende oplossing voor een probleem met een concrete aanbeveling en de reden daarvoor"
+
+msgid "Identify one process improvement opportunity this week"
+msgstr "Vind deze week één kans om een proces te verbeteren"
+
+msgid "Execute solutions autonomously within your domain"
+msgstr "Voer oplossingen binnen je eigen domein zelfstandig uit"
+
+msgid "Inform stakeholders after implementing fixes"
+msgstr "Informeer betrokkenen nadat je een oplossing hebt doorgevoerd"
+
+msgid "Drive systemic improvements, not just point solutions"
+msgstr "Werk aan structurele verbeteringen, niet alleen aan losse oplossingen"
+
+msgid "Fix the next issue you discover without asking permission (inform after)"
+msgstr "Los het volgende probleem dat je ontdekt op zonder toestemming te vragen (informeer achteraf)"
+
+msgid "Document your decision-making process for others to learn from"
+msgstr "Leg vast hoe je tot je beslissingen komt, zodat anderen ervan kunnen leren"
+
 msgid "Developing Contributor"
 msgstr "Groeiende bijdrager"
 
@@ -3042,66 +3102,6 @@ msgstr "rapporten"
 #, python-format
 msgid "Report for %(cycle)s"
 msgstr "Rapport voor %(cycle)s"
-
-msgid "When reporting problems, investigate root causes"
-msgstr "Onderzoek de oorzaken wanneer je een probleem meldt"
-
-msgid "Respond to guidance with thoughtful analysis"
-msgstr "Reageer op aanwijzingen met een doordachte analyse"
-
-msgid "Ask clarifying questions before escalating"
-msgstr "Stel verhelderende vragen voordat je escaleert"
-
-msgid "Next time you spot an issue, spend 10 minutes investigating before reporting"
-msgstr "Onderzoek het volgende probleem dat je ziet eerst 10 minuten voordat je het meldt"
-
-msgid "When given a task, propose at least one way to approach it"
-msgstr "Stel bij een nieuwe taak minstens één aanpak voor"
-
-msgid "Research multiple solution options before asking for help"
-msgstr "Zoek meerdere mogelijke oplossingen uit voordat je om hulp vraagt"
-
-msgid "Take ownership of problems you discover"
-msgstr "Toon eigenaarschap voor problemen die je ontdekt"
-
-msgid "Present tradeoffs of different approaches"
-msgstr "Zet de voor- en nadelen van verschillende benaderingen op een rij"
-
-msgid "When facing a problem, list 2-3 possible solutions before asking for help"
-msgstr "Zet bij een probleem 2-3 mogelijke oplossingen op een rij voordat je om hulp vraagt"
-
-msgid "Volunteer to own a small problem end-to-end this sprint"
-msgstr "Bied aan om deze sprint een klein probleem van begin tot eind op te pakken"
-
-msgid "Make clear recommendations backed by reasoning"
-msgstr "Doe duidelijke aanbevelingen en onderbouw ze"
-
-msgid "Proactively identify improvements before issues arise"
-msgstr "Signaleer verbeteringen proactief, voordat er problemen ontstaan"
-
-msgid "Build confidence in decision-making through successful recommendations"
-msgstr "Bouw vertrouwen op in je besluitvorming met aanbevelingen die goed uitpakken"
-
-msgid "Present your next problem-solution with a specific recommendation and why"
-msgstr "Presenteer je volgende oplossing voor een probleem met een concrete aanbeveling en de reden daarvoor"
-
-msgid "Identify one process improvement opportunity this week"
-msgstr "Vind deze week één kans om een proces te verbeteren"
-
-msgid "Execute solutions autonomously within your domain"
-msgstr "Voer oplossingen binnen je eigen domein zelfstandig uit"
-
-msgid "Inform stakeholders after implementing fixes"
-msgstr "Informeer betrokkenen nadat je een oplossing hebt doorgevoerd"
-
-msgid "Drive systemic improvements, not just point solutions"
-msgstr "Werk aan structurele verbeteringen, niet alleen aan losse oplossingen"
-
-msgid "Fix the next issue you discover without asking permission (inform after)"
-msgstr "Los het volgende probleem dat je ontdekt op zonder toestemming te vragen (informeer achteraf)"
-
-msgid "Document your decision-making process for others to learn from"
-msgstr "Leg vast hoe je tot je beslissingen komt, zodat anderen ervan kunnen leren"
 
 #, python-format
 msgid "Insufficient responses (minimum %(count)s required)"
@@ -6737,6 +6737,30 @@ msgstr "Wordt verzonden"
 msgid "Email the reviewee the links to share"
 msgstr "E-mail met de links om te delen naar de feedbackontvanger verzenden"
 
+msgid "Email the report when the review closes"
+msgstr "Rapport per e-mail verzenden wanneer de feedbackronde wordt afgesloten"
+
+msgid "You can change this on the page of the cycle until the review closes."
+msgstr "Je kunt dit wijzigen op de pagina van de feedbackronde, totdat die is afgesloten."
+
+#, python-format
+msgid "Email the report to %(name)s"
+msgstr "Rapport per e-mail naar %(name)s verzenden"
+
+msgid "This is the setting of your organization. A change here is for this review only."
+msgstr "Dit is de instelling van je organisatie. Een wijziging hier geldt alleen voor deze feedbackronde."
+
+msgid "Chosen for this review."
+msgstr "Gekozen voor deze feedbackronde."
+
+#, python-format
+msgid "%(name)s gets the report by email when this review closes."
+msgstr "%(name)s krijgt het rapport per e-mail wanneer deze feedbackronde wordt afgesloten."
+
+#, python-format
+msgid "%(name)s does not get the report by email. An admin or HR can send it after the review closes."
+msgstr "%(name)s krijgt het rapport niet per e-mail. Een beheerder of HR kan het verzenden nadat de feedbackronde is afgesloten."
+
 #, python-format
 msgid "Delete the group \"%(name)s\"? The reviews that exist keep it."
 msgstr "De groep \"%(name)s\" verwijderen? Bestaande feedbackrondes behouden de groep."
@@ -6843,6 +6867,146 @@ msgstr "Het rapport toont een groep alleen als %(threshold)s of meer van de feed
 #, python-format
 msgid "These groups are always in the report: %(groups)s."
 msgstr "Deze groepen staan altijd in het rapport: %(groups)s."
+
+#, python-format
+msgid "Created on %(date)s"
+msgstr "Aangemaakt op %(date)s"
+
+#, python-format
+msgid "%(counter)s reviewer"
+msgid_plural "%(counter)s reviewers"
+msgstr[0] "%(counter)s feedbackgever"
+msgstr[1] "%(counter)s feedbackgevers"
+
+msgid "Send Invite"
+msgstr "Uitnodiging verzenden"
+
+msgid "Remove"
+msgstr "Verwijderen"
+
+msgid "Send Reminder"
+msgstr "Herinnering verzenden"
+
+msgid "No reviewers invited yet."
+msgstr "Nog geen feedbackgevers uitgenodigd."
+
+msgid "Invite reviewers"
+msgstr "Feedbackgevers uitnodigen"
+
+msgid "Manage this review"
+msgstr "Feedbackronde beheren"
+
+msgid "Invitations"
+msgstr "Uitnodigingen"
+
+#, python-format
+msgid "%(sent)s of %(total)s invitations are sent."
+msgstr "%(sent)s van %(total)s uitnodigingen zijn verzonden."
+
+#, python-format
+msgid "%(counter)s is not sent yet."
+msgid_plural "%(counter)s are not sent yet."
+msgstr[0] "%(counter)s is nog niet verzonden."
+msgstr[1] "%(counter)s zijn nog niet verzonden."
+
+#, python-format
+msgid "%(counter)s invitation is queued and goes out within about five minutes."
+msgid_plural "%(counter)s invitations are queued and go out within about five minutes, one email per reviewer."
+msgstr[0] "%(counter)s uitnodiging wordt binnen enkele minuten verzonden."
+msgstr[1] "%(counter)s uitnodigingen worden binnen enkele minuten verzonden, één e-mail per feedbackgever."
+
+msgid "Queue the invitation emails to all reviewers who have been assigned but not invited yet. They go out within about five minutes."
+msgstr "Verzend de uitnodiging aan alle feedbackgevers die zijn toegewezen maar nog niet zijn uitgenodigd. De e-mails worden binnen enkele minuten verzonden."
+
+msgid "Send All Pending Invites"
+msgstr "Alle openstaande uitnodigingen verzenden"
+
+msgid "Manage Invitations"
+msgstr "Uitnodigingen beheren"
+
+msgid "Reminders"
+msgstr "Herinneringen"
+
+#, python-format
+msgid "%(counter)s invited reviewer did not answer yet."
+msgid_plural "%(counter)s invited reviewers did not answer yet."
+msgstr[0] "%(counter)s uitgenodigde feedbackgever heeft nog niet geantwoord."
+msgstr[1] "%(counter)s uitgenodigde feedbackgevers hebben nog niet geantwoord."
+
+msgid "There is nobody to remind."
+msgstr "Er is niemand om te herinneren."
+
+msgid "Queue a reminder to every reviewer who was invited but has not completed their feedback yet. One email per reviewer, within about five minutes."
+msgstr "Verzend een herinnering aan elke feedbackgever die is uitgenodigd maar de feedback nog niet heeft afgerond. Eén e-mail per feedbackgever, binnen enkele minuten."
+
+msgid "Remind All Pending Reviewers"
+msgstr "Alle feedbackgevers met openstaande feedback herinneren"
+
+msgid "Share these links with reviewers. Each link will randomly assign an available token from the category. Reviewers can bookmark their feedback link or return later - progress is saved automatically."
+msgstr "Deel deze links met de feedbackgevers. Elke link wijst willekeurig een beschikbaar token uit de categorie toe. Feedbackgevers kunnen hun feedbacklink als bladwijzer opslaan of later terugkomen: de voortgang wordt automatisch opgeslagen."
+
+#, python-format
+msgid "The email with these links to %(email)s failed: %(error)s"
+msgstr "De e-mail met deze links aan %(email)s is mislukt: %(error)s"
+
+msgid "Blik tries again within about five minutes, or send the links again below."
+msgstr "Blik probeert het binnen enkele minuten opnieuw. Je kunt de links hieronder ook opnieuw verzenden."
+
+#, python-format
+msgid "The email with these links to %(email)s is queued and goes out within about five minutes."
+msgstr "De e-mail met deze links aan %(email)s wordt binnen enkele minuten verzonden."
+
+msgid "The reviewee did not get an email with these links when the review started."
+msgstr "De feedbackontvanger heeft bij de start van de feedbackronde geen e-mail met deze links gekregen."
+
+msgid "Copy Link"
+msgstr "Link kopiëren"
+
+msgid "Resend the links to the reviewee"
+msgstr "Links opnieuw naar de feedbackontvanger verzenden"
+
+msgid "Send the links to the reviewee"
+msgstr "Links naar de feedbackontvanger verzenden"
+
+msgid "When this review closes"
+msgstr "Bij het afsluiten van de feedbackronde"
+
+msgid "The review also closes by itself after the last answer."
+msgstr "De feedbackronde wordt ook vanzelf afgesloten na het laatste antwoord."
+
+msgid "Close Cycle & Generate Report"
+msgstr "Feedbackronde afsluiten en rapport maken"
+
+msgid "View Report (Admin)"
+msgstr "Rapport bekijken (als beheerder)"
+
+msgid "Regenerate Report"
+msgstr "Rapport opnieuw maken"
+
+msgid "Generate Report"
+msgstr "Rapport maken"
+
+#, python-format
+msgid "With the email on, %(name)s gets the report now."
+msgstr "Met de e-mail aan krijgt %(name)s het rapport direct."
+
+msgid "Details"
+msgstr "Gegevens"
+
+msgid "Edit in Django Admin"
+msgstr "Bewerken in Django Admin"
+
+msgid "API Identifiers"
+msgstr "API-ID's"
+
+msgid "Cycle UUID:"
+msgstr "UUID van de feedbackronde:"
+
+msgid "Copy"
+msgstr "Kopiëren"
+
+msgid "Reviewee UUID:"
+msgstr "UUID van de feedbackontvanger:"
 
 #, python-format
 msgid "€%(amount)s"
@@ -7042,24 +7206,94 @@ msgstr "%(manager)s ook leidinggevende van %(person)s maken."
 msgid "Current review"
 msgstr "Huidige feedbackronde"
 
+msgid "Scores per group"
+msgstr "Scores per groep"
+
+msgid "Group"
+msgstr "Groep"
+
+msgid "All others"
+msgstr "Alle anderen"
+
+msgid "Scale 1 to 5"
+msgstr "Schaal van 1 tot 5"
+
+msgid "of 5"
+msgstr "van 5"
+
 #, python-format
-msgid "Created on %(date)s"
-msgstr "Aangemaakt op %(date)s"
+msgid "To Reach %(stage)s"
+msgstr "Om %(stage)s te bereiken"
 
-msgid "Send Reminder"
-msgstr "Herinnering verzenden"
+msgid "Learn more about the Dreyfus Model"
+msgstr "Meer over het Dreyfus-model"
 
-msgid "Close Cycle & Generate Report"
-msgstr "Feedbackronde afsluiten en rapport maken"
+msgid "Agency & Initiative"
+msgstr "Initiatief"
+
+msgid "Learn more about Agency Levels"
+msgstr "Meer over de niveaus van initiatief"
+
+msgid "Performance matrix"
+msgstr "Prestatiematrix"
+
+msgid "Learn more about the Performance Matrix"
+msgstr "Meer over de prestatiematrix"
+
+msgid "Advice from the questionnaire"
+msgstr "Actiepunten uit de vragenlijst"
+
+msgid "The questionnaire gives this advice for the questions with a low score."
+msgstr "De vragenlijst geeft deze actiepunten bij de vragen met een lage score."
+
+msgid "Results over time"
+msgstr "Resultaten door de tijd heen"
+
+msgid "Other reviewers (average)"
+msgstr "Andere feedbackgevers (gemiddelde)"
+
+#, python-format
+msgid "Line chart of the score in %(n)s review."
+msgid_plural "Line chart of the score in %(n)s reviews."
+msgstr[0] "Lijngrafiek van de score in %(n)s feedbackronde."
+msgstr[1] "Lijngrafiek van de score in %(n)s feedbackrondes."
+
+msgid "Other reviewers:"
+msgstr "Andere feedbackgevers:"
+
+msgid "Self-assessment:"
+msgstr "Zelfevaluatie:"
+
+#, python-format
+msgid "Self-assessment, %(date)s: %(value)s"
+msgstr "Zelfevaluatie, %(date)s: %(value)s"
+
+#, python-format
+msgid "Other reviewers, %(date)s: %(value)s"
+msgstr "Andere feedbackgevers, %(date)s: %(value)s"
+
+#, python-format
+msgid "Went up most since %(date)s"
+msgstr "Het meest gestegen sinds %(date)s"
+
+#, python-format
+msgid "Went down since %(date)s"
+msgstr "Gedaald sinds %(date)s"
+
+msgid "Section"
+msgstr "Sectie"
+
+msgid "Change"
+msgstr "Verandering"
+
+msgid "The scores are the average of the other reviewers, without the self-assessment. Blik compares reviews with the same questionnaire only. A change shows only when both reviews have enough answers to keep the reviewers anonymous."
+msgstr "De scores zijn het gemiddelde van de andere feedbackgevers, zonder de zelfevaluatie. Blik vergelijkt alleen feedbackrondes met dezelfde vragenlijst. Een verandering wordt alleen getoond als beide feedbackrondes genoeg antwoorden hebben om de feedbackgevers anoniem te houden."
 
 msgid "Latest review in figures"
 msgstr "Laatste feedbackronde in cijfers"
 
 msgid "Overall score (excluding self-assessment)"
 msgstr "Totaalscore (zonder zelfevaluatie)"
-
-msgid "of 5"
-msgstr "van 5"
 
 msgid "Self vs others"
 msgstr "Zelf vs. anderen"
@@ -7093,6 +7327,9 @@ msgctxt "the overall score of a review, as a column head"
 msgid "Score"
 msgstr "Score"
 
+msgid "Who reviews me"
+msgstr "Wie geeft mij feedback"
+
 msgid "Fill from org chart"
 msgstr "Overnemen uit het organogram"
 
@@ -7105,11 +7342,20 @@ msgstr "Deze mensen krijgen een uitnodiging als je een feedbackronde start. Niem
 msgid "A change in this list applies to the next review. A review in progress keeps its reviewers."
 msgstr "Een wijziging in deze lijst geldt voor de volgende feedbackronde. Een lopende feedbackronde houdt de feedbackgevers die er al in staan."
 
-msgid "Separate multiple emails with commas or newlines."
-msgstr "Scheid meerdere e-mailadressen met komma's of nieuwe regels."
+msgid "Search for a person, or type an email address and press Enter."
+msgstr "Zoek een persoon, of typ een e-mailadres en druk op Enter."
+
+msgid "Type an email address and press Enter. You can paste several addresses at once."
+msgstr "Typ een e-mailadres en druk op Enter. Je kunt meerdere adressen in één keer plakken."
 
 msgid "From the previous review"
 msgstr "Uit de vorige feedbackronde"
+
+msgid "From the saved list. This list differs from the org chart."
+msgstr "Uit de opgeslagen lijst. Deze lijst wijkt af van het organogram."
+
+msgid "From the saved list"
+msgstr "Uit de opgeslagen lijst"
 
 msgid "The reviewers could not be loaded. Try again."
 msgstr "De feedbackgevers konden niet worden geladen. Probeer het opnieuw."
@@ -7120,11 +7366,12 @@ msgid_plural "Fewer than %(counter)s people. The report does not show this group
 msgstr[0] "Minder dan %(counter)s persoon. Het rapport toont deze groep niet."
 msgstr[1] "Minder dan %(counter)s personen. Het rapport toont deze groep niet."
 
-msgid "Use this only for reviewers who aren't yet in Blik and you don't want to create a profile for. Separate multiple emails with commas or newlines."
-msgstr "Gebruik dit alleen voor feedbackgevers die nog niet in Blik staan en voor wie je geen profiel wilt aanmaken. Scheid meerdere e-mailadressen met komma's of zet elk adres op een nieuwe regel."
-
 msgid "Save reviewers"
 msgstr "Feedbackgevers opslaan"
+
+#, python-format
+msgid "First review: %(score)s"
+msgstr "Eerste feedbackronde: %(score)s"
 
 msgid "Start a review"
 msgstr "Feedbackronde starten"
@@ -7132,26 +7379,20 @@ msgstr "Feedbackronde starten"
 msgid "This person already has an active cycle. This will start another review."
 msgstr "Deze persoon heeft al een actieve feedbackronde. Hiermee start je er nog een."
 
-msgid "The previous questionnaire is archived. An active questionnaire has been selected."
-msgstr "De vorige vragenlijst is gearchiveerd. Er is een actieve vragenlijst gekozen."
+msgid "Nobody is named yet. The review starts with empty places, and you assign reviewers in the next step."
+msgstr "Er is nog niemand genoemd. De feedbackronde begint met lege plaatsen en je wijst in de volgende stap feedbackgevers toe."
+
+msgid "Change the reviewers"
+msgstr "Feedbackgevers wijzigen"
+
+msgid "Loading the reviewers…"
+msgstr "Feedbackgevers laden…"
 
 msgid "Feedback Categories"
 msgstr "Feedbackcategorieën"
 
-msgid "Reviewers come from the list on the person's page."
-msgstr "De feedbackgevers komen uit de lijst op de pagina van de persoon."
-
-msgid "Reviewers come from the org chart."
-msgstr "De feedbackgevers komen uit het organogram."
-
-msgid "Reviewers are copied from the previous cycle. Reviewers with an email address get their invitation within about five minutes."
-msgstr "De feedbackgevers worden overgenomen uit de vorige feedbackronde. Feedbackgevers met een e-mailadres krijgen hun uitnodiging binnen enkele minuten."
-
-msgid "The cycle starts with space for a self-assessment, three peers and one manager. You can assign reviewers in the next step."
-msgstr "De feedbackronde begint met ruimte voor een zelfevaluatie, drie collega's en één leidinggevende. In de volgende stap kun je feedbackgevers toewijzen."
-
-msgid "The cycle starts with space for a self-assessment and for reviewers. You can assign reviewers in the next step."
-msgstr "De feedbackronde begint met ruimte voor een zelfevaluatie en voor feedbackgevers. In de volgende stap kun je feedbackgevers toewijzen."
+msgid "The previous questionnaire is archived. An active questionnaire has been selected."
+msgstr "De vorige vragenlijst is gearchiveerd. Er is een actieve vragenlijst gekozen."
 
 msgid "The reviewee is notified by email right away."
 msgstr "De feedbackontvanger krijgt direct bericht per e-mail."
@@ -7673,18 +7914,6 @@ msgstr "Feedbackronde: %(name)s"
 msgid "Questionnaire:"
 msgstr "Vragenlijst:"
 
-msgid "API Identifiers"
-msgstr "API-ID's"
-
-msgid "Cycle UUID:"
-msgstr "UUID van de feedbackronde:"
-
-msgid "Copy"
-msgstr "Kopiëren"
-
-msgid "Reviewee UUID:"
-msgstr "UUID van de feedbackontvanger:"
-
 msgid "Report Available"
 msgstr "Rapport beschikbaar"
 
@@ -7713,18 +7942,12 @@ msgid_plural "Viewed %(counter)s times"
 msgstr[0] "%(counter)s keer bekeken"
 msgstr[1] "%(counter)s keer bekeken"
 
-msgid "View Report (Admin)"
-msgstr "Rapport bekijken (als beheerder)"
-
 msgid "View Report (Reviewee View)"
 msgstr "Rapport bekijken (als feedbackontvanger)"
 
 #, python-format
 msgid "Send Report to %(name)s"
 msgstr "Rapport naar %(name)s verzenden"
-
-msgid "Regenerate Report"
-msgstr "Rapport opnieuw maken"
 
 msgid "Review Completion Details"
 msgstr "Afronding van de feedback"
@@ -7739,122 +7962,14 @@ msgstr "Totaal aantal feedbackgevers"
 msgid "Completion Rate"
 msgstr "Afrondingspercentage"
 
-msgid "Progress"
-msgstr "Voortgang"
-
-#, python-format
-msgid "%(completed_tokens)s of %(claimed_tokens)s in progress (%(rate)s%%)"
-msgstr "%(completed_tokens)s afgerond van de %(claimed_tokens)s die zijn begonnen (%(rate)s%%)"
-
-#, python-format
-msgid "%(completed_tokens)s of %(total_tokens)s total (%(rate)s%%)"
-msgstr "%(completed_tokens)s van %(total_tokens)s in totaal (%(rate)s%%)"
-
-msgid "Invitation Links"
-msgstr "Uitnodigingslinks"
-
-msgid "Alternative to email invites"
-msgstr "Alternatief voor uitnodigingen per e-mail"
-
-msgid "Share these links with reviewers. Each link will randomly assign an available token from the category. Reviewers can bookmark their feedback link or return later - progress is saved automatically."
-msgstr "Deel deze links met de feedbackgevers. Elke link wijst willekeurig een beschikbaar token uit de categorie toe. Feedbackgevers kunnen hun feedbacklink als bladwijzer opslaan of later terugkomen: de voortgang wordt automatisch opgeslagen."
-
-msgid "Copy Link"
-msgstr "Link kopiëren"
-
-#, python-format
-msgid "The email with these links to %(email)s failed: %(error)s"
-msgstr "De e-mail met deze links aan %(email)s is mislukt: %(error)s"
-
-msgid "Blik tries again within about five minutes, or send the links again below."
-msgstr "Blik probeert het binnen enkele minuten opnieuw. Je kunt de links hieronder ook opnieuw verzenden."
-
-#, python-format
-msgid "The email with these links to %(email)s is queued and goes out within about five minutes."
-msgstr "De e-mail met deze links aan %(email)s wordt binnen enkele minuten verzonden."
-
-msgid "The reviewee did not get an email with these links when the review started."
-msgstr "De feedbackontvanger heeft bij de start van de feedbackronde geen e-mail met deze links gekregen."
-
-msgid "Resend the links to the reviewee"
-msgstr "Links opnieuw naar de feedbackontvanger verzenden"
-
-msgid "Send the links to the reviewee"
-msgstr "Links naar de feedbackontvanger verzenden"
-
 msgid "Answers per category"
 msgstr "Antwoorden per categorie"
-
-#, python-format
-msgid "%(counter)s reviewer"
-msgid_plural "%(counter)s reviewers"
-msgstr[0] "%(counter)s feedbackgever"
-msgstr[1] "%(counter)s feedbackgevers"
-
-msgid "Send Invite"
-msgstr "Uitnodiging verzenden"
-
-msgid "Remove"
-msgstr "Verwijderen"
-
-msgid "Queue the invitation emails to all reviewers who have been assigned but not invited yet. They go out within about five minutes."
-msgstr "Verzend de uitnodiging aan alle feedbackgevers die zijn toegewezen maar nog niet zijn uitgenodigd. De e-mails worden binnen enkele minuten verzonden."
-
-msgid "Send All Pending Invites"
-msgstr "Alle openstaande uitnodigingen verzenden"
-
-msgid "Queue a reminder to every reviewer who was invited but has not completed their feedback yet. One email per reviewer, within about five minutes."
-msgstr "Verzend een herinnering aan elke feedbackgever die is uitgenodigd maar de feedback nog niet heeft afgerond. Eén e-mail per feedbackgever, binnen enkele minuten."
-
-msgid "Remind All Pending Reviewers"
-msgstr "Alle feedbackgevers met openstaande feedback herinneren"
-
-#, python-format
-msgid "%(counter)s invitation is queued and goes out within about five minutes."
-msgid_plural "%(counter)s invitations are queued and go out within about five minutes, one email per reviewer."
-msgstr[0] "%(counter)s uitnodiging wordt binnen enkele minuten verzonden."
-msgstr[1] "%(counter)s uitnodigingen worden binnen enkele minuten verzonden, één e-mail per feedbackgever."
 
 #, python-format
 msgid "%(counter)s unfinished review"
 msgid_plural "%(counter)s unfinished reviews"
 msgstr[0] "%(counter)s feedbackgever nog niet klaar"
 msgstr[1] "%(counter)s feedbackgevers nog niet klaar"
-
-msgid "No reviewers invited yet."
-msgstr "Nog geen feedbackgevers uitgenodigd."
-
-msgid "Invite reviewers"
-msgstr "Feedbackgevers uitnodigen"
-
-msgid "Manage Invitations"
-msgstr "Uitnodigingen beheren"
-
-#, python-format
-msgid "Send Pending Invites (%(pending_invites)s)"
-msgstr "Openstaande uitnodigingen verzenden (%(pending_invites)s)"
-
-#, python-format
-msgid "Send Reminders (%(count)s)"
-msgstr "Herinneringen verzenden (%(count)s)"
-
-msgid "Generate Report"
-msgstr "Rapport maken"
-
-msgid "Edit in Django Admin"
-msgstr "Bewerken in Django Admin"
-
-msgid "The reviewee gets the report by email when this cycle closes."
-msgstr "De feedbackontvanger krijgt het rapport per e-mail wanneer deze feedbackronde wordt afgesloten."
-
-msgid "Do not email the report"
-msgstr "Rapport niet per e-mail verzenden"
-
-msgid "The reviewee does not get the report by email when this cycle closes."
-msgstr "De feedbackontvanger krijgt het rapport niet per e-mail wanneer deze feedbackronde wordt afgesloten."
-
-msgid "Email the report when the cycle closes"
-msgstr "Rapport per e-mail verzenden bij het afsluiten"
 
 msgid "Additional Actions"
 msgstr "Meer acties"
@@ -7875,8 +7990,8 @@ msgstr "UUID gekopieerd naar het klembord"
 msgid "Are you sure you want to remove this reviewer from the cycle?"
 msgstr "Weet je zeker dat je deze feedbackgever uit de feedbackronde wilt verwijderen?"
 
-msgid "Set up a new 360-degree feedback review cycle"
-msgstr "Zet een nieuwe feedbackronde voor 360-gradenfeedback op"
+msgid "Who is the review for?"
+msgstr "Voor wie is de feedbackronde?"
 
 msgid "You have no credits left."
 msgstr "Je hebt geen credits meer."
@@ -7888,17 +8003,20 @@ msgstr "Lopende feedbackrondes gaan door en je rapporten blijven beschikbaar. Ko
 msgid "Credits left: <strong>%(cycle_credits)s</strong>. Each cycle you create uses one credit."
 msgstr "Credits over: <strong>%(cycle_credits)s</strong>. Elke feedbackronde die je aanmaakt, kost één credit."
 
-msgid "Creation Mode"
-msgstr "Manier van aanmaken"
+msgid "One person"
+msgstr "Eén persoon"
 
-msgid "Single Reviewee"
-msgstr "Eén feedbackontvanger"
+msgid "Find the person. You see their reviewers and start the review on their page."
+msgstr "Zoek de persoon. Op de pagina van die persoon zie je de feedbackgevers en start je de feedbackronde."
 
-msgid "Create cycle for one person"
-msgstr "Feedbackronde voor één persoon aanmaken"
+msgid "Find a person…"
+msgstr "Persoon zoeken…"
 
-msgid "Bulk Create"
-msgstr "Meerdere tegelijk aanmaken"
+msgid "Go to the person"
+msgstr "Naar de persoon"
+
+msgid "Several people"
+msgstr "Meerdere personen"
 
 msgid "Create for all active reviewees"
 msgstr "Voor alle actieve feedbackontvangers aanmaken"
@@ -7930,8 +8048,8 @@ msgstr "Heeft iemand een opgeslagen lijst, dan wordt die gebruikt."
 msgid "Reuse previous settings per cycle"
 msgstr "Instellingen van de vorige feedbackronde per persoon overnemen"
 
-msgid "Reuse previous settings per cycle <span style=\"color: var(--text-tertiary); font-weight: normal;\">(no cycles yet)</span>"
-msgstr "Instellingen van de vorige feedbackronde per persoon overnemen <span style=\"color: var(--text-tertiary); font-weight: normal;\">(nog geen feedbackrondes)</span>"
+msgid "Reuse previous settings per cycle <span class=\"help-text\">(no cycles yet)</span>"
+msgstr "Instellingen van de vorige feedbackronde per persoon overnemen <span class=\"help-text\">(nog geen feedbackrondes)</span>"
 
 msgid "Copy the questionnaire, the categories and the reviewer emails of the previous cycle of each person. People without a previous cycle are skipped."
 msgstr "Neem de vragenlijst, de categorieën en de e-mailadressen van de feedbackgevers over uit de vorige feedbackronde van elke persoon. Personen zonder vorige feedbackronde worden overgeslagen."
@@ -7945,42 +8063,6 @@ msgstr "Maak feedbackrondes zonder feedbackgevers aan. Je wijst ze daarna per fe
 #, python-format
 msgid "Build an <a href=\"%(org_chart_url)s\">org chart</a> to unlock one-click bulk cycles in the future."
 msgstr "Maak een <a href=\"%(org_chart_url)s\">organogram</a> om voortaan met één klik meerdere feedbackrondes tegelijk aan te maken."
-
-msgid "Bulk creation does not send any emails yet. You'll review the new cycles and send invitations in the next step."
-msgstr "Bij het aanmaken van meerdere feedbackrondes worden nog geen e-mails verzonden. In de volgende stap controleer je de nieuwe feedbackrondes en verzend je de uitnodigingen."
-
-msgid "You can only create review cycles for yourself. Contact an administrator to create cycles for other team members."
-msgstr "Je kunt alleen feedbackrondes voor jezelf aanmaken. Neem contact op met een beheerder om feedbackrondes voor andere teamleden aan te maken."
-
-msgid "Your manager, your peers and your direct reports in the org chart are the reviewers. You confirm before the invitations go out."
-msgstr "Je leidinggevende, je collega's en de medewerkers die volgens het organogram aan je rapporteren, zijn de feedbackgevers. Je bevestigt voordat de uitnodigingen worden verzonden."
-
-msgid "The org chart gives you no reviewers."
-msgstr "Het organogram levert geen feedbackgevers voor je op."
-
-msgid "Reuse the settings of your previous cycle"
-msgstr "De instellingen van je vorige feedbackronde overnemen"
-
-msgid "Copy the questionnaire, the categories and the reviewer emails of your previous cycle. You confirm before the invitations go out."
-msgstr "Neem de vragenlijst, de categorieën en de e-mailadressen van de feedbackgevers over uit je vorige feedbackronde. Je bevestigt voordat de uitnodigingen worden verzonden."
-
-msgid "You have no previous cycle with reviewers."
-msgstr "Je hebt geen vorige feedbackronde met feedbackgevers."
-
-msgid "Select the reviewers yourself"
-msgstr "De feedbackgevers zelf kiezen"
-
-msgid "Select the questionnaire and the categories, and invite the reviewers below or later."
-msgstr "Kies de vragenlijst en de categorieën, en nodig de feedbackgevers hieronder of later uit."
-
-msgid "Reviewee and questionnaire"
-msgstr "Feedbackontvanger en vragenlijst"
-
-msgid "Select a reviewee..."
-msgstr "Kies een feedbackontvanger..."
-
-msgid "Person who will receive 360-degree feedback"
-msgstr "De persoon die 360-gradenfeedback krijgt"
 
 msgid "Select a questionnaire..."
 msgstr "Kies een vragenlijst..."
@@ -8000,24 +8082,8 @@ msgstr "Wie in deze feedbackronde feedback geeft. Categorieën die je uitvinkt, 
 msgid "Select at least one category."
 msgstr "Kies minstens één categorie."
 
-msgid "Invite Reviewers (Optional)"
-msgstr "Feedbackgevers uitnodigen (optioneel)"
-
-msgid "Pick reviewers from your existing people, or add a new one. You can also enter raw email addresses at the bottom if the person isn't in Blik yet."
-msgstr "Kies feedbackgevers uit de personen die al in Blik staan, of voeg een nieuwe persoon toe. Staat iemand nog niet in Blik? Dan kun je onderaan ook alleen een e-mailadres invullen."
-
-#, python-format
-msgid "This person isn't in the <a href=\"%(org_chart_url)s\">org chart</a> yet, so we can't auto-fill their reviewers. Add them to a unit to make future cycles one-click."
-msgstr "Deze persoon staat nog niet in het <a href=\"%(org_chart_url)s\">organogram</a>, dus we kunnen de feedbackgevers niet automatisch invullen. Voeg de persoon toe aan een afdeling, dan maak je volgende feedbackrondes met één klik aan."
-
-msgid "Auto-filled with the reviewee when you pick one above"
-msgstr "Wordt automatisch ingevuld met de feedbackontvanger die je hierboven kiest"
-
-msgid "Also save these reviewers as the list on the person's page. It replaces the list that is saved there now."
-msgstr "Sla deze feedbackgevers ook op als de lijst op de pagina van de persoon. Deze vervangt de lijst die daar nu is opgeslagen."
-
-msgid "Send invitation emails immediately after creating cycle"
-msgstr "Uitnodigings-e-mails direct na het aanmaken van de feedbackronde verzenden"
+msgid "Bulk creation does not send any emails yet. You'll review the new cycles and send invitations in the next step."
+msgstr "Bij het aanmaken van meerdere feedbackrondes worden nog geen e-mails verzonden. In de volgende stap controleer je de nieuwe feedbackrondes en verzend je de uitnodigingen."
 
 msgid "Create Cycles (no emails yet)"
 msgstr "Feedbackrondes aanmaken (nog geen e-mails)"
@@ -8055,6 +8121,9 @@ msgstr "%(label)s: filters wissen"
 
 msgid "No review cycles match these filters."
 msgstr "Geen feedbackrondes gevonden met deze filters."
+
+msgid "Progress"
+msgstr "Voortgang"
 
 msgid "Show API Identifiers"
 msgstr "API-ID's tonen"
@@ -8143,14 +8212,20 @@ msgstr "Afdeling:"
 msgid "Deactivate Reviewee"
 msgstr "Feedbackontvanger deactiveren"
 
+#, python-format
+msgid "%(counter)s review"
+msgid_plural "%(counter)s reviews"
+msgstr[0] "%(counter)s feedbackronde"
+msgstr[1] "%(counter)s feedbackrondes"
+
 msgid "Edit details"
 msgstr "Gegevens bewerken"
 
+msgid "View latest report"
+msgstr "Laatste rapport bekijken"
+
 msgid "Start review"
 msgstr "Feedbackronde starten"
-
-msgid "Details"
-msgstr "Gegevens"
 
 msgid "Name, email and department are set."
 msgstr "Naam, e-mail en afdeling zijn ingevuld."
@@ -8167,14 +8242,11 @@ msgstr "Blik verzendt de uitnodigingen. Hier volg je de antwoorden."
 msgid "Read the combined results when the review is closed."
 msgstr "Lees de gecombineerde resultaten als de feedbackronde is afgesloten."
 
-msgid "For the next review"
-msgstr "Voor de volgende feedbackronde"
+msgid "These people get an invitation:"
+msgstr "Deze mensen krijgen een uitnodiging:"
 
-#, python-format
-msgid "%(counter)s reviewer gets an invitation."
-msgid_plural "%(counter)s reviewers get an invitation."
-msgstr[0] "%(counter)s feedbackgever krijgt een uitnodiging."
-msgstr[1] "%(counter)s feedbackgevers krijgen een uitnodiging."
+msgid "Send invitation emails immediately after creating cycle"
+msgstr "Uitnodigings-e-mails direct na het aanmaken van de feedbackronde verzenden"
 
 msgid "Edit Reviewee"
 msgstr "Feedbackontvanger bewerken"
@@ -8263,6 +8335,9 @@ msgstr "Kolommen"
 msgid "Choose the details you want to see."
 msgstr "Kies de gegevens die je wilt zien."
 
+msgid "Trend"
+msgstr "Trend"
+
 msgid "Compares self-assessment with the average of other reviewers in the latest completed report."
 msgstr "Vergelijkt de zelfevaluatie met het gemiddelde van de andere feedbackgevers in het laatste afgeronde rapport."
 
@@ -8278,14 +8353,8 @@ msgstr "Feedbackstatus"
 msgid "About self vs others"
 msgstr "Over zelf vs. anderen"
 
-msgid "From the saved list"
-msgstr "Uit de opgeslagen lijst"
-
 msgid "Not selected yet"
 msgstr "Nog niet gekozen"
-
-msgid "View latest report"
-msgstr "Laatste rapport bekijken"
 
 msgid "Start a new review"
 msgstr "Nieuwe feedbackronde starten"
@@ -10344,28 +10413,12 @@ msgstr "Jouw ontwikkelpad"
 msgid "Skill Level"
 msgstr "Vaardigheidsniveau"
 
-msgid "Learn more about the Dreyfus Model"
-msgstr "Meer over het Dreyfus-model"
-
-msgid "Agency & Initiative"
-msgstr "Initiatief"
-
-msgid "Learn more about Agency Levels"
-msgstr "Meer over de niveaus van initiatief"
-
-#, python-format
-msgid "To Reach %(stage)s"
-msgstr "Om %(stage)s te bereiken"
-
 msgid "Action Items"
 msgstr "Actiepunten"
 
 #, python-format
 msgid "To Reach Level %(level)s:"
 msgstr "Om niveau %(level)s te bereiken:"
-
-msgid "Learn more about the Performance Matrix"
-msgstr "Meer over de prestatiematrix"
 
 msgid "Question Format:"
 msgstr "Vraagtype:"
@@ -10426,9 +10479,6 @@ msgstr "Gebaseerd op feedback van: %(groups)s"
 #, python-format
 msgid "Compared to %(date)s"
 msgstr "Vergeleken met %(date)s"
-
-msgid "Self-assessment:"
-msgstr "Zelfevaluatie:"
 
 msgid "Your self-assessment:"
 msgstr "Jouw zelfevaluatie:"
@@ -10605,9 +10655,6 @@ msgstr "Vaardigheid"
 
 msgid "Agency"
 msgstr "Initiatief"
-
-msgid "Performance matrix"
-msgstr "Prestatiematrix"
 
 msgid "How others see you"
 msgstr "Hoe anderen je zien"

@@ -27,6 +27,22 @@
     });
     applyColumns();
 
+    // A checkbox in the legend of the line chart shows or hides its line
+    document.querySelectorAll('[data-chart-toggle]').forEach(box => {
+        const line = box.closest('.card').querySelector(`[data-chart-line="${box.dataset.chartToggle}"]`);
+        const show = () => line.setAttribute('display', box.checked ? 'inline' : 'none');
+        box.addEventListener('change', show);
+        show();
+    });
+
+    // The link under a questionnaire select opens the preview of the questionnaire that is selected
+    document.querySelectorAll('[data-questionnaire-preview]').forEach(link => {
+        const select = document.getElementById(link.dataset.questionnairePreview);
+        const follow = () => { link.href = select.selectedOptions[0].dataset.previewUrl; };
+        select.addEventListener('change', follow);
+        follow();
+    });
+
     document.querySelectorAll('[data-reviewee-popover]').forEach(button => {
         const panel = document.getElementById(button.getAttribute('popovertarget'));
         panel.addEventListener('toggle', event => {
@@ -93,6 +109,59 @@
     window.addEventListener('resize', closePopovers);
     document.addEventListener('scroll', closePopovers, true);
 
+    // The start dialog shows who the review will invite before it can be submitted: the names come from
+    // the same answer as the person's page. Loaded the first time the dialog opens, and again after a failure.
+    // The texts are in the dialog (data attributes), as the pages do not load the JavaScript catalog.
+    const loadNames = async dialog => {
+        if (!dialog.dataset.namesUrl || dialog.dataset.namesState) return;
+        dialog.dataset.namesState = 'loading';
+        const loading = dialog.querySelector('[data-names-loading]');
+        const error = dialog.querySelector('[data-names-error]');
+        const note = dialog.querySelector('[data-names-note]');
+        // The ticks wait with the submit button: the answer sets them, and what the form posts is what is ticked.
+        const groups = dialog.querySelector('[data-names-groups]');
+        groups.disabled = true;
+        loading.hidden = false;
+        error.hidden = true;
+        try {
+            const response = await fetch(dialog.dataset.namesUrl,
+                {headers: {Accept: 'application/json'}, credentials: 'same-origin'});
+            if (!response.ok) throw new Error(response.status);
+            const data = await response.json();
+            dialog.querySelectorAll('[data-names-for]').forEach(box => {
+                const code = box.dataset.namesFor;
+                const field = dialog.querySelector('[name="include_' + code + '"]');
+                if (field && data.flags && 'include_' + code in data.flags) field.checked = data.flags['include_' + code];
+                if (!(code in data) || box.childElementCount) return;
+                // People of the organization by name, other reviewers by their email address
+                const names = data[code].map(person => person.name).concat(data.emails?.[code] || []);
+                if (!names.length) {
+                    const none = document.createElement('span');
+                    none.className = 'help-text';
+                    none.textContent = '\u2014';
+                    box.append(none);
+                }
+                names.forEach(name => {
+                    const chip = document.createElement('span');
+                    chip.className = 'rv-chip';
+                    chip.textContent = name;
+                    box.append(chip);
+                });
+            });
+            note.querySelector('[data-names-text]').textContent =
+                data.source === 'empty' ? note.dataset.empty : note.dataset[data.source] || '';
+            note.hidden = false;
+            loading.hidden = true;
+            groups.disabled = false;
+            dialog.querySelector('[data-names-submit]').disabled = false;
+            dialog.dataset.namesState = 'loaded';
+        } catch (_) {
+            delete dialog.dataset.namesState;
+            loading.hidden = true;
+            error.hidden = false;
+        }
+    };
+
     // Delegated, so the rows the cycle list's search swaps in keep working.
     document.addEventListener('click', event => {
         const button = event.target.closest('[data-reviewee-dialog]');
@@ -105,8 +174,11 @@
             const returnFocus = panel
                 ? document.querySelector('[popovertarget="' + panel.id + '"]') : button;
             dialog.addEventListener('close', () => returnFocus.focus(), {once: true});
+            // A dialog that a search put on the page is not bound yet.
+            window.bindEmailPreviews?.(dialog);
             dialog.showModal();
             dialog.querySelector('.card-body').scrollTop = 0;
+            loadNames(dialog);
         } else if (event.target.closest('[data-close-reviewee-dialog]')) {
             event.target.closest('dialog').close();
         } else if (event.target.matches('.reviewee-dialog')) {

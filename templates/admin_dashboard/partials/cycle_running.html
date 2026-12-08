@@ -1,0 +1,269 @@
+{% load i18n url_tags group_texts %}{% comment %}
+The page of a running cycle: what the review shows in the main column, and one card in the side
+column to manage the whole review. Included by review_cycle_detail.html for cycle.status == 'active'.
+A user for whom shows_reviewer_status is false gets no state per reviewer and no number that moves
+when an invitation goes out or a reminder becomes possible: the view leaves those numbers out of the
+context for that user, and the actions look the same whatever was sent.
+{% endcomment %}{% groups_of cycle as groups %}
+<a href="{% url 'review_cycle_list' %}" class="rv-back"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>{% trans 'Cycles' %}</a>
+
+<div class="page-header rv-header">
+    <div>
+        <div class="rv-title">
+            <h1>{{ cycle.reviewee.name }}</h1>
+            {% if not cycle.reviewee.is_active %}<span class="badge badge-secondary">{% trans 'Deactivated' %}</span>{% endif %}
+            <span class="badge badge-info">{% trans 'In progress' %}</span>
+        </div>
+        <p>{{ cycle.questionnaire.name }} · {% blocktrans trimmed with date=cycle.created_at|date:'DATE_FORMAT' %}Created on {{ date }}{% endblocktrans %}</p>
+    </div>
+</div>
+
+<div class="rv-grid">
+    <div class="rv-main">
+        {# Counts per category, never who answered #}
+        <section class="card rv-current" aria-labelledby="current-{{ cycle.uuid }} current-{{ cycle.uuid }}-about">
+            <div class="card-header"><h2 class="card-title" id="current-{{ cycle.uuid }}">{% trans 'Answers' %}</h2></div>
+            <div class="card-body">
+                <p class="rv-answered" id="current-{{ cycle.uuid }}-about">{% blocktrans trimmed with answered=completed_tokens invited=total_tokens %}{{ answered }} of {{ invited }} invited reviewers answered{% endblocktrans %}</p>
+                {# The bar repeats the sentence above, so screen readers skip it #}
+                <div class="progress" aria-hidden="true"><div class="progress-bar" style="width: {% widthratio completed_tokens total_tokens 100 %}%"></div></div>
+                {% include 'admin_dashboard/partials/cycle_progress_table.html' %}
+            </div>
+        </section>
+
+        <!-- Reviewer Response Status -->
+        <section class="card" aria-labelledby="reviewers-title">
+            <div class="card-header">
+                <h2 class="card-title" id="reviewers-title">{% trans 'Reviewers' %}</h2>
+                {% if tokens_by_category %}<span class="help-text">{% blocktrans trimmed count counter=total_tokens %}{{ counter }} reviewer{% plural %}{{ counter }} reviewers{% endblocktrans %}</span>{% endif %}
+            </div>
+            <div class="card-body">
+                {% if tokens_by_category %}
+                <div class="table-wrapper">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th scope="col">{% trans 'Category' %}</th>
+                                <th scope="col">{% trans 'Reviewer' %}</th>
+                                {% if shows_reviewer_status %}
+                                <th scope="col">{% trans 'Invitation Status' %}</th>
+                                <th scope="col">{% trans 'Response Status' %}</th>
+                                <th scope="col">{% trans 'Actions' %}</th>
+                                {% endif %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for category, tokens in tokens_by_category.items %}
+                            {% for token in tokens %}
+                            {# Without the status a row is the group and the address and nothing else: no state, no action, no data-sent #}
+                            <tr data-email="{{ token.reviewer_email|default:'' }}"{% if shows_reviewer_status %} data-sent="{% if token.invitation_sent_at %}yes{% else %}no{% endif %}"{% endif %}>
+                                <td><span class="badge badge-group {{ token.category|group_class:groups }}">{{ category }}</span></td>
+                                <td class="reviewer-col">
+                                    {% if token.reviewer_email %}
+                                    <span{% if shows_reviewer_status %} class="rv-text-success"{% endif %}>✓ {% trans 'Invited by email' %}</span>
+                                    {# Without the status, every place of the invite link reads the same, opened or not #}
+                                    {% elif not shows_reviewer_status or token.claimed_at or token.completed_at %}
+                                    <span{% if shows_reviewer_status %} class="rv-text-muted"{% endif %}>{% trans 'Via invite link' %}</span>
+                                    {% else %}
+                                    <span class="rv-text-muted">{% trans 'Awaiting claim' %}</span>
+                                    {% endif %}
+                                </td>
+                                {% if shows_reviewer_status %}
+                                <td>{% include 'admin_dashboard/partials/token_invitation_status.html' %}</td>
+                                <td>
+                                    {% if token.completed_at %}
+                                    <span class="rv-text-perception">✓ {% blocktrans trimmed with date=token.completed_at|date:'SHORT_DATE_FORMAT' %}Completed {{ date }}{% endblocktrans %}</span>
+                                    {% elif token.claimed_at %}
+                                    <div>
+                                        <span class="rv-text-warning">{% trans 'In Progress' %}</span>
+                                        {% include 'admin_dashboard/partials/token_reminder_status.html' %}
+                                    </div>
+                                    {% elif token.invitation_sent_at %}
+                                    <div>
+                                        <span class="rv-text-muted">{% trans 'Pending' %}</span>
+                                        {% include 'admin_dashboard/partials/token_reminder_status.html' %}
+                                    </div>
+                                    {% else %}
+                                    <span class="rv-text-muted">—</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if token.reviewer_email and not token.invitation_sent_at and not token.completed_at %}
+                                    <div class="rv-actions">
+                                        {% if not token.invitation_queued_at or token.email_error %}
+                                        <form method="post" action="{% url 'send_invitations' cycle.uuid %}" data-sends-mail="reviewer">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="token_id" value="{{ token.id }}">
+                                            <button type="submit" class="rv-link-button">{% trans 'Send Invite' %}</button>
+                                        </form>
+                                        {% endif %}
+                                        {% if perms.accounts.can_manage_organization %}
+                                        <form method="post" action="{% url 'remove_reviewer_token' cycle.uuid token.id %}" onsubmit="return confirmRemoveReviewer(this);">
+                                            {% csrf_token %}
+                                            <button type="submit" class="rv-link-button is-danger">{% trans 'Remove' %}</button>
+                                        </form>
+                                        {% endif %}
+                                    </div>
+                                    {% elif token.invitation_sent_at and not token.is_completed and not token.claimed_at %}
+                                    <div class="rv-actions">
+                                        {% if not token.reminder_queued_at or token.email_error %}
+                                        <form method="post" action="{% url 'send_individual_reminder' cycle.uuid token.id %}">
+                                            {% csrf_token %}
+                                            <button type="submit" class="rv-link-button">{% trans 'Send Reminder' %}</button>
+                                        </form>
+                                        {% endif %}
+                                        {% if perms.accounts.can_manage_organization %}
+                                        <form method="post" action="{% url 'remove_reviewer_token' cycle.uuid token.id %}" onsubmit="return confirmRemoveReviewer(this);">
+                                            {% csrf_token %}
+                                            <button type="submit" class="rv-link-button is-danger">{% trans 'Remove' %}</button>
+                                        </form>
+                                        {% endif %}
+                                    </div>
+                                    {% elif token.invitation_sent_at and not token.is_completed and token.claimed_at %}
+                                    {% if not token.reminder_queued_at or token.email_error %}
+                                    <form method="post" action="{% url 'send_individual_reminder' cycle.uuid token.id %}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="rv-link-button">{% trans 'Send Reminder' %}</button>
+                                    </form>
+                                    {% endif %}
+                                    {% elif not token.reviewer_email and not token.claimed_at and not token.is_completed %}
+                                    {# Unclaimed token - show Remove button only to org admins #}
+                                    {% if perms.accounts.can_manage_organization %}
+                                    <form method="post" action="{% url 'remove_reviewer_token' cycle.uuid token.id %}" onsubmit="return confirmRemoveReviewer(this);">
+                                        {% csrf_token %}
+                                        <button type="submit" class="rv-link-button is-danger">{% trans 'Remove' %}</button>
+                                    </form>
+                                    {% endif %}
+                                    {% endif %}
+                                </td>
+                                {% endif %}
+                            </tr>
+                            {% endfor %}
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <p>{% trans 'No reviewers invited yet.' %}</p>
+                    <a href="{% url 'manage_invitations' cycle.uuid %}" class="btn btn-primary">{% trans 'Invite reviewers' %}</a>
+                </div>
+                {% endif %}
+            </div>
+        </section>
+    </div>
+
+    <aside class="rv-side">
+        {# Every action for the whole review, one part per subject: a line with the state, then the action #}
+        <section class="card rv-manage" aria-labelledby="manage-title">
+            <div class="card-header"><h2 class="card-title" id="manage-title">{% trans 'Manage this review' %}</h2></div>
+            <div class="card-body">
+                <h3 class="dash-subhead is-first">{% trans 'Invitations' %}</h3>
+                {% if shows_reviewer_status %}
+                <p>{% if invites_total %}{% blocktrans trimmed with sent=invites_sent total=invites_total %}{{ sent }} of {{ total }} invitations are sent.{% endblocktrans %}{% endif %}{% if pending_invites %} {% blocktrans trimmed count counter=pending_invites %}{{ counter }} is not sent yet.{% plural %}{{ counter }} are not sent yet.{% endblocktrans %}{% endif %}{% if queued_invites %} {% blocktrans trimmed count counter=queued_invites %}{{ counter }} invitation is queued and goes out within about five minutes.{% plural %}{{ counter }} invitations are queued and go out within about five minutes, one email per reviewer.{% endblocktrans %}{% endif %}</p>
+                {% else %}
+                {# No number and the same button whatever was sent: a change would tell who answered #}
+                <p>{% trans 'Queue the invitation emails to all reviewers who have been assigned but not invited yet. They go out within about five minutes.' %}</p>
+                {% endif %}
+                {% if not shows_reviewer_status or pending_invites %}
+                <form method="post" action="{% url 'send_invitations' cycle.uuid %}" data-sends-mail="reviewer">
+                    {% csrf_token %}
+                    <button type="submit" class="btn {% if shows_reviewer_status %}btn-primary{% else %}btn-secondary{% endif %}">{% trans 'Send All Pending Invites' %}</button>
+                </form>
+                {% endif %}
+                <a href="{% url 'manage_invitations' cycle.uuid %}" class="rv-link">{% trans 'Manage Invitations' %}</a>
+
+                <h3 class="dash-subhead">{% trans 'Reminders' %}</h3>
+                {% if shows_reviewer_status %}
+                <p>{% if pending_reminders %}{% blocktrans trimmed count counter=pending_reminders %}{{ counter }} invited reviewer did not answer yet.{% plural %}{{ counter }} invited reviewers did not answer yet.{% endblocktrans %}{% else %}{% trans 'There is nobody to remind.' %}{% endif %}</p>
+                {% else %}
+                <p>{% trans "Queue a reminder to every reviewer who was invited but has not completed their feedback yet. One email per reviewer, within about five minutes." %}</p>
+                {% endif %}
+                {% if not shows_reviewer_status or pending_reminders %}
+                <form method="post" action="{% url 'send_reminder' cycle.uuid %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn {% if shows_reviewer_status and not pending_invites %}btn-primary{% else %}btn-secondary{% endif %}">{% trans 'Remind All Pending Reviewers' %}</button>
+                </form>
+                {% endif %}
+
+                {# A link per collected group: the shared groups, and the reviewee's own one #}
+                {% if invitation_links %}
+                <h3 class="dash-subhead">{% trans 'Links to share' %}</h3>
+                <p>{% blocktrans trimmed %}Share these links with reviewers. Each link will randomly assign an available token from the category.
+                Reviewers can bookmark their feedback link or return later - progress is saved automatically.{% endblocktrans %}</p>
+                {% if shares_links %}
+                {% if cycle.links_email_queued_at and cycle.links_email_error %}
+                <div class="alert alert-error">
+                    <p>{% blocktrans trimmed with email=cycle.reviewee.email error=cycle.links_email_error %}The email with these links to {{ email }} failed: {{ error }}{% endblocktrans %}
+                    {% trans 'Blik tries again within about five minutes, or send the links again below.' %}</p>
+                </div>
+                {% elif cycle.links_email_queued_at %}
+                <p>{% blocktrans trimmed with email=cycle.reviewee.email %}The email with these links to {{ email }} is queued and goes out within about five minutes.{% endblocktrans %}</p>
+                {% elif not cycle.send_links_email %}
+                <p>{% trans 'The reviewee did not get an email with these links when the review started.' %}</p>
+                {% endif %}
+                {% endif %}
+                {% for link in invitation_links %}
+                {% if link.token %}
+                <div class="rv-share-row">
+                    {% if link.is_self %}
+                    {# The reviewee's own link also opens: the person can answer from here #}
+                    <a href="{% url 'reviews:claim_token' invitation_token=link.token %}" target="_blank" id="group-{{ link.code }}" class="badge badge-group {{ link.code|group_class:groups }}">{{ link.label }}</a>
+                    {% else %}
+                    <span id="group-{{ link.code }}" class="badge badge-group {{ link.code|group_class:groups }}">{{ link.label }}</span>
+                    {% endif %}
+                    <button type="button" id="copy-{{ link.code }}" aria-labelledby="copy-{{ link.code }} group-{{ link.code }}" onclick="copyInvitationLink('{{ link.code }}')" class="btn btn-sm btn-secondary">{% trans 'Copy Link' %}</button>
+                    <code id="invite-{{ link.code }}" class="rv-share-url" hidden>{% absolute_url 'reviews:claim_token' invitation_token=link.token %}</code>
+                    <noscript><code class="rv-share-url">{% absolute_url 'reviews:claim_token' invitation_token=link.token %}</code></noscript>
+                </div>
+                {% endif %}
+                {% endfor %}
+                {% if shares_links %}
+                <form method="post" action="{% url 'send_reviewee_links' cycle.uuid %}">
+                    {% csrf_token %}
+                    <button type="submit" class="rv-link-button">{% if cycle.send_links_email %}{% trans 'Resend the links to the reviewee' %}{% else %}{% trans 'Send the links to the reviewee' %}{% endif %}</button>
+                </form>
+                {% endif %}
+                {% endif %}
+
+                <h3 class="dash-subhead">{% trans 'When this review closes' %}</h3>
+                {% include 'admin_dashboard/partials/_review_close_email.html' with cycle=cycle %}
+                {% if cycle.closes_by_itself %}<p>{% trans 'The review also closes by itself after the last answer.' %}</p>{% endif %}
+                <form method="post" action="{% url 'close_cycle' cycle.uuid %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-secondary">{% trans 'Close Cycle & Generate Report' %}</button>
+                </form>
+                {% if report_exists %}
+                <a href="{% url 'reports:view_report' cycle.uuid %}" class="rv-link">{% trans 'View Report (Admin)' %}</a>
+                <a href="{% url 'generate_report' cycle.uuid %}" class="rv-link">{% trans 'Regenerate Report' %}</a>
+                {% else %}
+                <a href="{% url 'generate_report' cycle.uuid %}" class="rv-link">{% trans 'Generate Report' %}</a>
+                {% endif %}
+                {# Generate and Regenerate both send the report at once when the email is on #}
+                {% if cycle.sends_report_email %}<p class="help-text">{% blocktrans trimmed with name=cycle.reviewee.name %}With the email on, {{ name }} gets the report now.{% endblocktrans %}</p>{% endif %}
+            </div>
+        </section>
+
+        <section class="card" aria-labelledby="details-title">
+            <div class="card-header"><h2 class="card-title" id="details-title">{% trans 'Details' %}</h2>{% if user.is_superuser %}<a href="/admin/reviews/reviewcycle/{{ cycle.id }}/change/" class="rv-link">{% trans 'Edit in Django Admin' %}</a>{% endif %}</div>
+            <div class="card-body">
+                <dl class="rv-dl">
+                    <dt>{% trans 'Reviewee' %}</dt><dd><a href="{% url 'reviewee_detail' cycle.reviewee.uuid %}" class="rv-link">{{ cycle.reviewee.name }}</a></dd>
+                    <dt>{% trans 'Questionnaire' %}</dt><dd>{{ cycle.questionnaire.name }}</dd>
+                    <dt>{% trans 'Created' %}</dt><dd>{{ cycle.created_at|date:'DATE_FORMAT' }}</dd>
+                </dl>
+                {% if perms.accounts.can_use_api %}
+                <details class="dash-more">
+                    <summary>{% trans 'API Identifiers' %}</summary>
+                    <dl class="rv-dl">
+                        <dt id="cycle-uuid-label">{% trans 'Cycle UUID:' %}</dt>
+                        <dd><code id="cycle-uuid">{{ cycle.uuid }}</code> <button type="button" id="cycle-uuid-copy" aria-labelledby="cycle-uuid-copy cycle-uuid-label" onclick="copyToClipboard('cycle-uuid')" class="rv-link-button">{% trans 'Copy' %}</button></dd>
+                        <dt id="reviewee-uuid-label">{% trans 'Reviewee UUID:' %}</dt>
+                        <dd><code id="reviewee-uuid">{{ cycle.reviewee.uuid }}</code> <button type="button" id="reviewee-uuid-copy" aria-labelledby="reviewee-uuid-copy reviewee-uuid-label" onclick="copyToClipboard('reviewee-uuid')" class="rv-link-button">{% trans 'Copy' %}</button></dd>
+                    </dl>
+                </details>
+                {% endif %}
+            </div>
+        </section>
+    </aside>
+</div>

@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 12:15+0000\n"
+"POT-Creation-Date: 2026-12-08 08:20+0000\n"
 "Language: de\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -1233,12 +1233,12 @@ msgstr[1] "%(count)s Feedbackrunden erstellt, jede mit dem Fragebogen und den Fe
 msgid "Created %(count)s review cycles. No invitations have been sent yet."
 msgstr "%(count)s Feedbackrunden angelegt. Es wurden noch keine Einladungen gesendet."
 
-msgid "Reviewee is required for single cycle creation."
-msgstr "Für eine einzelne Feedbackrunde muss eine feedbacknehmende Person ausgewählt werden."
-
 #, python-format
 msgid "Error creating review cycle: %(error)s"
 msgstr "Fehler beim Anlegen der Feedbackrunde: %(error)s"
+
+msgid "You are not in the list of reviewees, so you cannot start a review for yourself. Ask an administrator of your organization."
+msgstr "Das eigene Konto steht nicht in der Liste der Feedbacknehmenden, daher lässt sich keine Feedbackrunde für die eigene Person starten. Bitte an einen Admin der Organisation wenden."
 
 msgid "No pending cycles to send invitations for."
 msgstr "Keine offenen Feedbackrunden, für die Einladungen gesendet werden können."
@@ -2775,6 +2775,66 @@ msgstr "Selbstgesteuert"
 msgid "Self-directed achiever who consistently improves systems"
 msgstr "Arbeitet selbstgesteuert und verbessert Abläufe beständig"
 
+msgid "When reporting problems, investigate root causes"
+msgstr "Bei gemeldeten Problemen die Ursachen untersuchen"
+
+msgid "Respond to guidance with thoughtful analysis"
+msgstr "Auf Hinweise mit durchdachter Analyse reagieren"
+
+msgid "Ask clarifying questions before escalating"
+msgstr "Vor dem Eskalieren klärende Fragen stellen"
+
+msgid "Next time you spot an issue, spend 10 minutes investigating before reporting"
+msgstr "Beim nächsten entdeckten Problem erst 10 Minuten nachforschen, bevor es gemeldet wird"
+
+msgid "When given a task, propose at least one way to approach it"
+msgstr "Bei einer neuen Aufgabe mindestens einen Lösungsansatz vorschlagen"
+
+msgid "Research multiple solution options before asking for help"
+msgstr "Mehrere Lösungswege recherchieren, bevor um Hilfe gebeten wird"
+
+msgid "Take ownership of problems you discover"
+msgstr "Verantwortung für selbst entdeckte Probleme übernehmen"
+
+msgid "Present tradeoffs of different approaches"
+msgstr "Vor- und Nachteile verschiedener Ansätze aufzeigen"
+
+msgid "When facing a problem, list 2-3 possible solutions before asking for help"
+msgstr "Bei einem Problem 2–3 mögliche Lösungen notieren, bevor um Hilfe gebeten wird"
+
+msgid "Volunteer to own a small problem end-to-end this sprint"
+msgstr "In diesem Sprint ein kleines Problem von Anfang bis Ende übernehmen"
+
+msgid "Make clear recommendations backed by reasoning"
+msgstr "Klare, begründete Empfehlungen geben"
+
+msgid "Proactively identify improvements before issues arise"
+msgstr "Verbesserungen proaktiv erkennen, bevor Probleme entstehen"
+
+msgid "Build confidence in decision-making through successful recommendations"
+msgstr "Durch erfolgreiche Empfehlungen Sicherheit bei Entscheidungen gewinnen"
+
+msgid "Present your next problem-solution with a specific recommendation and why"
+msgstr "Den nächsten Lösungsvorschlag mit einer konkreten Empfehlung und Begründung vorstellen"
+
+msgid "Identify one process improvement opportunity this week"
+msgstr "Diese Woche eine Möglichkeit zur Prozessverbesserung finden"
+
+msgid "Execute solutions autonomously within your domain"
+msgstr "Lösungen im eigenen Verantwortungsbereich selbstständig umsetzen"
+
+msgid "Inform stakeholders after implementing fixes"
+msgstr "Beteiligte nach der Umsetzung von Korrekturen informieren"
+
+msgid "Drive systemic improvements, not just point solutions"
+msgstr "Systematische Verbesserungen vorantreiben, nicht nur Einzellösungen"
+
+msgid "Fix the next issue you discover without asking permission (inform after)"
+msgstr "Das nächste entdeckte Problem ohne Rückfrage beheben (und danach informieren)"
+
+msgid "Document your decision-making process for others to learn from"
+msgstr "Den eigenen Entscheidungsweg dokumentieren, damit andere daraus lernen können"
+
 msgid "Developing Contributor"
 msgstr "Mitwirkende:r im Aufbau"
 
@@ -3031,66 +3091,6 @@ msgstr "Berichte"
 #, python-format
 msgid "Report for %(cycle)s"
 msgstr "Bericht für %(cycle)s"
-
-msgid "When reporting problems, investigate root causes"
-msgstr "Bei gemeldeten Problemen die Ursachen untersuchen"
-
-msgid "Respond to guidance with thoughtful analysis"
-msgstr "Auf Hinweise mit durchdachter Analyse reagieren"
-
-msgid "Ask clarifying questions before escalating"
-msgstr "Vor dem Eskalieren klärende Fragen stellen"
-
-msgid "Next time you spot an issue, spend 10 minutes investigating before reporting"
-msgstr "Beim nächsten entdeckten Problem erst 10 Minuten nachforschen, bevor es gemeldet wird"
-
-msgid "When given a task, propose at least one way to approach it"
-msgstr "Bei einer neuen Aufgabe mindestens einen Lösungsansatz vorschlagen"
-
-msgid "Research multiple solution options before asking for help"
-msgstr "Mehrere Lösungswege recherchieren, bevor um Hilfe gebeten wird"
-
-msgid "Take ownership of problems you discover"
-msgstr "Verantwortung für selbst entdeckte Probleme übernehmen"
-
-msgid "Present tradeoffs of different approaches"
-msgstr "Vor- und Nachteile verschiedener Ansätze aufzeigen"
-
-msgid "When facing a problem, list 2-3 possible solutions before asking for help"
-msgstr "Bei einem Problem 2–3 mögliche Lösungen notieren, bevor um Hilfe gebeten wird"
-
-msgid "Volunteer to own a small problem end-to-end this sprint"
-msgstr "In diesem Sprint ein kleines Problem von Anfang bis Ende übernehmen"
-
-msgid "Make clear recommendations backed by reasoning"
-msgstr "Klare, begründete Empfehlungen geben"
-
-msgid "Proactively identify improvements before issues arise"
-msgstr "Verbesserungen proaktiv erkennen, bevor Probleme entstehen"
-
-msgid "Build confidence in decision-making through successful recommendations"
-msgstr "Durch erfolgreiche Empfehlungen Sicherheit bei Entscheidungen gewinnen"
-
-msgid "Present your next problem-solution with a specific recommendation and why"
-msgstr "Den nächsten Lösungsvorschlag mit einer konkreten Empfehlung und Begründung vorstellen"
-
-msgid "Identify one process improvement opportunity this week"
-msgstr "Diese Woche eine Möglichkeit zur Prozessverbesserung finden"
-
-msgid "Execute solutions autonomously within your domain"
-msgstr "Lösungen im eigenen Verantwortungsbereich selbstständig umsetzen"
-
-msgid "Inform stakeholders after implementing fixes"
-msgstr "Beteiligte nach der Umsetzung von Korrekturen informieren"
-
-msgid "Drive systemic improvements, not just point solutions"
-msgstr "Systematische Verbesserungen vorantreiben, nicht nur Einzellösungen"
-
-msgid "Fix the next issue you discover without asking permission (inform after)"
-msgstr "Das nächste entdeckte Problem ohne Rückfrage beheben (und danach informieren)"
-
-msgid "Document your decision-making process for others to learn from"
-msgstr "Den eigenen Entscheidungsweg dokumentieren, damit andere daraus lernen können"
 
 #, python-format
 msgid "Insufficient responses (minimum %(count)s required)"
@@ -6728,6 +6728,30 @@ msgstr "Im Postausgang"
 msgid "Email the reviewee the links to share"
 msgstr "Links zum Teilen per E-Mail an die feedbacknehmende Person senden"
 
+msgid "Email the report when the review closes"
+msgstr "Bericht beim Abschluss der Feedbackrunde per E-Mail senden"
+
+msgid "You can change this on the page of the cycle until the review closes."
+msgstr "Dies lässt sich bis zum Abschluss der Feedbackrunde auf der Seite der Feedbackrunde ändern."
+
+#, python-format
+msgid "Email the report to %(name)s"
+msgstr "Bericht per E-Mail an %(name)s senden"
+
+msgid "This is the setting of your organization. A change here is for this review only."
+msgstr "Dies ist die Einstellung der Organisation. Eine Änderung hier gilt nur für diese Feedbackrunde."
+
+msgid "Chosen for this review."
+msgstr "Für diese Feedbackrunde gewählt."
+
+#, python-format
+msgid "%(name)s gets the report by email when this review closes."
+msgstr "%(name)s erhält den Bericht per E-Mail, wenn die Feedbackrunde abgeschlossen wird."
+
+#, python-format
+msgid "%(name)s does not get the report by email. An admin or HR can send it after the review closes."
+msgstr "%(name)s erhält den Bericht nicht per E-Mail. Admins oder HR können ihn nach dem Abschluss der Feedbackrunde senden."
+
 #, python-format
 msgid "Delete the group \"%(name)s\"? The reviews that exist keep it."
 msgstr "Die Gruppe „%(name)s“ löschen? Bestehende Feedbackrunden behalten sie."
@@ -6834,6 +6858,146 @@ msgstr "Der Bericht zeigt eine Gruppe nur, wenn mindestens %(threshold)s ihrer F
 #, python-format
 msgid "These groups are always in the report: %(groups)s."
 msgstr "Diese Gruppen stehen immer im Bericht: %(groups)s."
+
+#, python-format
+msgid "Created on %(date)s"
+msgstr "Angelegt am %(date)s"
+
+#, python-format
+msgid "%(counter)s reviewer"
+msgid_plural "%(counter)s reviewers"
+msgstr[0] "%(counter)s feedbackgebende Person"
+msgstr[1] "%(counter)s Feedbackgebende"
+
+msgid "Send Invite"
+msgstr "Einladung senden"
+
+msgid "Remove"
+msgstr "Entfernen"
+
+msgid "Send Reminder"
+msgstr "Erinnerung senden"
+
+msgid "No reviewers invited yet."
+msgstr "Noch keine Feedbackgebenden eingeladen."
+
+msgid "Invite reviewers"
+msgstr "Feedbackgebende einladen"
+
+msgid "Manage this review"
+msgstr "Feedbackrunde verwalten"
+
+msgid "Invitations"
+msgstr "Einladungen"
+
+#, python-format
+msgid "%(sent)s of %(total)s invitations are sent."
+msgstr "%(sent)s von %(total)s Einladungen sind versendet."
+
+#, python-format
+msgid "%(counter)s is not sent yet."
+msgid_plural "%(counter)s are not sent yet."
+msgstr[0] "%(counter)s ist noch nicht versendet."
+msgstr[1] "%(counter)s sind noch nicht versendet."
+
+#, python-format
+msgid "%(counter)s invitation is queued and goes out within about five minutes."
+msgid_plural "%(counter)s invitations are queued and go out within about five minutes, one email per reviewer."
+msgstr[0] "%(counter)s Einladung steht im Postausgang und wird in etwa fünf Minuten versendet."
+msgstr[1] "%(counter)s Einladungen stehen im Postausgang und werden in etwa fünf Minuten versendet, eine E-Mail pro Person."
+
+msgid "Queue the invitation emails to all reviewers who have been assigned but not invited yet. They go out within about five minutes."
+msgstr "Einladungs-E-Mails an alle zugewiesenen Feedbackgebenden, die noch keine Einladung erhalten haben, in den Postausgang stellen. Die E-Mails werden in etwa fünf Minuten versendet."
+
+msgid "Send All Pending Invites"
+msgstr "Alle ausstehenden Einladungen senden"
+
+msgid "Manage Invitations"
+msgstr "Einladungen verwalten"
+
+msgid "Reminders"
+msgstr "Erinnerungen"
+
+#, python-format
+msgid "%(counter)s invited reviewer did not answer yet."
+msgid_plural "%(counter)s invited reviewers did not answer yet."
+msgstr[0] "%(counter)s eingeladene feedbackgebende Person hat noch nicht geantwortet."
+msgstr[1] "%(counter)s eingeladene Feedbackgebende haben noch nicht geantwortet."
+
+msgid "There is nobody to remind."
+msgstr "Niemand muss erinnert werden."
+
+msgid "Queue a reminder to every reviewer who was invited but has not completed their feedback yet. One email per reviewer, within about five minutes."
+msgstr "Eine Erinnerung an alle Feedbackgebenden, die eingeladen wurden, ihr Feedback aber noch nicht abgeschlossen haben, in den Postausgang stellen. Eine E-Mail pro Person, in etwa fünf Minuten."
+
+msgid "Remind All Pending Reviewers"
+msgstr "Alle ausstehenden Feedbackgebenden erinnern"
+
+msgid "Share these links with reviewers. Each link will randomly assign an available token from the category. Reviewers can bookmark their feedback link or return later - progress is saved automatically."
+msgstr "Diese Links an die Feedbackgebenden weitergeben. Jeder Link vergibt zufällig ein freies Token der Kategorie. Feedbackgebende können ihren Feedbacklink als Lesezeichen speichern oder später zurückkehren – der Fortschritt wird automatisch gespeichert."
+
+#, python-format
+msgid "The email with these links to %(email)s failed: %(error)s"
+msgstr "Die E-Mail mit diesen Links an %(email)s ist fehlgeschlagen: %(error)s"
+
+msgid "Blik tries again within about five minutes, or send the links again below."
+msgstr "Blik versucht es in etwa fünf Minuten erneut. Die Links lassen sich auch unten erneut senden."
+
+#, python-format
+msgid "The email with these links to %(email)s is queued and goes out within about five minutes."
+msgstr "Die E-Mail mit diesen Links an %(email)s steht im Postausgang und wird in etwa fünf Minuten versendet."
+
+msgid "The reviewee did not get an email with these links when the review started."
+msgstr "Beim Start der Feedbackrunde hat die feedbacknehmende Person keine E-Mail mit diesen Links erhalten."
+
+msgid "Copy Link"
+msgstr "Link kopieren"
+
+msgid "Resend the links to the reviewee"
+msgstr "Links erneut an die feedbacknehmende Person senden"
+
+msgid "Send the links to the reviewee"
+msgstr "Links an die feedbacknehmende Person senden"
+
+msgid "When this review closes"
+msgstr "Beim Abschluss der Feedbackrunde"
+
+msgid "The review also closes by itself after the last answer."
+msgstr "Die Feedbackrunde wird nach der letzten Antwort auch von selbst abgeschlossen."
+
+msgid "Close Cycle & Generate Report"
+msgstr "Feedbackrunde abschließen & Bericht erstellen"
+
+msgid "View Report (Admin)"
+msgstr "Bericht ansehen (Admin)"
+
+msgid "Regenerate Report"
+msgstr "Bericht neu erstellen"
+
+msgid "Generate Report"
+msgstr "Bericht erstellen"
+
+#, python-format
+msgid "With the email on, %(name)s gets the report now."
+msgstr "Bei aktivierter E-Mail erhält %(name)s den Bericht sofort."
+
+msgid "Details"
+msgstr "Angaben"
+
+msgid "Edit in Django Admin"
+msgstr "Im Django-Admin bearbeiten"
+
+msgid "API Identifiers"
+msgstr "API-Kennungen"
+
+msgid "Cycle UUID:"
+msgstr "UUID der Feedbackrunde:"
+
+msgid "Copy"
+msgstr "Kopieren"
+
+msgid "Reviewee UUID:"
+msgstr "UUID der feedbacknehmenden Person:"
 
 #, python-format
 msgid "€%(amount)s"
@@ -7033,24 +7197,94 @@ msgstr "%(manager)s ebenfalls zur Führungskraft von %(person)s machen."
 msgid "Current review"
 msgstr "Aktuelle Feedbackrunde"
 
+msgid "Scores per group"
+msgstr "Werte pro Gruppe"
+
+msgid "Group"
+msgstr "Gruppe"
+
+msgid "All others"
+msgstr "Alle anderen"
+
+msgid "Scale 1 to 5"
+msgstr "Skala von 1 bis 5"
+
+msgid "of 5"
+msgstr "von 5"
+
 #, python-format
-msgid "Created on %(date)s"
-msgstr "Angelegt am %(date)s"
+msgid "To Reach %(stage)s"
+msgstr "Weg zur Stufe %(stage)s"
 
-msgid "Send Reminder"
-msgstr "Erinnerung senden"
+msgid "Learn more about the Dreyfus Model"
+msgstr "Mehr über das Dreyfus-Modell"
 
-msgid "Close Cycle & Generate Report"
-msgstr "Feedbackrunde abschließen & Bericht erstellen"
+msgid "Agency & Initiative"
+msgstr "Eigeninitiative"
+
+msgid "Learn more about Agency Levels"
+msgstr "Mehr über die Stufen der Eigeninitiative"
+
+msgid "Performance matrix"
+msgstr "Leistungsmatrix"
+
+msgid "Learn more about the Performance Matrix"
+msgstr "Mehr über die Leistungsmatrix"
+
+msgid "Advice from the questionnaire"
+msgstr "Maßnahmen aus dem Fragebogen"
+
+msgid "The questionnaire gives this advice for the questions with a low score."
+msgstr "Der Fragebogen gibt diese Maßnahmen für die Fragen mit einem niedrigen Wert."
+
+msgid "Results over time"
+msgstr "Ergebnisse im Zeitverlauf"
+
+msgid "Other reviewers (average)"
+msgstr "Andere Feedbackgebende (Durchschnitt)"
+
+#, python-format
+msgid "Line chart of the score in %(n)s review."
+msgid_plural "Line chart of the score in %(n)s reviews."
+msgstr[0] "Liniendiagramm des Werts in %(n)s Feedbackrunde."
+msgstr[1] "Liniendiagramm des Werts in %(n)s Feedbackrunden."
+
+msgid "Other reviewers:"
+msgstr "Andere Feedbackgebende:"
+
+msgid "Self-assessment:"
+msgstr "Selbsteinschätzung:"
+
+#, python-format
+msgid "Self-assessment, %(date)s: %(value)s"
+msgstr "Selbsteinschätzung, %(date)s: %(value)s"
+
+#, python-format
+msgid "Other reviewers, %(date)s: %(value)s"
+msgstr "Andere Feedbackgebende, %(date)s: %(value)s"
+
+#, python-format
+msgid "Went up most since %(date)s"
+msgstr "Am stärksten gestiegen seit %(date)s"
+
+#, python-format
+msgid "Went down since %(date)s"
+msgstr "Gesunken seit %(date)s"
+
+msgid "Section"
+msgstr "Abschnitt"
+
+msgid "Change"
+msgstr "Veränderung"
+
+msgid "The scores are the average of the other reviewers, without the self-assessment. Blik compares reviews with the same questionnaire only. A change shows only when both reviews have enough answers to keep the reviewers anonymous."
+msgstr "Die Werte sind der Durchschnitt der anderen Feedbackgebenden, ohne die Selbsteinschätzung. Blik vergleicht nur Feedbackrunden mit demselben Fragebogen. Eine Veränderung wird nur angezeigt, wenn beide Feedbackrunden genügend Antworten haben, um die Anonymität der Feedbackgebenden zu wahren."
 
 msgid "Latest review in figures"
 msgstr "Letzte Feedbackrunde in Zahlen"
 
 msgid "Overall score (excluding self-assessment)"
 msgstr "Gesamtwert (ohne Selbsteinschätzung)"
-
-msgid "of 5"
-msgstr "von 5"
 
 msgid "Self vs others"
 msgstr "Selbst- vs. Fremdeinschätzung"
@@ -7084,6 +7318,9 @@ msgctxt "the overall score of a review, as a column head"
 msgid "Score"
 msgstr "Wert"
 
+msgid "Who reviews me"
+msgstr "Meine Feedbackgebenden"
+
 msgid "Fill from org chart"
 msgstr "Aus dem Organigramm übernehmen"
 
@@ -7096,11 +7333,20 @@ msgstr "Diese Personen erhalten beim Start einer Feedbackrunde eine Einladung. N
 msgid "A change in this list applies to the next review. A review in progress keeps its reviewers."
 msgstr "Eine Änderung dieser Liste gilt für die nächste Feedbackrunde. Eine laufende Feedbackrunde behält ihre Feedbackgebenden."
 
-msgid "Separate multiple emails with commas or newlines."
-msgstr "Mehrere Adressen durch Kommas oder Zeilenumbrüche trennen."
+msgid "Search for a person, or type an email address and press Enter."
+msgstr "Eine Person suchen, oder eine E-Mail-Adresse eingeben und mit der Eingabetaste bestätigen."
+
+msgid "Type an email address and press Enter. You can paste several addresses at once."
+msgstr "E-Mail-Adresse eingeben und mit der Eingabetaste bestätigen. Mehrere Adressen lassen sich auf einmal einfügen."
 
 msgid "From the previous review"
 msgstr "Aus der vorigen Feedbackrunde"
+
+msgid "From the saved list. This list differs from the org chart."
+msgstr "Aus der gespeicherten Liste. Diese Liste weicht vom Organigramm ab."
+
+msgid "From the saved list"
+msgstr "Aus der gespeicherten Liste"
 
 msgid "The reviewers could not be loaded. Try again."
 msgstr "Die Feedbackgebenden konnten nicht geladen werden. Bitte erneut versuchen."
@@ -7111,11 +7357,12 @@ msgid_plural "Fewer than %(counter)s people. The report does not show this group
 msgstr[0] "Weniger als %(counter)s Person. Der Bericht zeigt diese Gruppe nicht."
 msgstr[1] "Weniger als %(counter)s Personen. Der Bericht zeigt diese Gruppe nicht."
 
-msgid "Use this only for reviewers who aren't yet in Blik and you don't want to create a profile for. Separate multiple emails with commas or newlines."
-msgstr "Nur für Feedbackgebende, die noch nicht in Blik sind und für die kein Eintrag angelegt werden soll. Mehrere Adressen durch Kommas oder Zeilenumbrüche trennen."
-
 msgid "Save reviewers"
 msgstr "Feedbackgebende speichern"
+
+#, python-format
+msgid "First review: %(score)s"
+msgstr "Erste Feedbackrunde: %(score)s"
 
 msgid "Start a review"
 msgstr "Feedbackrunde starten"
@@ -7123,26 +7370,20 @@ msgstr "Feedbackrunde starten"
 msgid "This person already has an active cycle. This will start another review."
 msgstr "Für diese Person läuft bereits eine Feedbackrunde. Es wird eine weitere Runde gestartet."
 
-msgid "The previous questionnaire is archived. An active questionnaire has been selected."
-msgstr "Der vorherige Fragebogen ist archiviert. Ein aktiver Fragebogen wurde ausgewählt."
+msgid "Nobody is named yet. The review starts with empty places, and you assign reviewers in the next step."
+msgstr "Es ist noch niemand benannt. Die Feedbackrunde beginnt mit leeren Plätzen, und im nächsten Schritt lassen sich Feedbackgebende zuweisen."
+
+msgid "Change the reviewers"
+msgstr "Feedbackgebende ändern"
+
+msgid "Loading the reviewers…"
+msgstr "Feedbackgebende werden geladen…"
 
 msgid "Feedback Categories"
 msgstr "Feedbackkategorien"
 
-msgid "Reviewers come from the list on the person's page."
-msgstr "Die Feedbackgebenden stammen aus der Liste auf der Seite der Person."
-
-msgid "Reviewers come from the org chart."
-msgstr "Die Feedbackgebenden stammen aus dem Organigramm."
-
-msgid "Reviewers are copied from the previous cycle. Reviewers with an email address get their invitation within about five minutes."
-msgstr "Feedbackgebende werden aus der vorherigen Feedbackrunde übernommen. Feedbackgebende mit E-Mail-Adresse erhalten ihre Einladung in etwa fünf Minuten."
-
-msgid "The cycle starts with space for a self-assessment, three peers and one manager. You can assign reviewers in the next step."
-msgstr "Die Runde beginnt mit Plätzen für eine Selbsteinschätzung, drei Kolleg:innen und eine Führungskraft. Im nächsten Schritt können Sie Feedbackgebende zuweisen."
-
-msgid "The cycle starts with space for a self-assessment and for reviewers. You can assign reviewers in the next step."
-msgstr "Die Runde beginnt mit Plätzen für eine Selbsteinschätzung und für Feedbackgebende. Im nächsten Schritt können Sie Feedbackgebende zuweisen."
+msgid "The previous questionnaire is archived. An active questionnaire has been selected."
+msgstr "Der vorherige Fragebogen ist archiviert. Ein aktiver Fragebogen wurde ausgewählt."
 
 msgid "The reviewee is notified by email right away."
 msgstr "Die feedbacknehmende Person wird sofort per E-Mail benachrichtigt."
@@ -7665,18 +7906,6 @@ msgstr "Feedbackrunde: %(name)s"
 msgid "Questionnaire:"
 msgstr "Fragebogen:"
 
-msgid "API Identifiers"
-msgstr "API-Kennungen"
-
-msgid "Cycle UUID:"
-msgstr "UUID der Feedbackrunde:"
-
-msgid "Copy"
-msgstr "Kopieren"
-
-msgid "Reviewee UUID:"
-msgstr "UUID der feedbacknehmenden Person:"
-
 msgid "Report Available"
 msgstr "Bericht verfügbar"
 
@@ -7705,18 +7934,12 @@ msgid_plural "Viewed %(counter)s times"
 msgstr[0] "%(counter)s-mal angesehen"
 msgstr[1] "%(counter)s-mal angesehen"
 
-msgid "View Report (Admin)"
-msgstr "Bericht ansehen (Admin)"
-
 msgid "View Report (Reviewee View)"
 msgstr "Bericht ansehen (Sicht der feedbacknehmenden Person)"
 
 #, python-format
 msgid "Send Report to %(name)s"
 msgstr "Bericht an %(name)s senden"
-
-msgid "Regenerate Report"
-msgstr "Bericht neu erstellen"
 
 msgid "Review Completion Details"
 msgstr "Details zum Abschluss der Feedbacks"
@@ -7731,122 +7954,14 @@ msgstr "Feedbackgebende gesamt"
 msgid "Completion Rate"
 msgstr "Abschlussquote"
 
-msgid "Progress"
-msgstr "Fortschritt"
-
-#, python-format
-msgid "%(completed_tokens)s of %(claimed_tokens)s in progress (%(rate)s%%)"
-msgstr "%(completed_tokens)s von %(claimed_tokens)s begonnenen abgeschlossen (%(rate)s%%)"
-
-#, python-format
-msgid "%(completed_tokens)s of %(total_tokens)s total (%(rate)s%%)"
-msgstr "%(completed_tokens)s von insgesamt %(total_tokens)s (%(rate)s%%)"
-
-msgid "Invitation Links"
-msgstr "Einladungslinks"
-
-msgid "Alternative to email invites"
-msgstr "Alternative zu E-Mail-Einladungen"
-
-msgid "Share these links with reviewers. Each link will randomly assign an available token from the category. Reviewers can bookmark their feedback link or return later - progress is saved automatically."
-msgstr "Diese Links an die Feedbackgebenden weitergeben. Jeder Link vergibt zufällig ein freies Token der Kategorie. Feedbackgebende können ihren Feedbacklink als Lesezeichen speichern oder später zurückkehren – der Fortschritt wird automatisch gespeichert."
-
-msgid "Copy Link"
-msgstr "Link kopieren"
-
-#, python-format
-msgid "The email with these links to %(email)s failed: %(error)s"
-msgstr "Die E-Mail mit diesen Links an %(email)s ist fehlgeschlagen: %(error)s"
-
-msgid "Blik tries again within about five minutes, or send the links again below."
-msgstr "Blik versucht es in etwa fünf Minuten erneut. Die Links lassen sich auch unten erneut senden."
-
-#, python-format
-msgid "The email with these links to %(email)s is queued and goes out within about five minutes."
-msgstr "Die E-Mail mit diesen Links an %(email)s steht im Postausgang und wird in etwa fünf Minuten versendet."
-
-msgid "The reviewee did not get an email with these links when the review started."
-msgstr "Beim Start der Feedbackrunde hat die feedbacknehmende Person keine E-Mail mit diesen Links erhalten."
-
-msgid "Resend the links to the reviewee"
-msgstr "Links erneut an die feedbacknehmende Person senden"
-
-msgid "Send the links to the reviewee"
-msgstr "Links an die feedbacknehmende Person senden"
-
 msgid "Answers per category"
 msgstr "Antworten pro Kategorie"
-
-#, python-format
-msgid "%(counter)s reviewer"
-msgid_plural "%(counter)s reviewers"
-msgstr[0] "%(counter)s feedbackgebende Person"
-msgstr[1] "%(counter)s Feedbackgebende"
-
-msgid "Send Invite"
-msgstr "Einladung senden"
-
-msgid "Remove"
-msgstr "Entfernen"
-
-msgid "Queue the invitation emails to all reviewers who have been assigned but not invited yet. They go out within about five minutes."
-msgstr "Einladungs-E-Mails an alle zugewiesenen Feedbackgebenden, die noch keine Einladung erhalten haben, in den Postausgang stellen. Die E-Mails werden in etwa fünf Minuten versendet."
-
-msgid "Send All Pending Invites"
-msgstr "Alle ausstehenden Einladungen senden"
-
-msgid "Queue a reminder to every reviewer who was invited but has not completed their feedback yet. One email per reviewer, within about five minutes."
-msgstr "Eine Erinnerung an alle Feedbackgebenden, die eingeladen wurden, ihr Feedback aber noch nicht abgeschlossen haben, in den Postausgang stellen. Eine E-Mail pro Person, in etwa fünf Minuten."
-
-msgid "Remind All Pending Reviewers"
-msgstr "Alle ausstehenden Feedbackgebenden erinnern"
-
-#, python-format
-msgid "%(counter)s invitation is queued and goes out within about five minutes."
-msgid_plural "%(counter)s invitations are queued and go out within about five minutes, one email per reviewer."
-msgstr[0] "%(counter)s Einladung steht im Postausgang und wird in etwa fünf Minuten versendet."
-msgstr[1] "%(counter)s Einladungen stehen im Postausgang und werden in etwa fünf Minuten versendet, eine E-Mail pro Person."
 
 #, python-format
 msgid "%(counter)s unfinished review"
 msgid_plural "%(counter)s unfinished reviews"
 msgstr[0] "%(counter)s unvollständiges Feedback"
 msgstr[1] "%(counter)s unvollständige Feedbacks"
-
-msgid "No reviewers invited yet."
-msgstr "Noch keine Feedbackgebenden eingeladen."
-
-msgid "Invite reviewers"
-msgstr "Feedbackgebende einladen"
-
-msgid "Manage Invitations"
-msgstr "Einladungen verwalten"
-
-#, python-format
-msgid "Send Pending Invites (%(pending_invites)s)"
-msgstr "Ausstehende Einladungen senden (%(pending_invites)s)"
-
-#, python-format
-msgid "Send Reminders (%(count)s)"
-msgstr "Erinnerungen senden (%(count)s)"
-
-msgid "Generate Report"
-msgstr "Bericht erstellen"
-
-msgid "Edit in Django Admin"
-msgstr "Im Django-Admin bearbeiten"
-
-msgid "The reviewee gets the report by email when this cycle closes."
-msgstr "Die feedbacknehmende Person erhält den Bericht per E-Mail, wenn diese Feedbackrunde abgeschlossen wird."
-
-msgid "Do not email the report"
-msgstr "Bericht nicht per E-Mail senden"
-
-msgid "The reviewee does not get the report by email when this cycle closes."
-msgstr "Die feedbacknehmende Person erhält den Bericht nicht per E-Mail, wenn diese Feedbackrunde abgeschlossen wird."
-
-msgid "Email the report when the cycle closes"
-msgstr "Bericht beim Abschluss der Feedbackrunde per E-Mail senden"
 
 msgid "Additional Actions"
 msgstr "Weitere Aktionen"
@@ -7867,8 +7982,8 @@ msgstr "UUID in die Zwischenablage kopiert"
 msgid "Are you sure you want to remove this reviewer from the cycle?"
 msgstr "Diese feedbackgebende Person wirklich aus der Feedbackrunde entfernen?"
 
-msgid "Set up a new 360-degree feedback review cycle"
-msgstr "Neue Feedbackrunde für 360°-Feedback einrichten"
+msgid "Who is the review for?"
+msgstr "Für wen ist die Feedbackrunde?"
 
 msgid "You have no credits left."
 msgstr "Keine Feedbackrunden mehr verfügbar."
@@ -7880,17 +7995,20 @@ msgstr "Laufende Feedbackrunden gehen weiter, die Berichte bleiben verfügbar. F
 msgid "Credits left: <strong>%(cycle_credits)s</strong>. Each cycle you create uses one credit."
 msgstr "Verbleibende Feedbackrunden: <strong>%(cycle_credits)s</strong>. Jede neu angelegte Feedbackrunde verbraucht eine."
 
-msgid "Creation Mode"
-msgstr "Modus"
+msgid "One person"
+msgstr "Eine Person"
 
-msgid "Single Reviewee"
-msgstr "Einzelne feedbacknehmende Person"
+msgid "Find the person. You see their reviewers and start the review on their page."
+msgstr "Die Person suchen. Auf ihrer Seite sind die Feedbackgebenden zu sehen, und dort wird die Feedbackrunde gestartet."
 
-msgid "Create cycle for one person"
-msgstr "Feedbackrunde für eine Person anlegen"
+msgid "Find a person…"
+msgstr "Person suchen…"
 
-msgid "Bulk Create"
-msgstr "Mehrere anlegen"
+msgid "Go to the person"
+msgstr "Zur Person"
+
+msgid "Several people"
+msgstr "Mehrere Personen"
 
 msgid "Create for all active reviewees"
 msgstr "Für alle aktiven Feedbacknehmenden anlegen"
@@ -7922,8 +8040,8 @@ msgstr "Hat eine Person eine gespeicherte Liste, wird diese verwendet."
 msgid "Reuse previous settings per cycle"
 msgstr "Einstellungen der vorigen Feedbackrunde übernehmen"
 
-msgid "Reuse previous settings per cycle <span style=\"color: var(--text-tertiary); font-weight: normal;\">(no cycles yet)</span>"
-msgstr "Vorige Einstellungen je Feedbackrunde übernehmen <span style=\"color: var(--text-tertiary); font-weight: normal;\">(noch keine Feedbackrunden)</span>"
+msgid "Reuse previous settings per cycle <span class=\"help-text\">(no cycles yet)</span>"
+msgstr "Vorige Einstellungen je Feedbackrunde übernehmen <span class=\"help-text\">(noch keine Feedbackrunden)</span>"
 
 msgid "Copy the questionnaire, the categories and the reviewer emails of the previous cycle of each person. People without a previous cycle are skipped."
 msgstr "Fragebogen, Kategorien und E-Mail-Adressen der Feedbackgebenden aus der vorigen Feedbackrunde jeder Person übernehmen. Personen ohne vorige Feedbackrunde werden übersprungen."
@@ -7937,42 +8055,6 @@ msgstr "Feedbackrunden ohne Feedbackgebende anlegen. Die Feedbackgebenden werden
 #, python-format
 msgid "Build an <a href=\"%(org_chart_url)s\">org chart</a> to unlock one-click bulk cycles in the future."
 msgstr "Mit einem <a href=\"%(org_chart_url)s\">Organigramm</a> lassen sich mehrere Feedbackrunden künftig mit einem Klick anlegen."
-
-msgid "Bulk creation does not send any emails yet. You'll review the new cycles and send invitations in the next step."
-msgstr "Beim Anlegen mehrerer Feedbackrunden werden noch keine E-Mails versendet. Die neuen Feedbackrunden werden im nächsten Schritt geprüft und die Einladungen versendet."
-
-msgid "You can only create review cycles for yourself. Contact an administrator to create cycles for other team members."
-msgstr "Sie können Feedbackrunden nur für sich selbst anlegen. Für andere Teammitglieder legt ein Admin die Feedbackrunden an."
-
-msgid "Your manager, your peers and your direct reports in the org chart are the reviewers. You confirm before the invitations go out."
-msgstr "Die eigene Führungskraft, die eigenen Kolleg:innen und die eigenen direkten Mitarbeitenden aus dem Organigramm sind die Feedbackgebenden. Die Einladungen werden erst nach einer Bestätigung versendet."
-
-msgid "The org chart gives you no reviewers."
-msgstr "Das Organigramm ergibt keine Feedbackgebenden."
-
-msgid "Reuse the settings of your previous cycle"
-msgstr "Einstellungen der vorigen Feedbackrunde übernehmen"
-
-msgid "Copy the questionnaire, the categories and the reviewer emails of your previous cycle. You confirm before the invitations go out."
-msgstr "Fragebogen, Kategorien und E-Mail-Adressen der Feedbackgebenden aus der vorigen Feedbackrunde übernehmen. Die Einladungen werden erst nach einer Bestätigung versendet."
-
-msgid "You have no previous cycle with reviewers."
-msgstr "Keine vorige Feedbackrunde mit Feedbackgebenden vorhanden."
-
-msgid "Select the reviewers yourself"
-msgstr "Feedbackgebende selbst auswählen"
-
-msgid "Select the questionnaire and the categories, and invite the reviewers below or later."
-msgstr "Fragebogen und Kategorien auswählen und die Feedbackgebenden unten oder später einladen."
-
-msgid "Reviewee and questionnaire"
-msgstr "Feedbacknehmende Person und Fragebogen"
-
-msgid "Select a reviewee..."
-msgstr "Feedbacknehmende Person auswählen..."
-
-msgid "Person who will receive 360-degree feedback"
-msgstr "Person, die 360°-Feedback erhält"
 
 msgid "Select a questionnaire..."
 msgstr "Fragebogen auswählen..."
@@ -7992,24 +8074,8 @@ msgstr "Wer in dieser Feedbackrunde Feedback gibt. Abgewählte Kategorien fehlen
 msgid "Select at least one category."
 msgstr "Mindestens eine Kategorie auswählen."
 
-msgid "Invite Reviewers (Optional)"
-msgstr "Feedbackgebende einladen (optional)"
-
-msgid "Pick reviewers from your existing people, or add a new one. You can also enter raw email addresses at the bottom if the person isn't in Blik yet."
-msgstr "Feedbackgebende aus den vorhandenen Personen wählen oder eine neue Person hinzufügen. Wer noch nicht in Blik ist, lässt sich unten auch per E-Mail-Adresse eintragen."
-
-#, python-format
-msgid "This person isn't in the <a href=\"%(org_chart_url)s\">org chart</a> yet, so we can't auto-fill their reviewers. Add them to a unit to make future cycles one-click."
-msgstr "Diese Person ist noch nicht im <a href=\"%(org_chart_url)s\">Organigramm</a>, deshalb lassen sich ihre Feedbackgebenden nicht automatisch eintragen. Steht sie in einer Einheit, geht das bei künftigen Feedbackrunden mit einem Klick."
-
-msgid "Auto-filled with the reviewee when you pick one above"
-msgstr "Wird mit der oben gewählten feedbacknehmenden Person ausgefüllt"
-
-msgid "Also save these reviewers as the list on the person's page. It replaces the list that is saved there now."
-msgstr "Diese Feedbackgebenden auch als Liste auf der Seite der Person speichern. Sie ersetzt die Liste, die dort jetzt gespeichert ist."
-
-msgid "Send invitation emails immediately after creating cycle"
-msgstr "Einladungs-E-Mails direkt nach dem Anlegen versenden"
+msgid "Bulk creation does not send any emails yet. You'll review the new cycles and send invitations in the next step."
+msgstr "Beim Anlegen mehrerer Feedbackrunden werden noch keine E-Mails versendet. Die neuen Feedbackrunden werden im nächsten Schritt geprüft und die Einladungen versendet."
 
 msgid "Create Cycles (no emails yet)"
 msgstr "Feedbackrunden anlegen (noch keine E-Mails)"
@@ -8047,6 +8113,9 @@ msgstr "%(label)s: Filter zurücksetzen"
 
 msgid "No review cycles match these filters."
 msgstr "Keine Feedbackrunden entsprechen diesen Filtern."
+
+msgid "Progress"
+msgstr "Fortschritt"
 
 msgid "Show API Identifiers"
 msgstr "API-Kennungen anzeigen"
@@ -8135,14 +8204,20 @@ msgstr "Bereich:"
 msgid "Deactivate Reviewee"
 msgstr "Feedbacknehmende Person deaktivieren"
 
+#, python-format
+msgid "%(counter)s review"
+msgid_plural "%(counter)s reviews"
+msgstr[0] "%(counter)s Feedbackrunde"
+msgstr[1] "%(counter)s Feedbackrunden"
+
 msgid "Edit details"
 msgstr "Angaben bearbeiten"
 
+msgid "View latest report"
+msgstr "Neuesten Bericht ansehen"
+
 msgid "Start review"
 msgstr "Feedbackrunde starten"
-
-msgid "Details"
-msgstr "Angaben"
 
 msgid "Name, email and department are set."
 msgstr "Name, E-Mail und Bereich sind eingetragen."
@@ -8159,14 +8234,11 @@ msgstr "Blik versendet die Einladungen. Hier lassen sich die Antworten verfolgen
 msgid "Read the combined results when the review is closed."
 msgstr "Die zusammengefassten Ergebnisse lesen, wenn die Feedbackrunde abgeschlossen ist."
 
-msgid "For the next review"
-msgstr "Für die nächste Feedbackrunde"
+msgid "These people get an invitation:"
+msgstr "Diese Personen erhalten eine Einladung:"
 
-#, python-format
-msgid "%(counter)s reviewer gets an invitation."
-msgid_plural "%(counter)s reviewers get an invitation."
-msgstr[0] "%(counter)s feedbackgebende Person erhält eine Einladung."
-msgstr[1] "%(counter)s Feedbackgebende erhalten eine Einladung."
+msgid "Send invitation emails immediately after creating cycle"
+msgstr "Einladungs-E-Mails direkt nach dem Anlegen versenden"
 
 msgid "Edit Reviewee"
 msgstr "Feedbacknehmende Person bearbeiten"
@@ -8256,6 +8328,9 @@ msgstr "Spalten"
 msgid "Choose the details you want to see."
 msgstr "Wählen Sie die Angaben aus, die Sie sehen möchten."
 
+msgid "Trend"
+msgstr "Trend"
+
 msgid "Compares self-assessment with the average of other reviewers in the latest completed report."
 msgstr "Vergleicht die Selbsteinschätzung mit dem Durchschnitt der anderen Feedbackgebenden im letzten abgeschlossenen Bericht."
 
@@ -8271,14 +8346,8 @@ msgstr "Feedbackstatus"
 msgid "About self vs others"
 msgstr "Zur Selbst- und Fremdeinschätzung"
 
-msgid "From the saved list"
-msgstr "Aus der gespeicherten Liste"
-
 msgid "Not selected yet"
 msgstr "Noch nicht ausgewählt"
-
-msgid "View latest report"
-msgstr "Neuesten Bericht ansehen"
 
 msgid "Start a new review"
 msgstr "Neue Feedbackrunde starten"
@@ -10338,28 +10407,12 @@ msgstr "Ihr Entwicklungsweg"
 msgid "Skill Level"
 msgstr "Kompetenzstufe"
 
-msgid "Learn more about the Dreyfus Model"
-msgstr "Mehr über das Dreyfus-Modell"
-
-msgid "Agency & Initiative"
-msgstr "Eigeninitiative"
-
-msgid "Learn more about Agency Levels"
-msgstr "Mehr über die Stufen der Eigeninitiative"
-
-#, python-format
-msgid "To Reach %(stage)s"
-msgstr "Weg zur Stufe %(stage)s"
-
 msgid "Action Items"
 msgstr "Maßnahmen"
 
 #, python-format
 msgid "To Reach Level %(level)s:"
 msgstr "Weg zu Stufe %(level)s:"
-
-msgid "Learn more about the Performance Matrix"
-msgstr "Mehr über die Leistungsmatrix"
 
 msgid "Question Format:"
 msgstr "Fragetyp:"
@@ -10420,9 +10473,6 @@ msgstr "Basierend auf Feedback von: %(groups)s"
 #, python-format
 msgid "Compared to %(date)s"
 msgstr "Verglichen mit %(date)s"
-
-msgid "Self-assessment:"
-msgstr "Selbsteinschätzung:"
 
 msgid "Your self-assessment:"
 msgstr "Ihre Selbsteinschätzung:"
@@ -10599,9 +10649,6 @@ msgstr "Kompetenz"
 
 msgid "Agency"
 msgstr "Eigeninitiative"
-
-msgid "Performance matrix"
-msgstr "Leistungsmatrix"
 
 msgid "How others see you"
 msgstr "So sehen andere Sie"

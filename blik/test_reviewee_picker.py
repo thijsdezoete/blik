@@ -3,8 +3,8 @@ Tests for the reviewee picker Phase 1 work:
 
 - `reviewee_quick_create` JSON endpoint
 - `collect_reviewer_emails` server-side helper
-- End-to-end equivalence: picker-UUID submission and email-textarea
-  submission produce the same ReviewerToken rows.
+- End-to-end equivalence: chips of people and the same people as addresses
+  produce the same ReviewerToken rows.
 """
 from pathlib import Path
 
@@ -200,10 +200,9 @@ class CyclePickerSubmissionTests(TestCase):
         self.questionnaire = QuestionnaireFactory(organization=self.org)
 
     def test_picker_uuid_submission_creates_tokens_with_emails(self):
-        resp = self.client.post(reverse('review_cycle_create'), {
-            'creation_mode': 'single',
+        resp = self.client.post(reverse('reviewee_detail', args=[self.reviewee.uuid]), {
+            'action': 'start',
             'questionnaire': str(self.questionnaire.id),
-            'reviewee': str(self.reviewee.id),
             'self_reviewees': [str(self.reviewee.uuid)],
             'manager_reviewees': [str(self.alice.uuid)],
             'peer_reviewees': [str(self.bob.uuid)],
@@ -225,42 +224,40 @@ class CyclePickerSubmissionTests(TestCase):
         self.assertEqual(emails_by_cat['peer'], ['bob@example.com'])
         self.assertEqual(emails_by_cat['direct_report'], [])
 
-    def test_picker_and_textarea_equivalence(self):
-        """Same emails via picker vs textarea produce same token set."""
-        # Round 1: picker submission
-        resp = self.client.post(reverse('review_cycle_create'), {
-            'creation_mode': 'single',
+    def test_chips_of_people_and_addresses_give_the_same_places(self):
+        """The same people as chips or as addresses give the same places."""
+        # Round 1: chips of people
+        resp = self.client.post(reverse('reviewee_detail', args=[self.reviewee.uuid]), {
+            'action': 'start',
             'questionnaire': str(self.questionnaire.id),
-            'reviewee': str(self.reviewee.id),
             'manager_reviewees': [str(self.alice.uuid)],
             'peer_reviewees': [str(self.bob.uuid)],
         })
         self.assertEqual(resp.status_code, 302)
-        picker_cycle = ReviewCycle.objects.get(reviewee=self.reviewee)
-        picker_emails = sorted(
-            picker_cycle.tokens.filter(
+        people_cycle = ReviewCycle.objects.get(reviewee=self.reviewee)
+        people_emails = sorted(
+            people_cycle.tokens.filter(
                 reviewer_email__isnull=False
             ).values_list('category', 'reviewer_email')
         )
-        picker_cycle.delete()
+        people_cycle.delete()
 
-        # Round 2: textarea submission with the same emails
-        resp = self.client.post(reverse('review_cycle_create'), {
-            'creation_mode': 'single',
+        # Round 2: the same people as addresses
+        resp = self.client.post(reverse('reviewee_detail', args=[self.reviewee.uuid]), {
+            'action': 'start',
             'questionnaire': str(self.questionnaire.id),
-            'reviewee': str(self.reviewee.id),
             'manager_emails': 'alice@example.com',
             'peer_emails': 'bob@example.com',
         })
         self.assertEqual(resp.status_code, 302)
-        textarea_cycle = ReviewCycle.objects.get(reviewee=self.reviewee)
-        textarea_emails = sorted(
-            textarea_cycle.tokens.filter(
+        address_cycle = ReviewCycle.objects.get(reviewee=self.reviewee)
+        address_emails = sorted(
+            address_cycle.tokens.filter(
                 reviewer_email__isnull=False
             ).values_list('category', 'reviewer_email')
         )
 
-        self.assertEqual(picker_emails, textarea_emails)
+        self.assertEqual(people_emails, address_emails)
 
 
 class CollectReviewerEmailsCategoriesTests(TestCase):

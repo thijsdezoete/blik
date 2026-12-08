@@ -24,6 +24,7 @@ from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone, translation
 from django.utils.functional import partition
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.text import get_text_list
 from django.utils.translation import gettext as _, gettext_lazy, ngettext, pgettext
 from django.views.decorators.http import require_POST
@@ -45,6 +46,7 @@ from accounts.permissions import (
     direct_report_emails,
     managers_without_account,
     may_create_for_others,
+    reads_reviewers_to_start,
     reviewee_page_access,
     run_team_emails,
     sees_reviewer_status,
@@ -94,8 +96,11 @@ from reports.dreyfus_service import (
 )
 from reports.models import Report
 from reports.finalize import finalize_cycle
+from reports.line_chart import line_chart, sparkline
+from reports.levels import level_cards
+from reports.over_time import groups_over_time, results_over_time, scores_per_group
 from reports.services import generate_report, self_vs_others_gap
-from reports.summary import reviewee_summary
+from reports.summary import list_scores, reviewee_summary
 from reviews.groups import (
     MANAGER, PEER, by_code, chart_group, chart_places, collected, collected_codes, exempt_codes, groups_for,
     others, sorted_codes)
@@ -105,8 +110,8 @@ from blik import dashboard as dashboard_state
 from reviews.services import (
     assign_tokens_to_emails, chart_reviewer_counts, derive_reviewers, free_places, send_links_email)
 from reviews.setup import (
-    has_previous_review, previous_cycle_reviewers, previous_reviewer_counts, review_setup, save_review_setup,
-    saved_reviewer_counts)
+    differs_from_chart, has_previous_review, previous_cycle_reviewers, previous_reviewer_counts, review_setup,
+    save_review_setup, saved_reviewer_counts)
 from subscriptions.models import Subscription
 from subscriptions.utils import (
     CREDITS_PER_PACK,
@@ -166,13 +171,13 @@ def legacy_id_redirect(request, pk, model, url_name):
 
 def posted_setup(request, organization, categories):
     """
-    Read the reviewer selections of the cycle form: people from the picker and
-    emails from the textareas, per category.
+    Read the reviewers a form posts, per category: people as chips and email addresses.
 
-    Picker hidden inputs are named `<category>_reviewees` and carry Reviewee
-    UUIDs. Textareas are named `<category>_emails` and carry comma/newline
-    separated emails. Categories not in `categories` come back empty. An email
-    of a person already picked in that category is not repeated.
+    The chips of people post hidden inputs named `<category>_reviewees` with
+    Reviewee UUIDs. The addresses come in one field `<category>_emails`,
+    separated by commas or new lines: the address chips of the picker, or a text
+    field. Categories not in `categories` come back empty. An email of a person
+    already picked in that category is not repeated.
 
     Returns (people, emails, warnings): {category: [Reviewee]},
     {category: [email]} and the texts for the emails skipped as invalid.
@@ -459,15 +464,6 @@ REVIEWEE_STAGES = {
     'completed': (gettext_lazy('Completed'), Q(cycle_count__gt=0, active_cycle_count=0)),
 }
 
-def start_categories(saved_list, source_cycle, groups):
-    """
-    The categories that the start dialog ticks: those of the saved list, else those of the cycle
-    it copies, else all. So that a start with the dialog as it opens invites who the list says.
-    """
-    source = saved_list or source_cycle
-    return [g.code for g in groups if source is None or source.collects(g.code)]
-
-
 def reviewer_state(person, counts_by_source, groups):
     """
     Where a review of this person would get its reviewers, and how many per category.
@@ -499,9 +495,11 @@ def reviewee_list(request):
     """Find people and understand their feedback status before taking action."""
     org = request.organization
     people = Reviewee.objects.for_organization(org).filter(is_active=True)
-    if not can_view_all_reports(request.user):
+    sees_all_reports = can_view_all_reports(request.user)
+    if not sees_all_reports:
         # Everyone else sees themselves and, as a manager, their direct reports.
         scope = direct_report_emails(request.user, org) | {(request.user.email or '').lower()}
+        scope.discard('')  # a user without an email has no row of their own, as on the person's page
         people = people.annotate(email_lower=Lower('email')).filter(email_lower__in=scope)
     latest_cycles = ReviewCycle.objects.filter(reviewee=OuterRef('pk')).order_by('-created_at', '-pk')
     latest_reports = Report.objects.filter(
@@ -514,7 +512,6 @@ def reviewee_list(request):
         latest_questionnaire_id=Subquery(latest_cycles.values('questionnaire_id')[:1]),
         active_cycle_id=Subquery(latest_cycles.filter(status='active').values('id')[:1]),
         latest_report_id=Subquery(latest_reports.values('id')[:1]),
-        has_saved_list=Exists(ReviewSetup.objects.filter(reviewee=OuterRef('pk'))),
     ).order_by('name', 'pk')
 
     # Facets come from this organization's visible people, including archived
@@ -584,6 +581,14 @@ def reviewee_list(request):
     if sort != 'gap':
         reports_by_id = load_reports(reviewees)
 
+    # Load every available report of the completed reviews of people on this page.
+    # The newest report of a row with a change costs one check of the previous report.
+    reports_by_person = {}
+    for report in Report.objects.filter(
+        cycle__reviewee__in=[person.pk for person in reviewees], cycle__status='completed', available=True,
+    ).select_related('cycle__reviewee__organization').prefetch_related('cycle__groups').order_by('-cycle__created_at', '-pk'):
+        reports_by_person.setdefault(report.cycle.reviewee_id, []).append(report)
+
     questionnaires = list(Questionnaire.objects.for_organization(org).filter(
         is_active=True).order_by('-is_default', 'name', 'pk'))
     questionnaire_by_id = {item.id: item for item in questionnaires}
@@ -598,12 +603,11 @@ def reviewee_list(request):
     # For users who can start a review from this list. Four queries for the page.
     shows_reviewers = request.user.has_perm('accounts.can_manage_organization')
     groups = groups_for(org)
-    counts_by_source, saved_lists = (), {}
+    counts_by_source = ()
     if shows_reviewers:
         ids = [person.id for person in reviewees]
-        saved_lists = {saved.reviewee_id: saved for saved in ReviewSetup.objects.filter(reviewee__in=ids)}
         counts_by_source = (
-            ('saved', saved_reviewer_counts(saved_lists.values(), groups)),
+            ('saved', saved_reviewer_counts(ReviewSetup.objects.filter(reviewee__in=ids), groups)),
             ('chart', chart_reviewer_counts(org, ids)),
             ('previous', previous_reviewer_counts(
                 cycles_by_id[person.latest_cycle_id] for person in reviewees if person.latest_cycle_id)),
@@ -614,20 +618,23 @@ def reviewee_list(request):
         latest_questionnaire = latest_cycle.questionnaire if latest_cycle else None
         report, gap = reports_by_id.get(person.latest_report_id, (None, None))
         reviewers = reviewer_state(person, counts_by_source, groups) if shows_reviewers else None
+        scores = list_scores(
+            reports_by_person.get(person.pk, []),
+            is_admin_view=sees_all_reports or (person.email or '').lower() != (request.user.email or '').lower(),
+        )
+        if scores is not None:
+            # Without a score in the newest report, the last point would be an older review
+            scores['spark'] = sparkline(scores['points']) if scores['score'] is not None else None
         reviewees_with_latest.append({
             'reviewee': person,
-            'source_cycle': latest_cycle,
             'latest_questionnaire': latest_questionnaire,
             'selected_questionnaire': questionnaire_by_id.get(
                 latest_questionnaire.id if latest_questionnaire else None, default_questionnaire),
             'active_cycle': cycles_by_id.get(person.active_cycle_id),
             'latest_completed_report': report,
             'gap': gap,
-            'has_saved_list': person.has_saved_list,
             'reviewers': reviewers,
-            # For the start dialog, which only these users get
-            'from_chart': bool(reviewers) and reviewers['source'] == 'chart',
-            'start_categories': start_categories(saved_lists.get(person.id), latest_cycle, groups),
+            'scores': scores,
         })
 
     return render(request, 'admin_dashboard/reviewee_list.html', {
@@ -956,6 +963,7 @@ def reviewee_detail(request, reviewee_uuid):
     ).select_related('cycle').order_by('-cycle__created_at', '-pk'))
 
     summary = reviewee_summary(reviewee, access['reader'])
+    over_time = results_over_time(summary['reviews'], request.GET.get('questionnaire'))
     latest_review = next((review for review in summary['reviews'] if review['report']), None)
     runs = set(runnable_cycles(request).filter(reviewee=reviewee, status='active').values_list('pk', flat=True))
     current_reviews = [{
@@ -979,14 +987,14 @@ def reviewee_detail(request, reviewee_uuid):
                            if group in chart_groups and str(person.uuid) in ask_again.get(code, ())]
         categories.append({
             'code': code, 'label': group.text('card'), 'description': group.text('description'),
-            'placeholder': group.text('placeholder'), 'email_label': group.text('plural'),
+            'placeholder': group.text('placeholder'),
             'is_self': group.is_self, 'shows_threshold': not group.exempt,
             'offers_chart_place': group in chart_groups,
             'checked': setup.flags.get(f'include_{code}', True),
             'people': people, 'emails': emails,
-            'initial': json.dumps([{'uuid': str(p.uuid), 'name': p.name, 'email': p.email} for p in people]),
-            # Without the picker, the people of the list are edited as email addresses.
-            'email_text': ', '.join(emails if access['manage'] else [p.email for p in people] + emails),
+            # The picker shows the people, then the addresses of the group.
+            'initial': json.dumps([{'uuid': str(p.uuid), 'name': p.name, 'email': p.email} for p in people]
+                                  + [{'email': email} for email in emails]),
             'under_threshold': not group.exempt and len(people) + len(emails) < threshold,
             'chart_questions': [question for question in chart_questions if question],
         })
@@ -999,18 +1007,21 @@ def reviewee_detail(request, reviewee_uuid):
         'active_cycles': active_cycles,
         'reports': reports,
         'summary': summary,
+        'over_time': over_time,
+        'chart': line_chart(over_time['points'], groups_over_time(over_time['reviews'])) if over_time is not None else None,
+        'group_scores': scores_per_group(over_time['reviews'][-1]) if over_time is not None else None,
         'current_reviews': current_reviews,
         # Newest first: the header's reminder goes to the newest active cycle this user runs
         'reminder_cycle': next((review['cycle'] for review in current_reviews if review['runs']), None),
         'latest_review': latest_review,
+        'levels': level_cards(latest_review['display_data']) if latest_review else None,
         'results_first': latest_review is not None and not current_reviews,
         'has_cycles': bool(cycles),
         'categories': categories,
         'shows_reviewers': access['setup'] or access['reader'] == 'all',
-        'has_emails': any(setup.emails.values()),
+        'is_own_page': bool(request.user.email) and reviewee.email.lower() == request.user.email.lower(),
+        'differs_from_chart': differs_from_chart(setup),
         'threshold': threshold,
-        'invited_count': sum(len(c['people']) + len(c['emails']) for c in categories
-                             if not c['is_self'] and c['checked']),
         'has_previous_review': access['setup'] and sees_status and has_previous_review(reviewee),
         'questionnaires': Questionnaire.objects.for_organization(org).filter(
             is_active=True).order_by('-is_default', 'name'),
@@ -1138,14 +1149,13 @@ def reviewee_quick_create(request):
 def quick_cycle_create(request, reviewee_uuid):
     """
     Quick cycle creation from reviewee/cycle list.
-    Creates a cycle based on a specified source cycle or the most recent cycle for this reviewee.
-    Copies token structure and email assignments from the source cycle.
-    If no previous cycle exists, creates default tokens (1 self, 3 peers, 1 manager, 0 direct reports).
+    The reviewers are the answer of `review_setup`, as on the page of the person: the saved list,
+    else the org chart, else the previous review. With none of them known, the review starts with
+    empty places (1 self, 3 peers, 1 manager).
     """
     org = request.organization
     reviewee = get_object_or_404(Reviewee, uuid=reviewee_uuid, organization=org, is_active=True)
     questionnaire_id = request.POST.get('questionnaire_id')
-    source_cycle_uuid = request.POST.get('source_cycle_uuid')  # Optional: specific cycle to copy from
 
     if not questionnaire_id:
         messages.error(request, _('Questionnaire is required.'))
@@ -1157,34 +1167,17 @@ def quick_cycle_create(request, reviewee_uuid):
         messages.error(request, _('Invalid questionnaire selected.'))
         return redirect('reviewee_list')
 
-    # Pick the cycle to copy from before creating the new one, so its feedback
-    # categories can be carried over along with its token structure.
-    if source_cycle_uuid:
-        # Copy from specific cycle if provided
-        try:
-            previous_cycle = ReviewCycle.objects.get(uuid=source_cycle_uuid, reviewee=reviewee)
-        except ReviewCycle.DoesNotExist:
-            previous_cycle = None
-    else:
-        # Otherwise, get the most recent previous cycle for this reviewee
-        previous_cycle = reviewee.review_cycles.order_by('-created_at').first()
-
     groups = groups_for(org)
-    # The dialog's checkboxes; a client without them keeps the previous cycle's categories.
+    # The previous review is a source only for a user who may see the status per reviewer.
+    setup = start_setup(request.user, org, reviewee)
+    has_reviewers = setup.source != 'empty'
+    # The dialog's checkboxes; a client without them gets the groups of the answer.
     category_flags = selected_category_flags(request)
     if category_flags and not any(category_flags.values()):
         messages.error(request, _('Select at least one feedback category.'))
         return redirect('reviewee_list')
-    if previous_cycle and not category_flags:
-        category_flags = {
-            f'include_{group.code}': previous_cycle.collects(group.code)
-            for group in groups
-        }
-
-    # The order of the person's page: the saved list, then the org chart, then the previous cycle.
-    setup = review_setup(reviewee)
-    has_saved_list = setup.source == 'saved'
-    from_list = setup.source in ('saved', 'chart')
+    if has_reviewers and not category_flags:
+        category_flags = setup.flags
 
     # Create the cycle and its tokens together: a refused token leaves no cycle behind.
     try:
@@ -1195,13 +1188,14 @@ def quick_cycle_create(request, reviewee_uuid):
                 created_by=request.user,
                 status='active',
                 send_links_email=links_email_choice(request),
+                send_report_email=report_email_choice(request),
             )
             cycle.collect(category_flags)
             cycle.save()
             total_tokens = 0
             email_invited_count = 0
 
-            if from_list:
+            if has_reviewers:
                 # The list on the person's page: emails only, and the invitations are queued below.
                 saved_assignments = setup.email_assignments(
                     [g.code for g in others(collected(cycle))])
@@ -1211,24 +1205,6 @@ def quick_cycle_create(request, reviewee_uuid):
                 assign_tokens_to_emails(cycle, saved_assignments)
                 total_tokens = sum(len(emails) for emails in saved_assignments.values())
                 email_invited_count = total_tokens
-            elif previous_cycle:
-                # Copy tokens from previous cycle, including email assignments. The self-assessment
-                # token comes from queue_reviewee_notifications below. A colleague deactivated
-                # since then is not invited again, as in a bulk run.
-                previous_tokens = previous_cycle.tokens.filter(
-                    category__in=[g.code for g in others(collected(cycle))]).exclude(Exists(
-                        Reviewee.objects.filter(organization=reviewee.organization_id, is_active=False,
-                                                email__iexact=OuterRef('reviewer_email'))))
-
-                for prev_token in previous_tokens:
-                    ReviewerToken.objects.create(
-                        cycle=cycle,
-                        category=prev_token.category,
-                        reviewer_email=prev_token.reviewer_email
-                    )
-                    total_tokens += 1
-                    if prev_token.reviewer_email:
-                        email_invited_count += 1
             else:
                 # Only the first enabled group of each chart kind gets open places.
                 for kind, count in ((PEER, 3), (MANAGER, 1)):
@@ -1248,34 +1224,26 @@ def quick_cycle_create(request, reviewee_uuid):
         limit_error(request, e)
         return redirect('reviewee_list')
 
-    if from_list or previous_cycle:
+    if has_reviewers and email_invited_count > 0:
         # Queue the invitations of all email-assigned tokens
-        if email_invited_count > 0:
-            queued = queue_invitations(cycle.tokens.all())
-
-            messages.success(
-                request,
-                (_('Review cycle created for "%(name)s" using "%(questionnaire)s". '
-                   'Took %(count)s reviewer(s) from the saved list. '
-                   '%(queued)s invitation email(s) go out within about five minutes.')
-                 if has_saved_list else
-                 _('Review cycle created for "%(name)s" using "%(questionnaire)s". '
-                   'Took %(count)s reviewer(s) from the org chart. '
-                   '%(queued)s invitation email(s) go out within about five minutes.')
-                 if from_list else
-                 _('Review cycle created for "%(name)s" using "%(questionnaire)s". '
-                   'Copied %(count)s reviewer(s) from previous cycle. '
-                   '%(queued)s invitation email(s) go out within about five minutes.'))
-                % {'name': reviewee.name, 'questionnaire': questionnaire.name,
-                   'count': total_tokens, 'queued': queued}
-            )
-        else:
-            messages.success(
-                request,
-                _('Review cycle created for "%(name)s" using "%(questionnaire)s" with %(count)s reviewer token(s). '
-                  'Go to the cycle details to assign reviewers and send invitations.')
-                % {'name': reviewee.name, 'questionnaire': questionnaire.name, 'count': total_tokens}
-            )
+        queued = queue_invitations(cycle.tokens.all())
+        sentences = {
+            'saved': _('Review cycle created for "%(name)s" using "%(questionnaire)s". '
+                       'Took %(count)s reviewer(s) from the saved list. '
+                       '%(queued)s invitation email(s) go out within about five minutes.'),
+            'chart': _('Review cycle created for "%(name)s" using "%(questionnaire)s". '
+                       'Took %(count)s reviewer(s) from the org chart. '
+                       '%(queued)s invitation email(s) go out within about five minutes.'),
+            'previous': _('Review cycle created for "%(name)s" using "%(questionnaire)s". '
+                          'Copied %(count)s reviewer(s) from previous cycle. '
+                          '%(queued)s invitation email(s) go out within about five minutes.'),
+        }
+        messages.success(
+            request,
+            sentences[setup.source]
+            % {'name': reviewee.name, 'questionnaire': questionnaire.name,
+               'count': total_tokens, 'queued': queued}
+        )
     else:
         messages.success(
             request,
@@ -2166,23 +2134,14 @@ def review_cycle_list(request):
         Questionnaire.objects.for_organization(org).filter(is_active=True).order_by('-is_default', 'name'))
     default_questionnaire = questionnaires[0] if questionnaires else None
 
-    # "New Cycle" opens the start dialog of the reviewee list, set up as a copy of the row's cycle.
-    # Like there, it says when the reviewers come from the saved list or from the org chart
-    # (quick_cycle_create uses these before the cycle).
-    reviewee_ids = [cycle.reviewee_id for cycle in cycles]
-    saved_lists = {saved.reviewee_id: saved for saved in ReviewSetup.objects.filter(reviewee__in=reviewee_ids)}
-    in_chart = chart_reviewer_counts(org, reviewee_ids)
+    # "New Cycle" opens the start dialog of the reviewee list, set up with the questionnaire of the row's cycle.
     for cycle in cycles:
         cycle.report_only = cycle.reviewee.email.lower() in below - run_team
         cycle.start = {
             'reviewee': cycle.reviewee,
-            'source_cycle': cycle,
             'latest_questionnaire': cycle.questionnaire,
             'selected_questionnaire': cycle.questionnaire if cycle.questionnaire.is_active else default_questionnaire,
             'active_cycle': cycle.reviewee_has_active_cycle,
-            'has_saved_list': cycle.reviewee_id in saved_lists,
-            'from_chart': cycle.reviewee_id in in_chart,
-            'start_categories': start_categories(saved_lists.get(cycle.reviewee_id), cycle, groups_for(org)),
         }
 
     context = {
@@ -2237,6 +2196,18 @@ def links_email_choice(request):
     return request.POST.get('send_links_email') == 'on'
 
 
+def report_email_choice(request):
+    """Read the start form's checkbox for the report email at the close of the review.
+
+    It sits in the same partial as the links email checkbox and shares its marker
+    and its rule: None means the cycle follows the organization's setting when it closes.
+    """
+    if links_email_choice(request) is None:
+        return None
+
+    return request.POST.get('send_report_email') == 'on'
+
+
 def selected_units(request):
     """
     The org chart units ticked on the bulk form; none ticked is a run for everyone.
@@ -2266,7 +2237,13 @@ def bulk_reviewees(user, org, units=()):
     return reviewees
 
 
-def plan_bulk_cycles(reviewees, bulk_source, questionnaire, category_flags, saved_lists=True):
+def bulk_sources(user):
+    """The sources of reviewers a bulk run may use. The previous review only for a user who sees the status
+    per reviewer: closing a review deletes the places nobody opened, so the places left tell who answered."""
+    return ('chart', 'previous', 'empty') if sees_reviewer_status(user) else ('chart', 'empty')
+
+
+def plan_bulk_cycles(reviewees, bulk_source, questionnaire, category_flags):
     """
     Work out which cycles a bulk run creates, without creating them. The form
     shows the numbers before the run, and the credit check counts only the
@@ -2279,8 +2256,6 @@ def plan_bulk_cycles(reviewees, bulk_source, questionnaire, category_flags, save
                      without the addresses of deactivated people
         'empty' — no reviewers yet (admins fill them in per cycle later)
     With 'chart' or 'previous', a person with a saved list gets their reviewers from it instead.
-    Not with `saved_lists` off: a self-only member selects the source for themselves, and
-    their form promises the reviewers of that source.
 
     Returns (planned, skipped): planned is a list of (reviewee, questionnaire,
     category flags, email assignments or None); skipped counts the people who
@@ -2294,7 +2269,7 @@ def plan_bulk_cycles(reviewees, bulk_source, questionnaire, category_flags, save
     unplaced_count = 0
     planned = []
     has_saved_list = set(ReviewSetup.objects.filter(reviewee__in=reviewees).values_list(
-        'reviewee_id', flat=True)) if saved_lists else set()
+        'reviewee_id', flat=True))
     for reviewee in reviewees:
         reviewee.organization = organization
         email_assignments = None
@@ -2359,6 +2334,8 @@ def review_cycle_bulk_preview(request):
     if not may_create_for_others(request.user):
         raise Http404
     bulk_source = request.POST.get('bulk_source', 'empty')
+    if bulk_source not in bulk_sources(request.user):
+        bulk_source = 'empty'
     units = selected_units(request)
     reviewees = bulk_reviewees(request.user, request.organization, units)
     planned, skipped = plan_bulk_cycles(reviewees, bulk_source, None, selected_category_flags(request))
@@ -2392,6 +2369,7 @@ def create_single_cycle(request, reviewee, questionnaire, category_flags, email_
             created_by=request.user,
             status='active',
             send_links_email=links_email_choice(request),
+            send_report_email=report_email_choice(request),
         )
         cycle.collect(category_flags)
         cycle.save()
@@ -2423,45 +2401,28 @@ def created_text(reviewee, reviewee_emails):
 
 
 def form_groups(groups):
-    """The groups of the cycle form with their wordings and the element ids of today."""
-    rows = []
-    for group in groups:
-        first, *rest = group.code.split('_')
-        name = first + ''.join(part.capitalize() for part in rest)  # 'directReport'
-        rows.append({
-            'code': group.code,
-            'is_self': group.is_self,
-            'card': group.text('card'),
-            'description': group.text('description'),
-            'picker': group.text('picker'),
-            'placeholder': group.text('placeholder'),
-            'plural': group.text('plural'),
-            'email_placeholder': group.text('email_placeholder'),
-            # The manager has no help under the picker and one line for the emails.
-            'picker_help': group.text('picker_help'),
-            'email_rows': 1 if group.is_self or group.kind == MANAGER else 2,
-            'checkbox_id': f'include{name[:1].upper()}{name[1:]}',
-            'picker_id': f'{name}Picker',
-            'emails_id': f'{name}Emails',
-        })
-    return rows
+    """The groups of the page New cycle with their wordings."""
+    return [{'code': group.code, 'card': group.text('card'), 'description': group.text('description')}
+            for group in groups]
 
 
 @login_required
 def review_cycle_create(request):
-    """Create a new review cycle (single or bulk)"""
+    """Run the cycles of several people. A review for one person starts on the page of that person."""
     if request.method == 'POST':
-        bulk_source = request.POST.get('bulk_source', 'empty')
-        # The form of a self-only member has no mode. The org chart or the
-        # previous cycle as the source of the reviewers makes it a bulk run:
-        # bulk_reviewees gives only the people this user may create a cycle
-        # for, so for them it is a run of one.
-        creation_mode = request.POST.get('creation_mode') or (
-            'bulk' if bulk_source in ('chart', 'previous') else 'single')
-        units = selected_units(request) if creation_mode == 'bulk' else []
+        if not may_create_for_others(request.user):
+            return redirect('review_cycle_create')
+        if 'reviewee' in request.POST:
+            # A form from before this change, still open in a browser, posts the one-person fields with a checked bulk_source.
+            return redirect('review_cycle_create')
+        bulk_source = request.POST.get('bulk_source')
+        if bulk_source not in bulk_sources(request.user):
+            # The form of a run always sends a source it offers. A post of the old one-person form has none.
+            return redirect('review_cycle_create')
+        units = selected_units(request)
         questionnaire_id = request.POST.get('questionnaire')
         # Reusing earlier cycles takes the questionnaire and categories from each of them.
-        reuse_previous = creation_mode == 'bulk' and bulk_source == 'previous'
+        reuse_previous = bulk_source == 'previous'
 
         if not questionnaire_id and not reuse_previous:
             messages.error(request, _('Questionnaire is required.'))
@@ -2485,131 +2446,69 @@ def review_cycle_create(request):
             )
             created_cycles = []
 
-            if creation_mode == 'bulk':
-                # Create cycles for all active reviewees. Intentionally do NOT
-                # send any emails here — the admin confirms sending on the
-                # follow-up bulk_send_invitations page. This prevents the
-                # request from stalling on SMTP and avoids surprise blasts.
-                reviewees = bulk_reviewees(request.user, org, units)
-                derived_count = 0
-                planned, unplaced_count = plan_bulk_cycles(
-                    reviewees, bulk_source, questionnaire, category_flags,
-                    saved_lists=may_create_for_others(request.user))
+            # Create cycles for all active reviewees. Intentionally do NOT
+            # send any emails here — the admin confirms sending on the
+            # follow-up bulk_send_invitations page. This prevents the
+            # request from stalling on SMTP and avoids surprise blasts.
+            reviewees = bulk_reviewees(request.user, org, units)
+            planned, unplaced_count = plan_bulk_cycles(reviewees, bulk_source, questionnaire, category_flags)
 
-                # Refuse the whole batch up front so the message can say how
-                # many credits it needs; the model gate still backs this up.
-                credits = cycle_credits(org)
-                if credits is not None and len(planned) > credits:
-                    raise NoCycleCredits(needed=len(planned), available=credits)
+            # Refuse the whole batch up front so the message can say how
+            # many credits it needs; the model gate still backs this up.
+            credits = cycle_credits(org)
+            if credits is not None and len(planned) > credits:
+                raise NoCycleCredits(needed=len(planned), available=credits)
 
-                with transaction.atomic():
-                    for reviewee, cycle_questionnaire, cycle_flags, email_assignments in planned:
-                        cycle = ReviewCycle(
-                            reviewee=reviewee,
-                            questionnaire=cycle_questionnaire,
-                            created_by=request.user,
-                            status='active',
-                            send_links_email=links_email_choice(request),
-                        )
-                        cycle.collect(cycle_flags)
-                        cycle.save()
-                        created_cycles.append(cycle)
-
-                        if email_assignments:
-                            for cat_code, emails in email_assignments.items():
-                                for _email in emails:
-                                    ReviewerToken.objects.create(cycle=cycle, category=cat_code)
-                            assign_tokens_to_emails(cycle, email_assignments)
-                            derived_count += 1
-
-                # Stash the cycle UUIDs in the session for the send-invitations
-                # confirmation step. Session avoids URL-length limits when the
-                # org has many reviewees.
-                request.session['pending_invitation_cycles'] = [
-                    str(c.uuid) for c in created_cycles
-                ]
-                request.session['pending_bulk_source'] = bulk_source
-
-                # One sentence per count, so each can take its plural form; and
-                # nothing about skipped people when nobody was skipped.
-                created = len(created_cycles)
-                if bulk_source == 'chart':
-                    sentence = ngettext(
-                        'Created %(count)s review cycle with reviewers from the org chart.',
-                        'Created %(count)s review cycles with reviewers from the org chart.',
-                        created) % {'count': created}
-                    messages.success(request, ' '.join([sentence, *skipped_sentence(bulk_source, unplaced_count)]))
-                elif bulk_source == 'previous':
-                    sentence = ngettext(
-                        'Created %(count)s review cycle with the questionnaire and reviewers of the previous cycle of that person.',
-                        'Created %(count)s review cycles, each with the questionnaire and reviewers of the previous cycle of that person.',
-                        created) % {'count': created}
-                    messages.success(request, ' '.join([sentence, *skipped_sentence(bulk_source, unplaced_count)]))
-                else:
-                    messages.success(
-                        request,
-                        _('Created %(count)s review cycles. No invitations have been sent yet.')
-                        % {'count': len(created_cycles)}
+            with transaction.atomic():
+                for reviewee, cycle_questionnaire, cycle_flags, email_assignments in planned:
+                    cycle = ReviewCycle(
+                        reviewee=reviewee,
+                        questionnaire=cycle_questionnaire,
+                        created_by=request.user,
+                        status='active',
+                        send_links_email=links_email_choice(request),
+                        send_report_email=report_email_choice(request),
                     )
-                return redirect('bulk_send_invitations')
+                    cycle.collect(cycle_flags)
+                    cycle.save()
+                    created_cycles.append(cycle)
 
+                    if email_assignments:
+                        for cat_code, emails in email_assignments.items():
+                            for _email in emails:
+                                ReviewerToken.objects.create(cycle=cycle, category=cat_code)
+                        assign_tokens_to_emails(cycle, email_assignments)
+
+            # Stash the cycle UUIDs in the session for the send-invitations
+            # confirmation step. Session avoids URL-length limits when the
+            # org has many reviewees.
+            request.session['pending_invitation_cycles'] = [
+                str(c.uuid) for c in created_cycles
+            ]
+            request.session['pending_bulk_source'] = bulk_source
+
+            # One sentence per count, so each can take its plural form; and
+            # nothing about skipped people when nobody was skipped.
+            created = len(created_cycles)
+            if bulk_source == 'chart':
+                sentence = ngettext(
+                    'Created %(count)s review cycle with reviewers from the org chart.',
+                    'Created %(count)s review cycles with reviewers from the org chart.',
+                    created) % {'count': created}
+                messages.success(request, ' '.join([sentence, *skipped_sentence(bulk_source, unplaced_count)]))
+            elif bulk_source == 'previous':
+                sentence = ngettext(
+                    'Created %(count)s review cycle with the questionnaire and reviewers of the previous cycle of that person.',
+                    'Created %(count)s review cycles, each with the questionnaire and reviewers of the previous cycle of that person.',
+                    created) % {'count': created}
+                messages.success(request, ' '.join([sentence, *skipped_sentence(bulk_source, unplaced_count)]))
             else:
-                # Single reviewee mode
-                reviewee_id = request.POST.get('reviewee')
-                if not reviewee_id:
-                    messages.error(request, _('Reviewee is required for single cycle creation.'))
-                    return redirect('review_cycle_create')
-
-                reviewee = creatable_reviewees(request.user, org).get(id=reviewee_id)
-
-                # Reviewer selections from the picker and the email textareas.
-                # The form hides categories this cycle skips; a stale or
-                # hand-made POST must not reinstate them.
-                groups = groups_for(org)
-                active = [g.code for g in groups if category_flags.get(f'include_{g.code}', True)]
-                listed = tuple(g.code for g in others(groups))
-                # A category that is switched off keeps its people in the saved list, as on the page.
-                people, emails, warnings = posted_setup(request, org, set(active) | set(listed))
-                email_assignments = {
-                    code: assigned if code in active else []
-                    for code, assigned in posted_emails(people, emails).items()}
-                for w in warnings:
-                    messages.warning(request, w)
-                send_now = request.POST.get('send_invitations_now') == '1'
-
-                cycle, reviewee_emails = create_single_cycle(
-                    request, reviewee, questionnaire, category_flags, email_assignments, send_now)
-
-                # The list of the reviewee is what the form sent, once the cycle stands and when the user asked for it.
-                if request.POST.get('save_reviewer_list') == '1' and any(people[c] or emails[c] for c in listed):
-                    save_review_setup(
-                        reviewee, questionnaire,
-                        {f'include_{g.code}': cycle.collects(g.code) for g in groups},
-                        {c: people[c] for c in listed}, {c: emails[c] for c in listed})
-
-                if any(email_assignments.values()):
-                    assigned = cycle.tokens.filter(reviewer_email__isnull=False).count()
-                    if send_now and assigned > 0:
-                        messages.success(
-                            request,
-                            _('Review cycle created for "%(name)s" with %(assigned)s reviewer(s) invited. The invitation emails go out within about five minutes.')
-                            % {'name': reviewee.name, 'assigned': assigned}
-                        )
-                        return redirect('review_cycle_detail', cycle_uuid=cycle.uuid)
-                    else:
-                        messages.success(
-                            request,
-                            _('Review cycle created for "%(name)s" with %(assigned)s reviewer(s) assigned. Visit the invitations page to send emails.')
-                            % {'name': reviewee.name, 'assigned': assigned}
-                        )
-                        # Redirect to invitations page to send emails
-                        return redirect('review_cycle_detail', cycle_uuid=cycle.uuid)
-                else:
-                    # No emails provided, show success and redirect to invitations.
-                    # The reviewee's emails were queued by create_single_cycle.
-                    messages.success(request, created_text(reviewee, reviewee_emails))
-                    # Redirect to invitations page to add reviewers
-                    return redirect('manage_invitations', cycle_uuid=cycle.uuid)
+                messages.success(
+                    request,
+                    _('Created %(count)s review cycles. No invitations have been sent yet.')
+                    % {'count': len(created_cycles)}
+                )
+            return redirect('bulk_send_invitations')
 
         except NoCycleCredits as e:
             messages.error(request, str(e))
@@ -2623,11 +2522,31 @@ def review_cycle_create(request):
             messages.error(request, _('Error creating review cycle: %(error)s') % {'error': str(e)})
             return redirect('review_cycle_create')
 
-    # GET request - show form
+    # GET request. A review for one person starts on the page of that person.
     org = request.organization or (request.user.profile.organization if hasattr(request.user, 'profile') else None)
 
     # Filter reviewees based on user permissions
     reviewees = creatable_reviewees(request.user, org).order_by('name')
+
+    person = request.GET.get('person')
+    if person:
+        try:
+            person_uuid = UUID(person)
+        except ValueError:
+            raise Http404
+        return redirect('reviewee_detail', reviewee_uuid=get_object_or_404(reviewees, uuid=person_uuid).uuid)
+
+    can_create_for_others = may_create_for_others(request.user)
+    if not can_create_for_others:
+        # Without the permission the reviewees are the own record only.
+        own = reviewees.filter(email__iexact=request.user.email or '').first()
+        if own is None:
+            messages.error(request, _('You are not in the list of reviewees, so you cannot start a review for yourself. Ask an administrator of your organization.'))
+            return redirect('admin_dashboard')
+        return redirect('reviewee_detail', reviewee_uuid=own.uuid)
+
+    if not reviewees.exists():
+        return redirect('reviewee_create')
 
     # Only show questionnaires from user's organization.
     # Prefetch sections/questions so report_type_label doesn't N+1 per option.
@@ -2637,6 +2556,8 @@ def review_cycle_create(request):
         .prefetch_related('sections__questions')
         .order_by('-is_default', 'name')
     )
+    if not questionnaires:
+        return redirect('questionnaire_list')
 
     # Org chart availability drives the default for the bulk-source radio:
     # if at least one unit exists we pre-select "derive from chart"; otherwise
@@ -2645,19 +2566,15 @@ def review_cycle_create(request):
     has_org_chart = bool(units)
     creates_for_whole_organization = request.user.has_perm('accounts.can_manage_organization')
 
-    can_create_for_others = may_create_for_others(request.user)
     context = {
         'reviewees': reviewees,
         'questionnaires': questionnaires,
-        'can_create_for_others': can_create_for_others,
-        # The reviewer sources that give a self-only member a cycle: the form offers only those.
-        'own_sources': set() if can_create_for_others else {
-            source for source in ('chart', 'previous') if plan_bulk_cycles(reviewees, source, None, {}, saved_lists=False)[0]},
         'creates_for_whole_organization': creates_for_whole_organization,
         **billing_context(org, request.user),
         'has_org_chart': has_org_chart,
         # A run for some departments is for those who otherwise run it for everyone.
         'bulk_units': units if creates_for_whole_organization else [],
+        'offers_previous': 'previous' in bulk_sources(request.user),
         'has_previous_cycles': ReviewCycle.objects.filter(reviewee__in=reviewees).exists(),
         'form_groups': form_groups(groups_for(org)),
     }
@@ -2771,18 +2688,8 @@ def review_cycle_detail(request, cycle_uuid):
     # Calculate completion stats
     total_tokens = tokens.count()
     completed_tokens = tokens.filter(completed_at__isnull=False).count()
-    claimed_tokens = tokens.filter(claimed_at__isnull=False).count()
-    # An invitation in the outbox is on its way; it is pending again once it failed
-    unsent = tokens.filter(reviewer_email__isnull=False, invitation_sent_at__isnull=True, completed_at__isnull=True)
-    queued_invites = unsent.filter(invitation_queued_at__isnull=False, email_error='').count()
-    pending_invites = unsent.count() - queued_invites
-    pending_reminders = tokens.filter(invitation_sent_at__isnull=False, completed_at__isnull=True).count()
     groups = collected(cycle)
-    # The self-assessment is never counted, also in a cycle that no longer collects it
-    email_invited_count = tokens.filter(reviewer_email__isnull=False).exclude(
-        category__in=[g.code for g in groups_for(cycle) if g.is_self]).count()
     completion_rate = (completed_tokens / total_tokens * 100) if total_tokens > 0 else 0
-    claimed_completion_rate = (completed_tokens / claimed_tokens * 100) if claimed_tokens > 0 else 0
 
     # Get report if exists
     try:
@@ -2805,20 +2712,26 @@ def review_cycle_detail(request, cycle_uuid):
         'shares_links': bool(others(groups)),
         'total_tokens': total_tokens,
         'completed_tokens': completed_tokens,
-        'pending_tokens': total_tokens - completed_tokens,
-        'claimed_tokens': claimed_tokens,
-        'pending_invites': pending_invites,
-        'queued_invites': queued_invites,
-        'pending_reminders': pending_reminders,
-        'email_invited_count': email_invited_count,
         'completion_rate': completion_rate,
-        'claimed_completion_rate': claimed_completion_rate,
         'report_exists': report_exists,
         'shows_reviewer_status': sees_reviewer_status(request.user),
+        'progress': labelled_progress(cycle),
+        'threshold': cycle.organization.min_responses_for_anonymity,
     }
-    if not context['shows_reviewer_status']:
-        context['progress'] = labelled_progress(cycle)
-        context['threshold'] = cycle.organization.min_responses_for_anonymity
+    # These numbers move when an invitation goes out or a reminder becomes possible: only for HR,
+    # and not in the context at all for anyone else, so no template can show them by mistake
+    if context['shows_reviewer_status']:
+        # An invitation in the outbox is on its way; it is pending again once it failed
+        unsent = tokens.filter(reviewer_email__isnull=False, invitation_sent_at__isnull=True, completed_at__isnull=True)
+        queued_invites = unsent.filter(invitation_queued_at__isnull=False, email_error='').count()
+        invites_total = tokens.filter(reviewer_email__isnull=False).count()
+        context.update({
+            'pending_invites': unsent.count() - queued_invites,
+            'queued_invites': queued_invites,
+            'pending_reminders': tokens.filter(invitation_sent_at__isnull=False, completed_at__isnull=True).count(),
+            'invites_total': invites_total,
+            'invites_sent': invites_total - unsent.count(),
+        })
 
     return render(request, 'admin_dashboard/review_cycle_detail.html', context)
 
@@ -3278,6 +3191,10 @@ def set_report_email(request, cycle_uuid):
         messages.success(request, _('Report email setting updated for this cycle.'))
     else:
         messages.error(request, _('This cycle is already completed.'))
+    next_page = request.POST.get('next', '')
+    if url_has_allowed_host_and_scheme(
+            next_page, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
+        return HttpResponseRedirect(next_page)
     return redirect('review_cycle_detail', cycle_uuid=cycle.uuid)
 
 
@@ -4904,6 +4821,15 @@ def org_chart_membership_delete(request, membership_id):
 # ============================================================================
 
 
+def start_setup(user, org, reviewee, source=None):
+    """The reviewers a start for this person takes: the answer of `review_setup`. The names of the quick
+    dialog and the quick start both read it here, so they cannot differ. None for a user who may not
+    read the list (`reads_reviewers_to_start`)."""
+    if not reads_reviewers_to_start(user, org, reviewee):
+        return None
+    return review_setup(reviewee, source=source, with_previous=sees_reviewer_status(user))
+
+
 @login_required
 def derive_reviewers_for_cycle(request):
     """
@@ -4946,9 +4872,8 @@ def derive_reviewers_for_cycle(request):
     source, questionnaire = 'chart', None
     # The saved list and the previous review hold more than the chart (emails
     # someone typed): only a user who may start a cycle for the person gets them.
-    if creatable_reviewees(request.user, org).filter(pk=reviewee.pk).exists():
-        setup = review_setup(reviewee, source=request.GET.get('source'),
-                             with_previous=sees_reviewer_status(request.user))
+    setup = start_setup(request.user, org, reviewee, source=request.GET.get('source'))
+    if setup is not None:
         shown, emails, flags, source = setup.people, setup.emails, setup.flags, setup.source
         questionnaire = setup.questionnaire.id if setup.questionnaire else None
     else:

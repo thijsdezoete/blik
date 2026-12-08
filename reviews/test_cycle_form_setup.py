@@ -5,7 +5,6 @@ from accounts.factories import OrgUnitFactory, OrgUnitMembershipFactory, Reviewe
 from accounts.models import ReviewSetup
 from accounts.permissions import assign_organization_admin, assign_organization_member
 from questionnaires.factories import QuestionnaireFactory
-from subscriptions.testing import grant
 from reviews.models import ReviewCycle
 from reviews.setup import save_review_setup
 
@@ -14,7 +13,7 @@ NO_EMAILS = {'manager': [], 'peer': [], 'direct_report': []}
 ALL_FLAGS = {'include_self': True, 'include_manager': True, 'include_peer': True, 'include_direct_report': True}
 
 
-class CycleFormSaveTests(TestCase):
+class StartOnThePersonPageTests(TestCase):
     def setUp(self):
         self.profile = UserProfileFactory()
         self.user = self.profile.user
@@ -26,10 +25,10 @@ class CycleFormSaveTests(TestCase):
         self.blair = RevieweeFactory(organization=self.org, name='Blair Chen', email='blair@acme.example')
 
     def post_form(self, **fields):
-        return self.client.post(reverse('review_cycle_create'), {
-            'creation_mode': 'single', 'questionnaire': self.questionnaire.id, 'reviewee': self.alex.id,
+        return self.client.post(reverse('reviewee_detail', args=[self.alex.uuid]), {
+            'action': 'start', 'questionnaire': self.questionnaire.id,
             'categories_submitted': '1', 'include_self': 'on', 'include_manager': 'on', 'include_peer': 'on',
-            'save_reviewer_list': '1', **fields,
+            **fields,
         })
 
     def save_list(self, people=None, emails=None, flags=None):
@@ -46,39 +45,16 @@ class CycleFormSaveTests(TestCase):
         cycle = ReviewCycle.objects.get(reviewee=self.alex)
         self.assertFalse(cycle.tokens.filter(reviewer_email='blair@acme.example').exists())
 
-    def test_without_the_save_box_the_cycle_is_made_and_the_saved_list_stays(self):
-        self.save_list(people={'manager': [self.blair]})
-
-        self.post_form(save_reviewer_list='', peer_emails='dana@acme.example')
-
-        cycle = ReviewCycle.objects.get(reviewee=self.alex)
-        self.assertTrue(cycle.tokens.filter(reviewer_email='dana@acme.example').exists())
-        self.assertEqual(
-            list(ReviewSetup.objects.get(reviewee=self.alex).reviewers.values_list('category', 'person__email', 'email')),
-            [('manager', 'blair@acme.example', '')])
-
-    def test_sending_the_form_with_reviewers_saves_them_for_the_reviewee(self):
-        self.post_form(manager_reviewees=[str(self.blair.uuid)], peer_emails='dana@acme.example')
-
-        saved = ReviewSetup.objects.get(reviewee=self.alex)
-        self.assertEqual(saved.questionnaire, self.questionnaire)
-        self.assertEqual(
-            (saved.include_self, saved.include_manager, saved.include_peer, saved.include_direct_report),
-            (True, True, True, False))
-        self.assertEqual(
-            sorted(saved.reviewers.values_list('category', 'person', 'email'), key=str),
-            sorted([('manager', self.blair.pk, ''), ('peer', None, 'dana@acme.example')], key=str))
-
     def test_a_switched_off_category_keeps_its_people_in_the_list_and_gets_no_tokens(self):
         casey = RevieweeFactory(organization=self.org, name='Casey Jones', email='casey@acme.example')
         self.save_list(people={'manager': [self.blair], 'peer': [casey]}, emails={'peer': ['dana@acme.example']})
 
         # Peers off; the browser still posts the peer fields it was filled with.
-        self.client.post(reverse('review_cycle_create'), {
-            'creation_mode': 'single', 'questionnaire': self.questionnaire.id, 'reviewee': self.alex.id,
+        self.client.post(reverse('reviewee_detail', args=[self.alex.uuid]), {
+            'action': 'start', 'questionnaire': self.questionnaire.id,
             'categories_submitted': '1', 'include_self': 'on', 'include_manager': 'on',
             'manager_reviewees': [str(self.blair.uuid)], 'peer_reviewees': [str(casey.uuid)],
-            'peer_emails': 'dana@acme.example', 'save_reviewer_list': '1'})
+            'peer_emails': 'dana@acme.example'})
 
         saved = ReviewSetup.objects.get(reviewee=self.alex)
         self.assertFalse(saved.include_peer)
@@ -90,24 +66,10 @@ class CycleFormSaveTests(TestCase):
         self.assertEqual(sorted(cycle.tokens.values_list('category', 'reviewer_email')),
                          [('manager', 'blair@acme.example'), ('self', 'alex@acme.example')])
 
-    def test_sending_the_form_without_reviewers_saves_nothing(self):
-        self.post_form()
-
-        self.assertFalse(ReviewSetup.objects.exists())
-
-
-    def test_a_failed_cycle_creation_saves_no_list(self):
-        grant(self.org, 0)
-
-        self.post_form(manager_reviewees=[str(self.blair.uuid)], peer_emails='dana@acme.example')
-
-        self.assertFalse(ReviewSetup.objects.exists())
-        self.assertFalse(ReviewCycle.objects.exists())
-
     def test_an_anonymous_request_to_the_form_goes_to_the_login_page(self):
         self.client.logout()
 
-        response = self.client.post(reverse('review_cycle_create'), {'creation_mode': 'single'})
+        response = self.client.post(reverse('review_cycle_create'), {})
 
         self.assertEqual(response.status_code, 302)
         self.assertIn('login', response['Location'])

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 12:15+0000\n"
+"POT-Creation-Date: 2026-12-08 08:20+0000\n"
 "PO-Revision-Date: 2026-11-14 12:05+0000\n"
 "Last-Translator: Chris Maugino <maugino@gmail.com>\n"
 "Language-Team: French\n"
@@ -1278,12 +1278,12 @@ msgstr[1] ""
 msgid "Created %(count)s review cycles. No invitations have been sent yet."
 msgstr "Créé %(count)s cycles de revue. Aucune invitation n’a encore été envoyée."
 
-msgid "Reviewee is required for single cycle creation."
-msgstr "Une personne évaluée est requise pour créer un cycle individuel."
-
 #, python-format
 msgid "Error creating review cycle: %(error)s"
 msgstr "cycle d’évaluation de création d’erreurs : %(error)s"
+
+msgid "You are not in the list of reviewees, so you cannot start a review for yourself. Ask an administrator of your organization."
+msgstr "Vous ne figurez pas dans la liste des personnes évaluées, vous ne pouvez donc pas lancer de cycle d’évaluation pour vous-même. Adressez-vous à un admin de votre organisation."
 
 msgid "No pending cycles to send invitations for."
 msgstr "Aucun cycle en attente pour lequel envoyer des invitations."
@@ -2894,6 +2894,66 @@ msgstr "À l’initiative"
 msgid "Self-directed achiever who consistently improves systems"
 msgstr "Réalisateur autonome qui améliore constamment les systèmes"
 
+msgid "When reporting problems, investigate root causes"
+msgstr "Lorsque vous signalez un problème, recherchez-en les causes profondes"
+
+msgid "Respond to guidance with thoughtful analysis"
+msgstr "Analysez les conseils reçus avec discernement"
+
+msgid "Ask clarifying questions before escalating"
+msgstr "Posez des questions de clarification avant de faire remonter un problème"
+
+msgid "Next time you spot an issue, spend 10 minutes investigating before reporting"
+msgstr "La prochaine fois que vous repérez un problème, consacrez 10 minutes à l’analyser avant de le signaler"
+
+msgid "When given a task, propose at least one way to approach it"
+msgstr "Lorsqu’une tâche vous est confiée, proposez au moins une méthode pour l’aborder"
+
+msgid "Research multiple solution options before asking for help"
+msgstr "Étudiez plusieurs pistes de solution avant de demander de l’aide"
+
+msgid "Take ownership of problems you discover"
+msgstr "Prenez en charge les problèmes que vous repérez"
+
+msgid "Present tradeoffs of different approaches"
+msgstr "Présentez les compromis associés aux différentes approches"
+
+msgid "When facing a problem, list 2-3 possible solutions before asking for help"
+msgstr "Face à un problème, identifiez 2 ou 3 solutions possibles avant de demander de l’aide"
+
+msgid "Volunteer to own a small problem end-to-end this sprint"
+msgstr "Proposez de prendre en charge de bout en bout un problème de moindre ampleur au cours de ce sprint"
+
+msgid "Make clear recommendations backed by reasoning"
+msgstr "Formulez des recommandations claires et étayées"
+
+msgid "Proactively identify improvements before issues arise"
+msgstr "Repérez les améliorations possibles avant que des problèmes ne surviennent"
+
+msgid "Build confidence in decision-making through successful recommendations"
+msgstr "Renforcez votre confiance dans la prise de décision en formulant des recommandations pertinentes"
+
+msgid "Present your next problem-solution with a specific recommendation and why"
+msgstr "Pour votre prochain problème, présentez une solution accompagnée d’une recommandation précise et de sa justification"
+
+msgid "Identify one process improvement opportunity this week"
+msgstr "Repérez cette semaine une possibilité d’améliorer un processus"
+
+msgid "Execute solutions autonomously within your domain"
+msgstr "Mettez en œuvre de façon autonome des solutions dans votre périmètre"
+
+msgid "Inform stakeholders after implementing fixes"
+msgstr "Informez les parties prenantes après la mise en œuvre des correctifs"
+
+msgid "Drive systemic improvements, not just point solutions"
+msgstr "Faites progresser les améliorations de fond, au-delà des solutions ponctuelles"
+
+msgid "Fix the next issue you discover without asking permission (inform after)"
+msgstr "Résolvez le prochain problème identifié sans demander d’autorisation (puis informez les personnes concernées)"
+
+msgid "Document your decision-making process for others to learn from"
+msgstr "Documentez votre processus de décision afin d’en faire bénéficier les autres"
+
 msgid "Developing Contributor"
 msgstr "Contributeur en développement"
 
@@ -3150,66 +3210,6 @@ msgstr "Rapports"
 #, python-format
 msgid "Report for %(cycle)s"
 msgstr "Faites un rapport pour %(cycle)s"
-
-msgid "When reporting problems, investigate root causes"
-msgstr "Lorsque vous signalez un problème, recherchez-en les causes profondes"
-
-msgid "Respond to guidance with thoughtful analysis"
-msgstr "Analysez les conseils reçus avec discernement"
-
-msgid "Ask clarifying questions before escalating"
-msgstr "Posez des questions de clarification avant de faire remonter un problème"
-
-msgid "Next time you spot an issue, spend 10 minutes investigating before reporting"
-msgstr "La prochaine fois que vous repérez un problème, consacrez 10 minutes à l’analyser avant de le signaler"
-
-msgid "When given a task, propose at least one way to approach it"
-msgstr "Lorsqu’une tâche vous est confiée, proposez au moins une méthode pour l’aborder"
-
-msgid "Research multiple solution options before asking for help"
-msgstr "Étudiez plusieurs pistes de solution avant de demander de l’aide"
-
-msgid "Take ownership of problems you discover"
-msgstr "Prenez en charge les problèmes que vous repérez"
-
-msgid "Present tradeoffs of different approaches"
-msgstr "Présentez les compromis associés aux différentes approches"
-
-msgid "When facing a problem, list 2-3 possible solutions before asking for help"
-msgstr "Face à un problème, identifiez 2 ou 3 solutions possibles avant de demander de l’aide"
-
-msgid "Volunteer to own a small problem end-to-end this sprint"
-msgstr "Proposez de prendre en charge de bout en bout un problème de moindre ampleur au cours de ce sprint"
-
-msgid "Make clear recommendations backed by reasoning"
-msgstr "Formulez des recommandations claires et étayées"
-
-msgid "Proactively identify improvements before issues arise"
-msgstr "Repérez les améliorations possibles avant que des problèmes ne surviennent"
-
-msgid "Build confidence in decision-making through successful recommendations"
-msgstr "Renforcez votre confiance dans la prise de décision en formulant des recommandations pertinentes"
-
-msgid "Present your next problem-solution with a specific recommendation and why"
-msgstr "Pour votre prochain problème, présentez une solution accompagnée d’une recommandation précise et de sa justification"
-
-msgid "Identify one process improvement opportunity this week"
-msgstr "Repérez cette semaine une possibilité d’améliorer un processus"
-
-msgid "Execute solutions autonomously within your domain"
-msgstr "Mettez en œuvre de façon autonome des solutions dans votre périmètre"
-
-msgid "Inform stakeholders after implementing fixes"
-msgstr "Informez les parties prenantes après la mise en œuvre des correctifs"
-
-msgid "Drive systemic improvements, not just point solutions"
-msgstr "Faites progresser les améliorations de fond, au-delà des solutions ponctuelles"
-
-msgid "Fix the next issue you discover without asking permission (inform after)"
-msgstr "Résolvez le prochain problème identifié sans demander d’autorisation (puis informez les personnes concernées)"
-
-msgid "Document your decision-making process for others to learn from"
-msgstr "Documentez votre processus de décision afin d’en faire bénéficier les autres"
 
 #, python-format
 msgid "Insufficient responses (minimum %(count)s required)"
@@ -5468,7 +5468,7 @@ msgid "Member who manages a unit"
 msgstr ""
 
 msgid "From the org chart"
-msgstr ""
+msgstr "De l’organigramme"
 
 #, fuzzy
 #| msgid "Can create review cycles for others"
@@ -7342,6 +7342,30 @@ msgstr ""
 msgid "Email the reviewee the links to share"
 msgstr ""
 
+msgid "Email the report when the review closes"
+msgstr "Envoyer le rapport par e-mail à la clôture du cycle"
+
+msgid "You can change this on the page of the cycle until the review closes."
+msgstr "Ce choix peut être modifié sur la page du cycle jusqu’à la clôture."
+
+#, python-format
+msgid "Email the report to %(name)s"
+msgstr "Envoyer le rapport par e-mail à %(name)s"
+
+msgid "This is the setting of your organization. A change here is for this review only."
+msgstr "Ce paramètre est celui de l’organisation. Une modification ici vaut pour ce cycle seulement."
+
+msgid "Chosen for this review."
+msgstr "Choix fait pour ce cycle."
+
+#, python-format
+msgid "%(name)s gets the report by email when this review closes."
+msgstr "%(name)s reçoit le rapport par e-mail à la clôture de ce cycle."
+
+#, python-format
+msgid "%(name)s does not get the report by email. An admin or HR can send it after the review closes."
+msgstr "%(name)s ne reçoit pas le rapport par e-mail. Un admin ou les RH peuvent l’envoyer après la clôture du cycle."
+
 #, python-format
 msgid "Delete the group \"%(name)s\"? The reviews that exist keep it."
 msgstr "Supprimer le groupe «%(name)s» ? Les cycles d’évaluation existants le conservent."
@@ -7462,6 +7486,153 @@ msgstr "Le rapport n’affiche un groupe que si au moins %(threshold)s de ses é
 #, python-format
 msgid "These groups are always in the report: %(groups)s."
 msgstr "Ces groupes figurent toujours dans le rapport : %(groups)s."
+
+#, python-format
+msgid "Created on %(date)s"
+msgstr "Créé sur %(date)s"
+
+#, python-format
+msgid "%(counter)s reviewer"
+msgid_plural "%(counter)s reviewers"
+msgstr[0] "%(counter)s évaluateur"
+msgstr[1] "%(counter)s évaluateurs"
+
+msgid "Send Invite"
+msgstr "Envoyer une invitation"
+
+msgid "Remove"
+msgstr "Supprimer"
+
+msgid "Send Reminder"
+msgstr "Envoyer un rappel"
+
+msgid "No reviewers invited yet."
+msgstr "Aucun évaluateur n’est encore invité."
+
+msgid "Invite reviewers"
+msgstr "Invitez les évaluateurs"
+
+msgid "Manage this review"
+msgstr "Gérer ce cycle"
+
+msgid "Invitations"
+msgstr "Invitations"
+
+#, python-format
+msgid "%(sent)s of %(total)s invitations are sent."
+msgstr "%(sent)s invitations sur %(total)s sont envoyées."
+
+#, python-format
+msgid "%(counter)s is not sent yet."
+msgid_plural "%(counter)s are not sent yet."
+msgstr[0] "%(counter)s n’est pas encore envoyée."
+msgstr[1] "%(counter)s ne sont pas encore envoyées."
+
+#, python-format
+msgid "%(counter)s invitation is queued and goes out within about five minutes."
+msgid_plural "%(counter)s invitations are queued and go out within about five minutes, one email per reviewer."
+msgstr[0] ""
+msgstr[1] ""
+
+#, fuzzy
+#| msgid "Send invitation emails to all reviewers who have been assigned but not sent invites yet"
+msgid "Queue the invitation emails to all reviewers who have been assigned but not invited yet. They go out within about five minutes."
+msgstr "Envoyez des e-mails d’invitation à tous les évaluateurs qui ont été assignés mais pas encore reçus d’invitations"
+
+msgid "Send All Pending Invites"
+msgstr "Envoyez toutes les invitations en attente"
+
+msgid "Manage Invitations"
+msgstr "Gérer les invitations"
+
+msgid "Reminders"
+msgstr "Rappels"
+
+#, python-format
+msgid "%(counter)s invited reviewer did not answer yet."
+msgid_plural "%(counter)s invited reviewers did not answer yet."
+msgstr[0] "%(counter)s évaluateur invité n’a pas encore répondu."
+msgstr[1] "%(counter)s évaluateurs invités n’ont pas encore répondu."
+
+msgid "There is nobody to remind."
+msgstr "Il n’y a personne à qui envoyer un rappel."
+
+msgid "Queue a reminder to every reviewer who was invited but has not completed their feedback yet. One email per reviewer, within about five minutes."
+msgstr ""
+
+msgid "Remind All Pending Reviewers"
+msgstr "Rappeler à tous les évaluateurs en attente"
+
+msgid "Share these links with reviewers. Each link will randomly assign an available token from the category. Reviewers can bookmark their feedback link or return later - progress is saved automatically."
+msgstr "Partagez ces liens avec les évaluateurs. Chaque lien attribuera aléatoirement un jeton disponible dans la catégorie. Les évaluateurs pourront ajouter leur lien de retour en favori ou revenir plus tard - la progression est sauvegardée automatiquement."
+
+#, fuzzy, python-format
+#| msgid "Failed to send to %(email)s: %(error)s"
+msgid "The email with these links to %(email)s failed: %(error)s"
+msgstr "Échec d’envoi à %(email)s: %(error)s"
+
+msgid "Blik tries again within about five minutes, or send the links again below."
+msgstr ""
+
+#, python-format
+msgid "The email with these links to %(email)s is queued and goes out within about five minutes."
+msgstr ""
+
+msgid "The reviewee did not get an email with these links when the review started."
+msgstr ""
+
+msgid "Copy Link"
+msgstr "Lien copié"
+
+msgid "Resend the links to the reviewee"
+msgstr "Réenvoyez les liens a la personne évaluée"
+
+#, fuzzy
+#| msgid "Resend the links to the reviewee"
+msgid "Send the links to the reviewee"
+msgstr "Réenvoyez les liens a la personne évaluée"
+
+msgid "When this review closes"
+msgstr "À la clôture du cycle"
+
+msgid "The review also closes by itself after the last answer."
+msgstr "Le cycle se clôt aussi de lui-même après la dernière réponse."
+
+msgid "Close Cycle & Generate Report"
+msgstr "Clôturer le cycle et générer un rapport"
+
+msgid "View Report (Admin)"
+msgstr "Voir le rapport (vue administrateur)"
+
+msgid "Regenerate Report"
+msgstr "Générer à nouveau le rapport"
+
+msgid "Generate Report"
+msgstr "Générer un rapport"
+
+#, python-format
+msgid "With the email on, %(name)s gets the report now."
+msgstr "Avec l’e-mail activé, %(name)s reçoit le rapport tout de suite."
+
+#, fuzzy
+#| msgid "Review Details"
+msgid "Details"
+msgstr "Détails de l'avis produit"
+
+msgid "Edit in Django Admin"
+msgstr "Édition dans l’administration Django"
+
+msgid "API Identifiers"
+msgstr "Identifiants d’API"
+
+msgid "Cycle UUID:"
+msgstr "UUID du cycle :"
+
+msgid "Copy"
+msgstr "Copier"
+
+msgid "Reviewee UUID:"
+msgstr "UUID de la personne évaluée :"
 
 #, python-format
 msgid "€%(amount)s"
@@ -7667,24 +7838,94 @@ msgstr ""
 msgid "Current review"
 msgstr "Create Review"
 
+msgid "Scores per group"
+msgstr "Scores par groupe"
+
+msgid "Group"
+msgstr "Groupe"
+
+msgid "All others"
+msgstr "Tous les autres"
+
+msgid "Scale 1 to 5"
+msgstr "Échelle de 1 à 5"
+
+msgid "of 5"
+msgstr "sur 5"
+
 #, python-format
-msgid "Created on %(date)s"
-msgstr "Créé sur %(date)s"
+msgid "To Reach %(stage)s"
+msgstr "Pour atteindre %(stage)s"
 
-msgid "Send Reminder"
-msgstr "Envoyer un rappel"
+msgid "Learn more about the Dreyfus Model"
+msgstr "En savoir plus sur le modèle de Dreyfus"
 
-msgid "Close Cycle & Generate Report"
-msgstr "Clôturer le cycle et générer un rapport"
+msgid "Agency & Initiative"
+msgstr "Autonomie et initiative"
+
+msgid "Learn more about Agency Levels"
+msgstr "En savoir plus sur les niveaux d’agence"
+
+msgid "Performance matrix"
+msgstr "Matrice de performance"
+
+msgid "Learn more about the Performance Matrix"
+msgstr "En savoir plus sur la matrice de performance"
+
+msgid "Advice from the questionnaire"
+msgstr "Conseils du questionnaire"
+
+msgid "The questionnaire gives this advice for the questions with a low score."
+msgstr "Le questionnaire donne ces conseils pour les questions ayant obtenu un score faible."
+
+msgid "Results over time"
+msgstr "Évolution des résultats"
+
+msgid "Other reviewers (average)"
+msgstr "Autres évaluateurs (moyenne)"
+
+#, python-format
+msgid "Line chart of the score in %(n)s review."
+msgid_plural "Line chart of the score in %(n)s reviews."
+msgstr[0] "Graphique en courbes du score pour %(n)s évaluation."
+msgstr[1] "Graphique en courbes du score pour %(n)s évaluations."
+
+msgid "Other reviewers:"
+msgstr "Autres évaluateurs :"
+
+msgid "Self-assessment:"
+msgstr "Auto-évaluation :"
+
+#, python-format
+msgid "Self-assessment, %(date)s: %(value)s"
+msgstr "Auto-évaluation, %(date)s : %(value)s"
+
+#, python-format
+msgid "Other reviewers, %(date)s: %(value)s"
+msgstr "Autres évaluateurs, %(date)s : %(value)s"
+
+#, python-format
+msgid "Went up most since %(date)s"
+msgstr "Plus fortes hausses depuis le %(date)s"
+
+#, python-format
+msgid "Went down since %(date)s"
+msgstr "Baisses depuis le %(date)s"
+
+msgid "Section"
+msgstr "Section"
+
+msgid "Change"
+msgstr "Variation"
+
+msgid "The scores are the average of the other reviewers, without the self-assessment. Blik compares reviews with the same questionnaire only. A change shows only when both reviews have enough answers to keep the reviewers anonymous."
+msgstr "Les scores correspondent à la moyenne des autres évaluateurs, sans l’auto-évaluation. Blik compare uniquement les évaluations utilisant le même questionnaire. Une variation apparaît uniquement lorsque les deux évaluations ont suffisamment de réponses pour préserver l’anonymat des évaluateurs."
 
 msgid "Latest review in figures"
 msgstr ""
 
 msgid "Overall score (excluding self-assessment)"
 msgstr "Score global (hors auto-évaluation)"
-
-msgid "of 5"
-msgstr ""
 
 msgid "Self vs others"
 msgstr "Soi contre les autres"
@@ -7719,7 +7960,10 @@ msgstr ""
 
 msgctxt "the overall score of a review, as a column head"
 msgid "Score"
-msgstr ""
+msgstr "Score"
+
+msgid "Who reviews me"
+msgstr "Qui m’évalue"
 
 msgid "Fill from org chart"
 msgstr ""
@@ -7735,13 +7979,20 @@ msgstr "Tous les retours sont anonymes. Personne ne peut voir qui a donné quell
 msgid "A change in this list applies to the next review. A review in progress keeps its reviewers."
 msgstr ""
 
-msgid "Separate multiple emails with commas or newlines."
-msgstr ""
+msgid "Search for a person, or type an email address and press Enter."
+msgstr "Recherchez une personne, ou saisissez une adresse e-mail et appuyez sur Entrée."
 
-#, fuzzy
-#| msgid "Start the review"
+msgid "Type an email address and press Enter. You can paste several addresses at once."
+msgstr "Saisissez une adresse e-mail et appuyez sur Entrée. Vous pouvez coller plusieurs adresses à la fois."
+
 msgid "From the previous review"
-msgstr "Commencez l'évaluation"
+msgstr "Du cycle d’évaluation précédent"
+
+msgid "From the saved list. This list differs from the org chart."
+msgstr "De la liste enregistrée. Cette liste diffère de l’organigramme."
+
+msgid "From the saved list"
+msgstr "De la liste enregistrée"
 
 #, fuzzy
 #| msgid "The questions could not be loaded. Please try again."
@@ -7757,14 +8008,13 @@ msgstr[0] "Moins de %(counter)s évaluateur a répondu. Pour garder les réponse
 msgstr[1] "Moins de %(counter)s évaluateurs ont répondu. Pour garder les réponses anonymes, le rapport ne les montre pas."
 
 #, fuzzy
-#| msgid "Enter email addresses for reviewers now, or skip and add them later. Separate multiple emails with commas or newlines."
-msgid "Use this only for reviewers who aren't yet in Blik and you don't want to create a profile for. Separate multiple emails with commas or newlines."
-msgstr "Saisissez les adresses e-mail des évaluateurs maintenant, ou ignorez cette étape et ajoutez-les plus tard. Séparez plusieurs adresses par des virgules ou des retours à la ligne."
-
-#, fuzzy
 #| msgid "Invite reviewers"
 msgid "Save reviewers"
 msgstr "Invitez les évaluateurs"
+
+#, python-format
+msgid "First review: %(score)s"
+msgstr "Première évaluation : %(score)s"
 
 msgid "Start a review"
 msgstr "Commencez une revue"
@@ -7772,30 +8022,20 @@ msgstr "Commencez une revue"
 msgid "This person already has an active cycle. This will start another review."
 msgstr "Cette personne a déjà un cycle actif. Cette action lancera une nouvelle évaluation."
 
-msgid "The previous questionnaire is archived. An active questionnaire has been selected."
-msgstr "Le questionnaire précédent est archivé. Un questionnaire actif a été sélectionné."
+msgid "Nobody is named yet. The review starts with empty places, and you assign reviewers in the next step."
+msgstr "Personne n’est encore nommé. Le cycle commence avec des places vides, et vous attribuez les évaluateurs à l’étape suivante."
+
+msgid "Change the reviewers"
+msgstr "Modifier les évaluateurs"
+
+msgid "Loading the reviewers…"
+msgstr "Chargement des évaluateurs…"
 
 msgid "Feedback Categories"
 msgstr "Catégories de rétroaction"
 
-#, fuzzy
-#| msgid "Reviewers can open the descriptions below the question."
-msgid "Reviewers come from the list on the person's page."
-msgstr "Les évaluateurs peuvent ouvrir les descriptions ci-dessous de la question."
-
-msgid "Reviewers come from the org chart."
-msgstr ""
-
-#, fuzzy
-#| msgid "Reviewers are copied from the previous cycle. Invitations are sent to reviewers who have an email address."
-msgid "Reviewers are copied from the previous cycle. Reviewers with an email address get their invitation within about five minutes."
-msgstr "Les évaluateurs sont copiés du cycle précédent. Les invitations sont envoyées aux évaluateurs ayant une adresse e-mail."
-
-msgid "The cycle starts with space for a self-assessment, three peers and one manager. You can assign reviewers in the next step."
-msgstr "Le cycle commence par un espace pour une auto-évaluation, trois pairs et un manager. Vous pouvez attribuer les évaluateurs à l’étape suivante."
-
-msgid "The cycle starts with space for a self-assessment and for reviewers. You can assign reviewers in the next step."
-msgstr "Le cycle commence avec de la place pour une auto-évaluation et pour des évaluateurs. Vous pouvez attribuer les évaluateurs à l’étape suivante."
+msgid "The previous questionnaire is archived. An active questionnaire has been selected."
+msgstr "Le questionnaire précédent est archivé. Un questionnaire actif a été sélectionné."
 
 msgid "The reviewee is notified by email right away."
 msgstr "Le personne qui reçoit un avis est informé par e-mail immédiatement."
@@ -8332,18 +8572,6 @@ msgstr "Cycle d'évaluation : %(name)s"
 msgid "Questionnaire:"
 msgstr "Questionnaire :"
 
-msgid "API Identifiers"
-msgstr "Identifiants d’API"
-
-msgid "Cycle UUID:"
-msgstr "UUID du cycle :"
-
-msgid "Copy"
-msgstr "Copier"
-
-msgid "Reviewee UUID:"
-msgstr "UUID de la personne évaluée :"
-
 msgid "Report Available"
 msgstr "Rapport disponible"
 
@@ -8372,18 +8600,12 @@ msgid_plural "Viewed %(counter)s times"
 msgstr[0] "Visionné %(counter)s fois"
 msgstr[1] "Vu %(counter)s fois"
 
-msgid "View Report (Admin)"
-msgstr "Voir le rapport (vue administrateur)"
-
 msgid "View Report (Reviewee View)"
 msgstr "Voir le rapport (vue de la personne évaluée)"
 
 #, python-format
 msgid "Send Report to %(name)s"
 msgstr "Envoyer le rapport à %(name)s"
-
-msgid "Regenerate Report"
-msgstr "Générer à nouveau le rapport"
 
 msgid "Review Completion Details"
 msgstr "Détails de l’avancement de l’évaluation"
@@ -8398,129 +8620,16 @@ msgstr "Nombre total d’évaluateurs"
 msgid "Completion Rate"
 msgstr "Taux de complétion"
 
-msgid "Progress"
-msgstr "Progression"
-
-#, python-format
-msgid "%(completed_tokens)s of %(claimed_tokens)s in progress (%(rate)s%%)"
-msgstr "%(completed_tokens)s sur %(claimed_tokens)s en cours (%(rate)s%%)"
-
-#, python-format
-msgid "%(completed_tokens)s of %(total_tokens)s total (%(rate)s%%)"
-msgstr "%(completed_tokens)s sur %(total_tokens)s au total (%(rate)s%%)"
-
-msgid "Invitation Links"
-msgstr "Liens d’invitation"
-
-msgid "Alternative to email invites"
-msgstr "Alternative aux invitations par e-mail"
-
-msgid "Share these links with reviewers. Each link will randomly assign an available token from the category. Reviewers can bookmark their feedback link or return later - progress is saved automatically."
-msgstr "Partagez ces liens avec les évaluateurs. Chaque lien attribuera aléatoirement un jeton disponible dans la catégorie. Les évaluateurs pourront ajouter leur lien de retour en favori ou revenir plus tard - la progression est sauvegardée automatiquement."
-
-msgid "Copy Link"
-msgstr "Lien copié"
-
-#, fuzzy, python-format
-#| msgid "Failed to send to %(email)s: %(error)s"
-msgid "The email with these links to %(email)s failed: %(error)s"
-msgstr "Échec d’envoi à %(email)s: %(error)s"
-
-msgid "Blik tries again within about five minutes, or send the links again below."
-msgstr ""
-
-#, python-format
-msgid "The email with these links to %(email)s is queued and goes out within about five minutes."
-msgstr ""
-
-msgid "The reviewee did not get an email with these links when the review started."
-msgstr ""
-
-msgid "Resend the links to the reviewee"
-msgstr "Réenvoyez les liens a la personne évaluée"
-
-#, fuzzy
-#| msgid "Resend the links to the reviewee"
-msgid "Send the links to the reviewee"
-msgstr "Réenvoyez les liens a la personne évaluée"
-
 #, fuzzy
 #| msgid "Answer option"
 msgid "Answers per category"
 msgstr "Option de réponse"
 
 #, python-format
-msgid "%(counter)s reviewer"
-msgid_plural "%(counter)s reviewers"
-msgstr[0] "%(counter)s évaluateur"
-msgstr[1] "%(counter)s évaluateurs"
-
-msgid "Send Invite"
-msgstr "Envoyer une invitation"
-
-msgid "Remove"
-msgstr "Supprimer"
-
-#, fuzzy
-#| msgid "Send invitation emails to all reviewers who have been assigned but not sent invites yet"
-msgid "Queue the invitation emails to all reviewers who have been assigned but not invited yet. They go out within about five minutes."
-msgstr "Envoyez des e-mails d’invitation à tous les évaluateurs qui ont été assignés mais pas encore reçus d’invitations"
-
-msgid "Send All Pending Invites"
-msgstr "Envoyez toutes les invitations en attente"
-
-msgid "Queue a reminder to every reviewer who was invited but has not completed their feedback yet. One email per reviewer, within about five minutes."
-msgstr ""
-
-msgid "Remind All Pending Reviewers"
-msgstr "Rappeler à tous les évaluateurs en attente"
-
-#, python-format
-msgid "%(counter)s invitation is queued and goes out within about five minutes."
-msgid_plural "%(counter)s invitations are queued and go out within about five minutes, one email per reviewer."
-msgstr[0] ""
-msgstr[1] ""
-
-#, python-format
 msgid "%(counter)s unfinished review"
 msgid_plural "%(counter)s unfinished reviews"
 msgstr[0] "%(counter)s retour incomplet"
 msgstr[1] "%(counter)s retours incomplets"
-
-msgid "No reviewers invited yet."
-msgstr "Aucun évaluateur n’est encore invité."
-
-msgid "Invite reviewers"
-msgstr "Invitez les évaluateurs"
-
-msgid "Manage Invitations"
-msgstr "Gérer les invitations"
-
-#, python-format
-msgid "Send Pending Invites (%(pending_invites)s)"
-msgstr "Envoyer des invitations en attente (%(pending_invites)s)"
-
-#, python-format
-msgid "Send Reminders (%(count)s)"
-msgstr "Envoyer des rappels (%(count)s)"
-
-msgid "Generate Report"
-msgstr "Générer un rapport"
-
-msgid "Edit in Django Admin"
-msgstr "Édition dans l’administration Django"
-
-msgid "The reviewee gets the report by email when this cycle closes."
-msgstr "La personne évaluée reçoit le rapport par e-mail à la clôture de ce cycle."
-
-msgid "Do not email the report"
-msgstr "Ne pas envoyer le rapport par e-mail"
-
-msgid "The reviewee does not get the report by email when this cycle closes."
-msgstr "La personne évaluée ne reçoit pas le rapport par e-mail à la clôture de ce cycle."
-
-msgid "Email the report when the cycle closes"
-msgstr "Envoyer le rapport par e-mail à la clôture du cycle"
 
 msgid "Additional Actions"
 msgstr "Actions supplémentaires"
@@ -8541,8 +8650,8 @@ msgstr "UUID copié sur un clipboard"
 msgid "Are you sure you want to remove this reviewer from the cycle?"
 msgstr "Êtes-vous sûr de vouloir retirer cet évaluateur du cycle ?"
 
-msgid "Set up a new 360-degree feedback review cycle"
-msgstr "Configurer un nouveau cycle d’évaluation à 360°"
+msgid "Who is the review for?"
+msgstr "Pour qui est le cycle d’évaluation ?"
 
 #, fuzzy
 #| msgid "You have no review cycles left."
@@ -8559,17 +8668,20 @@ msgstr "Les cycles en cours continuent et vos rapports restent disponibles. Pour
 msgid "Credits left: <strong>%(cycle_credits)s</strong>. Each cycle you create uses one credit."
 msgstr "cycle d’évaluation restants : <strong>%(cycle_credits)s</strong>. Chaque cycle que vous créez en utilise un."
 
-msgid "Creation Mode"
-msgstr "Mode de création"
+msgid "One person"
+msgstr "Une personne"
 
-msgid "Single Reviewee"
-msgstr "Une personne évaluée"
+msgid "Find the person. You see their reviewers and start the review on their page."
+msgstr "Recherchez la personne. Vous voyez ses évaluateurs et lancez le cycle sur sa page."
 
-msgid "Create cycle for one person"
-msgstr "Créer un cycle pour une personne"
+msgid "Find a person…"
+msgstr "Rechercher une personne…"
 
-msgid "Bulk Create"
-msgstr "Création groupée"
+msgid "Go to the person"
+msgstr "Aller à la personne"
+
+msgid "Several people"
+msgstr "Plusieurs personnes"
 
 msgid "Create for all active reviewees"
 msgstr "Créer pour toutes les personnes évaluées actives"
@@ -8609,8 +8721,8 @@ msgstr ""
 msgid "Reuse previous settings per cycle"
 msgstr ""
 
-msgid "Reuse previous settings per cycle <span style=\"color: var(--text-tertiary); font-weight: normal;\">(no cycles yet)</span>"
-msgstr ""
+msgid "Reuse previous settings per cycle <span class=\"help-text\">(no cycles yet)</span>"
+msgstr "Reprendre les paramètres précédents de chaque cycle <span class=\"help-text\">(aucun cycle pour l’instant)</span>"
 
 msgid "Copy the questionnaire, the categories and the reviewer emails of the previous cycle of each person. People without a previous cycle are skipped."
 msgstr ""
@@ -8624,50 +8736,6 @@ msgstr ""
 #, python-format
 msgid "Build an <a href=\"%(org_chart_url)s\">org chart</a> to unlock one-click bulk cycles in the future."
 msgstr ""
-
-#, fuzzy
-#| msgid "Bulk creation does not send any emails. You'll review the new cycles and send invitations in the next step."
-msgid "Bulk creation does not send any emails yet. You'll review the new cycles and send invitations in the next step."
-msgstr "La création groupée n’envoie aucun e-mail. Vous pourrez vérifier les nouveaux cycles et envoyer les invitations à l’étape suivante."
-
-msgid "You can only create review cycles for yourself. Contact an administrator to create cycles for other team members."
-msgstr "Vous ne pouvez créer des cycles d’évaluation que pour vous-même. Contactez un administrateur pour créer des cycles pour les autres membres de l’équipe."
-
-msgid "Your manager, your peers and your direct reports in the org chart are the reviewers. You confirm before the invitations go out."
-msgstr ""
-
-msgid "The org chart gives you no reviewers."
-msgstr ""
-
-msgid "Reuse the settings of your previous cycle"
-msgstr ""
-
-msgid "Copy the questionnaire, the categories and the reviewer emails of your previous cycle. You confirm before the invitations go out."
-msgstr ""
-
-#, fuzzy
-#| msgid "You have no review cycles left."
-msgid "You have no previous cycle with reviewers."
-msgstr "Il ne vous reste plus de cycles d’évaluation."
-
-#, fuzzy
-#| msgid "Select a reviewee..."
-msgid "Select the reviewers yourself"
-msgstr "Sélectionnez une personne à évaluer…"
-
-msgid "Select the questionnaire and the categories, and invite the reviewers below or later."
-msgstr ""
-
-#, fuzzy
-#| msgid "Select a questionnaire..."
-msgid "Reviewee and questionnaire"
-msgstr "Sélectionnez un questionnaire…"
-
-msgid "Select a reviewee..."
-msgstr "Sélectionnez une personne à évaluer…"
-
-msgid "Person who will receive 360-degree feedback"
-msgstr "Personne qui recevra une évaluation à 360°"
 
 msgid "Select a questionnaire..."
 msgstr "Sélectionnez un questionnaire…"
@@ -8687,26 +8755,10 @@ msgstr "Qui donne son retour lors de ce cycle. Les catégories que vous élimine
 msgid "Select at least one category."
 msgstr "Sélectionnez au moins une catégorie."
 
-msgid "Invite Reviewers (Optional)"
-msgstr "Inviter des évaluateurs (facultatif)"
-
-msgid "Pick reviewers from your existing people, or add a new one. You can also enter raw email addresses at the bottom if the person isn't in Blik yet."
-msgstr ""
-
-#, python-format
-msgid "This person isn't in the <a href=\"%(org_chart_url)s\">org chart</a> yet, so we can't auto-fill their reviewers. Add them to a unit to make future cycles one-click."
-msgstr ""
-
 #, fuzzy
-#| msgid "Automatically send email to reviewee when their report is generated"
-msgid "Auto-filled with the reviewee when you pick one above"
-msgstr "Envoyez automatiquement un e-mail à la personne évaluée lorsque leur rapport est généré"
-
-msgid "Also save these reviewers as the list on the person's page. It replaces the list that is saved there now."
-msgstr ""
-
-msgid "Send invitation emails immediately after creating cycle"
-msgstr "Envoyer les e-mails d’invitation immédiatement après la création du cycle"
+#| msgid "Bulk creation does not send any emails. You'll review the new cycles and send invitations in the next step."
+msgid "Bulk creation does not send any emails yet. You'll review the new cycles and send invitations in the next step."
+msgstr "La création groupée n’envoie aucun e-mail. Vous pourrez vérifier les nouveaux cycles et envoyer les invitations à l’étape suivante."
 
 msgid "Create Cycles (no emails yet)"
 msgstr "Créer des cycles (sans e-mails pour le moment)"
@@ -8745,6 +8797,9 @@ msgstr "Filtres clairs"
 
 msgid "No review cycles match these filters."
 msgstr "Aucun cycle d’évaluation ne correspond à ces filtres."
+
+msgid "Progress"
+msgstr "Progression"
 
 msgid "Show API Identifiers"
 msgstr "Afficher les identifiants d’API"
@@ -8835,16 +8890,20 @@ msgstr "Département :"
 msgid "Deactivate Reviewee"
 msgstr "Désactiver le réciproque"
 
+#, python-format
+msgid "%(counter)s review"
+msgid_plural "%(counter)s reviews"
+msgstr[0] "%(counter)s évaluation"
+msgstr[1] "%(counter)s évaluations"
+
 msgid "Edit details"
 msgstr "Détails de la modification"
 
+msgid "View latest report"
+msgstr "Voir le dernier rapport"
+
 msgid "Start review"
 msgstr "Commencer la revue"
-
-#, fuzzy
-#| msgid "Review Details"
-msgid "Details"
-msgstr "Détails de l'avis produit"
 
 #, fuzzy
 #| msgid "Name, email or department"
@@ -8867,18 +8926,11 @@ msgstr ""
 msgid "Read the combined results when the review is closed."
 msgstr ""
 
-#, fuzzy
-#| msgid "Start the review"
-msgid "For the next review"
-msgstr "Commencez l'évaluation"
+msgid "These people get an invitation:"
+msgstr "Ces personnes reçoivent une invitation :"
 
-#, fuzzy, python-format
-#| msgid "%(counter)s pending invitation"
-#| msgid_plural "%(counter)s pending invitations"
-msgid "%(counter)s reviewer gets an invitation."
-msgid_plural "%(counter)s reviewers get an invitation."
-msgstr[0] "%(counter)s invitation en attente"
-msgstr[1] "%(counter)s invitations en attente"
+msgid "Send invitation emails immediately after creating cycle"
+msgstr "Envoyer les e-mails d’invitation immédiatement après la création du cycle"
 
 msgid "Edit Reviewee"
 msgstr "Modifier la personne évaluée"
@@ -8971,6 +9023,9 @@ msgstr "Colonnes"
 msgid "Choose the details you want to see."
 msgstr "Choisissez les détails que vous souhaitez voir."
 
+msgid "Trend"
+msgstr "Tendance"
+
 msgid "Compares self-assessment with the average of other reviewers in the latest completed report."
 msgstr "Compare l’auto-évaluation avec la moyenne des autres évaluateurs dans le dernier rapport complété."
 
@@ -8986,14 +9041,8 @@ msgstr "Statut de la revue"
 msgid "About self vs others"
 msgstr "À propos de soi contre les autres"
 
-msgid "From the saved list"
-msgstr ""
-
 msgid "Not selected yet"
 msgstr "Pas encore sélectionné"
-
-msgid "View latest report"
-msgstr "Voir le dernier rapport"
 
 msgid "Start a new review"
 msgstr "Commencez une nouvelle évaluation"
@@ -11081,28 +11130,12 @@ msgstr "Votre parcours de développement"
 msgid "Skill Level"
 msgstr "Niveau de compétence"
 
-msgid "Learn more about the Dreyfus Model"
-msgstr "En savoir plus sur le modèle de Dreyfus"
-
-msgid "Agency & Initiative"
-msgstr "Autonomie et initiative"
-
-msgid "Learn more about Agency Levels"
-msgstr "En savoir plus sur les niveaux d’agence"
-
-#, python-format
-msgid "To Reach %(stage)s"
-msgstr "Pour atteindre %(stage)s"
-
 msgid "Action Items"
 msgstr "Éléments d’action"
 
 #, python-format
 msgid "To Reach Level %(level)s:"
 msgstr "Pour atteindre le niveau %(level)s :"
-
-msgid "Learn more about the Performance Matrix"
-msgstr "En savoir plus sur la matrice de performance"
 
 msgid "Question Format:"
 msgstr "Format de la question :"
@@ -11164,9 +11197,6 @@ msgstr "Basé sur les retours de : %(groups)s"
 #, python-format
 msgid "Compared to %(date)s"
 msgstr "Comparé à %(date)s"
-
-msgid "Self-assessment:"
-msgstr "Auto-évaluation :"
 
 msgid "Your self-assessment:"
 msgstr "Votre auto-évaluation :"
@@ -11357,11 +11387,6 @@ msgstr "Niveau de compétence"
 #| msgid "Agency Level"
 msgid "Agency"
 msgstr "Niveau d’agence"
-
-#, fuzzy
-#| msgid "Performance Overview"
-msgid "Performance matrix"
-msgstr "Vue d’ensemble des performances"
 
 #, fuzzy
 #| msgid "Others see you"

@@ -47,6 +47,8 @@
     <div id="reviewee-columns" class="reviewee-popover" popover="auto" aria-labelledby="reviewee-columns-title">
         <h2 class="card-title" id="reviewee-columns-title">{% trans 'Columns' %}</h2>
         <p class="help-text">{% trans 'Choose the details you want to see.' %}</p>
+        <label class="reviewee-column-option"><input type="checkbox" data-column-toggle="score" checked> {% trans 'Score' context 'the overall score of a review, as a column head' %}</label>
+        <label class="reviewee-column-option"><input type="checkbox" data-column-toggle="trend" checked> {% trans 'Trend' %}</label>
         {% if shows_reviewers %}<label class="reviewee-column-option"><input type="checkbox" data-column-toggle="reviewers" checked> {% trans 'Reviewers' %}</label>{% endif %}
         <label class="reviewee-column-option"><input type="checkbox" data-column-toggle="questionnaire" checked> {% trans 'Latest questionnaire' %}</label>
         <label class="reviewee-column-option"><input type="checkbox" data-column-toggle="department"> {% trans 'Department' %}</label>
@@ -66,6 +68,8 @@
                 <thead><tr>
                     <th scope="col">{% trans 'Person' %}</th>
                     <th scope="col">{% trans 'Review status' %}</th>
+                    <th scope="col" class="rv-num" data-reviewee-column="score">{% trans 'Score' context 'the overall score of a review, as a column head' %}</th>
+                    <th scope="col" data-reviewee-column="trend">{% trans 'Trend' %}</th>
                     {% if shows_reviewers %}<th scope="col" data-reviewee-column="reviewers">{% trans 'Reviewers' %}</th>{% endif %}
                     <th scope="col" data-reviewee-column="questionnaire">{% trans 'Latest questionnaire' %}</th>
                     <th scope="col" data-reviewee-column="department" hidden>{% trans 'Department' %}</th>
@@ -85,6 +89,7 @@
                             {% else %}<span class="badge badge-secondary">{% trans 'Not started' %}</span>{% endif %}
                             {% if item.reviewee.cycle_count %}<p class="help-text">{% blocktrans trimmed count counter=item.reviewee.cycle_count %}{{ counter }} review cycle{% plural %}{{ counter }} review cycles{% endblocktrans %}</p>{% endif %}
                         </td>
+                        {% include 'admin_dashboard/partials/reviewee_score_cells.html' with scores=item.scores %}
                         {% if shows_reviewers %}
                         <td class="reviewee-reviewers" data-reviewee-column="reviewers">
                             {% if item.reviewers.source != 'none' %}
@@ -111,23 +116,15 @@
                         </td>
                         <td>
                             <div class="reviewee-actions">
-                                {# The page of the person first; next to it the one step that fits the state. #}
+                                {# Every row has the same two buttons, so that they stay in one place: the page of the person, and the menu with all other steps. #}
                                 <a href="{% url 'reviewee_detail' item.reviewee.uuid %}" class="btn btn-sm btn-primary" aria-label="{% trans 'View' %}: {{ item.reviewee.name }}">{% trans 'View' %}</a>
-                                {% if item.active_cycle %}
-                                <a href="{% url 'review_cycle_detail' item.active_cycle.uuid %}" class="btn btn-sm btn-secondary">{% trans 'View Cycle' %}</a>
-                                {% elif perms.accounts.can_manage_organization and questionnaires %}
-                                <button type="button" class="btn btn-sm btn-secondary" data-reviewee-dialog="start-review-{{ item.reviewee.uuid }}" aria-haspopup="dialog">{% trans 'Start review' %}</button>
-                                {% elif item.latest_completed_report %}
-                                <a href="{% url 'reports:view_report' item.latest_completed_report.cycle.uuid %}" class="btn btn-sm btn-secondary">{% trans 'View Report' %}</a>
-                                {% endif %}
-
-                                {% if perms.accounts.can_manage_organization or item.active_cycle and item.latest_completed_report %}
+                                {% if perms.accounts.can_manage_organization or item.active_cycle or item.latest_completed_report %}
                                 <button type="button" class="btn btn-sm btn-secondary reviewee-more" popovertarget="reviewee-actions-{{ item.reviewee.uuid }}" data-reviewee-popover aria-label="{% trans 'Actions' %}: {{ item.reviewee.name }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="19" cy="12" r="2"></circle></svg></button>
                                 <div id="reviewee-actions-{{ item.reviewee.uuid }}" class="reviewee-popover reviewee-menu" popover="auto" aria-label="{% trans 'Actions' %}: {{ item.reviewee.name }}">
-                                    {# The report, when the row has no button for it #}
-                                    {% if item.latest_completed_report %}{% if item.active_cycle or perms.accounts.can_manage_organization and questionnaires %}<a href="{% url 'reports:view_report' item.latest_completed_report.cycle.uuid %}">{% trans 'View latest report' %}</a>{% endif %}{% endif %}
+                                    {% if item.active_cycle %}<a href="{% url 'review_cycle_detail' item.active_cycle.uuid %}">{% trans 'View Cycle' %}</a>{% endif %}
+                                    {% if perms.accounts.can_manage_organization and questionnaires %}<button type="button" data-reviewee-dialog="start-review-{{ item.reviewee.uuid }}" aria-haspopup="dialog">{% if item.active_cycle %}{% trans 'Start a new review' %}{% else %}{% trans 'Start review' %}{% endif %}</button>{% endif %}
+                                    {% if item.latest_completed_report %}<a href="{% url 'reports:view_report' item.latest_completed_report.cycle.uuid %}">{% trans 'View latest report' %}</a>{% endif %}
                                     {% if perms.accounts.can_manage_organization %}
-                                        {% if questionnaires and item.active_cycle %}<button type="button" data-reviewee-dialog="start-review-{{ item.reviewee.uuid }}" aria-haspopup="dialog">{% trans 'Start a new review' %}</button>{% endif %}
                                         <a href="{% url 'reviewee_edit' item.reviewee.uuid %}">{% trans 'Edit details' %}</a>
                                         <a href="{% url 'reviewee_delete' item.reviewee.uuid %}" class="reviewee-delete">{% trans 'Delete' %}</a>
                                     {% endif %}

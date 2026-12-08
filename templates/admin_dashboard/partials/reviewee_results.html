@@ -36,6 +36,10 @@
 </section>
 {% endif %}
 
+{% include 'admin_dashboard/partials/reviewee_over_time.html' %}
+{% include 'admin_dashboard/partials/reviewee_group_scores.html' %}
+{% include 'admin_dashboard/partials/reviewee_levels.html' %}
+
 {% if summary.reviews %}
 <section class="card rv-reviews" aria-labelledby="reviews-title">
     <div class="card-header"><h2 class="card-title" id="reviews-title">{% trans 'Reviews' %}</h2></div>

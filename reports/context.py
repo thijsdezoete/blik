@@ -7,6 +7,7 @@ from .services import (
     radar_axes,
 )
 from reviews.groups import collected, exempt_codes, groups_for, others
+from reviews.models import ReviewCycle
 from reviews.palette import PALETTE
 
 
@@ -18,18 +19,29 @@ def report_group_data(groups):
     ]
 
 
-def display_report_data(report):
+def reader_numbers(report, *, is_admin_view, trends=True):
     """
-    The report data anyone may see: groups below the organization's anonymity
-    threshold hidden, with texts. Every reader of report_data goes through this.
+    The data of the report version this reader may see, without the texts.
+
+    trends=False leaves out comparison and skips the check of the previous report.
     """
     cycle = report.cycle
-    threshold = cycle.organization.min_responses_for_anonymity
-    groups = groups_for(cycle)
-    anonymized = apply_display_anonymization(
-        report.report_data, min_threshold=threshold, exempt_categories=exempt_codes(groups), groups=groups)
-    _leave_out_trends_from_hidden_previous(anonymized, cycle, threshold)
-    return with_texts(anonymized, cycle.questionnaire, cycle.reviewee.name)
+    if is_admin_view and not cycle.organization.hide_below_threshold_from_managers:
+        data = report.report_data
+    else:
+        threshold = cycle.organization.min_responses_for_anonymity
+        groups = groups_for(cycle)
+        data = apply_display_anonymization(
+            report.report_data, min_threshold=threshold, exempt_categories=exempt_codes(groups), groups=groups)
+        if trends:
+            _leave_out_trends_from_hidden_previous(data, cycle, threshold)
+    return data if trends else {key: value for key, value in data.items() if key != 'comparison'}
+
+
+def display_report_data(report):
+    """The reviewee's report data, with groups below the anonymity threshold hidden and texts added."""
+    cycle = report.cycle
+    return with_texts(reader_numbers(report, is_admin_view=False), cycle.questionnaire, cycle.reviewee.name)
 
 
 def build_report_context(report, *, is_admin_view):
@@ -40,11 +52,9 @@ def build_report_context(report, *, is_admin_view):
     were calculated without the hidden groups.
     """
     cycle = report.cycle
-    if is_admin_view and not cycle.organization.hide_below_threshold_from_managers:
-        # The organization lets managers see the groups below the threshold: the reviewee's report still hides them
-        display_data = with_texts(report.report_data, cycle.questionnaire, cycle.reviewee.name)
-    else:
-        display_data = display_report_data(report)
+    display_data = with_texts(
+        reader_numbers(report, is_admin_view=is_admin_view), cycle.questionnaire, cycle.reviewee.name,
+    )
 
     # From the data the reader may see, so the axis added for two sections holds no hidden group
     section_scores = (display_data.get('charts') or {}).get('section_scores') or {}
@@ -82,7 +92,30 @@ def _leave_out_trends_from_hidden_previous(display_data, cycle, threshold):
     comparison = display_data.get('comparison') or {}
     if 'overall_trend' not in comparison and 'section_trends' not in comparison:
         return
-    previous = _get_previous_cycle_report(cycle)
-    if previous and _hidden_groups(previous.report_data, threshold, exempt_codes(groups_for(previous.cycle))):
+    if 'previous_cycle_date' in comparison:
+        # A later completion can change which report is previous. The stored date is
+        # the only reference we have; every cycle on that date must be safe to compare.
+        previous_cycles = ReviewCycle.objects.filter(
+            reviewee_id=cycle.reviewee_id,
+            questionnaire_id=cycle.questionnaire_id,
+            status='completed',
+            created_at__lt=cycle.created_at,
+        ).select_related('report').prefetch_related('groups')
+        previous_reports = [
+            getattr(previous, 'report', None)
+            for previous in previous_cycles
+            if previous.created_at.strftime('%Y-%m-%d') == comparison['previous_cycle_date']
+        ]
+    else:
+        previous = _get_previous_cycle_report(cycle)
+        if previous is None:
+            return
+        previous_reports = [previous]
+
+    if not previous_reports or any(
+        previous is None or not previous.available
+        or _hidden_groups(previous.report_data, threshold, exempt_codes(groups_for(previous.cycle)))
+        for previous in previous_reports
+    ):
         comparison.pop('overall_trend', None)
         comparison.pop('section_trends', None)

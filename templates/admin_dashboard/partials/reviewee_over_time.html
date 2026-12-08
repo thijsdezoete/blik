@@ -1,0 +1,113 @@
+{% load i18n l10n %}
+{# over_time and chart contain only the reader's version of the reports. #}
+{% if chart.others.dots or chart.self.dots or over_time.sections %}
+<section class="card" aria-labelledby="over-time-title">
+    <div class="card-header">
+        <h2 class="card-title" id="over-time-title">{% trans 'Results over time' %}</h2>
+        {% if over_time.questionnaires|length > 1 %}
+        <form method="get" class="rv-actions">
+            <select name="questionnaire" class="form-control" data-submit-filter aria-label="{% trans 'Questionnaire' %}">
+                {% for questionnaire in over_time.questionnaires %}
+                <option value="{{ questionnaire.pk|unlocalize }}"{% if questionnaire.pk == over_time.questionnaire.pk %} selected{% endif %}>{{ questionnaire.name }}</option>
+                {% endfor %}
+            </select>
+            <noscript><button type="submit" class="btn btn-secondary">{% trans 'Save' %}</button></noscript>
+        </form>
+        {% endif %}
+    </div>
+    <div class="card-body">
+        {% if chart.others.dots or chart.self.dots %}
+        <div class="rv-legend">
+            <label><input type="checkbox" data-chart-toggle="others" checked><svg width="28" height="10" viewBox="0 0 28 10" aria-hidden="true"><line class="rv-linechart-others" x1="0" y1="5" x2="28" y2="5"></line><circle class="rv-linechart-others-dot" cx="14" cy="5" r="4"></circle></svg>{% trans 'Other reviewers (average)' %}</label>
+            {% if chart.self.dots %}
+            <label><input type="checkbox" data-chart-toggle="self" checked><svg width="28" height="10" viewBox="0 0 28 10" aria-hidden="true"><line class="rv-linechart-self" x1="0" y1="5" x2="28" y2="5"></line><circle class="rv-linechart-self-dot" cx="14" cy="5" r="4"></circle></svg>{% trans 'Self-assessment' %}</label>
+            {% endif %}
+            {% for group in chart.groups %}
+            <label><input type="checkbox" data-chart-toggle="group-{{ forloop.counter }}"{% if group.on %} checked{% endif %}><svg width="28" height="10" viewBox="0 0 28 10" aria-hidden="true"><line class="rv-linechart-group group-{{ group.colour }}" x1="0" y1="5" x2="28" y2="5"></line><circle class="rv-linechart-group-dot group-{{ group.colour }}" cx="14" cy="5" r="3"></circle></svg>{{ group.label }}</label>
+            {% endfor %}
+        </div>
+        <svg class="rv-linechart" viewBox="0 0 960 240" role="img" aria-label="{% blocktrans trimmed count n=over_time.reviews|length %}Line chart of the score in {{ n }} review.{% plural %}Line chart of the score in {{ n }} reviews.{% endblocktrans %} {% trans 'Other reviewers:' %} {% for point in over_time.points %}{% if point.others is None %}–{% else %}{{ point.others|floatformat:2 }}{% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}.{% if chart.self.dots %} {% trans 'Self-assessment:' %} {% for point in over_time.points %}{% if point.self is None %}–{% else %}{{ point.self|floatformat:2 }}{% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}.{% endif %}{% for group in chart.groups %} {{ group.label }}: {% for value in group.values %}{% if value is None %}–{% else %}{{ value|floatformat:2 }}{% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}.{% endfor %}">
+            <g class="rv-linechart-grid">
+                {% for tick in chart.grid %}<line x1="40" y1="{{ tick.y|unlocalize }}" x2="930" y2="{{ tick.y|unlocalize }}"></line>{% endfor %}
+            </g>
+            <g text-anchor="end">
+                {% for tick in chart.grid %}<text x="30" y="{{ tick.y|add:4|unlocalize }}">{{ tick.label }}</text>{% endfor %}
+            </g>
+            <g text-anchor="middle">
+                {% for column in chart.columns %}<text x="{{ column.x|unlocalize }}" y="226">{{ column.date|date:'M Y' }}</text>{% endfor %}
+            </g>
+            {# One <g> per line: a checkbox of the legend shows or hides it #}
+            {% for group in chart.groups %}
+            <g data-chart-line="group-{{ forloop.counter }}"{% if not group.on %} display="none"{% endif %}>
+                {% if group.line %}<polyline class="rv-linechart-group group-{{ group.colour }}" points="{{ group.line }}"></polyline>{% endif %}
+                {% for dot in group.dots %}<circle class="rv-linechart-group-dot group-{{ group.colour }}" cx="{{ dot.x|unlocalize }}" cy="{{ dot.y|unlocalize }}" r="4"><title>{{ group.label }}, {{ dot.date|date:'M Y' }}: {{ dot.value|floatformat:2 }}</title></circle>{% endfor %}
+            </g>
+            {% endfor %}
+            <g data-chart-line="self">
+                {% if chart.self.line %}<polyline class="rv-linechart-self" points="{{ chart.self.line }}"></polyline>{% endif %}
+                {% for dot in chart.self.dots %}<circle class="rv-linechart-self-dot" cx="{{ dot.x|unlocalize }}" cy="{{ dot.y|unlocalize }}" r="5"><title>{% blocktrans trimmed with date=dot.date|date:'M Y' value=dot.value|floatformat:2 %}Self-assessment, {{ date }}: {{ value }}{% endblocktrans %}</title></circle>{% endfor %}
+                {% if chart.self.label %}<text class="rv-linechart-value" x="{{ chart.self.label.x|unlocalize }}" y="{{ chart.self.label.y|unlocalize }}">{{ chart.self.label.value|floatformat:2 }}</text>{% endif %}
+            </g>
+            <g data-chart-line="others">
+                {% if chart.others.line %}<polyline class="rv-linechart-others" points="{{ chart.others.line }}"></polyline>{% endif %}
+                {% for dot in chart.others.dots %}<circle class="rv-linechart-others-dot" cx="{{ dot.x|unlocalize }}" cy="{{ dot.y|unlocalize }}" r="5"><title>{% blocktrans trimmed with date=dot.date|date:'M Y' value=dot.value|floatformat:2 %}Other reviewers, {{ date }}: {{ value }}{% endblocktrans %}</title></circle>{% endfor %}
+                {% if chart.others.label %}<text class="rv-linechart-value" x="{{ chart.others.label.x|unlocalize }}" y="{{ chart.others.label.y|unlocalize }}">{{ chart.others.label.value|floatformat:2 }}</text>{% endif %}
+            </g>
+        </svg>
+        {% endif %}
+        {% if over_time.since %}
+        {% if over_time.went_up or over_time.went_down %}
+        <div class="rv-two">
+            {% if over_time.went_up %}
+            <div>
+                <h3 class="dash-subhead is-first">{% blocktrans trimmed with date=over_time.since|date:'DATE_FORMAT' %}Went up most since {{ date }}{% endblocktrans %}</h3>
+                <ul class="rv-list">
+                    {% for section in over_time.went_up %}
+                    <li><span>{{ section.title }}</span><span class="rv-up"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1l4 7H1z" fill="currentColor"></path></svg>+{{ section.change|floatformat:1 }}</span></li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+            {% if over_time.went_down %}
+            <div>
+                <h3 class="dash-subhead is-first">{% blocktrans trimmed with date=over_time.since|date:'DATE_FORMAT' %}Went down since {{ date }}{% endblocktrans %}</h3>
+                <ul class="rv-list">
+                    {% for section in over_time.went_down %}
+                    <li><span>{{ section.title }}</span><span class="rv-down"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 9L1 2h8z" fill="currentColor"></path></svg>{{ section.change|floatformat:1 }}</span></li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+        {% endif %}
+        {# No change column only when there are no sections or all changes are None; zero is a change. #}
+        {% regroup over_time.sections by change as section_changes %}
+        {% if over_time.sections %}
+        <div class="table-wrapper">
+            <table class="table" aria-labelledby="over-time-title">
+                <thead>
+                    <tr>
+                        <th scope="col">{% trans 'Section' %}</th>
+                        {% for review in over_time.reviews %}<th scope="col" class="rv-num">{{ review.cycle.created_at|date:'M Y' }}</th>{% endfor %}
+                        {% if section_changes|length > 1 or section_changes.0.grouper is not None %}<th scope="col" class="rv-num">{% trans 'Change' %}</th>{% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for section in over_time.sections %}
+                    <tr>
+                        <th scope="row">{{ section.title }}</th>
+                        {% for score in section.scores %}<td class="rv-num">{% if score is None %}–{% else %}{{ score|floatformat:2 }}{% endif %}</td>{% endfor %}
+                        {% if section_changes|length > 1 or section_changes.0.grouper is not None %}
+                        <td class="rv-num">{% if section.change is None %}–{% elif section.change > 0 %}<span class="rv-up"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1l4 7H1z" fill="currentColor"></path></svg>+{{ section.change|floatformat:1 }}</span>{% elif section.change < 0 %}<span class="rv-down"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 9L1 2h8z" fill="currentColor"></path></svg>{{ section.change|floatformat:1 }}</span>{% else %}<span class="rv-same">{{ section.change|floatformat:1 }}</span>{% endif %}</td>
+                        {% endif %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+        <p class="help-text">{% trans 'The scores are the average of the other reviewers, without the self-assessment. Blik compares reviews with the same questionnaire only. A change shows only when both reviews have enough answers to keep the reviewers anonymous.' %}</p>
+    </div>
+</section>
+{% endif %}

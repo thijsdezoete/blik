@@ -2737,3 +2737,24 @@ body {
 .sender-identity-dialog form { margin: 0; }
 .sender-identity-dialog .card-footer { display: flex; justify-content: flex-end; gap: 0.75rem; }
 @media (max-width: 480px) { .sender-identity-names { grid-template-columns: 1fr; } }
+
+/* New cycle: the page asks for one person or for several people */
+/* The two cards side by side only when each has room for its content (2 × 28rem and the gap: 920px), else
+   stacked; the credits alert spans the width */
+.new-cycle { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(28rem, 100%), 1fr)); align-items: start; gap: var(--space-6); }
+.new-cycle > .alert { grid-column: 1 / -1; margin-bottom: 0; }
+.new-cycle fieldset { min-width: 0; margin-inline: 0; padding: 0; border: 0; }
+.new-cycle legend { padding: 0; }
+.new-cycle legend + .help-text { margin-bottom: var(--space-3); }
+.new-cycle select { max-width: 100%; }
+.new-cycle [hidden] { display: none; }
+.new-cycle-checks { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; }
+.new-cycle-choices { display: flex; flex-direction: column; gap: 0.5rem; }
+.new-cycle-choice { display: flex; align-items: flex-start; gap: 0.5rem; padding: 0.75rem; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; }
+.new-cycle-choice:has(input:disabled) { opacity: 0.5; cursor: not-allowed; }
+.new-cycle-choice input { margin-top: 0.25rem; }
+.new-cycle-choice strong .help-text { display: inline; margin-top: 0; font-weight: 400; }
+.new-cycle-details { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; margin-top: 0.75rem; padding: 0.75rem 1rem; background: var(--bg-light); border: 1px solid var(--border); border-radius: 8px; }
+.new-cycle-details .form-label { margin-bottom: 0.25rem; }
+.new-cycle-links { margin-bottom: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+.new-cycle-actions { display: flex; flex-wrap: wrap; gap: var(--space-4); }

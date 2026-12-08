@@ -102,6 +102,17 @@ When all reviews are completed (or the cycle is closed):
 
 ---
 
+## The people list
+
+Open **Reviewees** in the dashboard to find a person and see their review status. Two columns show their results:
+
+- **Score** shows the latest overall score and its change, the same numbers as on the person's page. A change appears only when the report includes it.
+- **Trend** shows up to six points, oldest first, from closed reviews with available reports and the questionnaire of the latest report. Each review with a visible score adds one point; one review gives one dot. The line uses the same rise per score point across rows, with very wide ranges compressed to fit. Compare the direction and size of change in **Trend**, and the score level in **Score**.
+
+Both columns are on at first and can be switched off under **Columns**. The numbers come from the version of each report the reader may open, so hidden groups stay hidden. A person without a report has **—** in **Score** and an empty **Trend** cell. Invitations and answers to a running review do not change these numbers.
+
+Every row has the same two buttons: **View** opens the page of the person, and the **⋯** menu holds the other steps for that person, such as **View Cycle**, **Start review** and **View latest report**. The menu shows only the steps you may do.
+
 ## The page of a reviewee
 
 Every reviewee has a page in the dashboard. Click the name of the person in **Reviewees** to open it. Blik also opens it after you add a person or save their details.
@@ -112,6 +123,17 @@ The page shows:
 - **Reviewers** - the people who get an invitation when you start the next review, per group of your organization. Peers, manager and direct reports are the defaults. Your organization can use its own groups.
 - **Current review** - for each active cycle, how many reviewers were invited and how many answered, per group of that review, and whether the group appears in the report. The page never shows who answered.
 - **Results** - the score of the latest report, the change since the review before it, the gap between the self-assessment and the others, and a list of all reviews with a link to each report.
+- **Results over time** - a line chart and section scores for up to six reviews with the same questionnaire, from oldest to newest. The solid line shows the other reviewers' average, without self-assessment. A dashed line shows self-assessment when available. A thin line in the colour of each reviewer group shows the average of that group; a review that hides the group has no dot on that line. Use the checkboxes above the chart to show or hide a line. When the page opens, the chart shows the average, the self-assessment and the manager groups. Choose another questionnaire when the person has reports for more than one.
+- **Scores per group** - the section scores of the newest report for the chosen questionnaire, with one row per group and an **All others** row without self-assessment. The shading follows the scale from 1 to 5. A hidden group shows its anonymity message and no numbers. **View Report** opens that report.
+- **Skill level** and **Agency & Initiative** - the level, the five stages, a description and the focus for reaching the next stage. Each card appears only when the questionnaire measures that level and the newest report contains it. A single card takes the full width. At stage 5 there is no next-stage section.
+- **Performance matrix** - a line below the level cards with the name and description of the result, when the questionnaire measures both levels and the report contains a matrix result.
+- **Advice from the questionnaire** - a separate card below the levels, with the questionnaire's advice for questions with a low score. It appears only when the report contains advice lines and at least one level card shows.
+
+The lists **Went up most since** and **Went down since** show the section changes since the previous comparable review. Blik compares reviews with the same questionnaire only. A change shows only when both reviews have enough answers to keep the reviewers anonymous. If no section has a change, the **Change** column is left out. A missing score shows **–**.
+
+The header shows the number of reviews. **View latest report** opens the person's newest report, even when another questionnaire is selected in the chart. The two score cards appear once a report is available; with one review the chart shows a dot for each available score and no connecting line.
+
+The level cards, matrix line and advice always use the newest report and the version the reader may see, so hidden groups stay hidden. Choosing another questionnaire in **Results over time** does not change them. Reports from before levels were stored as numbers show no level cards until the report is generated again.
 
 Until the person has a report, four steps at the top of the page show what is done and what comes next: details, reviewers, start review, report.
 
@@ -123,22 +145,52 @@ The reviewer list comes from the first source that has it:
 2. The org chart: the managers, peers and direct reports of the person.
 3. The previous review of the person. Only for organization admins and users with **Can view all reports and cycles**: the reviewers left on a closed review are the ones who opened their form, so this list shows who answered.
 
-A line under the text of the card says when the list comes from the org chart or from the previous review. Two buttons fill the list again: **Fill from org chart**, and **Fill from the previous review** when the person had a review with reviewers before (for the same users as in point 3). Nothing is saved until you click **Save reviewers**. A change in the list applies to the next review. A review in progress keeps its reviewers.
+Each group has one field for names and email addresses. Type a name and pick the person, or type an email address and press Enter. You can paste several addresses at once. If you may not search for people, you can type addresses only. On your own page the card has the title **Who reviews me**.
+
+A line under the text of the card says where the list comes from: the saved list, the org chart or the previous review. When the saved list differs from the org chart, the line says so. Two buttons fill the list again: **Fill from org chart**, and **Fill from the previous review** when the person had a review with reviewers before (for the same users as in point 3). Nothing is saved until you click **Save reviewers**. A change in the list applies to the next review. A review in progress keeps its reviewers.
 
 The card warns when a group has fewer reviewers than the anonymity threshold. The report hides groups with too few responses. The self-assessment and every group that behaves as manager are exempt from this threshold.
 
 ### Start a review
 
-Click **Start review**. The dialog says how many reviewers get an invitation. Click **Start review** in the dialog to save the list and create the cycle from it. When the person already has an active cycle that you run, the button in the header is **Send Reminder**, and **Start review** is in the **⋯** menu.
+Click **Start review**. The dialog shows the names of the reviewers per group and the email as it goes out. Tick **Send invitation emails immediately after creating cycle** to send the invitations at once. It is ticked at first. Click **Start review** in the dialog to save the list and create the cycle from it. Organization admins and users with **Can view all reports and cycles** also see the box **Email the report when the review closes**. It sets if the person gets the report by email when the review closes. It starts with the setting of your organization. A change applies to this review only, and you can change it again until the review closes (see [The page of a running review](#the-page-of-a-running-review)). When the person already has an active cycle that you run, the button in the header is **Send Reminder**, and **Start review** is in the **⋯** menu.
 
 ### What you see on the page
 
 - **Your own page** - your details, your current review (counts per category) and your results, as your own report shows them. When you may start a review for yourself, you also see your reviewer list and **Start review**.
 - **The page of a person you manage** in the org chart - their details, their current review (counts per category) and their results. When you may create cycles for your direct reports, you also see and change their reviewer list and start their review.
 
+### The page of a running review
+
+Click **Open cycle** in the **Current review** card to open the page of a running review. It has two columns.
+
+The main column shows two cards:
+
+- **Answers** - how many invited reviewers answered, and the progress per category.
+- **Reviewers** - one table with one row per reviewer place: the category, how the reviewer is invited, and for some users the status.
+
+The side column has the card **Manage this review**, with these parts:
+
+- **Invitations** - **Send All Pending Invites** sends the invitation emails that are not sent yet. **Manage Invitations** opens the page where you assign email addresses.
+- **Reminders** - **Remind All Pending Reviewers** sends one reminder to each invited reviewer who did not answer yet.
+- **Links to share** - one row per group with **Copy Link**. When the review started with the box **Email the reviewee the links to share** ticked, the reviewee got these links by email. **Resend the links to the reviewee** (or **Send the links to the reviewee**, when no email went out) sends them.
+- **When this review closes** - the choice to email the report to the person, **Close Cycle & Generate Report**, and **Generate Report** (or **View Report (Admin)** and **Regenerate Report** when a report exists).
+
+A card **Details** under it shows the person, the questionnaire and the date of creation.
+
+### Email the report to the person
+
+Admins and users with **Can view all reports and cycles** choose if the person gets the report by email when the review closes. The choice is in three places:
+
+1. In **Start review** and in the forms that create cycles: the box **Email the report when the review closes**.
+2. In the **Current review** card of the page of the person: the box **Email the report to <name>**, under **When this review closes**.
+3. In the card **Manage this review** on the page of the running review: the same box, under **When this review closes**.
+
+A change in the second or third place saves at once. You can change it until the review closes. Other users see one sentence that says if the person gets the report by email.
+
 ### The status per reviewer on the cycle page
 
-Only organization admins and users with **Can view all reports and cycles** (for example HR) see on the cycle page which reviewer completed their form, started it or did not start yet. Everyone else who can open the cycle sees **Answers per category**: how many reviewers were invited and how many answered, per category. They can remind everyone who has not answered with **Remind All Pending Reviewers**, and Blik says how many reminders go out, but they cannot pick one reviewer.
+Only organization admins and users with **Can view all reports and cycles** (for example HR) see on the cycle page which reviewer completed their form, started it or did not start yet. They also see how many invitations are sent and how many reviewers still have to answer. Everyone else who can open the cycle sees the **Answers** card: how many reviewers were invited and how many answered, per category. They can send the invitations with **Send All Pending Invites** and remind everyone who has not answered with **Remind All Pending Reviewers**, but Blik shows no number that tells who answered, and they cannot pick one reviewer. After one click on **Remind All Pending Reviewers**, Blik shows a message with the number of reminders that go out.
 
 ---
 

@@ -143,6 +143,54 @@ AGENCY_STAGES = {
     }
 }
 
+# What it takes to reach an agency level: the same texts as the web report (_dreyfus_profile.html)
+AGENCY_NEXT_STEPS = {
+    2: {
+        'requirements': [
+            _('When reporting problems, investigate root causes'),
+            _('Respond to guidance with thoughtful analysis'),
+            _('Ask clarifying questions before escalating'),
+        ],
+        'actions': [
+            _('Next time you spot an issue, spend 10 minutes investigating before reporting'),
+            _('When given a task, propose at least one way to approach it'),
+        ],
+    },
+    3: {
+        'requirements': [
+            _('Research multiple solution options before asking for help'),
+            _('Take ownership of problems you discover'),
+            _('Present tradeoffs of different approaches'),
+        ],
+        'actions': [
+            _('When facing a problem, list 2-3 possible solutions before asking for help'),
+            _('Volunteer to own a small problem end-to-end this sprint'),
+        ],
+    },
+    4: {
+        'requirements': [
+            _('Make clear recommendations backed by reasoning'),
+            _('Proactively identify improvements before issues arise'),
+            _('Build confidence in decision-making through successful recommendations'),
+        ],
+        'actions': [
+            _('Present your next problem-solution with a specific recommendation and why'),
+            _('Identify one process improvement opportunity this week'),
+        ],
+    },
+    5: {
+        'requirements': [
+            _('Execute solutions autonomously within your domain'),
+            _('Inform stakeholders after implementing fixes'),
+            _('Drive systemic improvements, not just point solutions'),
+        ],
+        'actions': [
+            _('Fix the next issue you discover without asking permission (inform after)'),
+            _('Document your decision-making process for others to learn from'),
+        ],
+    },
+}
+
 # Quadrant definitions (Skill × Agency)
 QUADRANTS = {
     'developing_contributor': {
@@ -589,6 +637,23 @@ def skill_profile_with_texts(profile: Dict) -> Dict:
     }
 
 
+def agency_next_texts(level) -> Dict:
+    """What comes after the agency stage of this level, in the active language."""
+
+    stage = _level_to_stage(level)
+    if stage == 5:
+        return {'next_stage': None, 'next_steps': None}
+
+    next_stage = stage + 1
+    return {
+        'next_stage': str(AGENCY_STAGES[next_stage]['name']),
+        'next_steps': {
+            key: [str(text) for text in texts]
+            for key, texts in AGENCY_NEXT_STEPS[next_stage].items()
+        },
+    }
+
+
 def agency_profile_with_texts(profile: Dict) -> Dict:
     """An agency profile from calculate_agency_level() with the texts of its stage."""
 
@@ -598,6 +663,7 @@ def agency_profile_with_texts(profile: Dict) -> Dict:
         **profile,
         'agency_stage': str(info['name']),
         'description': str(info['description']),
+        **agency_next_texts(profile['stage']),
     }
 
 

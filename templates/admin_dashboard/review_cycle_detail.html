@@ -2,20 +2,19 @@
 {% load i18n static url_tags %}
 
 {% block title %}{% blocktrans trimmed with name=cycle.reviewee.name %}Review Cycle: {{ name }}{% endblocktrans %}{% endblock %}
-{% block extra_css %}{% if not shows_reviewer_status %}<link rel="stylesheet" href="{% static 'css/reviewees.css' %}">{% endif %}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}"><link rel="stylesheet" href="{% static 'css/reviewees.css' %}">{% endblock %}
 
 {% block content %}
+{% if cycle.status == 'active' %}
+{% include 'admin_dashboard/partials/cycle_running.html' %}
+{% else %}
 <div style="margin-bottom: 2rem;">
     <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
         <div>
             <h1 style="font-size: 2rem; font-weight: 700; margin-bottom: 0.5rem;">
                 {{ cycle.reviewee.name }}
                 {% if not cycle.reviewee.is_active %}<span class="badge badge-secondary">{% trans 'Deactivated' %}</span>{% endif %}
-                {% if cycle.status == 'active' %}
-                <span class="badge badge-warning">{% trans 'Active' %}</span>
-                {% else %}
                 <span class="badge badge-success">{% trans 'Completed' %}</span>
-                {% endif %}
             </h1>
             <p style="color: #64748b; margin-bottom: 0.25rem;">
                 <strong>{% trans 'Questionnaire:' %}</strong> {{ cycle.questionnaire.name }}
@@ -50,7 +49,7 @@
     </div>
 </div>
 
-{% if cycle.status == 'completed' %}
+
 <!-- Report Section (Prominent for completed cycles) -->
 {% if report_exists %}
 <div class="card" style="margin-bottom: 2rem; border: 2px solid var(--success);">
@@ -144,140 +143,6 @@
     </div>
 </details>
 
-{% else %}
-<!-- Stats Cards (Prominent for active cycles) -->
-<div class="stats-grid" style="margin-bottom: 2rem;">
-    <div class="card">
-        <div class="card-body stat-card-content">
-            <div class="stat-number primary">{{ total_tokens }}</div>
-            <div class="stat-label">{% trans 'Total Reviewers' %}</div>
-        </div>
-    </div>
-
-    <div class="card">
-        <div class="card-body stat-card-content">
-            <div class="stat-number success">{{ completed_tokens }}</div>
-            <div class="stat-label">{% trans 'Completed' %}</div>
-        </div>
-    </div>
-
-    <div class="card">
-        <div class="card-body stat-card-content">
-            <div class="stat-number warning">{{ pending_tokens }}</div>
-            <div class="stat-label">{% trans 'Pending' %}</div>
-        </div>
-    </div>
-
-    <div class="card">
-        <div class="card-body stat-card-content">
-            <div class="stat-number secondary">{{ completion_rate|floatformat:0 }}%</div>
-            <div class="stat-label">{% trans 'Completion Rate' %}</div>
-        </div>
-    </div>
-</div>
-{% endif %}
-
-{% if cycle.status == 'active' %}
-<!-- Progress Bar (Active cycles only) -->
-<div class="card" style="margin-bottom: 2rem;">
-    <div class="card-body">
-        {% if claimed_tokens > 0 and shows_reviewer_status %}
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-            <div style="font-weight: 500;">{% trans 'Progress' %}</div>
-            <div style="font-size: 0.875rem; color: var(--text-secondary);">
-                {% blocktrans trimmed with rate=claimed_completion_rate|floatformat:1 %}{{ completed_tokens }} of {{ claimed_tokens }} in progress ({{ rate }}%){% endblocktrans %}
-                • {% blocktrans trimmed with rate=completion_rate|floatformat:1 %}{{ completed_tokens }} of {{ total_tokens }} total ({{ rate }}%){% endblocktrans %}
-            </div>
-        </div>
-        <div class="progress" style="height: 24px; border-radius: 12px;">
-            <div class="progress-bar" style="width: {% if claimed_completion_rate > 0 %}{{ claimed_completion_rate }}{% else %}2{% endif %}%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600;">
-                {% if claimed_completion_rate > 15 %}{{ completed_tokens }} / {{ claimed_tokens }}{% endif %}
-            </div>
-        </div>
-        {% else %}
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-            <div style="font-weight: 500;">{% trans 'Progress' %}</div>
-            <div style="font-size: 0.875rem; color: var(--text-secondary);">{{ completed_tokens }} / {{ total_tokens }} ({{ completion_rate|floatformat:1 }}%)</div>
-        </div>
-        <div class="progress" style="height: 24px; border-radius: 12px;">
-            <div class="progress-bar" style="width: {% if completion_rate > 0 %}{{ completion_rate }}{% else %}2{% endif %}%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600;">
-                {% if completion_rate > 15 %}{{ completed_tokens }} / {{ total_tokens }}{% endif %}
-            </div>
-        </div>
-        {% endif %}
-    </div>
-</div>
-
-<!-- Invitation Links (Active cycles only) -->
-<details style="margin-bottom: 2rem;" {% if email_invited_count == 0 %}open{% endif %}>
-    <summary style="cursor: pointer; padding: 1rem; background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; font-weight: 600; list-style: none; display: flex; align-items: center; gap: 0.5rem;">
-        <svg style="width: 16px; height: 16px; transition: transform 0.2s;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
-        {% trans 'Invitation Links' %}
-        {% if email_invited_count > 0 %}
-        <span style="color: var(--text-secondary); font-weight: normal; margin-left: auto; font-size: 0.875rem;">{% trans 'Alternative to email invites' %}</span>
-        {% endif %}
-    </summary>
-    <div style="padding: 1rem; background: var(--bg-card); border: 1px solid var(--border); border-top: none; border-radius: 0 0 8px 8px;">
-        <p style="color: #64748b; margin-bottom: 1.5rem;">
-            {% blocktrans trimmed %}Share these links with reviewers. Each link will randomly assign an available token from the category.
-            Reviewers can bookmark their feedback link or return later - progress is saved automatically.{% endblocktrans %}
-        </p>
-
-        <div style="display: grid; gap: 1rem;">
-            {% for link in invitation_links %}
-            {% if link.token %}
-            {% if link.is_self %}
-            <div style="display: flex; align-items: center; gap: 1rem; padding: 1rem; background: var(--bg-light); border-radius: 6px;">
-                <div style="flex: 1;">
-                    <div style="font-weight: 600; margin-bottom: 0.25rem;">{{ link.label }}</div>
-                    <a href="{% url 'reviews:claim_token' invitation_token=link.token %}" target="_blank" id="invite-{{ link.code }}" style="font-size: 0.875rem; color: var(--primary); text-decoration: none; background: var(--bg-card); padding: 0.5rem; border-radius: 4px; display: block; overflow-x: auto; transition: background 0.2s;">
-                        {% absolute_url 'reviews:claim_token' invitation_token=link.token %}
-                        <svg style="display: inline-block; width: 14px; height: 14px; margin-left: 4px; vertical-align: middle;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-                    </a>
-                </div>
-                <button onclick="copyInvitationLink('{{ link.code }}')" class="btn btn-sm btn-secondary" style="white-space: nowrap;">
-                    {% trans 'Copy Link' %}
-                </button>
-            </div>
-            {% else %}
-            <div style="display: flex; align-items: center; gap: 1rem; padding: 1rem; background: var(--bg-light); border-radius: 6px;">
-                <div style="flex: 1;">
-                    <div style="font-weight: 600; margin-bottom: 0.25rem;">{{ link.label }}</div>
-                    <code id="invite-{{ link.code }}" style="font-size: 0.875rem; color: var(--text-secondary); background: var(--bg-card); padding: 0.5rem; border-radius: 4px; display: block; overflow-x: auto;">{% absolute_url 'reviews:claim_token' invitation_token=link.token %}</code>
-                </div>
-                <button onclick="copyInvitationLink('{{ link.code }}')" class="btn btn-sm btn-secondary" style="white-space: nowrap;">
-                    {% trans 'Copy Link' %}
-                </button>
-            </div>
-            {% endif %}
-            {% endif %}
-            {% endfor %}
-        </div>
-
-        {% if shares_links %}
-        {% if cycle.links_email_queued_at and cycle.links_email_error %}
-        <p style="margin: 1.5rem 0 0; font-size: 0.875rem; color: var(--danger); overflow-wrap: anywhere;">
-            {% blocktrans trimmed with email=cycle.reviewee.email error=cycle.links_email_error %}The email with these links to {{ email }} failed: {{ error }}{% endblocktrans %}
-            {% trans 'Blik tries again within about five minutes, or send the links again below.' %}
-        </p>
-        {% elif cycle.links_email_queued_at %}
-        <p style="margin: 1.5rem 0 0; font-size: 0.875rem; color: var(--text-secondary);">
-            {% blocktrans trimmed with email=cycle.reviewee.email %}The email with these links to {{ email }} is queued and goes out within about five minutes.{% endblocktrans %}
-        </p>
-        {% elif not cycle.send_links_email %}
-        <p style="margin: 1.5rem 0 0; font-size: 0.875rem; color: var(--text-secondary);">
-            {% trans 'The reviewee did not get an email with these links when the review started.' %}
-        </p>
-        {% endif %}
-        <form method="post" action="{% url 'send_reviewee_links' cycle.uuid %}" style="margin: 1.5rem 0 0;">
-            {% csrf_token %}
-            <button type="submit" class="btn btn-secondary">{% if cycle.send_links_email %}{% trans 'Resend the links to the reviewee' %}{% else %}{% trans 'Send the links to the reviewee' %}{% endif %}</button>
-        </form>
-        {% endif %}
-    </div>
-</details>
-{% endif %}
-
 {% if not shows_reviewer_status %}
 {# Counts only: whose answer is in, per person, is for org admins and HR #}
 <section class="card rv-current" style="margin-bottom: 2rem;" aria-labelledby="current-{{ cycle.uuid }} current-{{ cycle.uuid }}-about">
@@ -292,9 +157,8 @@
 {% endif %}
 
 {# Closing a cycle deletes the places nobody opened: the people left are those who started #}
-{% if shows_reviewer_status or cycle.status == 'active' %}
+{% if shows_reviewer_status %}
 <!-- Reviewer Response Status -->
-{% if cycle.status == 'completed' %}
 <details style="margin-bottom: 2rem;">
     <summary style="cursor: pointer; padding: 1rem; background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; font-weight: 600; list-style: none; display: flex; align-items: center; gap: 0.5rem;">
         <svg style="width: 16px; height: 16px; transition: transform 0.2s;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
@@ -302,13 +166,6 @@
         <span style="color: var(--text-secondary); font-weight: normal; margin-left: auto;">{% blocktrans trimmed count counter=total_tokens %}{{ counter }} reviewer{% plural %}{{ counter }} reviewers{% endblocktrans %}</span>
     </summary>
     <div style="padding: 1.5rem; background: var(--bg-card); border: 1px solid var(--border); border-top: none; border-radius: 0 0 8px 8px;">
-{% else %}
-<div class="card" style="margin-bottom: 2rem;">
-    <div class="card-header">
-        <h2 class="card-title">{% if shows_reviewer_status %}{% trans 'Reviewer Response Status' %}{% else %}{% trans 'Reviewers' %}{% endif %}</h2>
-    </div>
-    <div class="card-body">
-{% endif %}
         {% if tokens_by_category %}
         <div style="display: grid; gap: 2rem;">
             {% for category, tokens in tokens_by_category.items %}
@@ -438,24 +295,6 @@
             {% endfor %}
         </div>
 
-        {% if not shows_reviewer_status %}
-        {# One action each for the whole cycle, with no number: a count of pending invitations or reminders moves when someone answers #}
-        <div style="margin-top: 1.5rem; padding: 1rem; background: var(--bg-light); border-radius: 8px; border: 1px solid var(--border);">
-            <form method="post" action="{% url 'send_invitations' cycle.uuid %}" data-sends-mail="reviewer" style="display: flex; align-items: center; justify-content: space-between; gap: 1rem;">
-                {% csrf_token %}
-                <div style="font-size: 0.875rem; color: var(--text-secondary);">{% trans 'Queue the invitation emails to all reviewers who have been assigned but not invited yet. They go out within about five minutes.' %}</div>
-                <button type="submit" class="btn btn-primary" style="white-space: nowrap;">{% trans 'Send All Pending Invites' %}</button>
-            </form>
-        </div>
-
-        <div style="margin-top: 1.5rem; padding: 1rem; background: var(--bg-light); border-radius: 8px; border: 1px solid var(--border);">
-            <form method="post" action="{% url 'send_reminder' cycle.uuid %}" style="display: flex; align-items: center; justify-content: space-between; gap: 1rem;">
-                {% csrf_token %}
-                <div style="font-size: 0.875rem; color: var(--text-secondary);">{% trans "Queue a reminder to every reviewer who was invited but has not completed their feedback yet. One email per reviewer, within about five minutes." %}</div>
-                <button type="submit" class="btn btn-secondary">{% trans 'Remind All Pending Reviewers' %}</button>
-            </form>
-        </div>
-        {% else %}
         {% if queued_invites > 0 %}
         <div style="margin-top: 1.5rem; padding: 1rem; background: var(--bg-light); border-radius: 8px; border: 1px solid var(--border); font-size: 0.875rem; color: var(--text-secondary);">
             {% blocktrans trimmed count counter=queued_invites %}{{ counter }} invitation is queued and goes out within about five minutes.{% plural %}{{ counter }} invitations are queued and go out within about five minutes, one email per reviewer.{% endblocktrans %}
@@ -487,19 +326,14 @@
             </form>
         </div>
         {% endif %}
-        {% endif %}
         {% else %}
         <div class="empty-state">
             <p style="margin-bottom: 1rem;">{% trans 'No reviewers invited yet.' %}</p>
             <a href="{% url 'manage_invitations' cycle.uuid %}" class="btn btn-primary">{% trans 'Invite reviewers' %}</a>
         </div>
         {% endif %}
-{% if cycle.status == 'completed' %}
     </div>
 </details>
-{% else %}
-    </div>
-</div>
 {% endif %}
 {% endif %}
 
@@ -542,68 +376,7 @@ document.addEventListener('DOMContentLoaded', function() {
 </script>
 
 <!-- Actions -->
-{% if cycle.status == 'active' %}
-<div class="card">
-    <div class="card-header">
-        <h2 class="card-title">{% trans 'Actions' %}</h2>
-    </div>
-    <div class="card-body">
-        <div class="action-grid">
-            <a href="{% url 'manage_invitations' cycle.uuid %}" class="btn btn-primary">{% trans 'Manage Invitations' %}</a>
-
-            {% if pending_invites > 0 and shows_reviewer_status %}
-            <form method="post" action="{% url 'send_invitations' cycle.uuid %}" data-sends-mail="reviewer" style="margin: 0;">
-                {% csrf_token %}
-                <button type="submit" class="btn btn-primary" style="width: 100%;">
-                    {% blocktrans trimmed %}Send Pending Invites ({{ pending_invites }}){% endblocktrans %}
-                </button>
-            </form>
-            {% endif %}
-
-            {% if pending_tokens > 0 %}
-            <a href="{% url 'send_reminder_form' cycle.uuid %}" class="btn btn-secondary">
-                {% if shows_reviewer_status %}{% blocktrans trimmed with count=pending_tokens %}Send Reminders ({{ count }}){% endblocktrans %}{% else %}{% trans 'Send Reminder' %}{% endif %}
-            </a>
-            {% endif %}
-
-            {% if report_exists %}
-            <a href="{% url 'reports:view_report' cycle.uuid %}" class="btn btn-secondary">{% trans 'View Report (Admin)' %}</a>
-            <a href="{% url 'generate_report' cycle.uuid %}" class="btn btn-secondary">{% trans 'Regenerate Report' %}</a>
-            {% else %}
-            <a href="{% url 'generate_report' cycle.uuid %}" class="btn btn-secondary">{% trans 'Generate Report' %}</a>
-            {% endif %}
-
-            {% if user.is_superuser %}
-            <a href="/admin/reviews/reviewcycle/{{ cycle.id }}/change/" class="btn btn-secondary">
-                {% trans 'Edit in Django Admin' %}
-            </a>
-            {% endif %}
-
-            <form method="post" action="{% url 'close_cycle' cycle.uuid %}" style="margin: 0;">
-                {% csrf_token %}
-                <button type="submit" class="btn btn-secondary" style="width: 100%;">
-                    {% trans 'Close Cycle & Generate Report' %}
-                </button>
-            </form>
-        </div>
-
-        {% if perms.accounts.can_view_all_reports or perms.accounts.can_manage_organization %}
-        {# The choice of this cycle. Until someone chooses here, the cycle follows the setting of the organization. #}
-        <form method="post" action="{% url 'set_report_email' cycle.uuid %}" style="margin: 1.5rem 0 0; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
-            {% csrf_token %}
-            {% if cycle.sends_report_email %}
-            <span style="color: var(--text-secondary);">{% trans 'The reviewee gets the report by email when this cycle closes.' %}</span>
-            <button type="submit" class="btn btn-sm btn-secondary">{% trans 'Do not email the report' %}</button>
-            {% else %}
-            <input type="hidden" name="send_report_email" value="on">
-            <span style="color: var(--text-secondary);">{% trans 'The reviewee does not get the report by email when this cycle closes.' %}</span>
-            <button type="submit" class="btn btn-sm btn-secondary">{% trans 'Email the report when the cycle closes' %}</button>
-            {% endif %}
-        </form>
-        {% endif %}
-    </div>
-</div>
-{% else %}
+{% if cycle.status != 'active' %}
 <!-- Additional Actions for Completed Cycles -->
 {% if user.is_superuser %}
 <div class="card">
@@ -648,9 +421,17 @@ details[open] > summary svg {
 function copyInvitationLink(category) {
     const codeElement = document.getElementById(`invite-${category}`);
     const url = codeElement.textContent.trim();
+    // No clipboard API (plain HTTP) or a refused write: show the address so it can be selected
+    const reveal = () => { codeElement.hidden = false; };
+    if (!navigator.clipboard) {
+        reveal();
+        showCopyFeedback('{{ copy_failed_msg|escapejs }}'.replace('%(url)s', url));
+        return;
+    }
     navigator.clipboard.writeText(url).then(() => {
         showCopyFeedback('{{ _('Invitation link copied to clipboard')|escapejs }}');
     }).catch(() => {
+        reveal();
         showCopyFeedback('{{ copy_failed_msg|escapejs }}'.replace('%(url)s', url));
     });
 }

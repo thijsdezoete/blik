@@ -81,7 +81,7 @@ registration options) are always editable in the UI.
   - Set to `3+` for larger teams to protect reviewer anonymity
   - Groups with fewer responses than the threshold are hidden in reports. A department with two staff members needs a threshold of 2, or the direct-report group is hidden for its head.
   - Self-assessments are always shown regardless of this setting. Every group that behaves as manager is also exempt from the threshold. The report shows each of these groups with one response.
-- **Automatically send report email when generated** - Send the reviewee the report-ready email when the cycle completes
+- **Automatically send report email when generated** - Send the reviewee the report-ready email when the cycle completes. This is the starting value of the box **Email the report when the review closes**. Admins and HR change it for one review (see [Email the Report When the Review Closes](#email-the-report-when-the-review-closes)).
 - **Attach the report as a PDF to the email** - Add the report PDF to the report-ready email. On by default.
 - **Report PDF Retention (days)** - How long Blik keeps a stored report PDF. Leave it empty to use the default from `REPORT_PDF_RETENTION_DAYS` (30 days). After this period the PDF is deleted. The report page then shows **Regenerate PDF** instead of **Download PDF**. See [Report PDFs](#report-pdfs).
 
@@ -155,6 +155,17 @@ would see in the dashboard.
 ---
 
 ## Managing Reviewees
+
+### The people list
+
+The **Reviewees** list shows each person's review status and two result columns:
+
+- **Score** is the latest overall score and its change, the same numbers as on the person's page. A change appears only when the report includes it.
+- **Trend** has one point per closed review with an available score and the questionnaire of the latest report, up to six reviews, oldest first. One review gives one dot. The line uses the same rise per score point across rows, with very wide ranges compressed to fit. It shows the direction and size of change; **Score** shows the level.
+
+Both columns are visible at first and can be switched off under **Columns**. They use the version of the report the reader may open. A manager sees for a direct report the same version as when the manager opens that person's report. A person without permission to view all reports sees their own row's reviewee version, including its anonymity rules. A person without a report has **—** in **Score** and an empty **Trend** cell. Results change only when a closed review has an available report, not as invitations or answers arrive.
+
+Every row has the same two buttons: **View** opens the page of the person, and the **⋯** menu holds the other steps. The menu has **View Cycle** for a person with a running review, **Start review** (**Start a new review** when a review runs), **View latest report**, **Edit details** and **Delete**. A user who may not manage the organization sees only **View Cycle** and **View latest report** there.
 
 ### Creating Reviewees
 
@@ -256,25 +267,24 @@ The chart fills the first group that is on for each kind: manager, peers and dir
 
 The reviewee stays in the self-assessment. When another person fits more than one group, the kind decides which group keeps them: manager, direct reports, peers, then other. Within one kind, the first group in the order keeps them. Within a group the names are sorted alphabetically.
 
-In single cycle creation, Blik fills the reviewer pickers from the chart when you select a reviewee who is in a unit. Blik shows a notice when the reviewee is not in the chart. You can change the lists before you create the cycle.
+On the page of a reviewee, Blik fills the reviewer list from the chart when the reviewee has no saved list and is in a unit. When the reviewee is in no unit, has no saved list and has no previous review that Blik may use, the lists are empty and the card shows no line about where the list comes from. **Fill from org chart** then leaves the lists empty. Add the reviewers by hand. You can change the lists before you start the review.
 
 ---
 
 ## Saved Reviewer Lists
 
-Every reviewee can have a saved reviewer list: the people who get an invitation in the next review, and the questionnaire and groups for it. The list uses the organization's groups. The default groups are peers, manager and direct reports. The list is on the page of the reviewee (click the name in **Reviewees**). It holds people of the organization, and email addresses of reviewers who are not in Blik. A person is in one group only. The kind decides which group keeps them: manager, direct reports, peers, then other. Within one kind, the first group in the order keeps them. Deactivated people drop out of the list.
+Every reviewee can have a saved reviewer list: the people who get an invitation in the next review, and the questionnaire and groups for it. The list uses the organization's groups. The default groups are peers, manager and direct reports. The list is on the page of the reviewee (click the name in **Reviewees**). It holds people of the organization, and email addresses of reviewers who are not in Blik. Each group has one field for both: type a name and pick the person, or type an email address and press Enter. You can paste several addresses at once. A user who may set up the review but not manage the organization types addresses only. A person is in one group only. The kind decides which group keeps them: manager, direct reports, peers, then other. Within one kind, the first group in the order keeps them. Deactivated people drop out of the list.
 
 ### Where the list comes from and where it is used
 
-The list is saved when you click **Save reviewers** or **Start review** on the page of the reviewee, and when you create a single cycle with reviewers in the cycle form while **Also save these reviewers as the list on the person's page** is ticked (it is ticked at first). Untick it for a review with other reviewers than usual: the saved list then stays as it is. Before anything is saved, the page fills the list from the org chart, or else from the previous review of the person. The previous review is a source only for organization admins and users with "Can view all reports and cycles": closing a review removes the reviewers who never opened their form, so the reviewers left on it show who answered. Everyone else gets the org chart or an empty list, and no **Fill from the previous review** button.
+The list is saved when you click **Save reviewers** or **Start review** on the page of the reviewee. On the page, a line under the text of the card says where the list comes from: "From the saved list", "From the org chart" or "From the previous review". When the saved list differs from the org chart, the line says so. Before anything is saved, the page fills the list from the org chart, or else from the previous review of the person. The previous review is a source only for organization admins and users with "Can view all reports and cycles": closing a review removes the reviewers who never opened their form, so the reviewers left on it show who answered. Everyone else gets the org chart or an empty list, and no **Fill from the previous review** button.
 
 Blik uses the saved list in these places:
 
-- **Start review** on the page of the reviewee creates the cycle from the list.
-- **Start review** in the reviewee list and **New Cycle** in the cycle list: the cycle gets its reviewers from the saved list. Without a saved list it takes them from the org chart, and without a place in the org chart it copies the previous cycle of the person. The dialog says which of these it uses. For a person with a saved list, the dialog ticks the categories that the list has switched on.
+- **Start review** on the page of the reviewee opens a dialog with the names of the reviewers per group and the email as it goes out. **Send invitation emails immediately after creating cycle** is ticked at first. **Start review** in the dialog creates the cycle from the list.
+- **Start review** in the **⋯** menu of a row of the reviewee list and **New Cycle** in the cycle list open a short dialog. It shows the names of the reviewers per group, says where they come from, and shows the email. The link **Change the reviewers** opens the page of the person. The cycle gets its reviewers from the saved list. Without a saved list it takes them from the org chart, and without a place in the org chart it takes the reviewers of the previous review. The button **Create Review Cycle** works when the names are on the screen. For a person with a saved list, the dialog ticks the categories that the list has switched on.
 - The **Reviewers** column of the reviewee list (for organization admins) shows how many people a review invites per group. Below the numbers it shows where they come from: "From the saved list", "From the org chart" or "From the previous review". Move the pointer over the numbers (or move to them with the Tab key) to see the names. A person with "No reviewers yet" needs reviewers before a review can start with invitations.
-- **Single cycle creation**: the reviewer pickers are filled from the list.
-- **Bulk cycle creation** with **Derive from org chart** or **Reuse previous settings per cycle**: a person's saved list is used instead of the chart or the previous cycle. A person whose saved list has no reviewers for the categories of the cycle is skipped.
+- **Bulk cycle creation** with **Derive from org chart** or **Reuse previous settings per cycle**: a person's saved list is used instead of the chart or the previous cycle. A person whose saved list has no reviewers for the categories of the cycle is skipped. **Reuse previous settings per cycle** is there only for organization admins and users with "Can view all reports and cycles", for the same reason as above.
 
 ### The org chart question on the reviewers card
 
@@ -308,6 +318,18 @@ The org chart page shows a notice to users who may edit the chart: "N people are
 
 Who sees and changes what on the page is in the [User Guide, "What you see on the page"](USER_GUIDE.md#what-you-see-on-the-page); nobody sees more there than elsewhere in Blik.
 
+Once a report is available, **View latest report** in the header opens the person's newest report. The header also shows the number of reviews. Between the latest figures and the list of reviews, the page shows these results when available:
+
+- **Results over time** shows up to six reviews with the same questionnaire, oldest first, in a line chart and a table of section scores. The solid line is the other reviewers' average without self-assessment; the dashed self-assessment line and its legend appear only when that score is available. Each reviewer group also has a thin line in its own colour with the average of that group per review; a group has no dot for a review that hides it, so the line never gives away a hidden group. The checkboxes of the legend show or hide a line; when the page opens, the average, the self-assessment and every manager group are on, and the other groups are off. The choice is not saved. One review gives a dot for each available score and no line. If reports use different questionnaires, a select switches between them; it starts with the questionnaire of the newest report.
+- **Scores per group** shows the newest report for the selected questionnaire. Each group has a row of section scores shaded on a scale from 1 to 5; **All others** excludes self-assessment. A hidden group shows its anonymity message and no numbers. The card names the questionnaire and review date, and **View Report** opens that report.
+- **Skill level** and **Agency & Initiative** each show the level, the five stages, a description and the focus for the next stage. A card appears only when the questionnaire measures that level and the newest report contains it. When only one level is measured, its card takes the full width. Stage 5 has no next-stage section.
+- **Performance matrix** appears as a line below the cards, with the result's name and description, when the questionnaire measures both levels and the report contains a matrix result.
+- **Advice from the questionnaire** is a separate card below the levels. It shows the questionnaire's advice for questions with a low score, only when the report contains advice lines and at least one level card shows.
+
+The lists **Went up most since** and **Went down since**, and the **Change** column, compare sections with the previous comparable review. Blik compares reviews with the same questionnaire only. A change shows only when both reviews have enough answers to keep the reviewers anonymous. When no section has a change, the column is left out. Missing scores show **–**. All scores, changes and hidden-group messages come from the version of the report the reader may see. Selecting another questionnaire does not change the header's **View latest report** link.
+
+The level cards, matrix line and advice also use the reader's version of the newest report, independently of the questionnaire selected in **Results over time**. They never reveal a hidden group's results. Reports from before levels were stored as numbers show no level cards until the report is generated again.
+
 ### Deleting a person's data
 
 When the data of a reviewee is deleted or anonymized with the GDPR actions, Blik also deletes their saved reviewer list and removes them from the saved lists of other people, by person and by email address.
@@ -318,30 +340,31 @@ When the data of a reviewee is deleted or anonymized with the GDPR actions, Blik
 
 A review cycle is a 360-degree feedback collection period for a reviewee.
 
-### Single Cycle Creation
+### Review for One Person
 
-1. Navigate to **Dashboard → Review Cycles → Create New**
-2. Select **Single Reviewee** mode
-3. Choose:
-   - **Reviewee** - Person being reviewed
-   - **Questionnaire** - Feedback questionnaire to use
-4. Configure token counts for the groups of your organization (can be set to 0 for dynamic creation). The defaults are:
-   - **Self Assessment** - Usually 1
-   - **Peer Reviews** - Number of colleague reviewers
-   - **Manager Reviews** - Usually 1
-   - **Direct Report Reviews** - Number of team members
-5. Click **Create Review Cycle**
+A review for one person starts on the page of that person.
+
+1. Navigate to **Dashboard → Review Cycles → Create Review Cycle**. The page is called **New cycle**.
+2. In the card **One person**, find the person. Blik opens their page. A user who is not an organization admin picks the person from a list and clicks **Go to the person**.
+3. Check the reviewers and the questionnaire. See [Saved Reviewer Lists](#saved-reviewer-lists).
+4. Click **Start review**. The dialog shows the names per group and the email as it goes out. Tick **Send invitation emails immediately after creating cycle** to send the invitations at once.
+5. Click **Start review** in the dialog.
+
+The dialog also has the boxes **Email the reviewee the links to share** and **Email the report when the review closes**. Both start with the settings of your organization and apply to this review only. See [Email the Report When the Review Closes](#email-the-report-when-the-review-closes).
+
+A user who may create a review only for themselves does not see the page **New cycle**. **New cycle** opens their own page.
 
 ### Bulk Cycle Creation
 
-Bulk creation makes one review cycle for every active reviewee. No email is sent until you confirm on the next page.
+Bulk creation makes one review cycle for every active reviewee. No email is sent until you confirm on the next page. It is the card **Several people** on the page **New cycle**.
 
-1. Select **Bulk Create** mode
+1. Optionally select departments, to make cycles for their people only
 2. Choose the questionnaire and the feedback categories
 3. Under **Reviewers per cycle**, choose where the reviewers come from:
    - **Derive from org chart** - Blik fills the first group that is on for each kind from the [org chart](#org-chart): manager, peers and direct reports. It adds the reviewee's own self-assessment. Fill the other groups by hand. This option is available when the chart has at least one unit.
    - **Leave empty** - Blik creates the cycles without reviewers. You assign reviewers per cycle afterwards.
-4. Click **Create Cycles (no emails yet)**
+4. Optionally change the boxes **Email the reviewee the links to share** and **Email the report when the review closes**. They apply to all new cycles.
+5. Click **Create Cycles (no emails yet)**
 
 In chart mode, Blik skips a reviewee who gets no reviewers from the chart for the selected categories. No cycle is created for them and no cycle credit is used. The success message says how many cycles were created and how many reviewees were skipped.
 
@@ -362,7 +385,7 @@ The success message says how many review cycles the invitations cover, and in ch
 
 ### What Happens After Creation
 
-In single cycle creation, and in bulk creation with **Leave empty**, the reviewee receives two emails within about five minutes (see [How Emails Go Out](#how-emails-go-out)):
+When you start a review for one person, and in bulk creation with **Leave empty**, the reviewee receives two emails within about five minutes (see [How Emails Go Out](#how-emails-go-out)):
 1. **Self-Assessment Email** - Personal link to complete their self-assessment
 2. **Invitation Links Email** - One link per reviewer group of the review to share with others
 
@@ -383,12 +406,14 @@ In bulk creation with **Derive from org chart**, these two emails are not sent. 
 ### Invitation Links (Recommended Approach)
 
 1. Navigate to **Dashboard → Review Cycles → [Cycle Name]**
-2. In the **Invitation Links** section, copy the relevant links. There is one link per group of the review. The default groups are:
+2. In the card **Manage this review**, under **Links to share**, copy the relevant links with **Copy Link**. There is one row per group of the review. The default groups are:
    - **Self Assessment** - For the reviewee
    - **Peer Review** - Share with colleagues
    - **Manager Review** - Share with manager(s)
    - **Direct Report Review** - Share with team members
 3. Share links via email, Slack, or other channels
+
+The reviewee gets the links by email when the review starts, if **Email the reviewee the links to share** was on. **Resend the links to the reviewee** (or **Send the links to the reviewee**, when no email went out) sends them from the same part.
 
 **How it works:**
 - First person clicks link → Gets Token 1
@@ -399,11 +424,13 @@ In bulk creation with **Derive from org chart**, these two emails are not sent. 
 
 For more control over who receives invitations:
 
-1. Click **Manage Invitations** on the cycle detail page
+1. Click **Manage Invitations** under **Invitations** in the card **Manage this review** on the cycle page
 2. Enter email addresses for each category (comma or newline separated)
 3. Click **Assign Emails to Tokens**
 4. Emails are randomly shuffled and assigned to tokens (maintains anonymity)
 5. Click **Send Pending Invitations** to queue the emails to the reviewers
+
+On the cycle page, **Send All Pending Invites** under **Invitations** queues the invitation emails of all reviewers who have an address and no invitation yet. For admins and HR, the line above it says how many invitations are sent and how many are not sent yet.
 
 ### How Emails Go Out
 
@@ -418,7 +445,7 @@ The **Invitation Status** column on the cycle page shows where each email is:
 - **Sent (date)** - The mail server accepted the email.
 - **Failed** - The last attempt failed. The row shows the mail server's answer, for example an authentication error or a refused connection. Blik tries again every five minutes, up to five attempts. After that the row says it has given up; fix the [Email (SMTP) Settings](#email-smtp-settings), then click **Send Invite** on the row to queue it again. The cycles list marks a cycle that has a failed email with **Email failed**.
 
-Reminders show the same states under **Response Status** ("Reminder queued", "Reminder failed: ..."). The reviewee's links-to-share email shows its state in the **Invitation Links** section of the cycle page.
+Reminders show the same states under **Response Status** ("Reminder queued", "Reminder failed: ..."). The reviewee's links-to-share email shows its state in the **Links to share** part of the card **Manage this review**.
 
 If an email stays **Queued** for much longer than five minutes, the background job is not running. Ask your operator to check that the `send_queued_invitations` cron job is installed (see the deployment guide).
 
@@ -431,7 +458,7 @@ Every bundled invitation email links to a personal overview page. The page lists
 ### Sending Reminders
 
 1. Navigate to the cycle detail page
-2. Click **Remind All Pending Reviewers** at the bottom of the reviewer table, or **Send Reminder** on one row
+2. Click **Remind All Pending Reviewers** under **Reminders** in the card **Manage this review**, or **Send Reminder** on one row of the table **Reviewers**. For admins and HR, the line above the button says how many invited reviewers did not answer yet. When nobody is left, it says so and the button is gone.
 3. The reminders go in the outbox and go out within about five minutes, one email per reviewer. A reviewer with several open forms, across your cycles, gets one reminder that lists them all.
 
 A reminder goes only to reviewers whose invitation was sent and who have not completed their form. A form that is completed before the reminder goes out is left out of it.
@@ -450,17 +477,29 @@ Close a cycle when:
 ### Closing Process
 
 1. Navigate to **Dashboard → Review Cycles → [Cycle Name]**
-2. Click **Close Cycle & Generate Report**
+2. Under **When this review closes** in the card **Manage this review**, check the box **Email the report to [name]** (admins and HR only), then click **Close Cycle & Generate Report**
 3. System validates at least one review is completed
 4. Cycle is marked as completed (no further reviews can be submitted)
 5. Report is automatically generated and the report PDF is stored
-6. Reviewee receives email notification with secure report link; the PDF is attached when **Attach the report as a PDF to the email** is on
+6. When the report email is on for this cycle, the reviewee receives an email with a secure report link; the PDF is attached when **Attach the report as a PDF to the email** is on. When it is off, nobody gets an email. Use **Send Report to [name]** on the page of the closed cycle to send the report later.
+
+The page also says when the review closes by itself: a cycle whose reviewer places all have an email address closes after the last answer. A place for the shared link keeps it open.
+
+### Email the Report When the Review Closes
+
+The box says if the reviewee gets the report by email when the review closes. It is in three places, and only admins and HR (users with **Can view all reports and cycles**) choose:
+
+1. **Email the report when the review closes** in the dialog **Start review**, in the reviewer form on the page of the person, and on the page **New cycle** for bulk creation. It starts with **Automatically send report email when generated** in the settings.
+2. **Email the report to [name]** in the card **Current review** on the page of the person.
+3. **Email the report to [name]** in the card **Manage this review** on the cycle page.
+
+The boxes in the second and third place save when you click them. The choice is for this review only. You can change it until the review closes. A cycle that was never given a choice follows the setting of the organization at the moment it closes. Other users see one sentence that says if the reviewee gets the report by email.
 
 You can close a cycle before the reviewee submits the self-assessment. The report then shows the results from the others without the self-assessment parts. See [Reports Without a Self-Assessment](REPORT_GUIDE.md#reports-without-a-self-assessment).
 
 ### Report PDFs
 
-A cycle completes by itself when the last reviewer submits. The cron job `finalize_reports` runs every 5 minutes and finalises each completed cycle: it generates the report, stores the report PDF, and sends the report-ready email when **Automatically send report email when generated** is on. When **Attach the report as a PDF to the email** is on, the email carries the PDF. When the PDF build fails, the job tries again on its next runs. After three failed attempts it sends the email without the PDF. **Close Cycle & Generate Report** and **Regenerate Report** on the cycle page do the same at once and always send the email.
+A cycle completes by itself when the last reviewer submits. The cron job `finalize_reports` runs every 5 minutes and finalises each completed cycle: it generates the report, stores the report PDF, and sends the report-ready email when the report email is on for that cycle (the choice of the cycle, or the setting **Automatically send report email when generated** when the cycle has no choice). When **Attach the report as a PDF to the email** is on, the email carries the PDF. When the PDF build fails, the job tries again on its next runs. After three failed attempts it sends the email without the PDF. **Close Cycle & Generate Report**, **Generate Report** and **Regenerate Report** on the cycle page do the same at once. They send the email at once when the report email is on for this cycle.
 
 On the report page, **Download PDF** downloads the stored PDF. When no valid PDF is stored, the page shows **Regenerate PDF** instead. It builds a new PDF and downloads it. The reviewee's report page has the same buttons. The stored PDF is in the reviewee's language. An admin who views the report in another language gets a fresh render in that language.
 
@@ -470,9 +509,9 @@ A stored PDF is deleted after the retention period (**Report PDF Retention (days
 
 If you need to regenerate a report:
 
-1. Click **Regenerate Report** on the cycle detail page
+1. Click **Regenerate Report** (or **Generate Report**, when no report exists yet) under **When this review closes** on the cycle detail page
 2. Report is rebuilt with current responses
-3. New notification email is sent to reviewee
+3. When the report email is on for this cycle, a new notification email is sent to the reviewee. The page of a running cycle says so under the buttons: **With the email on, [name] gets the report now.**
 
 ### Viewing Reports
 
@@ -563,7 +602,7 @@ Custom questionnaires must be created via Django Admin:
 
 ### Missing Invitation Links
 
-- Invitation links only appear for cycles with invitation tokens
+- The part **Links to share** only appears for cycles with invitation tokens
 - If missing, the cycle was created before the secure invitation system
 - Create a new cycle or regenerate invitation tokens via Django Admin
 

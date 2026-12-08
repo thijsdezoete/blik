@@ -88,15 +88,14 @@ class DashboardEntryPointTests(CycleGateBase):
         )
 
     def single(self):
-        return self.client.post(reverse('review_cycle_create'), {
-            'creation_mode': 'single',
+        return self.client.post(reverse('reviewee_detail', args=[self.reviewee.uuid]), {
+            'action': 'start',
             'questionnaire': str(self.questionnaire.id),
-            'reviewee': str(self.reviewee.id),
         })
 
     def bulk(self):
         return self.client.post(reverse('review_cycle_create'), {
-            'creation_mode': 'bulk',
+            'bulk_source': 'empty',
             'questionnaire': str(self.questionnaire.id),
         })
 
@@ -149,7 +148,7 @@ class DashboardEntryPointTests(CycleGateBase):
         ReviewerTokenFactory(cycle=previous, category='peer', reviewer_email='pal@example.com')
         # One credit left and several active people, but only one has a previous cycle.
         self.client.post(reverse('review_cycle_create'), {
-            'creation_mode': 'bulk', 'bulk_source': 'previous',
+            'bulk_source': 'previous',
         })
         self.assertEqual((self.cycles(), cycle_credits(self.org)), (2, 0))
 

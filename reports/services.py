@@ -553,6 +553,13 @@ def _calculate_chart_data(report_data, groups=None):
     # Collect all category scores
     all_scores_by_category = defaultdict(list)
 
+    # One query for the chart settings of all questions: the people list builds this for many reports
+    questions = Question.objects.only('config').in_bulk([
+        question_id
+        for section_data in report_data.get('by_section', {}).values()
+        for question_id in section_data.get('questions', {})
+    ])
+
     for section_id, section_data in report_data.get('by_section', {}).items():
         section_title = section_data.get('title', '')
         section_scores = defaultdict(lambda: {'total': 0, 'weight_sum': 0})
@@ -561,16 +568,13 @@ def _calculate_chart_data(report_data, groups=None):
             question_type = question_data.get('question_type')
 
             # Get question to check chart config
-            try:
-                question = Question.objects.get(id=question_id)
+            question = questions.get(int(question_id))
+            chart_weight = 1.0
+            if question is not None:
                 chart_weight = question.config.get('chart_weight', 1.0)
-                exclude_from_charts = question.config.get('exclude_from_charts', False)
-
                 # Skip if excluded
-                if exclude_from_charts:
+                if question.config.get('exclude_from_charts', False):
                     continue
-            except Question.DoesNotExist:
-                chart_weight = 1.0
 
             # Process numeric questions for charts: rating, scale, likert, and choice questions with scoring
             if question_type in ('rating', 'scale', 'likert'):

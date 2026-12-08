@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from django.test import Client, TestCase
 from django.urls import reverse
 
@@ -54,7 +56,7 @@ class SavedListSourcesTests(TestCase):
         flags = flags or {'include_self': 'on', 'include_manager': 'on', 'include_peer': 'on',
                           'include_direct_report': 'on'}
         return self.client.post(reverse('review_cycle_create'), {
-            'creation_mode': 'bulk', 'bulk_source': source, 'questionnaire': str(self.questionnaire.id),
+            'bulk_source': source, 'questionnaire': str(self.questionnaire.id),
             'categories_submitted': '1', **flags})
 
     def newest_cycle(self, person):
@@ -68,53 +70,6 @@ class SavedListSourcesTests(TestCase):
         self.assertEqual(self.emails(cycle, 'peer'), {'casey@acme.example'})
         self.assertEqual(self.emails(cycle, 'manager'), {'blair@acme.example'})
         self.assertTrue(cycle.tokens.filter(invitation_queued_at__isnull=False).exists())
-
-    def test_new_cycle_dialog_of_the_cycle_list_knows_the_saved_list_and_the_org_chart(self):
-        self.previous_cycle(self.alex)
-        self.previous_cycle(self.blair)
-        self.previous_cycle(self.dana)
-        self.save_list(self.alex, peers=['casey@acme.example'])
-        self.put_in_chart_under_blair(self.alex)
-
-        response = self.client.get(reverse('review_cycle_list'))
-
-        starts = {cycle.reviewee: (cycle.start['has_saved_list'], cycle.start['from_chart'])
-                  for cycle in response.context['cycles']}
-        self.assertEqual(starts, {self.alex: (True, True), self.blair: (False, True), self.dana: (False, False)})
-
-    def test_start_dialogs_tick_the_categories_of_the_saved_list(self):
-        self.previous_cycle(self.alex)
-        self.previous_cycle(self.blair)
-        save_review_setup(
-            self.alex, self.questionnaire, {**ALL_FLAGS, 'include_direct_report': False, 'include_self': False},
-            {'manager': [], 'peer': [], 'direct_report': []},
-            {'manager': [], 'peer': ['casey@acme.example'], 'direct_report': ['erin@acme.example']})
-
-        people = {item['reviewee']: item['start_categories']
-                  for item in self.client.get(reverse('reviewee_list')).context['reviewees_with_latest']}
-        cycles = {cycle.reviewee: cycle.start['start_categories']
-                  for cycle in self.client.get(reverse('review_cycle_list')).context['cycles']}
-
-        for starts in (people, cycles):
-            self.assertEqual(set(starts[self.alex]), {'manager', 'peer'})
-            # Without a saved list: the categories of the cycle
-            self.assertEqual(set(starts[self.blair]), {'self', 'manager', 'peer', 'direct_report'})
-
-    def test_a_deeper_level_of_the_org_chart_counts_for_the_new_cycle_dialog(self):
-        # Blair leads a unit whose only member is deactivated; that member leads Dana
-        self.previous_cycle(self.blair)
-        gone = RevieweeFactory(organization=self.org, name='Gone Lead', email='gone@acme.example', is_active=False)
-        upper, lower = OrgUnitFactory(organization=self.org), OrgUnitFactory(organization=self.org)
-        OrgUnitMembershipFactory(unit=upper, reviewee=self.blair, row=0, col=0)
-        OrgUnitMembershipFactory(unit=upper, reviewee=gone, row=1, col=0)
-        OrgUnitMembershipFactory(unit=lower, reviewee=gone, row=0, col=0)
-        OrgUnitMembershipFactory(unit=lower, reviewee=self.dana, row=1, col=0)
-        self.org.chart_depth, self.org.chart_managers_only = 2, False
-        self.org.save()
-
-        cycles = self.client.get(reverse('review_cycle_list')).context['cycles']
-
-        self.assertEqual([cycle.start['from_chart'] for cycle in cycles], [True])
 
     def test_list_dialog_uses_the_org_chart_before_the_previous_cycle(self):
         self.previous_cycle(self.alex, peer='erin@acme.example')
@@ -201,3 +156,39 @@ class SavedListSourcesTests(TestCase):
             'questionnaire_id': str(self.questionnaire.id), 'categories_submitted': '1',
             'include_self': 'on', 'include_peer': 'on'})
         self.assertEqual(self.newest_cycle(self.alex).tokens.filter(category='self').count(), 1)
+
+    def quick_start(self, person, **extra):
+        self.client.post(reverse('quick_cycle_create', args=[person.uuid]), {
+            'questionnaire_id': str(self.questionnaire.id), **extra})
+        return self.newest_cycle(person)
+
+    def test_quick_start_takes_the_previous_review_from_the_setup_not_from_a_posted_cycle(self):
+        # An older review invited casey, the latest review invited dana; the post names the older one.
+        older = self.previous_cycle(self.alex, peer='casey@acme.example')
+        ReviewCycle.objects.filter(pk=older.pk).update(created_at=older.created_at - timedelta(days=30))
+        self.previous_cycle(self.alex, peer='dana@acme.example')
+        new = self.quick_start(self.alex, source_cycle_uuid=str(older.uuid))
+        self.assertEqual(self.emails(new, 'peer'), {'dana@acme.example'})
+
+    def test_quick_start_from_the_previous_review_leaves_out_a_deactivated_colleague(self):
+        latest = self.previous_cycle(self.alex, peer='casey@acme.example')
+        ReviewerTokenFactory(cycle=latest, category='peer', reviewer_email='dana@acme.example')
+        RevieweeFactory(organization=self.org, name='Casey Lind', email='casey@acme.example', is_active=False)
+        new = self.quick_start(self.alex)
+        self.assertEqual(self.emails(new, 'peer'), {'dana@acme.example'})
+
+    def test_quick_start_with_no_source_makes_the_empty_places(self):
+        new = self.quick_start(self.alex)
+        self.assertTrue(new.tokens.filter(reviewer_email=None).exists())
+        self.assertFalse(new.tokens.exclude(reviewer_email=None).exclude(category='self').exists())
+
+    def test_names_of_the_dialog_are_the_people_the_quick_start_invites(self):
+        # An organization admin without the right to create for others: the names and the start still agree.
+        self.admin.profile.can_create_cycles_for_others = False
+        self.admin.profile.save()
+        self.save_list(self.alex, peers=['casey@acme.example'])
+        names = self.client.get(reverse('derive_reviewers_for_cycle'), {'reviewee': str(self.alex.uuid)}).json()
+        self.assertEqual(names['source'], 'saved')
+        self.assertEqual(names['emails']['peer'], ['casey@acme.example'])
+        new = self.quick_start(self.alex, categories_submitted='1', include_peer='on')
+        self.assertEqual(self.emails(new, 'peer'), set(names['emails']['peer']))

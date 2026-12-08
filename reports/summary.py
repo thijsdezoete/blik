@@ -2,8 +2,9 @@ from datetime import date
 
 from django.db.models import Count, Q
 
-from .context import build_report_context
+from .context import build_report_context, reader_numbers
 from .models import Report
+from .over_time import MAX_REVIEWS
 from .services import self_vs_others_gap
 from reviews.groups import groups_for
 
@@ -40,6 +41,7 @@ def reviewee_summary(reviewee, reader):
         reviews.append({
             'cycle': cycle,
             'report': report,
+            'display_data': display_data,
             'answered': cycle.answered,
             'invited': cycle.invited,
             'score': _score(display_data),
@@ -58,6 +60,34 @@ def reviewee_summary(reviewee, reader):
             'gap': self_vs_others_gap(report.report_data, threshold, groups_for(report.cycle)),
         })
     return summary
+
+
+def list_scores(reports, *, is_admin_view):
+    """
+    The numbers of a row of the people list.
+
+    reports: the available reports of the completed cycles of one person, newest first.
+    """
+    if not reports:
+        return None
+
+    latest = reports[0]
+    data = reader_numbers(latest, is_admin_view=is_admin_view)
+    score = _score(data)
+    comparison = data.get('comparison') or {}
+    selected = [
+        report for report in reports if report.cycle.questionnaire_id == latest.cycle.questionnaire_id
+    ][:MAX_REVIEWS]
+    points = []
+    for report in reversed(selected):
+        point = score if report is latest else _score(reader_numbers(report, is_admin_view=is_admin_view, trends=False))
+        if point is not None:
+            points.append(point)
+    return {
+        'score': score,
+        'change': (comparison.get('overall_trend') or {}).get('change'),
+        'points': points,
+    }
 
 
 def _score(display_data):

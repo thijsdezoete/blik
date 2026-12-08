@@ -1,0 +1,45 @@
+{% load i18n %}
+{# Every score and hidden-group message comes from the reader's version of the report. #}
+{% if group_scores %}
+<section class="card" aria-labelledby="group-scores-title">
+    <div class="card-header">
+        <h2 class="card-title" id="group-scores-title">{% trans 'Scores per group' %}</h2>
+        <span class="help-text" id="group-scores-about">{{ group_scores.cycle.questionnaire.name }} · {{ group_scores.cycle.created_at|date:'DATE_FORMAT' }}</span>
+    </div>
+    <div class="card-body">
+        <div class="table-wrapper">
+            <table class="table rv-heat" aria-labelledby="group-scores-title group-scores-about">
+                <thead>
+                    <tr>
+                        <th scope="col">{% trans 'Group' %}</th>
+                        {% for section in group_scores.sections %}<th scope="col">{{ section }}</th>{% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in group_scores.rows %}
+                    <tr>
+                        <th scope="row"><span class="badge badge-group group-{{ row.colour }}">{{ row.label }}</span></th>
+                        {% if row.hidden is not None %}
+                        <td colspan="{{ group_scores.sections|length }}"><span class="help-text">{{ row.hidden }}</span></td>
+                        {% else %}
+                        {% for cell in row.cells %}<td style="--v:{{ cell.heat }}">{% if cell.score is None %}–{% else %}{{ cell.score|floatformat:2 }}{% endif %}</td>{% endfor %}
+                        {% endif %}
+                    </tr>
+                    {% endfor %}
+                    <tr class="rv-heat-all">
+                        <th scope="row">{% trans 'All others' %}</th>
+                        {% for cell in group_scores.all_others %}<td style="--v:{{ cell.heat }}">{% if cell.score is None %}–{% else %}{{ cell.score|floatformat:2 }}{% endif %}</td>{% endfor %}
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="rv-heat-legend">
+            <span><i class="rv-heat-swatch" aria-hidden="true"></i>{{ 3.0|floatformat:1 }}</span>
+            <span><i class="rv-heat-swatch" aria-hidden="true"></i>{{ 4.0|floatformat:1 }}</span>
+            <span><i class="rv-heat-swatch" aria-hidden="true"></i>{{ 5.0|floatformat:1 }}</span>
+            <span>{% trans 'Scale 1 to 5' %}</span>
+        </p>
+    </div>
+    <div class="card-footer"><a href="{% url 'reports:view_report' group_scores.cycle.uuid %}" class="rv-link">{% trans 'View Report' %}</a></div>
+</section>
+{% endif %}

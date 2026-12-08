@@ -17,6 +17,7 @@ from questionnaires.placeholders import personalize
 
 from .dreyfus_service import (
     DREYFUS_STAGES,
+    agency_next_texts,
     agency_profile_with_texts,
     development_plan_with_texts,
     quadrant_with_texts,
@@ -192,6 +193,11 @@ def with_texts(report_data, questionnaire, reviewee_name=None):
         if skill_profile:
             skill_profile['stage_key'] = stage_key(skill_profile.get('skill_stage'))
 
+        if agency_profile := insights.get('agency_profile'):
+            level = agency_profile.get('agency_level')
+            if isinstance(level, (int, float)) and not isinstance(level, bool):
+                agency_profile.update(agency_next_texts(level))
+
         return data
 
     translate_questionnaire_texts(data, questionnaire)
@@ -220,7 +226,11 @@ def with_texts(report_data, questionnaire, reviewee_name=None):
         insights['skill_profile'] = skill_profile_with_texts(skill_profile)
 
     if agency_profile := insights.get('agency_profile'):
-        insights['agency_profile'] = agency_profile_with_texts(agency_profile)
+        insights['agency_profile'] = {
+            **agency_profile_with_texts(agency_profile),
+            # The web report has always used the rounded score; the cards and PDF use the stored stage.
+            'web_next_texts': agency_next_texts(agency_profile['agency_level']),
+        }
 
     if quadrant := insights.get('dreyfus_quadrant'):
         insights['dreyfus_quadrant'] = quadrant_with_texts(quadrant)

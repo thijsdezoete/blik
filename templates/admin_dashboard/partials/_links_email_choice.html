@@ -1,10 +1,13 @@
 {% load i18n %}{% comment %}
-The choice of a form that starts a review: does the reviewee get the email with the links to share?
-Preset from the organization's default. blik.admin_views.links_email_choice reads it.
+The choices of a form that starts a review: does the reviewee get the email with the links to share,
+and does the reviewee get the report by email when the review closes?
+Preset from the organization's defaults. blik.admin_views.links_email_choice and report_email_choice read them.
 Only admins and HR choose. For other people the form has no checkbox, and the review takes the default.
 Parameter: form_id, for fields that are outside their form.
 {% endcomment %}
 {% if perms.accounts.can_view_all_reports or perms.accounts.can_manage_organization %}
 <input type="hidden" name="links_email_submitted" value="1"{% if form_id %} form="{{ form_id }}"{% endif %}>
-<label class="form-check"><input type="checkbox" class="form-check-input" name="send_links_email"{% if form_id %} form="{{ form_id }}"{% endif %}{% if request.organization.send_reviewee_links_email %} checked{% endif %}>{% trans 'Email the reviewee the links to share' %}</label>
+<label class="form-check" data-links-email-choice><input type="checkbox" class="form-check-input" name="send_links_email"{% if form_id %} form="{{ form_id }}"{% endif %}{% if request.organization.send_reviewee_links_email %} checked{% endif %}>{% trans 'Email the reviewee the links to share' %}</label>
+<label class="form-check"><input type="checkbox" class="form-check-input" name="send_report_email"{% if form_id %} form="{{ form_id }}"{% endif %}{% if request.organization.auto_send_report_email %} checked{% endif %}>{% trans 'Email the report when the review closes' %}</label>
+<p class="help-text">{% trans 'You can change this on the page of the cycle until the review closes.' %}</p>
 {% endif %}

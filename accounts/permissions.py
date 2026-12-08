@@ -516,6 +516,13 @@ def creatable_reviewees(user, org):
     return reviewees.annotate(email_lower=Lower('email')).filter(email_lower__in=scope)
 
 
+def reads_reviewers_to_start(user, org, reviewee):
+    """Whether this user may read the reviewer list of this person to start a review: a user who manages
+    the organization for anyone, another user for a person they may create a cycle for."""
+    return (user.has_perm('accounts.can_manage_organization')
+            or creatable_reviewees(user, org).filter(pk=reviewee.pk).exists())
+
+
 def reviewee_page_access(user, organization, reviewee):
     """
     What this user may see and do on the page of one reviewee, or None for a 404.

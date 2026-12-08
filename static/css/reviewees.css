@@ -5,19 +5,19 @@
 .reviewee-name-link { color: var(--primary); font-weight: 500; text-decoration: none; }
 .reviewee-name-link:hover { text-decoration: underline; }
 .reviewee-status { min-width: 9rem; }
-.reviewee-questionnaire { min-width: 12rem; max-width: 24rem; overflow-wrap: anywhere; }
+.reviewee-questionnaire { min-width: 10rem; max-width: 24rem; overflow-wrap: anywhere; }
 .reviewee-department { max-width: 16rem; overflow-wrap: anywhere; }
 .reviewee-gap { min-width: 10rem; max-width: 15rem; font-variant-numeric: tabular-nums; }
 .reviewee-gap-heading { display: flex; align-items: center; gap: 0.375rem; }
 .reviewee-info { display: inline-flex; padding: 0.25rem; border: 0; background: none; color: var(--text-secondary); cursor: pointer; }
-.reviewees-table .reviewee-actions-heading { text-align: right; }
+.reviewees-table .reviewee-actions-heading { width: 1%; }
 .reviewee-reviewer-counts { list-style: none; margin: 0; padding: 0; font-size: 0.875rem; line-height: 1.5; }
 .reviewee-reviewer-source { display: inline-block; cursor: default; border-radius: 4px; }
 .reviewee-reviewer-source .help-text { display: block; margin-top: 0.125rem; }
 .reviewee-reviewer-tip { width: 20rem; padding: 0.75rem 1rem; font-size: 0.875rem; pointer-events: none; }
 .reviewee-reviewer-tip p { margin: 0; }
 .reviewee-reviewer-tip p + p { margin-top: 0.375rem; }
-.reviewee-actions { display: flex; justify-content: flex-end; align-items: center; gap: 0.5rem; white-space: nowrap; }
+.reviewee-actions { display: flex; align-items: center; gap: 0.5rem; white-space: nowrap; }
 .reviewee-more { display: inline-flex; align-items: center; justify-content: center; }
 .reviewee-popover { position: fixed; inset: auto; margin: 0; padding: 1rem; width: 17rem; max-width: calc(100vw - 2rem); max-height: calc(100dvh - 2rem); overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-card); color: var(--text-primary); box-shadow: var(--shadow-lg); overflow-wrap: anywhere; }
 .reviewee-popover .card-title { font-size: 1rem; }
@@ -34,7 +34,12 @@
 .reviewee-page-size { display: flex; align-items: center; gap: 0.5rem; }
 .reviewee-page-size select { width: auto; padding: 0.375rem 0.5rem; }
 .reviewee-dialog { margin: auto; padding: 0; width: calc(100% - 2rem); max-width: 34rem; border: 1px solid var(--border); color: var(--text-primary); overflow: hidden; overflow-wrap: anywhere; }
+.reviewee-dialog-wide { max-width: 60rem; }
+.reviewee-dialog .rv-cat { grid-template-columns: minmax(0, 1fr); padding-block: 0.75rem; }
+.reviewee-dialog .rv-cat:last-child { padding-bottom: 0; }
+.reviewee-dialog .rv-cats { margin-top: 0; }
 .reviewee-dialog[open] { display: flex; flex-direction: column; }
+.reviewee-dialog [hidden] { display: none; }
 .reviewee-dialog::backdrop { background: rgba(0,0,0,.6); backdrop-filter: blur(4px); }
 .reviewee-dialog .card-header { flex-shrink: 0; gap: 1rem; }
 /* The text scrolls between the header and the footer, which stay in view. A dialog with a form does the same through .reviewee-start-form. */
@@ -45,6 +50,11 @@
 .reviewee-start-form { display: flex; flex-direction: column; min-height: 0; }
 .reviewee-start-form .card-body { overflow-y: auto; min-height: 0; }
 .reviewee-dialog .card-footer { display: flex; flex-direction: row; flex-wrap: wrap; justify-content: flex-end; gap: 0.75rem; flex-shrink: 0; }
+/* The blocks of the right column have the space of form groups between them; a label stays with its field */
+.reviewee-dialog .invite-split > div:last-child > :not(:first-child, .form-label + *) { margin-top: var(--space-6); }
+.reviewee-dialog .invite-split > div > :last-child { margin-bottom: 0; }
+@media (max-width: 800px) { .reviewee-dialog .invite-split { gap: var(--space-6); } }
+.reviewee-dialog .rv-note { margin: 0 0 var(--space-4); }
 .reviewee-start-note { margin-bottom: 1.5rem; padding: 0.75rem; border-left: 3px solid var(--primary); background: var(--bg-light); }
 
 /* Org chart: people who are not placed yet, with the manager their reviewer list names */
@@ -94,9 +104,6 @@
 .rv-cat:has(.rv-cat-label input:not(:checked)) [data-threshold-line] { display: none; }
 .rv-people { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 .rv-chip { display: inline-flex; align-items: center; padding: 0.25rem 0.625rem; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-light); font-size: 0.875rem; overflow-wrap: anywhere; }
-.rv-emails { margin-top: 1.5rem; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-light); }
-.rv-emails summary { padding: 0.75rem 1rem; cursor: pointer; font-size: 0.875rem; font-weight: 500; color: var(--text-secondary); }
-.rv-emails > :not(summary) { margin: 0 1rem 1rem; }
 .rv-fill-error { margin: 1rem 0 0; color: var(--danger-700); }
 .rv-fill-error[hidden] { display: none; }
 /* Asked before the org chart changes: a box when the chart gives no manager */
@@ -116,7 +123,6 @@
 /* The side rail is narrow: each label above its value, so an email breaks only when it is longer than the rail */
 .rv-side .rv-dl { grid-template-columns: minmax(0, 1fr); row-gap: 0.125rem; }
 .rv-side .rv-dl dd + dt { margin-top: 0.5rem; }
-.rv-send-now { margin-top: 1rem; }
 @media (max-width: 900px) {
     .rv-cat { grid-template-columns: minmax(0, 1fr); }
 }
@@ -127,7 +133,8 @@
 .rv-current .table-wrapper { margin-top: 1.5rem; }
 .rv-current .table { min-width: 0; }
 .rv-current .table th, .rv-current .badge { white-space: normal; }
-.rv-current tbody th { font-weight: 400; font-size: 0.875rem; color: inherit; border-bottom: 1px solid var(--border); }
+/* A row title of a table on the person's page looks like the cells of its row */
+.rv-current tbody th, :where(.rv-main) .table tbody th { font-weight: 400; font-size: 0.875rem; color: inherit; border-bottom: 1px solid var(--border); }
 .rv-current-note { margin-top: 0.75rem; }
 .rv-current .card-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
 .rv-close { margin: 0; }
@@ -141,6 +148,47 @@
 .rv-up { color: var(--success-700); }
 .rv-down { color: var(--danger-700); }
 .rv-same { color: var(--text-secondary); }
+/* The level cards share a row when each has at least 20rem; one card fills the row. */
+.rv-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1.5rem; }
+.rv-pair > .card { min-width: 0; display: flex; flex-direction: column; }
+.rv-pair > .card > .card-body { flex: 1; }
+.rv-pair + .rv-note { margin: 0; }
+.rv-scale { list-style: none; margin: 1rem 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; font-size: 0.75rem; color: var(--text-secondary); text-align: center; }
+.rv-scale li { overflow-wrap: anywhere; hyphens: auto; }
+.rv-scale li::before { content: ""; display: block; height: 6px; margin-bottom: 0.375rem; border-radius: 3px; background: var(--border); }
+.rv-scale li.is-reached::before { background: color-mix(in srgb, var(--primary) 45%, var(--bg-card)); }
+.rv-scale li.is-now::before { background: var(--primary); }
+.rv-scale li.is-now { color: var(--text-primary); font-weight: 600; }
+.rv-tips { margin: 0; padding-left: 1.125rem; font-size: 0.875rem; display: grid; gap: 0.375rem; }
+.rv-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+.rv-list { list-style: none; margin: 0; padding: 0; }
+.rv-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 0.625rem 0; border-top: 1px solid var(--border); font-size: 0.875rem; }
+.rv-list li:first-child { border-top: 0; padding-top: 0; }
+.rv-legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; font-size: 0.8125rem; color: var(--text-secondary); }
+.rv-legend label { display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer; }
+.rv-legend input { accent-color: var(--primary); margin: 0; }
+.rv-legend svg { flex-shrink: 0; }
+.rv-linechart { display: block; width: 100%; height: auto; margin-top: 0.75rem; }
+.rv-linechart text { font-family: inherit; font-size: 12px; fill: var(--text-secondary); }
+.rv-linechart .rv-linechart-value { font-weight: 600; fill: var(--text-primary); }
+.rv-linechart-grid { stroke: var(--border); stroke-width: 1; }
+.rv-linechart-others, .rv-linechart-self { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.rv-linechart-others { stroke: var(--primary); }
+.rv-linechart-self { stroke: var(--text-secondary); stroke-dasharray: 5 4; }
+.rv-linechart-others-dot, .rv-linechart-self-dot { stroke: var(--bg-card); stroke-width: 2; }
+.rv-linechart-others-dot { fill: var(--primary); }
+/* A reviewer group: a thin line in the colour of the group, under the two main lines */
+.rv-linechart-group { fill: none; stroke: var(--g); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.rv-linechart-group-dot { fill: var(--g); stroke: var(--bg-card); stroke-width: 1.5; }
+.rv-linechart-self-dot { fill: var(--text-secondary); }
+.rv-linechart + .rv-two, .rv-linechart + .table-wrapper, .rv-two + .table-wrapper { margin-top: 1.5rem; }
+/* A row of the people list: the score's history and its latest point */
+.rv-spark { vertical-align: middle; overflow: visible; }
+.rv-spark-line { fill: none; stroke: var(--text-tertiary); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.rv-spark-now { fill: var(--primary); stroke: var(--bg-card); stroke-width: 2; }
+@media (max-width: 900px) {
+    .rv-two { grid-template-columns: minmax(0, 1fr); }
+}
 .rv-reviews .table th:first-child, .rv-reviews .table td:first-child { padding-left: 1.5rem; }
 .rv-reviews .table { min-width: 0; }
 .rv-stacked { display: none; }
@@ -160,3 +208,48 @@
     .rv-current .table tr > :last-child { grid-column: 1 / -1; padding-top: 0; text-align: left; }
     .rv-current .badge { white-space: nowrap; }
 }
+
+/* The page of a running cycle */
+/* A button that looks like .rv-link: an action on one row, or a small action under a part */
+.rv-link-button { padding: 0; border: 0; background: none; color: var(--primary); font: inherit; font-size: 0.875rem; text-align: left; cursor: pointer; }
+.rv-link-button:hover { text-decoration: underline; }
+.rv-link-button.is-danger { color: var(--danger); }
+/* The card "Manage this review": a part is a sub heading, a line with the state, then its actions, one under the other */
+.rv-manage .dash-subhead { margin-bottom: 0.5rem; }
+.rv-manage p:not(.help-text) { margin: 0 0 0.75rem; font-size: 0.875rem; }
+.rv-manage form .help-text { margin-bottom: 0.75rem; }
+.rv-manage .btn { display: flex; align-items: center; justify-content: center; width: 100%; line-height: 1.25; text-align: center; }
+.rv-manage .rv-link, .rv-manage .rv-link-button { display: block; width: fit-content; margin-top: 0.625rem; }
+.rv-manage .rv-link + .help-text { margin-top: 0.25rem; }
+/* A link to share: the badge of its group and its button. Every row has the same grid, so the buttons have one width */
+.rv-share-row { display: grid; grid-template-columns: minmax(0, 1fr) 7rem; align-items: center; gap: 0.75rem; }
+.rv-share-row + .rv-share-row { margin-top: 0.5rem; }
+.rv-share-row .badge { justify-self: start; max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-decoration: none; }
+/* The address of a link: hidden until the copy fails, and in a noscript copy; it spans the row and breaks anywhere */
+.rv-share-url { grid-column: 1 / -1; overflow-wrap: anywhere; }
+/* The actions of a table row stay on one line */
+.table .rv-actions { flex-wrap: nowrap; }
+.table .rv-link-button { white-space: nowrap; }
+.rv-main .empty-state .btn { margin-top: 1rem; }
+/* The status words in the rows of reviewers that admins and HR see, one class per colour */
+.rv-text-success { color: var(--success); font-weight: 500; }
+.rv-text-perception { color: var(--insight-perception); font-weight: 500; }
+.rv-text-warning { color: var(--warning); font-weight: 500; }
+.rv-text-muted { color: var(--text-secondary); }
+
+/* Scores per group: the primary colour grows stronger with the score. */
+.rv-heat td, .rv-heat th { text-align: center; }
+.rv-heat { table-layout: fixed; }
+.rv-heat thead th { white-space: normal; vertical-align: bottom; overflow-wrap: break-word; hyphens: auto; }
+.rv-heat thead th:not(:first-child) { font-size: 0.6875rem; padding-left: 0.125rem; padding-right: 0.125rem; }
+.rv-heat th:first-child { text-align: left; width: 9rem; }
+.rv-heat tbody th .badge { white-space: normal; }
+.rv-heat tbody th { border-bottom: 0; }
+.rv-heat td[colspan] { text-align: left; }
+.rv-heat td { font-variant-numeric: tabular-nums; background: color-mix(in srgb, var(--primary) calc(var(--v, 0) * 1%), var(--bg-card)); border: 2px solid var(--bg-card); border-radius: 6px; }
+.rv-heat .help-text { margin-top: 0; }
+.rv-heat .rv-heat-all td, .rv-heat .rv-heat-all th { font-weight: 600; }
+.rv-heat-legend { display: flex; flex-wrap: wrap; gap: 1.25rem; margin: 0.75rem 0 0; font-size: 0.8125rem; color: var(--text-secondary); }
+.rv-heat-swatch { --v: 17; display: inline-block; width: 1.25rem; height: 0.75rem; border-radius: 3px; margin-right: 0.35rem; vertical-align: middle; background: color-mix(in srgb, var(--primary) calc(var(--v) * 1%), var(--bg-card)); border: 1px solid var(--border); }
+.rv-heat-legend > span:nth-child(2) .rv-heat-swatch { --v: 41; }
+.rv-heat-legend > span:nth-child(3) .rv-heat-swatch { --v: 65; }

@@ -5,6 +5,14 @@ page and Annex IV of the DPA, so the two cannot drift apart.
 """
 from datetime import date
 
+from django.conf import settings
+from django.template.loader import render_to_string
+from django.utils.text import slugify
+
+# Printed on every page. Change it when the text of the agreement or the list
+# of sub-processors changes.
+DPA_VERSION = '2026-12'
+
 PROCESSOR = {
     'name': 'Thijs de Zoete Holding BV, trading as Blik360',
     'address': 'Hoogravenseweg 135, 3523 TK Utrecht, the Netherlands',
@@ -78,3 +86,31 @@ SUBPROCESSORS = [
 def annex_subprocessors():
     """The sub-processors of Annex IV: those that process customer data."""
     return [entry for entry in SUBPROCESSORS if entry['annex']]
+
+
+def render_dpa_html(details, today):
+    """The agreement for one controller. details: the cleaned data of the request form."""
+    return render_to_string('landing/dpa/document.html', {
+        'details': details,
+        'processor': PROCESSOR,
+        'subprocessors': annex_subprocessors(),
+        'version': DPA_VERSION,
+        'today': today,
+        'font_dir': (settings.BASE_DIR / 'static' / 'fonts' / 'roboto').as_uri(),
+    })
+
+
+def render_dpa_pdf(details, today):
+    # Imported here: a landing container that cannot load WeasyPrint still serves its pages.
+    import weasyprint
+    from weasyprint.urls import URLFetcher
+
+    # Fonts come from local files: a render never touches the network.
+    fetcher = URLFetcher(allowed_protocols={'file', 'data'})
+    html = render_dpa_html(details, today)
+    return weasyprint.HTML(string=html, base_url=str(settings.BASE_DIR), url_fetcher=fetcher).write_pdf()
+
+
+def dpa_filename(legal_name, today):
+    # A name without Latin letters gives an empty slug: the date alone names the file then.
+    return '-'.join(filter(None, ['blik-dpa', slugify(legal_name), f'{today:%Y-%m-%d}'])) + '.pdf'

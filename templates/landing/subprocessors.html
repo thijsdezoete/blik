@@ -1,0 +1,50 @@
+{% extends 'landing/base.html' %}
+{% load static landing_tags %}
+
+{% block meta %}
+    <title>Sub-processors | Blik</title>
+    <meta name="description" content="The service providers that process data for the hosted Blik service: who they are, what they do and where the data is.">
+{% endblock %}
+
+{% block content %}
+    <section class="section">
+        <div class="container legal-page">
+            <h1>Sub-processors</h1>
+            <p class="legal-updated"><strong>Last updated:</strong> {{ updated|date:"j F Y" }}</p>
+
+            <p>This list is for the hosted service. If you self-host Blik, you choose your own providers and none of these apply.</p>
+
+            <h2>Sub-processors</h2>
+            <p>These providers process the data in your Blik account for us.</p>
+            {% for entry in subprocessors %}
+            <h3>{{ entry.name }}</h3>
+            <ul>
+                <li><strong>Company:</strong> {{ entry.entity }}, {{ entry.entity_country }}</li>
+                <li><strong>What it does:</strong> {{ entry.purpose }}</li>
+                <li><strong>Data:</strong> {{ entry.data }}</li>
+                <li><strong>Where:</strong> {{ entry.location }}</li>
+                <li><strong>Safeguard for transfers:</strong> {{ entry.safeguard }}</li>
+            </ul>
+            {% endfor %}
+
+            <h2>Other service providers</h2>
+            <p>For these, Blik is the controller: they hold our own billing and mail with customers, not the data in your Blik account.</p>
+            {% for entry in other_providers %}
+            <h3>{{ entry.name }}</h3>
+            <ul>
+                <li><strong>Company:</strong> {{ entry.entity }}, {{ entry.entity_country }}</li>
+                <li><strong>What it does:</strong> {{ entry.purpose }}</li>
+                <li><strong>Data:</strong> {{ entry.data }}</li>
+                <li><strong>Where:</strong> {{ entry.location }}</li>
+                <li><strong>Safeguard for transfers:</strong> {{ entry.safeguard }}</li>
+            </ul>
+            {% endfor %}
+
+            <h2>Changes</h2>
+            <p>When we add or replace a sub-processor, we change this page. Customers with a signed Data Processing Agreement get an email 30 days before the change.</p>
+
+            <h2>Contact</h2>
+            <p>Questions? Email: <a href="mailto:privacy@blik360.com">privacy@blik360.com</a></p>
+        </div>
+    </section>
+{% endblock %}

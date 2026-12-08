@@ -1,0 +1,48 @@
+{% extends 'landing/base.html' %}
+{% load static landing_tags %}
+
+{% block meta %}
+    <title>Data Processing Agreement (DPA) | Blik</title>
+    <meta name="description" content="Request a signed Data Processing Agreement for the hosted Blik service. It uses the standard contractual clauses of the European Commission.">
+{% endblock %}
+
+{% block content %}
+    <section class="section">
+        <div class="container legal-page">
+            <h1>Data Processing Agreement (DPA)</h1>
+
+            {% if sent %}
+            <p class="dpa-message dpa-sent"><strong>Your request is sent.</strong> You will get the signed agreement by email.</p>
+            {% endif %}
+            {% if error %}
+            <p class="dpa-message dpa-error"><strong>We could not send your request.</strong> Please email <a href="mailto:privacy@blik360.com">privacy@blik360.com</a>.</p>
+            {% endif %}
+
+            <p>If you use the hosted service, you are the controller of the data in your Blik account and we are the processor. We sign a Data Processing Agreement with you on request.</p>
+            <p>The agreement uses the standard contractual clauses of the European Commission for controllers and processors (Implementing Decision (EU) 2021/915), without changes. The annexes describe the processing, our security measures and our sub-processors.</p>
+            <p>Your data is stored at Hetzner in Helsinki, Finland. The backups are stored at Hetzner in Nuremberg, Germany. See the <a href="{% landing_url 'subprocessors' %}">list of sub-processors</a>.</p>
+            <p><strong>Self-hosted?</strong> Then you run Blik on your own servers and we process nothing for you. You do not need a DPA with us.</p>
+
+            <details class="dpa-request"{% if form.errors or error %} open{% endif %}>
+                <summary class="btn btn-primary">Request signed DPA</summary>
+                <form method="post" action="{% landing_url 'dpa' %}" class="dpa-form">
+                    {% csrf_token %}
+                    {% for field in form %}{% if field.name != 'website' %}
+                    <div class="dpa-field">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% for message in field.errors %}<p class="dpa-field-error">{{ message }}</p>{% endfor %}
+                    </div>
+                    {% endif %}{% endfor %}
+                    {# Honeypot: people do not see or reach this field #}
+                    <div class="dpa-website" aria-hidden="true">
+                        <label for="id_website">Website</label>
+                        <input type="text" name="website" id="id_website" tabindex="-1" autocomplete="off">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Send request</button>
+                    <p class="dpa-form-note">We send the signed agreement to this email address. We use these details only for the agreement.</p>
+                </form>
+            </details>
+        </div>
+    </section>
+{% endblock %}

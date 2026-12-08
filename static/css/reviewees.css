@@ -182,6 +182,10 @@
 .rv-linechart-group-dot { fill: var(--g); stroke: var(--bg-card); stroke-width: 1.5; }
 .rv-linechart-self-dot { fill: var(--text-secondary); }
 .rv-linechart + .rv-two, .rv-linechart + .table-wrapper, .rv-two + .table-wrapper { margin-top: 1.5rem; }
+/* A row of the people list: the score's history and its latest point */
+.rv-spark { vertical-align: middle; overflow: visible; }
+.rv-spark-line { fill: none; stroke: var(--text-tertiary); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.rv-spark-now { fill: var(--primary); stroke: var(--bg-card); stroke-width: 2; }
 @media (max-width: 900px) {
     .rv-two { grid-template-columns: minmax(0, 1fr); }
 }

@@ -58,3 +58,24 @@ def _line(columns, values):
         'line': ' '.join(f"{dot['x']:g},{dot['y']}" for dot in dots) if len(dots) > 1 else '',
         'dots': dots,
     }
+
+
+def sparkline(values):
+    """Lay out the scores of a row, oldest first, in an SVG with viewBox ``0 0 96 28``."""
+    if not values:
+        return None
+
+    low, high = min(values), max(values)
+    middle = (low + high) / 2
+    step = 20 / (high - low) if (high - low) * 16 > 20 else 16
+    dots = [
+        {
+            'x': round(90.0 if len(values) == 1 else 6 + index * 84 / (len(values) - 1), 1),
+            'y': round(14 - (value - middle) * step, 1),
+        }
+        for index, value in enumerate(values)
+    ]
+    return {
+        'line': ' '.join(f"{dot['x']:g},{dot['y']:g}" for dot in dots) if len(dots) > 1 else '',
+        'dot': dots[-1],
+    }

@@ -410,6 +410,60 @@ each dot's `<title>` gives the series, month and year, and score. Print scores w
 places and dates with `M Y`. The section table below the chart provides the scores as text;
 missing scores show `–`.
 
+#### People list: Score and Trend cells
+
+Include `admin_dashboard/partials/reviewee_score_cells.html` inside a table row with
+`scores=row.scores only`. It prints two cells and reads only `scores`, the numbers from the
+report version that the reader may open. The view supplies `None` when no report is available,
+or the following shape from `list_scores` with `sparkline(points)` added as `spark`:
+
+```python
+scores = {
+    'score': 3.9,       # Latest overall score, or None when hidden or unavailable.
+    'change': 0.4,      # Change allowed by the reader's report version, or None.
+    'points': [3.4, 3.6, 3.5, 3.9],  # At most six, latest questionnaire, oldest first.
+    'spark': {
+        'line': '6,18 34,14.8 62,16.4 90,10',
+        'dot': {'x': 90, 'y': 10},
+    },
+}
+```
+
+The Score cell has `class="rv-num reviewee-score"` and `data-reviewee-column="score"`.
+Show the score with two decimals, followed by the figures card's `.rv-up`, `.rv-down` or
+`.rv-same` change with one decimal, without the date. A missing change is omitted; a missing
+score shows `—`. The Trend cell has `class="reviewee-trend"` and
+`data-reviewee-column="trend"` so both cells work with the existing column menu.
+
+```django
+<tr>
+    <td>{{ row.reviewee.name }}</td>
+    {% include 'admin_dashboard/partials/reviewee_score_cells.html' with scores=row.scores only %}
+</tr>
+```
+
+The sparkline markup inside the Trend cell is:
+
+```html
+<svg class="rv-spark" width="96" height="28" viewBox="0 0 96 28" role="img" aria-label="3.40 → 3.60 → 3.50 → 3.90">
+    <polyline class="rv-spark-line" points="6,18 34,14.8 62,16.4 90,10"></polyline>
+    <circle class="rv-spark-now" cx="90" cy="10" r="4"><title>3.40 → 3.60 → 3.50 → 3.90</title></circle>
+</svg>
+```
+
+`sparkline` centers each row on its own score range, with 16 pixels per score point. Ranges
+wider than 1.25 use a smaller step to keep every y coordinate between 4 and 24. Coordinates
+are rounded to one decimal and passed through `unlocalize` in the partial. One point has an
+empty `line` and a dot at `(90, 14)`; its identical `aria-label` and `<title>` use the translated
+text `First review: %(score)s`, with two decimals. Several points use the same oldest-first
+sequence joined by ` → ` for both accessible texts. No points means `spark` is `None` and the
+Trend cell is empty.
+
+Styles live in `reviewees.css`: `.rv-spark` aligns vertically in the row and allows visible
+overflow; `.rv-spark-line` has no fill, a 2px `--text-tertiary` stroke and round caps and joins;
+`.rv-spark-now` uses `--primary` for its fill and a 2px `--bg-card` stroke. The variables follow
+the light and dark themes. No JavaScript or inline styles are needed.
+
 #### Lists of changes
 
 In the same card, `.rv-two` puts the two lists side by side and stacks them on a narrow screen.

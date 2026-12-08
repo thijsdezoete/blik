@@ -8,6 +8,7 @@ from django.template.loader import render_to_string
 from django_ratelimit.decorators import ratelimit
 import uuid
 import logging
+from . import dpa
 from .seo import generate_og_image
 from .api_client import api_client, BlikAPIError
 from .dreyfus_helpers import calculate_preview_results
@@ -93,6 +94,43 @@ def privacy_policy(request):
 def terms(request):
     """Terms of service page."""
     return render(request, 'landing/terms.html')
+
+
+def subprocessors(request):
+    """The providers that process data for the hosted service."""
+    return render(request, 'landing/subprocessors.html', {
+        'subprocessors': dpa.annex_subprocessors(),
+        'other_providers': [entry for entry in dpa.SUBPROCESSORS if not entry['annex']],
+        'updated': dpa.SUBPROCESSORS_UPDATED,
+    })
+
+
+@ratelimit(key='ip', rate='5/h', method='POST', block=False)
+def dpa_request(request):
+    """Ask for a signed Data Processing Agreement. The owner gets the filled-in PDF by email."""
+    form = dpa.DpaRequestForm(request.POST or None)
+    error = False
+    if request.method == 'POST':
+        sent_url = reverse(_get_view_name('dpa')) + '?sent=1'
+        if getattr(request, 'limited', False):
+            # Over the rate limit: no bare 403, the page shows the address to write to
+            error = True
+        elif request.POST.get('website'):
+            # A filled honeypot is a bot: it gets the answer a person gets, and nothing is sent
+            return redirect(sent_url)
+        elif form.is_valid():
+            try:
+                dpa.send_dpa_request(form.cleaned_data)
+            except Exception:
+                logger.exception('A request for a DPA was not sent')
+                error = True
+            else:
+                return redirect(sent_url)
+    return render(request, 'landing/dpa.html', {
+        'form': form,
+        'error': error,
+        'sent': request.method == 'GET' and 'sent' in request.GET,
+    })
 
 
 def hr_managers(request):

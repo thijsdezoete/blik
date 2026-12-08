@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Data Processing Agreement · {{ details.legal_name }}</title>
+<style>
+@font-face { font-family: Roboto; font-weight: 400; src: url("{{ font_dir }}/Roboto-Regular.ttf"); }
+@font-face { font-family: Roboto; font-weight: 500; src: url("{{ font_dir }}/Roboto-Medium.ttf"); }
+@font-face { font-family: Roboto; font-weight: 700; src: url("{{ font_dir }}/Roboto-Bold.ttf"); }
+
+@page {
+    size: A4;
+    margin: 22mm 22mm 24mm;
+    @bottom-left {
+        content: "Blik360 Data Processing Agreement, version {{ version }}";
+        font: 7.5pt Roboto; color: #6b7280;
+        border-top: 0.5pt solid #d1d5db; vertical-align: top; padding-top: 2mm;
+    }
+    @bottom-right {
+        content: "Page " counter(page) " of " counter(pages);
+        font: 7.5pt Roboto; color: #6b7280;
+        border-top: 0.5pt solid #d1d5db; vertical-align: top; padding-top: 2mm;
+    }
+}
+
+* { box-sizing: border-box; }
+html { font-family: Roboto, sans-serif; font-size: 10pt; line-height: 1.45; color: #111827; }
+body { margin: 0; }
+p { margin: 0 0 2.2mm; }
+h1 { font-size: 22pt; font-weight: 700; line-height: 1.2; margin: 0 0 3mm; }
+h2 { font-size: 13pt; font-weight: 700; margin: 8mm 0 2mm; break-after: avoid; }
+h3 { font-size: 10.5pt; font-weight: 700; margin: 6mm 0 2mm; break-after: avoid; }
+h4 { font-size: 10pt; font-weight: 500; margin: 4mm 0 1.5mm; break-after: avoid; }
+ul { margin: 0 0 2.2mm; padding-left: 5mm; }
+li { margin-bottom: 1mm; }
+
+.cover { break-after: page; padding-top: 30mm; }
+.cover .sub { font-size: 11pt; color: #4b5563; margin-bottom: 14mm; }
+.cover .between { color: #4b5563; margin: 5mm 0 2mm; }
+.cover .party { font-size: 11pt; }
+.cover .party strong { font-weight: 500; }
+.cover .meta { margin-top: 16mm; color: #4b5563; }
+
+.dpa-section { text-align: center; font-size: 11pt; letter-spacing: 0.04em; margin-top: 9mm; }
+.dpa-clause { text-align: center; }
+.dpa-item { padding-left: 9mm; position: relative; }
+.dpa-sub { padding-left: 18mm; position: relative; }
+.dpa-marker { position: absolute; left: 0; }
+.dpa-sub .dpa-marker { left: 9mm; }
+.dpa-note { color: #4b5563; font-style: italic; margin-top: 4mm; }
+
+.annex { break-before: page; }
+.annex-title { text-align: center; font-size: 13pt; margin-top: 0; }
+.annex-sub { text-align: center; font-weight: 500; margin-bottom: 6mm; }
+
+.party-box { border: 0.5pt solid #9ca3af; padding: 4mm 5mm; margin-bottom: 5mm; break-inside: avoid; }
+.party-box h3 { margin-top: 0; }
+.party-box table { width: 100%; border-collapse: collapse; }
+.party-box td { padding: 1mm 0; vertical-align: top; }
+.party-box td:first-child { width: 38mm; color: #4b5563; }
+.sign-line td { padding-top: 9mm; }
+.sign-line td:last-child { border-bottom: 0.5pt solid #111827; }
+
+table.list { width: 100%; border-collapse: collapse; font-size: 9pt; }
+table.list th { text-align: left; font-weight: 500; border-bottom: 0.75pt solid #111827; padding: 1.5mm 2mm 1.5mm 0; }
+table.list td { border-bottom: 0.5pt solid #d1d5db; padding: 1.5mm 2mm 1.5mm 0; vertical-align: top; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+    <h1>Data Processing Agreement</h1>
+    <p class="sub">Standard contractual clauses between controllers and processors under Article 28(7) of Regulation (EU) 2016/679, as laid down in Commission Implementing Decision (EU) 2021/915</p>
+
+    <p class="between">between</p>
+    <p class="party"><strong>{{ details.legal_name }}</strong><br>{{ details.address|linebreaksbr }}<br>(the controller)</p>
+    <p class="between">and</p>
+    <p class="party"><strong>{{ processor.name }}</strong><br>{{ processor.address }}<br>{{ processor.registration }}<br>(the processor)</p>
+
+    <p class="meta">Version {{ version }}<br>Document date: {{ today|date:"j F Y" }}</p>
+    <p class="meta">The processor provides the Blik360 service to the controller under the Blik Terms of Service. The clauses below are the standard contractual clauses of the European Commission, without changes. Where the clauses offer options, the options for Regulation (EU) 2016/679 and for general written authorisation of sub-processors are used.</p>
+</section>
+
+<h2 class="annex-title">Standard contractual clauses</h2>
+{% include 'landing/dpa/_clauses.html' %}
+
+<section class="annex">
+    <h2 class="annex-title">ANNEX I</h2>
+    <p class="annex-sub">List of parties</p>
+
+    <div class="party-box">
+        <h3>Controller</h3>
+        <table>
+            <tr><td>Name</td><td>{{ details.legal_name }}</td></tr>
+            <tr><td>Address</td><td>{{ details.address|linebreaksbr }}</td></tr>
+            {% if details.registration_number %}<tr><td>Registration number</td><td>{{ details.registration_number }}</td></tr>{% endif %}
+            <tr><td>Contact person</td><td>{{ details.signatory_name }}{% if details.signatory_title %}, {{ details.signatory_title }}{% endif %}<br>{{ details.email }}</td></tr>
+            <tr class="sign-line"><td>Signature</td><td></td></tr>
+            <tr class="sign-line"><td>Date</td><td></td></tr>
+        </table>
+    </div>
+
+    <div class="party-box">
+        <h3>Processor</h3>
+        <table>
+            <tr><td>Name</td><td>{{ processor.name }}</td></tr>
+            <tr><td>Address</td><td>{{ processor.address }}</td></tr>
+            <tr><td>Registration number</td><td>{{ processor.registration }}</td></tr>
+            <tr><td>Contact person</td><td>{{ processor.signatory_name }}, {{ processor.signatory_title }}<br>{{ processor.contact }}</td></tr>
+            <tr class="sign-line"><td>Signature</td><td></td></tr>
+            <tr class="sign-line"><td>Date</td><td></td></tr>
+        </table>
+    </div>
+
+    <p>This agreement takes effect on the date of the last signature.</p>
+    <p>The processor sends notices under these clauses, such as a change of sub-processors (Clause 7.7) or a personal data breach (Clause 9), to the email address of the controller's contact person.</p>
+</section>
+
+<section class="annex">
+    <h2 class="annex-title">ANNEX II</h2>
+    <p class="annex-sub">Description of the processing</p>
+
+    <h3>Categories of data subjects whose personal data is processed</h3>
+    <ul>
+        <li>People who get feedback: employees and other staff of the controller.</li>
+        <li>People who give feedback: employees of the controller, and other people that the controller invites.</li>
+        <li>Users of the controller's Blik360 account.</li>
+    </ul>
+
+    <h3>Categories of personal data processed</h3>
+    <ul>
+        <li>Identification and contact data: name, email address, department and language.</li>
+        <li>Relations between people: the organization chart (units, managers and members) and the reviewer group of each reviewer.</li>
+        <li>Feedback data: answers to questionnaires, ratings and free-text comments, and the reports made from them (stored data and PDF files).</li>
+        <li>Account data: user name, password (stored as a hash), role and permissions, and the time of the last login.</li>
+        <li>Activity data: the times of invitations, reminders and completed questionnaires; how many times and when a report was last opened; a log of sent emails with the address of the recipient.</li>
+        <li>Security logs: login attempts with IP address and browser.</li>
+    </ul>
+
+    <h3>Sensitive data processed (if applicable) and applied restrictions or safeguards</h3>
+    <p>The service does not ask for sensitive data. Free-text comments contain what reviewers write. The controller instructs its reviewers not to put sensitive data in their answers. No restrictions or safeguards apply in addition to the measures in Annex III.</p>
+
+    <h3>Nature of the processing</h3>
+    <p>Collection of answers through online questionnaires; storage; combination of the answers into reports; sending of invitation, reminder and report emails; making the data available to the authorised users of the controller, and to the web addresses (webhooks) that the controller configures; export; deletion.</p>
+
+    <h3>Purpose(s) for which the personal data is processed on behalf of the controller</h3>
+    <p>To provide the Blik360 service to the controller: 360-degree feedback for the people of the controller.</p>
+
+    <h3>Duration of the processing</h3>
+    <p>For as long as the controller uses the Blik360 service. After the account of the controller ends, the processor deletes the personal data within 30 days. Copies in backups are deleted 90 days after the backup was made.</p>
+
+    <h3>For processing by (sub-) processors, also specify subject matter, nature and duration of the processing</h3>
+    <p>The sub-processors in Annex IV process the data for the purpose in that Annex, for as long as this agreement is in force.</p>
+</section>
+
+<section class="annex">
+    <h2 class="annex-title">ANNEX III</h2>
+    <p class="annex-sub">Technical and organisational measures including technical and organisational measures to ensure the security of the data</p>
+
+    <h3>Hosting and physical security</h3>
+    <ul>
+        <li>The application and the database run on a server of Hetzner Online GmbH in Helsinki, Finland. Hetzner is responsible for the physical security of its data centres, under its data processing agreement with the processor.</li>
+        <li>Only the founder of the processor has access to the server, to the database, and to the administration pages that show data of all customers. Access to the server is with SSH keys.</li>
+    </ul>
+
+    <h3>Protection of data during transmission</h3>
+    <ul>
+        <li>TLS encryption between the user's browser and Cloudflare's network.</li>
+        <li>The application marks its session cookies as secure, so that a browser sends them only over an encrypted connection.</li>
+    </ul>
+
+    <h3>Protection of data during storage</h3>
+    <ul>
+        <li>Passwords are stored as salted hashes (PBKDF2). Tokens for the API are stored as hashes.</li>
+        <li>The application keeps the data of each customer separate: each page and each API request is limited to the organization of the signed-in user.</li>
+    </ul>
+
+    <h3>User identification and authorisation</h3>
+    <ul>
+        <li>Each user of the controller signs in with a personal account. Passwords must pass rules for length and strength.</li>
+        <li>After 5 failed login attempts, the combination of user name and IP address is locked for one hour.</li>
+        <li>Rate limiting is applied to login, registration, password reset, the feedback forms and the API.</li>
+        <li>Administrators and members of an organization have separate permissions. A member sees only the review cycles of the member and of the member's direct reports.</li>
+        <li>A reviewer has no account. Each reviewer gets a personal link with a random token. The link stops working when the reviewer sends the questionnaire or when the review cycle is completed.</li>
+        <li>The application protects its forms against cross-site request forgery and its pages against display inside other sites.</li>
+    </ul>
+
+    <h3>Data minimisation and confidentiality of feedback</h3>
+    <ul>
+        <li>Reports show answers for each reviewer group, not for each reviewer.</li>
+        <li>A reviewer group with fewer answers than a minimum is hidden. The minimum is 3, and the controller can change it. This does not apply to the person's own answers and to manager groups.</li>
+        <li>The application does not show who gave which answer. The database keeps a link between an answer and the invitation it came from.</li>
+    </ul>
+
+    <h3>Ability to restore availability and access</h3>
+    <ul>
+        <li>A backup of the database is made each day and kept for 90 days. The backups are stored in Hetzner Object Storage in Nuremberg, Germany, separate from the server.</li>
+    </ul>
+
+    <h3>Events logging</h3>
+    <ul>
+        <li>Logins and failed login attempts are logged with time, IP address and browser.</li>
+        <li>Sent emails are logged with recipient, kind and time, without their content.</li>
+        <li>For each report, the application keeps how many times and when it was last opened.</li>
+    </ul>
+
+    <h3>Limited data retention and erasure</h3>
+    <ul>
+        <li>The application deletes stored report PDF files after a period that the controller sets (30 days by default).</li>
+        <li>Administrators of the controller can anonymize or delete the data of a person, and can delete the whole organization, in the application.</li>
+        <li>For deletion after the end of the service, see Annex II.</li>
+    </ul>
+
+    <h3>Accountability</h3>
+    <ul>
+        <li>The source code of the application is public (AGPL-3.0 licence). The controller can inspect how the application processes its data.</li>
+        <li>The processor has no personnel other than its founder. Other persons get access to personal data only after they have committed themselves to confidentiality in writing.</li>
+        <li>The processor holds no security certifications.</li>
+    </ul>
+
+    <h3>Measures to assist the controller</h3>
+    <ul>
+        <li>Requests of data subjects: administrators of the controller can export all data of their organization as a file, and can anonymize or delete the data of a person, in the application. The processor sends a request that it receives from a data subject to the controller and does not answer it itself. The processor helps the controller on request: {{ processor.contact }}.</li>
+        <li>Personal data breach: the processor notifies the contact person of the controller in Annex I by email without undue delay after it becomes aware of a breach, with the information of Clause 9.2.</li>
+    </ul>
+</section>
+
+<section class="annex">
+    <h2 class="annex-title">ANNEX IV</h2>
+    <p class="annex-sub">List of sub-processors</p>
+
+    <p>The controller has authorised the use of the following sub-processors:</p>
+    <table class="list">
+        <thead>
+            <tr><th>Name</th><th>Company</th><th>Description of the processing</th><th>Place of processing</th><th>Safeguard for transfers</th></tr>
+        </thead>
+        <tbody>
+            {% for entry in subprocessors %}
+            <tr>
+                <td>{{ entry.name }}</td>
+                <td>{{ entry.entity }}, {{ entry.entity_country }}</td>
+                <td>{{ entry.purpose }}. Data: {{ entry.data }}.</td>
+                <td>{{ entry.location }}</td>
+                <td>{{ entry.safeguard }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <p style="margin-top: 4mm;">Each sub-processor processes the data for as long as this agreement is in force. The processor informs the controller of a change to this list at least 30 days in advance (Clause 7.7).</p>
+</section>
+
+</body>
+</html>

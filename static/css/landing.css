@@ -8120,7 +8120,7 @@ a.checkout-btn {
 
 .landing-page .dpa-field-error {
     margin: var(--space-2) 0 0;
-    color: var(--danger, #dc2626);
+    color: var(--danger);
     font-size: var(--text-sm);
 }
 
@@ -8147,5 +8147,5 @@ a.checkout-btn {
 }
 
 .landing-page .dpa-message.dpa-error {
-    border-left-color: var(--danger, #dc2626);
+    border-left-color: var(--danger);
 }

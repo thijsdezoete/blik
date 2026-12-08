@@ -97,3 +97,18 @@ class DpaRequestTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'privacy@blik360.com')
         self.assertNotContains(response, 'Your request is sent')
+
+    def test_failed_render_shows_the_fallback_address(self):
+        with mock.patch('landing.dpa.render_dpa_pdf', side_effect=OSError), \
+                self.assertLogs('landing.views', level='ERROR'):
+            response = self.client.post(self.url, FORM)
+        self.assertContains(response, 'privacy@blik360.com')
+        self.assertEqual(mail.outbox, [])
+
+    def test_request_over_the_rate_limit_shows_the_fallback_address(self):
+        for _ in range(5):
+            self.client.post(self.url, {**FORM, 'email': ''})
+        response = self.client.post(self.url, FORM)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'privacy@blik360.com')
+        self.assertEqual(mail.outbox, [])

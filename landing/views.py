@@ -105,17 +105,20 @@ def subprocessors(request):
     })
 
 
-@ratelimit(key='ip', rate='5/h', method='POST', block=True)
+@ratelimit(key='ip', rate='5/h', method='POST', block=False)
 def dpa_request(request):
     """Ask for a signed Data Processing Agreement. The owner gets the filled-in PDF by email."""
     form = dpa.DpaRequestForm(request.POST or None)
     error = False
     if request.method == 'POST':
         sent_url = reverse(_get_view_name('dpa')) + '?sent=1'
-        if request.POST.get('website'):
+        if getattr(request, 'limited', False):
+            # Over the rate limit: no bare 403, the page shows the address to write to
+            error = True
+        elif request.POST.get('website'):
             # A filled honeypot is a bot: it gets the answer a person gets, and nothing is sent
             return redirect(sent_url)
-        if form.is_valid():
+        elif form.is_valid():
             try:
                 dpa.send_dpa_request(form.cleaned_data)
             except Exception:

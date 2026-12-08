@@ -53,6 +53,7 @@ def sitemap(request):
         'dreyfus_assessment_start': 0.85,
         'privacy_policy': 0.5,
         'terms': 0.5,
+        'subprocessors': 0.5,
         'about': 0.7,
         # vs-* pages get 0.9
         'vs_lattice': 0.9,

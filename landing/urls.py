@@ -18,6 +18,7 @@ urlpatterns = [
     path('privacy/', views.privacy, name='privacy'),
     path('privacy-policy/', views.privacy_policy, name='privacy_policy'),
     path('terms/', views.terms, name='terms'),
+    path('sub-processors/', views.subprocessors, name='subprocessors'),
     path('vs-lattice/', views.vs_lattice, name='vs_lattice'),
     path('vs-culture-amp/', views.vs_culture_amp, name='vs_culture_amp'),
     path('vs-15five/', views.vs_15five, name='vs_15five'),

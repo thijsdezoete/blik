@@ -8,6 +8,7 @@ from django.template.loader import render_to_string
 from django_ratelimit.decorators import ratelimit
 import uuid
 import logging
+from . import dpa
 from .seo import generate_og_image
 from .api_client import api_client, BlikAPIError
 from .dreyfus_helpers import calculate_preview_results
@@ -93,6 +94,15 @@ def privacy_policy(request):
 def terms(request):
     """Terms of service page."""
     return render(request, 'landing/terms.html')
+
+
+def subprocessors(request):
+    """The providers that process data for the hosted service."""
+    return render(request, 'landing/subprocessors.html', {
+        'subprocessors': dpa.annex_subprocessors(),
+        'other_providers': [entry for entry in dpa.SUBPROCESSORS if not entry['annex']],
+        'updated': dpa.SUBPROCESSORS_UPDATED,
+    })
 
 
 def hr_managers(request):

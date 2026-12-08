@@ -445,7 +445,7 @@ score shows `—`. The Trend cell has `class="reviewee-trend"` and
 The sparkline markup inside the Trend cell is:
 
 ```html
-<svg class="rv-spark" width="96" height="28" viewBox="0 0 96 28" role="img" aria-label="3.40 → 3.60 → 3.50 → 3.90">
+<svg class="rv-spark" width="72" height="21" viewBox="0 0 96 28" role="img" aria-label="3.40 → 3.60 → 3.50 → 3.90">
     <polyline class="rv-spark-line" points="6,18 34,14.8 62,16.4 90,10"></polyline>
     <circle class="rv-spark-now" cx="90" cy="10" r="4"><title>3.40 → 3.60 → 3.50 → 3.90</title></circle>
 </svg>

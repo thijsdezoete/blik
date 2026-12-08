@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 
 from django.test import SimpleTestCase
 
-from .line_chart import line_chart
+from .line_chart import line_chart, sparkline
 
 
 class LineChartTests(SimpleTestCase):
@@ -126,3 +126,55 @@ class LineChartTests(SimpleTestCase):
         self.assertEqual(chart['columns'], [])
         self.assertEqual(chart['others'], {'dots': [], 'line': '', 'label': None})
         self.assertEqual(chart['self'], {'dots': [], 'line': '', 'label': None})
+
+
+class SparklineTests(SimpleTestCase):
+    def test_sparkline_is_none_without_values(self):
+        self.assertIsNone(sparkline([]))
+
+    def test_sparkline_of_one_value_is_a_dot_without_a_line(self):
+        self.assertEqual(sparkline([3.6]), {'line': '', 'dot': {'x': 90, 'y': 14}})
+
+    def test_sparkline_matches_the_sketch(self):
+        chart = sparkline([3.4, 3.6, 3.5, 3.9])
+
+        self.assertEqual(
+            [tuple(map(float, point.split(','))) for point in chart['line'].split()],
+            [(6, 18), (34, 14.8), (62, 16.4), (90, 10)],
+        )
+        self.assertEqual(chart['dot'], {'x': 90, 'y': 10})
+
+    def test_the_same_change_is_the_same_rise_in_two_rows(self):
+        rises = []
+        for values in ([3.4, 3.9], [2.0, 2.5]):
+            chart = sparkline(values)
+            first, last = [float(point.split(',')[1]) for point in chart['line'].split()]
+            rises.append(first - last)
+
+        self.assertEqual(rises, [8.0, 8.0])
+
+    def test_points_far_apart_stay_inside_the_cell(self):
+        chart = sparkline([1.0, 5.0, 3.0])
+        heights = [float(point.split(',')[1]) for point in chart['line'].split()]
+
+        self.assertTrue(all(4 <= height <= 24 for height in heights))
+        self.assertEqual(heights, [24, 4, 14])
+        self.assertEqual(chart['dot'], {'x': 90, 'y': 14})
+
+    def test_equal_values_make_a_flat_line_in_the_middle(self):
+        chart = sparkline([3.6, 3.6, 3.6])
+
+        self.assertEqual(
+            [tuple(map(float, point.split(','))) for point in chart['line'].split()],
+            [(6, 14), (48, 14), (90, 14)],
+        )
+        self.assertEqual(chart['dot'], {'x': 90, 'y': 14})
+
+    def test_coordinates_are_rounded_to_one_decimal(self):
+        chart = sparkline([3.333, 3.5, 3.5, 3.5, 3.5, 3.666])
+
+        self.assertEqual(
+            [tuple(map(float, point.split(','))) for point in chart['line'].split()],
+            [(6, 16.7), (22.8, 14), (39.6, 14), (56.4, 14), (73.2, 14), (90, 11.3)],
+        )
+        self.assertEqual(chart['dot'], {'x': 90, 'y': 11.3})

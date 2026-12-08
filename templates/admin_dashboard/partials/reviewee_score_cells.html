@@ -1,0 +1,18 @@
+{% load i18n l10n %}
+<td class="rv-num reviewee-score" data-reviewee-column="score">
+    {% if scores and scores.score is not None %}
+        {{ scores.score|floatformat:2 }}
+        {% if scores.change is not None %}
+            {% if scores.change > 0 %}<span class="rv-up"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1l4 7H1z" fill="currentColor"></path></svg>+{{ scores.change|floatformat:1 }}</span>{% elif scores.change < 0 %}<span class="rv-down"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 9L1 2h8z" fill="currentColor"></path></svg>{{ scores.change|floatformat:1 }}</span>{% else %}<span class="rv-same">{{ scores.change|floatformat:1 }}</span>{% endif %}
+        {% endif %}
+    {% else %}—{% endif %}
+</td>
+<td class="reviewee-trend" data-reviewee-column="trend">
+    {% if scores.spark %}
+        {% if scores.points|length == 1 %}{% blocktrans trimmed with score=scores.points.0|floatformat:2 asvar first_review %}First review: {{ score }}{% endblocktrans %}{% endif %}
+        <svg class="rv-spark" width="96" height="28" viewBox="0 0 96 28" role="img" aria-label="{% if scores.points|length == 1 %}{{ first_review }}{% else %}{% for score in scores.points %}{{ score|floatformat:2 }}{% if not forloop.last %} → {% endif %}{% endfor %}{% endif %}">
+            {% if scores.spark.line %}<polyline class="rv-spark-line" points="{{ scores.spark.line|unlocalize }}"></polyline>{% endif %}
+            <circle class="rv-spark-now" cx="{{ scores.spark.dot.x|unlocalize }}" cy="{{ scores.spark.dot.y|unlocalize }}" r="4"><title>{% if scores.points|length == 1 %}{{ first_review }}{% else %}{% for score in scores.points %}{{ score|floatformat:2 }}{% if not forloop.last %} → {% endif %}{% endfor %}{% endif %}</title></circle>
+        </svg>
+    {% endif %}
+</td>

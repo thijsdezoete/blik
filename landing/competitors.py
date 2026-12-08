@@ -36,7 +36,7 @@ BLIK = {
     "sold_as": "Standalone, 360 only. Open source (AGPL).",
     "entry": f"Free self-hosted. €{PRICING['plan_single_price']} per {PRICING['plan_single_max']} people for one round. "
              f"€{PRICING['plan_saas_price']}/month up to {PRICING['plan_saas_max']}.",
-    "eu": "Yes, Hetzner Germany, or your own server", "ai": "No", "certs": "None",
+    "eu": "Yes, Hetzner Finland, or your own server", "ai": "No", "certs": "None",
     "flags": {"published_price": True, "standalone_360": True, "eu_hosting": "default",
               "ai_on_feedback": "no", "certified": "no"},
 }

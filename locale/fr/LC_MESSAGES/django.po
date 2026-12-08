@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 15:34+0000\n"
+"POT-Creation-Date: 2026-12-08 08:20+0000\n"
 "PO-Revision-Date: 2026-11-14 12:05+0000\n"
 "Last-Translator: Chris Maugino <maugino@gmail.com>\n"
 "Language-Team: French\n"
@@ -7960,7 +7960,7 @@ msgstr ""
 
 msgctxt "the overall score of a review, as a column head"
 msgid "Score"
-msgstr ""
+msgstr "Score"
 
 msgid "Who reviews me"
 msgstr "Qui m’évalue"
@@ -8011,6 +8011,10 @@ msgstr[1] "Moins de %(counter)s évaluateurs ont répondu. Pour garder les répo
 #| msgid "Invite reviewers"
 msgid "Save reviewers"
 msgstr "Invitez les évaluateurs"
+
+#, python-format
+msgid "First review: %(score)s"
+msgstr "Première évaluation : %(score)s"
 
 msgid "Start a review"
 msgstr "Commencez une revue"
@@ -9018,6 +9022,9 @@ msgstr "Colonnes"
 
 msgid "Choose the details you want to see."
 msgstr "Choisissez les détails que vous souhaitez voir."
+
+msgid "Trend"
+msgstr "Tendance"
 
 msgid "Compares self-assessment with the average of other reviewers in the latest completed report."
 msgstr "Compare l’auto-évaluation avec la moyenne des autres évaluateurs dans le dernier rapport complété."

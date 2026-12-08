@@ -96,11 +96,11 @@ from reports.dreyfus_service import (
 )
 from reports.models import Report
 from reports.finalize import finalize_cycle
-from reports.line_chart import line_chart
+from reports.line_chart import line_chart, sparkline
 from reports.levels import level_cards
 from reports.over_time import groups_over_time, results_over_time, scores_per_group
 from reports.services import generate_report, self_vs_others_gap
-from reports.summary import reviewee_summary
+from reports.summary import list_scores, reviewee_summary
 from reviews.groups import (
     MANAGER, PEER, by_code, chart_group, chart_places, collected, collected_codes, exempt_codes, groups_for,
     others, sorted_codes)
@@ -495,7 +495,8 @@ def reviewee_list(request):
     """Find people and understand their feedback status before taking action."""
     org = request.organization
     people = Reviewee.objects.for_organization(org).filter(is_active=True)
-    if not can_view_all_reports(request.user):
+    sees_all_reports = can_view_all_reports(request.user)
+    if not sees_all_reports:
         # Everyone else sees themselves and, as a manager, their direct reports.
         scope = direct_report_emails(request.user, org) | {(request.user.email or '').lower()}
         people = people.annotate(email_lower=Lower('email')).filter(email_lower__in=scope)
@@ -579,6 +580,14 @@ def reviewee_list(request):
     if sort != 'gap':
         reports_by_id = load_reports(reviewees)
 
+    # Load every available report of the completed reviews of people on this page.
+    # The newest report of a row with a change costs one check of the previous report.
+    reports_by_person = {}
+    for report in Report.objects.filter(
+        cycle__reviewee__in=[person.pk for person in reviewees], cycle__status='completed', available=True,
+    ).select_related('cycle__reviewee__organization').prefetch_related('cycle__groups').order_by('-cycle__created_at', '-pk'):
+        reports_by_person.setdefault(report.cycle.reviewee_id, []).append(report)
+
     questionnaires = list(Questionnaire.objects.for_organization(org).filter(
         is_active=True).order_by('-is_default', 'name', 'pk'))
     questionnaire_by_id = {item.id: item for item in questionnaires}
@@ -608,6 +617,12 @@ def reviewee_list(request):
         latest_questionnaire = latest_cycle.questionnaire if latest_cycle else None
         report, gap = reports_by_id.get(person.latest_report_id, (None, None))
         reviewers = reviewer_state(person, counts_by_source, groups) if shows_reviewers else None
+        scores = list_scores(
+            reports_by_person.get(person.pk, []),
+            is_admin_view=sees_all_reports or (person.email or '').lower() != (request.user.email or '').lower(),
+        )
+        if scores is not None:
+            scores['spark'] = sparkline(scores['points'])
         reviewees_with_latest.append({
             'reviewee': person,
             'latest_questionnaire': latest_questionnaire,
@@ -617,6 +632,7 @@ def reviewee_list(request):
             'latest_completed_report': report,
             'gap': gap,
             'reviewers': reviewers,
+            'scores': scores,
         })
 
     return render(request, 'admin_dashboard/reviewee_list.html', {

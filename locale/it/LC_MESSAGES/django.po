@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 15:34+0000\n"
+"POT-Creation-Date: 2026-12-08 08:20+0000\n"
 "PO-Revision-Date: 2026-11-09 17:08+0000\n"
 "Last-Translator: Chris Maugino <maugino@gmail.com>\n"
 "Language-Team: Italian\n"
@@ -7829,7 +7829,7 @@ msgstr ""
 
 msgctxt "the overall score of a review, as a column head"
 msgid "Score"
-msgstr ""
+msgstr "Punteggio"
 
 msgid "Who reviews me"
 msgstr "Chi mi valuta"
@@ -7880,6 +7880,10 @@ msgstr[1] "Meno di %(counter)s revisori hanno risposto. Per mantenere le rispost
 #| msgid "Invite reviewers"
 msgid "Save reviewers"
 msgstr "Invita i valutatori"
+
+#, python-format
+msgid "First review: %(score)s"
+msgstr "Prima valutazione: %(score)s"
 
 msgid "Start a review"
 msgstr "Avvia una valutazione"
@@ -8882,6 +8886,9 @@ msgstr "Colonne"
 
 msgid "Choose the details you want to see."
 msgstr "Scegli i dettagli che vuoi vedere."
+
+msgid "Trend"
+msgstr "Andamento"
 
 msgid "Compares self-assessment with the average of other reviewers in the latest completed report."
 msgstr "Confronta l'autovalutazione con la media degli altri valutatori nell'ultimo rapporto completato."

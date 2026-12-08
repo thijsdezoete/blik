@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 15:34+0000\n"
+"POT-Creation-Date: 2026-12-08 08:20+0000\n"
 "PO-Revision-Date: 2026-11-14 12:08+0000\n"
 "Last-Translator: Chris Maugino <maugino@gmail.com>\n"
 "Language-Team: Spanish\n"
@@ -7606,11 +7606,9 @@ msgstr "Aún no hay unidades"
 msgid "After the first review, the scores show here. After two reviews with the same questionnaire, you see where the scores went up or down."
 msgstr ""
 
-#, fuzzy
-#| msgid "Scores"
 msgctxt "the overall score of a review, as a column head"
 msgid "Score"
-msgstr "Puntuaciones"
+msgstr "Puntuación"
 
 msgid "Who reviews me"
 msgstr "Quién me evalúa"
@@ -7663,6 +7661,10 @@ msgstr[1] "Menos de %(counter)s evaluadores respondieron. Para mantener las resp
 #| msgid "Invite reviewers"
 msgid "Save reviewers"
 msgstr "Invitar a los críticos"
+
+#, python-format
+msgid "First review: %(score)s"
+msgstr "Primera evaluación: %(score)s"
 
 msgid "Start a review"
 msgstr "Empieza una reseña"
@@ -8652,6 +8654,9 @@ msgstr "Columnas"
 
 msgid "Choose the details you want to see."
 msgstr "Elige los detalles que quieres ver."
+
+msgid "Trend"
+msgstr "Tendencia"
 
 msgid "Compares self-assessment with the average of other reviewers in the latest completed report."
 msgstr "Compara la autoevaluación con la media de otros evaluadores en el último informe completado."

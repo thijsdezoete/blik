@@ -47,6 +47,8 @@
     <div id="reviewee-columns" class="reviewee-popover" popover="auto" aria-labelledby="reviewee-columns-title">
         <h2 class="card-title" id="reviewee-columns-title">{% trans 'Columns' %}</h2>
         <p class="help-text">{% trans 'Choose the details you want to see.' %}</p>
+        <label class="reviewee-column-option"><input type="checkbox" data-column-toggle="score" checked> {% trans 'Score' context 'the overall score of a review, as a column head' %}</label>
+        <label class="reviewee-column-option"><input type="checkbox" data-column-toggle="trend" checked> {% trans 'Trend' %}</label>
         {% if shows_reviewers %}<label class="reviewee-column-option"><input type="checkbox" data-column-toggle="reviewers" checked> {% trans 'Reviewers' %}</label>{% endif %}
         <label class="reviewee-column-option"><input type="checkbox" data-column-toggle="questionnaire" checked> {% trans 'Latest questionnaire' %}</label>
         <label class="reviewee-column-option"><input type="checkbox" data-column-toggle="department"> {% trans 'Department' %}</label>
@@ -66,6 +68,8 @@
                 <thead><tr>
                     <th scope="col">{% trans 'Person' %}</th>
                     <th scope="col">{% trans 'Review status' %}</th>
+                    <th scope="col" class="rv-num" data-reviewee-column="score">{% trans 'Score' context 'the overall score of a review, as a column head' %}</th>
+                    <th scope="col" data-reviewee-column="trend">{% trans 'Trend' %}</th>
                     {% if shows_reviewers %}<th scope="col" data-reviewee-column="reviewers">{% trans 'Reviewers' %}</th>{% endif %}
                     <th scope="col" data-reviewee-column="questionnaire">{% trans 'Latest questionnaire' %}</th>
                     <th scope="col" data-reviewee-column="department" hidden>{% trans 'Department' %}</th>
@@ -85,6 +89,7 @@
                             {% else %}<span class="badge badge-secondary">{% trans 'Not started' %}</span>{% endif %}
                             {% if item.reviewee.cycle_count %}<p class="help-text">{% blocktrans trimmed count counter=item.reviewee.cycle_count %}{{ counter }} review cycle{% plural %}{{ counter }} review cycles{% endblocktrans %}</p>{% endif %}
                         </td>
+                        {% include 'admin_dashboard/partials/reviewee_score_cells.html' with scores=item.scores %}
                         {% if shows_reviewers %}
                         <td class="reviewee-reviewers" data-reviewee-column="reviewers">
                             {% if item.reviewers.source != 'none' %}

@@ -102,6 +102,15 @@ When all reviews are completed (or the cycle is closed):
 
 ---
 
+## The people list
+
+Open **Reviewees** in the dashboard to find a person and see their review status. Two columns show their results:
+
+- **Score** shows the latest overall score and its change, the same numbers as on the person's page. A change appears only when the report includes it.
+- **Trend** shows up to six points, oldest first, from closed reviews with available reports and the questionnaire of the latest report. Each review with a visible score adds one point; one review gives one dot. The line uses the same rise per score point across rows, with very wide ranges compressed to fit. Compare the direction and size of change in **Trend**, and the score level in **Score**.
+
+Both columns are on at first and can be switched off under **Columns**. The numbers come from the version of each report the reader may open, so hidden groups stay hidden. A person without a report has **—** in **Score** and an empty **Trend** cell. Invitations and answers to a running review do not change these numbers.
+
 ## The page of a reviewee
 
 Every reviewee has a page in the dashboard. Click the name of the person in **Reviewees** to open it. Blik also opens it after you add a person or save their details.

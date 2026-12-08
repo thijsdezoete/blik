@@ -12,9 +12,11 @@ from accounts.factories import OrgUnitFactory, OrgUnitMembershipFactory, Reviewe
 from accounts.models import OrgUnitMembership, Reviewee
 from accounts.permissions import assign_organization_admin, assign_organization_member
 from core.factories import OrganizationFactory
-from questionnaires.factories import QuestionnaireFactory
+from questionnaires.factories import QuestionFactory, QuestionnaireFactory
+from reports.context import display_report_data
 from reports.models import Report
-from reviews.factories import ReviewCycleFactory
+from reports.services import generate_report
+from reviews.factories import ResponseFactory, ReviewCycleFactory
 from reviews.models import ReviewerToken
 from reviews.setup import save_review_setup
 
@@ -32,7 +34,9 @@ class Links(HTMLParser):
 
 class RevieweeOverviewTests(TestCase):
     def setUp(self):
-        self.profile = UserProfileFactory()
+        self.profile = UserProfileFactory(
+            organization__name='Acme', organization__email='org@acme.example', user__email='admin@acme.example',
+        )
         self.user = self.profile.user
         self.org = self.profile.organization
         assign_organization_admin(self.user)
@@ -54,6 +58,7 @@ class RevieweeOverviewTests(TestCase):
 
     def report(self, cycle, own, others, count=3):
         return Report.objects.create(cycle=cycle, access_token=uuid.uuid4(), report_data={
+            'insights': {'overall_sentiment': {'score': others}},
             'by_section': {'1': {'questions': {'1': {'question_type': 'rating', 'by_category': {
                 'self': {'count': 1, 'avg': own}, 'peer': {'count': count, 'avg': others},
             }}}}},
@@ -125,6 +130,69 @@ class RevieweeOverviewTests(TestCase):
         self.assertEqual(item['selected_questionnaire'], self.questionnaire)
         self.assertEqual(item['active_cycle'], self.active)
         self.assertIsNotNone(item['latest_completed_report'])
+
+    def test_a_row_gets_the_scores_of_its_newest_report(self):
+        latest = ReviewCycleFactory(reviewee=self.alex, questionnaire=self.questionnaire, status='completed')
+        report = self.report(latest, 3, 5)
+        previous = Report.objects.filter(cycle__reviewee=self.alex).exclude(pk=report.pk).get()
+        report.report_data['comparison'] = {
+            'previous_cycle_date': previous.cycle.created_at.date().isoformat(),
+            'overall_trend': {'change': 1.0},
+        }
+        report.save()
+        # Neither an unavailable report nor a report on a running review is a result.
+        unavailable = ReviewCycleFactory(reviewee=self.alex, questionnaire=self.questionnaire, status='completed')
+        hidden = self.report(unavailable, 1, 1)
+        hidden.available = False
+        hidden.save()
+        running = ReviewCycleFactory(reviewee=self.alex, questionnaire=self.archived)
+        self.report(running, 2, 2)
+
+        response = self.client.get(self.url)
+
+        rows = {item['reviewee'].pk: item for item in response.context['reviewees_with_latest']}
+        scores = rows[self.alex.pk].get('scores')
+        self.assertIsNotNone(scores)
+        self.assertEqual(scores['score'], 5.0)
+        self.assertEqual(scores['change'], 1.0)
+        self.assertEqual(scores['points'], [4.0, 5.0])
+        self.assertTrue(scores['spark']['line'])
+        self.assertIsNone(rows[self.casey.pk]['scores'])
+        self.assertIsNone(rows[self.dana.pk]['scores'])
+        self.assertEqual(rows[self.blair.pk]['scores']['points'], [3.0])
+        self.assertEqual(rows[self.blair.pk]['scores']['spark'], {'line': '', 'dot': {'x': 90.0, 'y': 14.0}})
+
+    def test_the_own_row_reads_the_reviewees_version(self):
+        self.org.hide_below_threshold_from_managers = False
+        self.org.save()
+        profile = UserProfileFactory(organization=self.org, user__email='reader@acme.example')
+        assign_organization_member(profile.user)
+        person = Reviewee.objects.get(organization=self.org, email=profile.user.email)
+        # Email matching is case-insensitive, as on the person's page.
+        person.email = 'Reader@acme.example'
+        person.save()
+        question = QuestionFactory(section__questionnaire=self.questionnaire)
+        cycle = ReviewCycleFactory(reviewee=person, questionnaire=self.questionnaire, status='completed')
+        for category, rating in [('self', 2), ('manager', 3), ('peer', 5), ('peer', 5)]:
+            token = ReviewerToken.objects.create(cycle=cycle, category=category)
+            ResponseFactory(cycle=cycle, question=question, token=token, answer_data={'value': rating})
+        report = generate_report(cycle)
+
+        response = self.client.get(self.url)
+
+        admin_row = next(item for item in response.context['reviewees_with_latest'] if item['reviewee'] == person)
+        self.assertIsNotNone(admin_row.get('scores'))
+        self.assertEqual(admin_row['scores']['score'], report.report_data['insights']['overall_sentiment']['score'])
+        self.assertEqual(admin_row['scores']['score'], 4.0)
+
+        self.client.force_login(profile.user)
+        response = self.client.get(self.url)
+
+        own_row = next(item for item in response.context['reviewees_with_latest'] if item['reviewee'] == person)
+        self.assertEqual(own_row['scores']['score'], display_report_data(report)['insights']['overall_sentiment']['score'])
+        self.assertEqual(own_row['scores']['score'], 3.0)
+        self.assertEqual(own_row['scores']['points'], [3.0])
+        self.assertIsNone(own_row['scores']['change'])
 
     def test_pagination_links_preserve_encoded_filters(self):
         Reviewee.objects.bulk_create([
@@ -212,9 +280,18 @@ class RevieweeOverviewTests(TestCase):
     def test_query_count_does_not_grow_per_row(self):
         with CaptureQueriesContext(connection) as small:
             self.client.get(self.url)
+        Report.objects.update(available=False)
+        with CaptureQueriesContext(connection) as small_without_reports:
+            self.client.get(self.url)
+        Report.objects.update(available=True)
         for i in range(15):
-            person = RevieweeFactory(organization=self.org, name=f'Person {i}')
+            person = RevieweeFactory(organization=self.org, name=f'Person {i}', email=f'person{i}@acme.example')
             ReviewCycleFactory(reviewee=person, questionnaire=self.questionnaire)
         with CaptureQueriesContext(connection) as large:
             self.client.get(self.url)
         self.assertLessEqual(len(large), len(small) + 2)
+        self.assertEqual(len(large), len(small))
+        Report.objects.update(available=False)
+        with CaptureQueriesContext(connection) as large_without_reports:
+            self.client.get(self.url)
+        self.assertEqual(len(large_without_reports), len(small_without_reports))

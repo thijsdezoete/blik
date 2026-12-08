@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 15:34+0000\n"
+"POT-Creation-Date: 2026-12-08 08:20+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -7369,6 +7369,10 @@ msgstr[1] "Minder dan %(counter)s personen. Het rapport toont deze groep niet."
 msgid "Save reviewers"
 msgstr "Feedbackgevers opslaan"
 
+#, python-format
+msgid "First review: %(score)s"
+msgstr "Eerste feedbackronde: %(score)s"
+
 msgid "Start a review"
 msgstr "Feedbackronde starten"
 
@@ -8330,6 +8334,9 @@ msgstr "Kolommen"
 
 msgid "Choose the details you want to see."
 msgstr "Kies de gegevens die je wilt zien."
+
+msgid "Trend"
+msgstr "Trend"
 
 msgid "Compares self-assessment with the average of other reviewers in the latest completed report."
 msgstr "Vergelijkt de zelfevaluatie met het gemiddelde van de andere feedbackgevers in het laatste afgeronde rapport."

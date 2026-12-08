@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 15:34+0000\n"
+"POT-Creation-Date: 2026-12-08 08:20+0000\n"
 "Language: de\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -7360,6 +7360,10 @@ msgstr[1] "Weniger als %(counter)s Personen. Der Bericht zeigt diese Gruppe nich
 msgid "Save reviewers"
 msgstr "Feedbackgebende speichern"
 
+#, python-format
+msgid "First review: %(score)s"
+msgstr "Erste Feedbackrunde: %(score)s"
+
 msgid "Start a review"
 msgstr "Feedbackrunde starten"
 
@@ -8323,6 +8327,9 @@ msgstr "Spalten"
 
 msgid "Choose the details you want to see."
 msgstr "Wählen Sie die Angaben aus, die Sie sehen möchten."
+
+msgid "Trend"
+msgstr "Trend"
 
 msgid "Compares self-assessment with the average of other reviewers in the latest completed report."
 msgstr "Vergleicht die Selbsteinschätzung mit dem Durchschnitt der anderen Feedbackgebenden im letzten abgeschlossenen Bericht."

@@ -5,8 +5,11 @@ page and Annex IV of the DPA, so the two cannot drift apart.
 """
 from datetime import date
 
+from django import forms
 from django.conf import settings
+from django.core.mail import EmailMessage
 from django.template.loader import render_to_string
+from django.utils import timezone
 from django.utils.text import slugify
 
 # Printed on every page. Change it when the text of the agreement or the list
@@ -114,3 +117,44 @@ def render_dpa_pdf(details, today):
 def dpa_filename(legal_name, today):
     # A name without Latin letters gives an empty slug: the date alone names the file then.
     return '-'.join(filter(None, ['blik-dpa', slugify(legal_name), f'{today:%Y-%m-%d}'])) + '.pdf'
+
+
+class DpaRequestForm(forms.Form):
+    """What the agreement needs to know about the controller."""
+    legal_name = forms.CharField(label='Legal name of your company', max_length=200)
+    address = forms.CharField(label='Address', max_length=500, widget=forms.Textarea(attrs={'rows': 3}))
+    registration_number = forms.CharField(
+        label='Registration number (optional)', max_length=100, required=False)
+    signatory_name = forms.CharField(label='Name of the person who signs', max_length=200)
+    signatory_title = forms.CharField(label='Title of that person (optional)', max_length=200, required=False)
+    email = forms.EmailField(label='Work email')
+    # Honeypot: the page hides this field from people. A filled one is a bot.
+    website = forms.CharField(required=False)
+
+
+def send_dpa_request(details):
+    """
+    Mail the filled-in agreement to the owner, who signs it and replies to the
+    requester. Nothing goes to the address that was typed in: the form cannot
+    be used to send mail to other people.
+    """
+    today = timezone.localdate()
+    signs = ', '.join(filter(None, [details['signatory_name'], details['signatory_title']]))
+    message = EmailMessage(
+        # One line: a line break in the name must not reach the mail headers
+        subject='DPA request: ' + ' '.join(details['legal_name'].split()),
+        body=(
+            'A request for a signed Data Processing Agreement.\n\n'
+            f"Company: {details['legal_name']}\n"
+            f"Address: {details['address']}\n"
+            f"Registration number: {details['registration_number'] or '-'}\n"
+            f"Signs: {signs}\n"
+            f"Email: {details['email']}\n\n"
+            'Sign the attached PDF and reply to this email to send it to the requester.\n'
+        ),
+        from_email=settings.DEFAULT_FROM_EMAIL,
+        to=[settings.DPA_REQUEST_EMAIL],
+        reply_to=[details['email']],
+    )
+    message.attach(dpa_filename(details['legal_name'], today), render_dpa_pdf(details, today), 'application/pdf')
+    message.send()

@@ -234,6 +234,8 @@ EMAIL_USE_TLS = env.bool('EMAIL_USE_TLS', default=True)
 EMAIL_HOST_USER = env('EMAIL_HOST_USER', default='')
 EMAIL_HOST_PASSWORD = env('EMAIL_HOST_PASSWORD', default='')
 DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL', default='noreply@example.com')
+# Where a request for a signed Data Processing Agreement goes (landing/dpa.py)
+DPA_REQUEST_EMAIL = env('DPA_REQUEST_EMAIL', default='privacy@blik360.com')
 
 # Security settings
 SESSION_COOKIE_SECURE = env('SESSION_COOKIE_SECURE')

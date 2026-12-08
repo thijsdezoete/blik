@@ -111,6 +111,8 @@ Open **Reviewees** in the dashboard to find a person and see their review status
 
 Both columns are on at first and can be switched off under **Columns**. The numbers come from the version of each report the reader may open, so hidden groups stay hidden. A person without a report has **—** in **Score** and an empty **Trend** cell. Invitations and answers to a running review do not change these numbers.
 
+Every row has the same two buttons: **View** opens the page of the person, and the **⋯** menu holds the other steps for that person, such as **View Cycle**, **Start review** and **View latest report**. The menu shows only the steps you may do.
+
 ## The page of a reviewee
 
 Every reviewee has a page in the dashboard. Click the name of the person in **Reviewees** to open it. Blik also opens it after you add a person or save their details.

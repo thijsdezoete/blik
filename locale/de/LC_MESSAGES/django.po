@@ -1238,7 +1238,7 @@ msgid "Error creating review cycle: %(error)s"
 msgstr "Fehler beim Anlegen der Feedbackrunde: %(error)s"
 
 msgid "You are not in the list of reviewees, so you cannot start a review for yourself. Ask an administrator of your organization."
-msgstr "Das eigene Konto steht nicht in der Liste der Feedbacknehmenden, daher lässt sich keine Feedbackrunde für die eigene Person starten. Bitte an einen Admin der Organisation wenden."
+msgstr "Das eigene Konto steht nicht in der Liste der Feedbacknehmenden, daher lässt sich keine Feedbackrunde für sich selbst starten. Bitte an einen Admin der Organisation wenden."
 
 msgid "No pending cycles to send invitations for."
 msgstr "Keine offenen Feedbackrunden, für die Einladungen gesendet werden können."
@@ -6732,7 +6732,7 @@ msgid "Email the report when the review closes"
 msgstr "Bericht beim Abschluss der Feedbackrunde per E-Mail senden"
 
 msgid "You can change this on the page of the cycle until the review closes."
-msgstr "Dies lässt sich bis zum Abschluss der Feedbackrunde auf der Seite der Feedbackrunde ändern."
+msgstr "Bis zum Abschluss lässt sich das auf der Seite der Feedbackrunde ändern."
 
 #, python-format
 msgid "Email the report to %(name)s"
@@ -7235,7 +7235,7 @@ msgid "Advice from the questionnaire"
 msgstr "Maßnahmen aus dem Fragebogen"
 
 msgid "The questionnaire gives this advice for the questions with a low score."
-msgstr "Der Fragebogen gibt diese Maßnahmen für die Fragen mit einem niedrigen Wert."
+msgstr "Der Fragebogen schlägt diese Maßnahmen für die Fragen mit einem niedrigen Wert vor."
 
 msgid "Results over time"
 msgstr "Ergebnisse im Zeitverlauf"
@@ -7246,8 +7246,8 @@ msgstr "Andere Feedbackgebende (Durchschnitt)"
 #, python-format
 msgid "Line chart of the score in %(n)s review."
 msgid_plural "Line chart of the score in %(n)s reviews."
-msgstr[0] "Liniendiagramm des Werts in %(n)s Feedbackrunde."
-msgstr[1] "Liniendiagramm des Werts in %(n)s Feedbackrunden."
+msgstr[0] "Liniendiagramm des Werts aus %(n)s Feedbackrunde."
+msgstr[1] "Liniendiagramm der Werte aus %(n)s Feedbackrunden."
 
 msgid "Other reviewers:"
 msgstr "Andere Feedbackgebende:"
@@ -7334,7 +7334,7 @@ msgid "A change in this list applies to the next review. A review in progress ke
 msgstr "Eine Änderung dieser Liste gilt für die nächste Feedbackrunde. Eine laufende Feedbackrunde behält ihre Feedbackgebenden."
 
 msgid "Search for a person, or type an email address and press Enter."
-msgstr "Eine Person suchen, oder eine E-Mail-Adresse eingeben und mit der Eingabetaste bestätigen."
+msgstr "Eine Person suchen oder eine E-Mail-Adresse eingeben und mit der Eingabetaste bestätigen."
 
 msgid "Type an email address and press Enter. You can paste several addresses at once."
 msgstr "E-Mail-Adresse eingeben und mit der Eingabetaste bestätigen. Mehrere Adressen lassen sich auf einmal einfügen."
@@ -8041,7 +8041,7 @@ msgid "Reuse previous settings per cycle"
 msgstr "Einstellungen der vorigen Feedbackrunde übernehmen"
 
 msgid "Reuse previous settings per cycle <span class=\"help-text\">(no cycles yet)</span>"
-msgstr "Vorige Einstellungen je Feedbackrunde übernehmen <span class=\"help-text\">(noch keine Feedbackrunden)</span>"
+msgstr "Einstellungen der vorigen Feedbackrunde übernehmen <span class=\"help-text\">(noch keine Feedbackrunden)</span>"
 
 msgid "Copy the questionnaire, the categories and the reviewer emails of the previous cycle of each person. People without a previous cycle are skipped."
 msgstr "Fragebogen, Kategorien und E-Mail-Adressen der Feedbackgebenden aus der vorigen Feedbackrunde jeder Person übernehmen. Personen ohne vorige Feedbackrunde werden übersprungen."

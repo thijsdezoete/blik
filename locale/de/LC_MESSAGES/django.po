@@ -406,8 +406,8 @@ msgstr "Mindestens eine Führungskraft auswählen."
 #, python-format
 msgid "%(count)s invitation is queued and goes out within about five minutes."
 msgid_plural "%(count)s invitations are queued and go out within about five minutes."
-msgstr[0] "%(count)s Einladung steht im Postausgang und geht in etwa fünf Minuten hinaus."
-msgstr[1] "%(count)s Einladungen stehen im Postausgang und gehen in etwa fünf Minuten hinaus."
+msgstr[0] "%(count)s Einladung steht im Postausgang und wird in etwa fünf Minuten versendet."
+msgstr[1] "%(count)s Einladungen stehen im Postausgang und werden in etwa fünf Minuten versendet."
 
 #, python-format
 msgid "The invitation to %(email)s is withdrawn."
@@ -415,7 +415,7 @@ msgstr "Die Einladung an %(email)s wurde zurückgezogen."
 
 #, python-format
 msgid "The invitation to %(email)s is queued and goes out within about five minutes."
-msgstr "Die Einladung an %(email)s steht im Postausgang und geht in etwa fünf Minuten hinaus."
+msgstr "Die Einladung an %(email)s steht im Postausgang und wird in etwa fünf Minuten versendet."
 
 msgid "No organization found."
 msgstr "Keine Organisation gefunden."
@@ -1063,7 +1063,7 @@ msgstr[0] "%(count)s Änderung im Organigramm gespeichert."
 msgstr[1] "%(count)s Änderungen im Organigramm gespeichert."
 
 msgid "The org chart changed since the page was loaded. The choices that were not applied are shown again: check them."
-msgstr "Das Organigramm hat sich seit dem Laden der Seite geändert. Die Auswahl, die nicht übernommen wurde, wird erneut angezeigt: bitte prüfen."
+msgstr "Das Organigramm hat sich seit dem Laden der Seite geändert. Die nicht übernommenen Entscheidungen werden erneut angezeigt. Bitte prüfen."
 
 msgid "Questionnaire is required."
 msgstr "Ein Fragebogen ist erforderlich."
@@ -1238,7 +1238,7 @@ msgid "Error creating review cycle: %(error)s"
 msgstr "Fehler beim Anlegen der Feedbackrunde: %(error)s"
 
 msgid "You are not in the list of reviewees, so you cannot start a review for yourself. Ask an administrator of your organization."
-msgstr "Das eigene Konto steht nicht in der Liste der Feedbacknehmenden, daher lässt sich keine Feedbackrunde für die eigene Person starten. Bitte an einen Admin der Organisation wenden."
+msgstr "Das eigene Konto steht nicht in der Liste der Feedbacknehmenden, daher lässt sich keine Feedbackrunde für sich selbst starten. Bitte an einen Admin der Organisation wenden."
 
 msgid "No pending cycles to send invitations for."
 msgstr "Keine offenen Feedbackrunden, für die Einladungen gesendet werden können."
@@ -1293,7 +1293,7 @@ msgid "Successfully assigned %(assigned)s email(s). No invitations sent yet."
 msgstr "%(assigned)s E-Mail-Adresse(n) zugewiesen. Noch keine Einladungen gesendet."
 
 msgid "The invitations that were not sent yet go out within about five minutes."
-msgstr "Die noch nicht versendeten Einladungen werden in etwa fünf Minuten versendet."
+msgstr "Die noch offenen Einladungen werden in etwa fünf Minuten versendet."
 
 #, python-format
 msgid "%(count)s invitation email goes out within about five minutes."
@@ -5211,7 +5211,7 @@ msgstr "Wo ihre Feedbackrunden sind"
 
 #, python-format
 msgid "The dashboard and the list of cycles leave them out. On the <a href=\"%(cycles_url)s\">Cycles</a> page, “Show deactivated people” brings them back."
-msgstr "Dashboard und Liste der Feedbackrunden lassen sie aus. Auf der Seite <a href=\"%(cycles_url)s\">Feedbackrunden</a> zeigt „Deaktivierte Personen anzeigen“ sie wieder."
+msgstr "Dashboard und Liste der Feedbackrunden blenden sie aus. Auf der Seite <a href=\"%(cycles_url)s\">Feedbackrunden</a> blendet „Deaktivierte Personen anzeigen“ sie wieder ein."
 
 msgid "To make a person active again, add them again with the same email address, or import a file that has them."
 msgstr "Um eine Person wieder zu aktivieren, sie mit derselben E-Mail-Adresse erneut hinzufügen oder eine Datei importieren, in der sie steht."
@@ -5438,7 +5438,7 @@ msgid "The report has room for three lines under \"Action Items\". With advice o
 msgstr "Der Bericht hat unter „Maßnahmen“ Platz für drei Zeilen. Bei Maßnahmen zu vielen Fragen erscheinen nur die ersten. Maßnahmen deshalb für die wichtigsten Fragen angeben, nicht für jede Frage."
 
 msgid "Advice is a text of the questionnaire: it is translated on the language tabs, like the questions."
-msgstr "Eine Maßnahme ist ein Text des Fragebogens: Sie wird wie die Fragen in den Sprach-Tabs übersetzt."
+msgstr "Eine Maßnahme ist ein Text des Fragebogens und wird wie die Fragen in den Sprach-Tabs übersetzt."
 
 msgid "Close"
 msgstr "Schließen"
@@ -5545,7 +5545,7 @@ msgstr "Diese Frage löschen?"
 #, python-format
 msgid "%(counter)s reviewer already answered it. That answer is deleted with it."
 msgid_plural "%(counter)s reviewers already answered it. Their answers are deleted with it."
-msgstr[0] "%(counter)s feedbackgebende Person hat sie bereits beantwortet. Diese Antwort wird mit ihr gelöscht."
+msgstr[0] "%(counter)s feedbackgebende Person hat sie bereits beantwortet. Diese Antwort wird mit der Frage gelöscht."
 msgstr[1] "%(counter)s Feedbackgebende haben sie bereits beantwortet. Diese Antworten werden mit der Frage gelöscht."
 
 msgid "Delete the question"
@@ -6707,7 +6707,7 @@ msgid "Plain text"
 msgstr "Nur Text"
 
 msgid "The email as it goes out"
-msgstr "Die E-Mail, wie sie verschickt wird"
+msgstr "Die E-Mail, wie sie versendet wird"
 
 msgid "Send again"
 msgstr "Erneut senden"
@@ -6732,7 +6732,7 @@ msgid "Email the report when the review closes"
 msgstr "Bericht beim Abschluss der Feedbackrunde per E-Mail senden"
 
 msgid "You can change this on the page of the cycle until the review closes."
-msgstr "Dies lässt sich bis zum Abschluss der Feedbackrunde auf der Seite der Feedbackrunde ändern."
+msgstr "Bis zum Abschluss lässt sich das auf der Seite der Feedbackrunde ändern."
 
 #, python-format
 msgid "Email the report to %(name)s"
@@ -6809,7 +6809,7 @@ msgid "Colour"
 msgstr "Farbe"
 
 msgid "Before the emails go out"
-msgstr "Bevor die E-Mails verschickt werden"
+msgstr "Bevor die E-Mails versendet werden"
 
 msgid "The names are not saved. Try again."
 msgstr "Die Namen wurden nicht gespeichert. Bitte erneut versuchen."
@@ -6821,10 +6821,10 @@ msgid "The email shows who sends it. Now it shows an email address where a name 
 msgstr "Die E-Mail zeigt, wer sie sendet. Derzeit steht dort eine E-Mail-Adresse statt eines Namens. Mit den Namen erkennen die Empfänger:innen, dass die E-Mail echt ist."
 
 msgid "Your first name"
-msgstr "Eigener Vorname"
+msgstr "Vorname"
 
 msgid "Your last name"
-msgstr "Eigener Nachname"
+msgstr "Nachname"
 
 msgid "Name of your organization or team"
 msgstr "Name der Organisation oder des Teams"
@@ -7168,15 +7168,15 @@ msgstr "Organigramm nicht ändern."
 
 #, python-format
 msgid "%(name)s gets an invitation in the group %(group)s in this list only."
-msgstr "%(name)s erhält nur in dieser Liste eine Einladung in der Gruppe %(group)s."
+msgstr "%(name)s wird nur über diese Liste in der Gruppe %(group)s eingeladen."
 
 #, python-format
 msgid "%(name)s gets an invitation as a manager in this list only."
-msgstr "%(name)s erhält nur in dieser Liste eine Einladung als Führungskraft."
+msgstr "%(name)s wird nur über diese Liste als Führungskraft eingeladen."
 
 #, python-format
 msgid "%(name)s gets an invitation as a direct report in this list only."
-msgstr "%(name)s erhält nur in dieser Liste eine Einladung als direkt unterstellte Person."
+msgstr "%(name)s wird nur über diese Liste als direkt unterstellte Person eingeladen."
 
 #, python-format
 msgid "%(person)s moves to %(manager)s in the org chart."
@@ -7235,7 +7235,7 @@ msgid "Advice from the questionnaire"
 msgstr "Maßnahmen aus dem Fragebogen"
 
 msgid "The questionnaire gives this advice for the questions with a low score."
-msgstr "Der Fragebogen gibt diese Maßnahmen für die Fragen mit einem niedrigen Wert."
+msgstr "Der Fragebogen schlägt diese Maßnahmen für die Fragen mit einem niedrigen Wert vor."
 
 msgid "Results over time"
 msgstr "Ergebnisse im Zeitverlauf"
@@ -7246,8 +7246,8 @@ msgstr "Andere Feedbackgebende (Durchschnitt)"
 #, python-format
 msgid "Line chart of the score in %(n)s review."
 msgid_plural "Line chart of the score in %(n)s reviews."
-msgstr[0] "Liniendiagramm des Werts in %(n)s Feedbackrunde."
-msgstr[1] "Liniendiagramm des Werts in %(n)s Feedbackrunden."
+msgstr[0] "Liniendiagramm des Werts aus %(n)s Feedbackrunde."
+msgstr[1] "Liniendiagramm der Werte aus %(n)s Feedbackrunden."
 
 msgid "Other reviewers:"
 msgstr "Andere Feedbackgebende:"
@@ -7312,7 +7312,7 @@ msgid "No results yet"
 msgstr "Noch keine Ergebnisse"
 
 msgid "After the first review, the scores show here. After two reviews with the same questionnaire, you see where the scores went up or down."
-msgstr "Nach der ersten Feedbackrunde stehen die Werte hier. Nach zwei Feedbackrunden mit demselben Fragebogen ist zu sehen, wo die Werte gestiegen oder gesunken sind."
+msgstr "Nach der ersten Feedbackrunde erscheinen hier die Werte. Nach zwei Feedbackrunden mit demselben Fragebogen ist zu sehen, wo die Werte gestiegen oder gesunken sind."
 
 msgctxt "the overall score of a review, as a column head"
 msgid "Score"
@@ -7334,7 +7334,7 @@ msgid "A change in this list applies to the next review. A review in progress ke
 msgstr "Eine Änderung dieser Liste gilt für die nächste Feedbackrunde. Eine laufende Feedbackrunde behält ihre Feedbackgebenden."
 
 msgid "Search for a person, or type an email address and press Enter."
-msgstr "Eine Person suchen, oder eine E-Mail-Adresse eingeben und mit der Eingabetaste bestätigen."
+msgstr "Eine Person suchen oder eine E-Mail-Adresse eingeben und mit der Eingabetaste bestätigen."
 
 msgid "Type an email address and press Enter. You can paste several addresses at once."
 msgstr "E-Mail-Adresse eingeben und mit der Eingabetaste bestätigen. Mehrere Adressen lassen sich auf einmal einfügen."
@@ -7993,7 +7993,7 @@ msgstr "Laufende Feedbackrunden gehen weiter, die Berichte bleiben verfügbar. F
 
 #, python-format
 msgid "Credits left: <strong>%(cycle_credits)s</strong>. Each cycle you create uses one credit."
-msgstr "Verbleibende Feedbackrunden: <strong>%(cycle_credits)s</strong>. Jede neu angelegte Feedbackrunde verbraucht eine."
+msgstr "Verbleibende Feedbackrunden: <strong>%(cycle_credits)s</strong>. Jede neu angelegte Feedbackrunde wird davon abgezogen."
 
 msgid "One person"
 msgstr "Eine Person"
@@ -8041,7 +8041,7 @@ msgid "Reuse previous settings per cycle"
 msgstr "Einstellungen der vorigen Feedbackrunde übernehmen"
 
 msgid "Reuse previous settings per cycle <span class=\"help-text\">(no cycles yet)</span>"
-msgstr "Vorige Einstellungen je Feedbackrunde übernehmen <span class=\"help-text\">(noch keine Feedbackrunden)</span>"
+msgstr "Einstellungen der vorigen Feedbackrunde übernehmen <span class=\"help-text\">(noch keine Feedbackrunden)</span>"
 
 msgid "Copy the questionnaire, the categories and the reviewer emails of the previous cycle of each person. People without a previous cycle are skipped."
 msgstr "Fragebogen, Kategorien und E-Mail-Adressen der Feedbackgebenden aus der vorigen Feedbackrunde jeder Person übernehmen. Personen ohne vorige Feedbackrunde werden übersprungen."
@@ -10896,7 +10896,7 @@ msgid "Want to explore first?"
 msgstr "Erst einmal ausprobieren?"
 
 msgid "This adds 15 example people with review cycles to your organization, so you can look around. They stay in your organization until you delete them."
-msgstr "Das fügt der Organisation 15 Beispielpersonen mit Feedbackrunden hinzu, um sich umzusehen. Sie bleiben in der Organisation, bis sie gelöscht werden."
+msgstr "Das fügt der Organisation 15 Beispielpersonen mit Feedbackrunden zum Ausprobieren hinzu. Sie bleiben in der Organisation, bis sie gelöscht werden."
 
 msgid "Generate Test Data"
 msgstr "Testdaten erzeugen"

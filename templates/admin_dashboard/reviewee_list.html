@@ -99,11 +99,12 @@
                                 <span class="help-text">{% if item.reviewers.source == 'saved' %}{% trans 'From the saved list' %}{% elif item.reviewers.source == 'chart' %}{% trans 'From the org chart' %}{% else %}{% trans 'From the previous review' %}{% endif %}</span>
                                 <span id="reviewers-of-{{ item.reviewee.uuid }}" class="reviewee-popover reviewee-reviewer-tip" popover="manual" role="tooltip"></span>
                             </div>
-                            {% else %}<span class="badge badge-secondary">{% trans 'No reviewers yet' %}</span>{% endif %}
+                            {% else %}<span class="badge badge-secondary">{% if item.reviewee.id in reviewers_left_out %}{% trans 'No group selected' %}{% else %}{% trans 'No reviewers yet' %}{% endif %}</span>{% endif %}
                         </td>
                         {% endif %}
                         <td class="reviewee-questionnaire" data-reviewee-column="questionnaire">
                             {% if item.latest_questionnaire %}{{ item.latest_questionnaire.name }}{% if not item.latest_questionnaire.is_active %}<span class="help-text">{% trans 'Archived' %}</span>{% endif %}
+                            {% elif item.prepared_questionnaire %}{{ item.prepared_questionnaire.name }}
                             {% else %}<span class="help-text">{% trans 'Not selected yet' %}</span>{% endif %}
                         </td>
                         <td class="reviewee-department" data-reviewee-column="department" hidden>{{ item.reviewee.department|default:'—' }}</td>

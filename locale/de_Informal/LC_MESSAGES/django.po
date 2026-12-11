@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 08:20+0000\n"
+"POT-Creation-Date: 2026-12-11 11:57+0000\n"
 "Language: de_Informal\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -1068,7 +1068,7 @@ msgstr ""
 msgid "Questionnaire is required."
 msgstr ""
 
-msgid "Reviewers saved."
+msgid "Reviewers and questionnaire saved."
 msgstr ""
 
 msgid "Select at least one feedback category."
@@ -8217,7 +8217,7 @@ msgstr ""
 msgid "View latest report"
 msgstr ""
 
-msgid "Start review"
+msgid "Start review (preview first)"
 msgstr ""
 
 msgid "Name, email and department are set."
@@ -8229,10 +8229,16 @@ msgstr ""
 msgid "Select the people who give feedback."
 msgstr ""
 
+msgid "Start review"
+msgstr ""
+
 msgid "Blik sends the invitations. You follow the answers here."
 msgstr ""
 
 msgid "Read the combined results when the review is closed."
+msgstr ""
+
+msgid "The questionnaire of the next review."
 msgstr ""
 
 msgid "These people get an invitation:"
@@ -8345,6 +8351,9 @@ msgid "Review status"
 msgstr ""
 
 msgid "About self vs others"
+msgstr ""
+
+msgid "No group selected"
 msgstr ""
 
 msgid "Not selected yet"

@@ -18,6 +18,8 @@
  *       addresses joined with ", ". Typing an address and pressing Enter or comma, or pasting
  *       addresses, makes an address chip.
  *   data-search="off"  no request to the people search and no "Create new reviewee".
+ *   data-creates="reviewer"  the picker chooses the people who give feedback: the dropdown says
+ *       "Create new reviewer". The person it makes is the same.
  *
  * Requires a single CSRF token available on the page (any element with
  * name=csrfmiddlewaretoken, e.g. from {% csrf_token %}).
@@ -66,6 +68,7 @@
             this.fieldName = root.dataset.fieldName || 'reviewees';
             this.emailFieldName = root.dataset.emailFieldName || null;
             this.searchOff = root.dataset.search === 'off';
+            this.createsReviewer = root.dataset.creates === 'reviewer';
             this.placeholder = this.searchOff ? gettext('Type an email address')
                 : root.dataset.placeholder || gettext('Add a person…');
             this.selected = new Map(); // key (uuid, or the lower case address) -> {uuid, name, email} or {email}
@@ -359,8 +362,9 @@
             create.innerHTML = `
                 <span class="rp-opt-plus">＋</span>
                 <span class="rp-opt-name">${escapeHtml(query
-                    ? interpolate(gettext('Create new reviewee “%(name)s”'), {name: query}, true)
-                    : gettext('Create new reviewee'))}</span>
+                    ? interpolate(this.createsReviewer ? gettext('Create new reviewer “%(name)s”')
+                        : gettext('Create new reviewee “%(name)s”'), {name: query}, true)
+                    : this.createsReviewer ? gettext('Create new reviewer') : gettext('Create new reviewee'))}</span>
             `;
             create.addEventListener('click', () => this._openCreateForm(query));
             if (!this.searchOff && !this._isListed(query)) frag.appendChild(create);

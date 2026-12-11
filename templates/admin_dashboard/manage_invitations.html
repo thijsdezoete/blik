@@ -76,7 +76,7 @@
                 </div>
                 {% else %}
                 <div data-reviewee-picker
-                     data-field-name="self_reviewees"
+                     data-field-name="self_reviewees" data-creates="reviewer"
                      data-placeholder="{% trans 'Usually the reviewee themselves' %}"></div>
                 <div style="font-size: 0.875rem; color: var(--text-secondary); margin-top: 0.5rem;">
                     {% trans "Usually the reviewee's own record" %}
@@ -89,7 +89,7 @@
             <div class="form-group" style="margin-bottom: 1.5rem;">
                 <label class="form-label">{{ group.picker }}</label>
                 <div data-reviewee-picker
-                     data-field-name="{{ group.code }}_reviewees"
+                     data-field-name="{{ group.code }}_reviewees" data-creates="reviewer"
                      data-placeholder="{{ group.placeholder }}"></div>
                 {% if group.help %}
                 <div style="font-size: 0.875rem; color: var(--text-secondary); margin-top: 0.5rem;">

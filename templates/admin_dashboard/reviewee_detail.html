@@ -19,12 +19,13 @@
     <div class="rv-actions">
         {% if access.manage %}<a href="{% url 'reviewee_edit' reviewee.uuid %}" class="btn btn-secondary">{% trans 'Edit details' %}</a>{% endif %}
         {% if latest_review %}<a href="{% url 'reports:view_report' latest_review.cycle.uuid %}" class="btn btn-secondary">{% trans 'View latest report' %}</a>{% endif %}
+        {# The start button opens the dialog that shows the reviewers, the questionnaire and the email: its text says that nothing starts yet. #}
         {% if reminder_cycle %}<a href="{% url 'send_reminder_form' reminder_cycle.uuid %}" class="btn btn-primary">{% trans 'Send Reminder' %}</a>
-        {% elif access.setup and questionnaires %}<button type="button" class="btn btn-primary" data-reviewee-dialog="start-review-detail" aria-haspopup="dialog">{% trans 'Start review' %}</button>{% endif %}
+        {% elif access.setup and questionnaires %}<button type="button" class="btn btn-primary" data-reviewee-dialog="start-review-detail" aria-haspopup="dialog">{% trans 'Start review (preview first)' %}</button>{% endif %}
         {% if access.manage or reminder_cycle and access.setup and questionnaires %}
         <button type="button" class="btn btn-secondary reviewee-more" popovertarget="reviewee-actions" data-reviewee-popover aria-label="{% trans 'Actions' %}: {{ reviewee.name }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="19" cy="12" r="2"></circle></svg></button>
         <div id="reviewee-actions" class="reviewee-popover reviewee-menu" popover="auto" aria-label="{% trans 'Actions' %}: {{ reviewee.name }}">
-            {% if reminder_cycle and access.setup and questionnaires %}<button type="button" data-reviewee-dialog="start-review-detail" aria-haspopup="dialog">{% trans 'Start review' %}</button>{% endif %}
+            {% if reminder_cycle and access.setup and questionnaires %}<button type="button" data-reviewee-dialog="start-review-detail" aria-haspopup="dialog">{% trans 'Start review (preview first)' %}</button>{% endif %}
             {% if access.manage %}<a href="{% url 'reviewee_delete' reviewee.uuid %}" class="reviewee-delete">{% trans 'Delete' %}</a>{% endif %}
         </div>
         {% endif %}
@@ -61,6 +62,20 @@
                 </dl>
             </div>
         </section>
+        {% if access.setup and questionnaires %}
+        {# The questionnaire of the next review, set before anything starts. It is a field of the reviewers form: Save stores the list as the card shows it. #}
+        <section class="card" aria-labelledby="questionnaire-title">
+            <div class="card-header"><h2 class="card-title" id="questionnaire-title">{% trans 'Questionnaire' %}</h2></div>
+            <div class="card-body">
+                <p class="help-text">{% trans 'The questionnaire of the next review.' %}</p>
+                <select id="reviewers-questionnaire" name="questionnaire" form="reviewers-form" class="form-control" aria-labelledby="questionnaire-title" data-questionnaire-choice required>
+                    {% for questionnaire in questionnaires %}<option value="{{ questionnaire.id }}" data-preview-url="{% url 'questionnaire_preview' questionnaire.uuid %}"{% if setup.questionnaire.id == questionnaire.id %} selected{% endif %}>{{ questionnaire.name }}{% if questionnaire.is_default %} ({% trans 'Default' %}){% endif %}</option>{% endfor %}
+                </select>
+                <p class="help-text"><a class="rv-link" target="_blank" rel="noopener" data-questionnaire-preview="reviewers-questionnaire">{% trans 'Preview Questions' %}</a></p>
+            </div>
+            <div class="card-footer"><button type="submit" class="btn btn-secondary" form="reviewers-form" name="action" value="save">{% trans 'Save' %}</button></div>
+        </section>
+        {% endif %}
     </aside>
 </div>
 
@@ -80,11 +95,12 @@
             </div>
             <div>
                 <div class="form-group">
-                    <label class="form-label" for="reviewers-questionnaire">{% trans 'Questionnaire' %}</label>
-                    <select id="reviewers-questionnaire" name="questionnaire" form="reviewers-form" class="form-control" required>
+                    <label class="form-label" for="start-questionnaire">{% trans 'Questionnaire' %}</label>
+                    {# The same choice as the selector of the Questionnaire card, which is the field that is posted (reviewee_detail.js keeps the two equal). #}
+                    <select id="start-questionnaire" class="form-control" data-questionnaire-choice>
                         {% for questionnaire in questionnaires %}<option value="{{ questionnaire.id }}" data-preview-url="{% url 'questionnaire_preview' questionnaire.uuid %}"{% if setup.questionnaire.id == questionnaire.id %} selected{% endif %}>{{ questionnaire.name }}{% if questionnaire.is_default %} ({% trans 'Default' %}){% endif %}</option>{% endfor %}
                     </select>
-                    <p class="help-text"><a class="rv-link" target="_blank" rel="noopener" data-questionnaire-preview="reviewers-questionnaire">{% trans 'Preview Questions' %}</a></p>
+                    <p class="help-text"><a class="rv-link" target="_blank" rel="noopener" data-questionnaire-preview="start-questionnaire">{% trans 'Preview Questions' %}</a></p>
                 </div>
                 <label class="form-check"><input type="checkbox" class="form-check-input" name="send_invitations_now" value="1" form="reviewers-form" data-send-now checked>{% trans 'Send invitation emails immediately after creating cycle' %}</label>
                 <div data-start-email>
@@ -97,7 +113,7 @@
             </div>
         </div>
     </div>
-    <div class="card-footer"><button type="button" class="btn btn-secondary" data-close-reviewee-dialog>{% trans 'Cancel' %}</button>{% if cycle_credits != 0 %}<button type="submit" class="btn btn-primary" form="reviewers-form" name="action" value="start" data-sends-mail="reviewer">{% trans 'Start review' %}</button>{% endif %}</div>
+    <div class="card-footer"><button type="button" class="btn btn-secondary" data-close-reviewee-dialog>{% trans 'Cancel' %}</button>{# Save keeps the questionnaire and the reviewers for later: it starts nothing and sends nothing. #}<button type="submit" class="btn btn-secondary" form="reviewers-form" name="action" value="save">{% trans 'Save' %}</button>{% if cycle_credits != 0 %}<button type="submit" class="btn btn-primary" form="reviewers-form" name="action" value="start" data-sends-mail="reviewer">{% trans 'Start review' %}</button>{% endif %}</div>
 </dialog>
 {% endif %}
 

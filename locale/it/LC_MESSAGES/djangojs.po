@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Blik\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 01:24+0000\n"
+"POT-Creation-Date: 2026-12-11 11:46+0000\n"
 "Language-Team: Italian\n"
 "Language: it\n"
 "MIME-Version: 1.0\n"
@@ -70,8 +70,14 @@ msgstr "Scegli una persona dall’elenco o digita un indirizzo email."
 msgid "Add “%(email)s” as an email address"
 msgstr "Aggiungi «%(email)s» come indirizzo email"
 
+msgid "Create new reviewer “%(name)s”"
+msgstr "Crea nuovo valutatore «%(name)s»"
+
 msgid "Create new reviewee “%(name)s”"
 msgstr ""
+
+msgid "Create new reviewer"
+msgstr "Crea nuovo valutatore"
 
 msgid "Create new reviewee"
 msgstr ""

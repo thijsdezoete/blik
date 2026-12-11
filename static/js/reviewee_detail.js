@@ -18,6 +18,24 @@
     form.addEventListener('input', showThresholds);
     form.addEventListener('reviewee-picker:change', showThresholds);
 
+    // A person added to a group means that the group takes part: tick it. A group that is unticked
+    // on purpose keeps its people, and a fill sets the ticks itself.
+    const held = {};
+    document.addEventListener('DOMContentLoaded', () => listed.forEach(category => { held[category] = count(category); }));
+    form.addEventListener('reviewee-picker:change', event => {
+        const category = event.target.closest('.rv-cat')?.dataset.category;
+        if (!(category in held)) return;
+        const now = count(category);
+        if (now > held[category] && !filling) row(category).querySelector('input[name^="include_"]').checked = true;
+        held[category] = now;
+    });
+
+    // The questionnaire has a selector on the page and one in the start dialog: they show one choice.
+    const questionnaireSelects = document.querySelectorAll('[data-questionnaire-choice]');
+    questionnaireSelects.forEach(select => select.addEventListener('change', () => {
+        questionnaireSelects.forEach(other => { other.value = select.value; });
+    }));
+
     // Org chart: for a manager or direct report the user adds, the server says what the chart has and
     // gives the question to show (empty when the chart has the relation). Only for those who may edit the chart.
     const chartUrl = form.dataset.chartUrl;

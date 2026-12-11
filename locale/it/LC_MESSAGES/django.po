@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 08:20+0000\n"
+"POT-Creation-Date: 2026-12-11 11:57+0000\n"
 "PO-Revision-Date: 2026-11-09 17:08+0000\n"
 "Last-Translator: Chris Maugino <maugino@gmail.com>\n"
 "Language-Team: Italian\n"
@@ -1098,10 +1098,8 @@ msgstr ""
 msgid "Questionnaire is required."
 msgstr "È necessario un questionario."
 
-#, fuzzy
-#| msgid "Reviewer Name"
-msgid "Reviewers saved."
-msgstr "Nome valutatore"
+msgid "Reviewers and questionnaire saved."
+msgstr "Valutatori e questionario salvati."
 
 msgid "Select at least one feedback category."
 msgstr "Seleziona almeno una categoria di feedback."
@@ -8766,8 +8764,8 @@ msgstr "Dettagli modifica"
 msgid "View latest report"
 msgstr "Visualizza l'ultimo rapporto"
 
-msgid "Start review"
-msgstr "Avvia la valutazione"
+msgid "Start review (preview first)"
+msgstr "Avvia la valutazione (prima l’anteprima)"
 
 #, fuzzy
 #| msgid "Name, email or department"
@@ -8784,11 +8782,17 @@ msgstr "Sono richiesti nome ed email."
 msgid "Select the people who give feedback."
 msgstr "Seleziona almeno una categoria di feedback."
 
+msgid "Start review"
+msgstr "Avvia la valutazione"
+
 msgid "Blik sends the invitations. You follow the answers here."
 msgstr ""
 
 msgid "Read the combined results when the review is closed."
 msgstr ""
+
+msgid "The questionnaire of the next review."
+msgstr "Il questionario del prossimo ciclo di valutazione."
 
 msgid "These people get an invitation:"
 msgstr "Queste persone ricevono un invito:"
@@ -8904,6 +8908,9 @@ msgstr "Stato della valutazione"
 
 msgid "About self vs others"
 msgstr "Su se stessi contro gli altri"
+
+msgid "No group selected"
+msgstr "Nessun gruppo selezionato"
 
 msgid "Not selected yet"
 msgstr "Non ancora selezionato"

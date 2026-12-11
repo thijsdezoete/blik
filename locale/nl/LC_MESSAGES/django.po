@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 08:20+0000\n"
+"POT-Creation-Date: 2026-12-11 11:57+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1079,8 +1079,8 @@ msgstr "Het organogram is gewijzigd sinds de pagina werd geladen. De keuzes die 
 msgid "Questionnaire is required."
 msgstr "Een vragenlijst is verplicht."
 
-msgid "Reviewers saved."
-msgstr "Feedbackgevers opgeslagen."
+msgid "Reviewers and questionnaire saved."
+msgstr "Feedbackgevers en vragenlijst opgeslagen."
 
 msgid "Select at least one feedback category."
 msgstr "Selecteer minimaal één feedbackcategorie."
@@ -8224,8 +8224,8 @@ msgstr "Gegevens bewerken"
 msgid "View latest report"
 msgstr "Laatste rapport bekijken"
 
-msgid "Start review"
-msgstr "Feedbackronde starten"
+msgid "Start review (preview first)"
+msgstr "Feedbackronde starten (eerst bekijken)"
 
 msgid "Name, email and department are set."
 msgstr "Naam, e-mail en afdeling zijn ingevuld."
@@ -8236,11 +8236,17 @@ msgstr "Naam en e-mail zijn ingevuld."
 msgid "Select the people who give feedback."
 msgstr "Selecteer de mensen die feedback geven."
 
+msgid "Start review"
+msgstr "Feedbackronde starten"
+
 msgid "Blik sends the invitations. You follow the answers here."
 msgstr "Blik verzendt de uitnodigingen. Hier volg je de antwoorden."
 
 msgid "Read the combined results when the review is closed."
 msgstr "Lees de gecombineerde resultaten als de feedbackronde is afgesloten."
+
+msgid "The questionnaire of the next review."
+msgstr "De vragenlijst van de volgende feedbackronde."
 
 msgid "These people get an invitation:"
 msgstr "Deze mensen krijgen een uitnodiging:"
@@ -8352,6 +8358,9 @@ msgstr "Feedbackstatus"
 
 msgid "About self vs others"
 msgstr "Over zelf vs. anderen"
+
+msgid "No group selected"
+msgstr "Geen groep gekozen"
 
 msgid "Not selected yet"
 msgstr "Nog niet gekozen"

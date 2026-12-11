@@ -25,7 +25,7 @@
                     {% if category.is_self %}
                     <div class="rv-people"><span class="rv-chip">{{ reviewee.name }}</span></div>
                     {% else %}
-                    <div data-reviewee-picker data-field-name="{{ category.code }}_reviewees" data-email-field-name="{{ category.code }}_emails" data-initial="{{ category.initial }}" data-placeholder="{{ category.placeholder }}"{% if not access.manage %} data-search="off"{% endif %}></div>
+                    <div data-reviewee-picker data-field-name="{{ category.code }}_reviewees" data-email-field-name="{{ category.code }}_emails" data-initial="{{ category.initial }}" data-placeholder="{{ category.placeholder }}" data-creates="reviewer"{% if not access.manage %} data-search="off"{% endif %}></div>
                     {% if category.shows_threshold %}<span class="help-text" data-threshold-line{% if not category.under_threshold %} hidden{% endif %}>{% blocktrans trimmed count counter=threshold %}Fewer than {{ counter }} person. The report does not show this group.{% plural %}Fewer than {{ counter }} people. The report does not show this group.{% endblocktrans %}</span>{% endif %}
                     {% if access.manage and access.chart and category.offers_chart_place %}<div data-chart-choices aria-live="polite">{% for question in category.chart_questions %}{{ question }}{% endfor %}</div>{% endif %}
                     {% endif %}

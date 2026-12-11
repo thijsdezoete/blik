@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 01:24+0000\n"
+"POT-Creation-Date: 2026-12-11 11:46+0000\n"
 "PO-Revision-Date: 2026-11-14 12:03:00+0000\n"
 "Last-Translator: Chris Maugino <maugino@gmail.com>\n"
 "Language-Team: French\n"
@@ -75,8 +75,14 @@ msgstr "Choisir une personne dans la liste ou saisir une adresse e-mail."
 msgid "Add “%(email)s” as an email address"
 msgstr "Ajouter « %(email)s » comme adresse e-mail"
 
+msgid "Create new reviewer “%(name)s”"
+msgstr "Créer un nouvel évaluateur « %(name)s »"
+
 msgid "Create new reviewee “%(name)s”"
 msgstr ""
+
+msgid "Create new reviewer"
+msgstr "Créer un nouvel évaluateur"
 
 msgid "Create new reviewee"
 msgstr ""

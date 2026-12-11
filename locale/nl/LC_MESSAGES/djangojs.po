@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 01:24+0000\n"
+"POT-Creation-Date: 2026-12-11 11:46+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -76,8 +76,14 @@ msgstr "Kies een persoon uit de lijst of typ een e-mailadres."
 msgid "Add “%(email)s” as an email address"
 msgstr "“%(email)s” toevoegen als e-mailadres"
 
+msgid "Create new reviewer “%(name)s”"
+msgstr "Nieuwe feedbackgever “%(name)s” aanmaken"
+
 msgid "Create new reviewee “%(name)s”"
 msgstr "Nieuwe feedbackontvanger “%(name)s” aanmaken"
+
+msgid "Create new reviewer"
+msgstr "Nieuwe feedbackgever aanmaken"
 
 msgid "Create new reviewee"
 msgstr "Nieuwe feedbackontvanger aanmaken"

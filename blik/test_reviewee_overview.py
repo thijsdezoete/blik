@@ -269,6 +269,45 @@ class RevieweeOverviewTests(TestCase):
         dana = next(item for item in response.context['reviewees_with_latest'] if item['reviewee'] == self.dana)
         self.assertEqual(dana['reviewers']['source'], 'none')
 
+    def item(self, person):
+        response = self.client.get(self.url)
+        return next(item for item in response.context['reviewees_with_latest'] if item['reviewee'] == person)
+
+    def prepare(self, person, questionnaire, **flags):
+        save_review_setup(
+            person, questionnaire,
+            {'include_self': True, 'include_manager': True, 'include_peer': True, 'include_direct_report': True, **flags},
+            {'manager': [], 'peer': [], 'direct_report': []},
+            {'manager': [], 'peer': ['erin@example.test'], 'direct_report': []})
+
+    def test_a_person_without_a_review_shows_the_questionnaire_of_the_saved_list(self):
+        prepared = QuestionnaireFactory(organization=self.org, name='Prepared review')
+        self.prepare(self.casey, prepared)
+
+        self.assertEqual(self.item(self.casey)['prepared_questionnaire'], prepared)
+        self.assertIsNone(self.item(self.dana)['prepared_questionnaire'])
+
+    def test_the_start_dialog_selects_the_questionnaire_of_the_saved_list(self):
+        prepared = QuestionnaireFactory(organization=self.org, name='Prepared review')
+        self.prepare(self.blair, prepared)
+
+        self.assertEqual(self.item(self.blair)['selected_questionnaire'], prepared)
+
+    def test_an_archived_questionnaire_of_a_saved_list_is_not_prepared(self):
+        self.prepare(self.casey, self.archived)
+
+        casey = self.item(self.casey)
+        self.assertIsNone(casey['prepared_questionnaire'])
+        self.assertEqual(casey['selected_questionnaire'], self.questionnaire)
+
+    def test_reviewers_in_a_category_left_out_are_told_apart_from_no_reviewers(self):
+        self.prepare(self.casey, self.questionnaire, include_peer=False)
+        self.prepare(self.dana, self.questionnaire)
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.context['reviewers_left_out'], {self.casey.id})
+
     def test_members_get_no_reviewers_column(self):
         assign_organization_member(self.user)
 

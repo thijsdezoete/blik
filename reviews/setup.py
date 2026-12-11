@@ -228,6 +228,13 @@ def save_review_setup(reviewee, questionnaire, flags, people, emails):
     return setup
 
 
+def _counted_reviewers(reviewee_ids):
+    """The saved reviewers of these reviewees that count: no deactivated person, no address of one."""
+    return SetupReviewer.objects.filter(setup__reviewee__in=list(reviewee_ids)).filter(
+        Q(person__isnull=True) | Q(person__is_active=True),
+    ).exclude(_email_of_deactivated('setup__reviewee__organization'))
+
+
 def saved_reviewer_counts(saved_lists, groups=None):
     """
     For saved lists (`ReviewSetup` rows): how many reviewers each category of the list holds,
@@ -238,15 +245,24 @@ def saved_reviewer_counts(saved_lists, groups=None):
     for saved in saved_lists:
         included = collected(saved) if groups is None else (g for g in groups if saved.collects(g.code))
         counts[saved.reviewee_id] = {c: 0 for c in _listed(included)}
-    rows = SetupReviewer.objects.filter(setup__reviewee__in=list(counts)).filter(
-        Q(person__isnull=True) | Q(person__is_active=True),
-    ).exclude(_email_of_deactivated('setup__reviewee__organization')).values_list(
-        'setup__reviewee_id', 'category').annotate(n=Count('id'))
+    rows = _counted_reviewers(counts).values_list('setup__reviewee_id', 'category').annotate(n=Count('id'))
     for reviewee_id, category, n in rows:
         # Only the groups of the list: a saved reviewer of an unknown group is not counted.
         if category in counts[reviewee_id]:
             counts[reviewee_id][category] = n
     return counts
+
+
+def lists_with_reviewers_left_out(saved_lists, groups):
+    """
+    The reviewee ids of the saved lists that name a reviewer in a category the list leaves out.
+    For the lists that count no reviewer: the people are there, but a review does not invite them.
+    One query, and none without lists.
+    """
+    left_out = {saved.reviewee_id: {g.code for g in others(groups) if not saved.collects(g.code)}
+                for saved in saved_lists}
+    rows = _counted_reviewers(left_out).values_list('setup__reviewee_id', 'category').distinct()
+    return {reviewee_id for reviewee_id, category in rows if category in left_out[reviewee_id]}
 
 
 def previous_reviewer_counts(cycles):

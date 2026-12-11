@@ -110,8 +110,8 @@ from blik import dashboard as dashboard_state
 from reviews.services import (
     assign_tokens_to_emails, chart_reviewer_counts, derive_reviewers, free_places, send_links_email)
 from reviews.setup import (
-    differs_from_chart, has_previous_review, previous_cycle_reviewers, previous_reviewer_counts, review_setup,
-    save_review_setup, saved_reviewer_counts)
+    differs_from_chart, has_previous_review, lists_with_reviewers_left_out, previous_cycle_reviewers,
+    previous_reviewer_counts, review_setup, save_review_setup, saved_reviewer_counts)
 from subscriptions.models import Subscription
 from subscriptions.utils import (
     CREDITS_PER_PACK,
@@ -604,10 +604,19 @@ def reviewee_list(request):
     shows_reviewers = request.user.has_perm('accounts.can_manage_organization')
     groups = groups_for(org)
     counts_by_source = ()
+    prepared_by_person, reviewers_left_out = {}, set()
     if shows_reviewers:
         ids = [person.id for person in reviewees]
+        saved_lists = list(ReviewSetup.objects.filter(reviewee__in=ids))
+        saved_counts = saved_reviewer_counts(saved_lists, groups)
+        # The list names people, but only in groups that a review does not invite.
+        reviewers_left_out = lists_with_reviewers_left_out(
+            [saved for saved in saved_lists if not any(saved_counts[saved.reviewee_id].values())], groups)
+        # The questionnaire chosen for the next review. An archived one is not a choice.
+        prepared_by_person = {saved.reviewee_id: questionnaire_by_id.get(saved.questionnaire_id)
+                              for saved in saved_lists}
         counts_by_source = (
-            ('saved', saved_reviewer_counts(ReviewSetup.objects.filter(reviewee__in=ids), groups)),
+            ('saved', saved_counts),
             ('chart', chart_reviewer_counts(org, ids)),
             ('previous', previous_reviewer_counts(
                 cycles_by_id[person.latest_cycle_id] for person in reviewees if person.latest_cycle_id)),
@@ -628,7 +637,8 @@ def reviewee_list(request):
         reviewees_with_latest.append({
             'reviewee': person,
             'latest_questionnaire': latest_questionnaire,
-            'selected_questionnaire': questionnaire_by_id.get(
+            'prepared_questionnaire': prepared_by_person.get(person.pk),
+            'selected_questionnaire': prepared_by_person.get(person.pk) or questionnaire_by_id.get(
                 latest_questionnaire.id if latest_questionnaire else None, default_questionnaire),
             'active_cycle': cycles_by_id.get(person.active_cycle_id),
             'latest_completed_report': report,
@@ -640,6 +650,7 @@ def reviewee_list(request):
     return render(request, 'admin_dashboard/reviewee_list.html', {
         'reviewees_with_latest': reviewees_with_latest,
         'shows_reviewers': shows_reviewers,
+        'reviewers_left_out': reviewers_left_out,
         'reviewees': reviewees,
         'questionnaires': questionnaires,
         'subscription_status': get_subscription_status(org) if org else None,
@@ -908,7 +919,7 @@ def save_posted_reviewers(request, reviewee, chart=False):
         # Before the cycle: a cycle that fails to start does not undo what the user chose for the chart.
         apply_posted_chart_choices(request, reviewee)
     if request.POST.get('action') != 'start':
-        messages.success(request, _('Reviewers saved.'))
+        messages.success(request, _('Reviewers and questionnaire saved.'))
         return
 
     active = [g.code for g in groups if flags.get(f'include_{g.code}', True)]

@@ -2586,8 +2586,8 @@ body {
     background: rgba(0, 0, 0, 0.08);
 }
 
+/* Not positioned: the dropdown takes the width of the whole field, not of the space the chips leave. */
 .rp-input-row {
-    position: relative;
     flex: 1 1 8rem;
     min-width: 8rem;
 }

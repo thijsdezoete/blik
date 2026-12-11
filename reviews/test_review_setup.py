@@ -7,8 +7,8 @@ from questionnaires.factories import QuestionnaireFactory
 from reviews.factories import ReviewCycleFactory, ReviewerTokenFactory
 from reviews.groups import groups_for
 from reviews.setup import (
-    differs_from_chart, has_previous_review, previous_reviewer_counts, review_setup, save_review_setup,
-    saved_reviewer_counts)
+    differs_from_chart, has_previous_review, lists_with_reviewers_left_out, previous_reviewer_counts,
+    review_setup, save_review_setup, saved_reviewer_counts)
 
 ALL_FLAGS = {'include_self': True, 'include_manager': True, 'include_peer': True, 'include_direct_report': True}
 
@@ -174,6 +174,28 @@ class SavedReviewerCountsTests(SetupTestCase):
 
         self.assertEqual(saved_reviewer_counts(ReviewSetup.objects.all()),
                          {self.alex.id: {'manager': 0, 'peer': 0, 'direct_report': 0}})
+
+
+class ListsWithReviewersLeftOutTests(SetupTestCase):
+    def left_out(self):
+        return lists_with_reviewers_left_out(list(ReviewSetup.objects.all()), groups_for(self.org))
+
+    def test_a_list_with_a_reviewer_in_a_category_it_leaves_out_is_in_the_answer(self):
+        self.save(emails={'peer': ['dana@acme.example']}, flags={**ALL_FLAGS, 'include_peer': False})
+
+        self.assertEqual(self.left_out(), {self.alex.id})
+
+    def test_a_list_that_leaves_out_an_empty_category_is_not_in_the_answer(self):
+        self.save(people={'manager': [self.blair]}, flags={**ALL_FLAGS, 'include_peer': False})
+
+        self.assertEqual(self.left_out(), set())
+
+    def test_a_deactivated_person_in_a_category_left_out_does_not_count(self):
+        self.save(people={'peer': [self.casey]}, flags={**ALL_FLAGS, 'include_peer': False})
+        self.casey.is_active = False
+        self.casey.save()
+
+        self.assertEqual(self.left_out(), set())
 
 
 class PreviousReviewerCountsTests(SetupTestCase):

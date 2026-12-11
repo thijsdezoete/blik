@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 08:20+0000\n"
+"POT-Creation-Date: 2026-12-11 11:57+0000\n"
 "Language: de\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -1068,8 +1068,8 @@ msgstr "Das Organigramm hat sich seit dem Laden der Seite geändert. Die Auswahl
 msgid "Questionnaire is required."
 msgstr "Ein Fragebogen ist erforderlich."
 
-msgid "Reviewers saved."
-msgstr "Feedbackgebende gespeichert."
+msgid "Reviewers and questionnaire saved."
+msgstr "Feedbackgebende und Fragebogen gespeichert."
 
 msgid "Select at least one feedback category."
 msgstr "Bitte mindestens eine Feedbackkategorie auswählen."
@@ -8216,8 +8216,8 @@ msgstr "Angaben bearbeiten"
 msgid "View latest report"
 msgstr "Neuesten Bericht ansehen"
 
-msgid "Start review"
-msgstr "Feedbackrunde starten"
+msgid "Start review (preview first)"
+msgstr "Feedbackrunde starten (zuerst Vorschau)"
 
 msgid "Name, email and department are set."
 msgstr "Name, E-Mail und Bereich sind eingetragen."
@@ -8228,11 +8228,17 @@ msgstr "Name und E-Mail sind eingetragen."
 msgid "Select the people who give feedback."
 msgstr "Die Personen auswählen, die Feedback geben."
 
+msgid "Start review"
+msgstr "Feedbackrunde starten"
+
 msgid "Blik sends the invitations. You follow the answers here."
 msgstr "Blik versendet die Einladungen. Hier lassen sich die Antworten verfolgen."
 
 msgid "Read the combined results when the review is closed."
 msgstr "Die zusammengefassten Ergebnisse lesen, wenn die Feedbackrunde abgeschlossen ist."
+
+msgid "The questionnaire of the next review."
+msgstr "Der Fragebogen der nächsten Feedbackrunde."
 
 msgid "These people get an invitation:"
 msgstr "Diese Personen erhalten eine Einladung:"
@@ -8345,6 +8351,9 @@ msgstr "Feedbackstatus"
 
 msgid "About self vs others"
 msgstr "Zur Selbst- und Fremdeinschätzung"
+
+msgid "No group selected"
+msgstr "Keine Gruppe ausgewählt"
 
 msgid "Not selected yet"
 msgstr "Noch nicht ausgewählt"

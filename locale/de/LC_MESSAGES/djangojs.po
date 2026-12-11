@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 01:24+0000\n"
+"POT-Creation-Date: 2026-12-11 11:46+0000\n"
 "Language: de\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -64,8 +64,14 @@ msgstr "Eine Person aus der Liste wählen oder eine E-Mail-Adresse eingeben."
 msgid "Add “%(email)s” as an email address"
 msgstr "„%(email)s“ als E-Mail-Adresse hinzufügen"
 
+msgid "Create new reviewer “%(name)s”"
+msgstr "Neue feedbackgebende Person „%(name)s“ anlegen"
+
 msgid "Create new reviewee “%(name)s”"
 msgstr "Neue feedbacknehmende Person „%(name)s“ anlegen"
+
+msgid "Create new reviewer"
+msgstr "Neue feedbackgebende Person anlegen"
 
 msgid "Create new reviewee"
 msgstr "Neue feedbacknehmende Person anlegen"

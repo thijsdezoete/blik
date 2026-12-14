@@ -1,0 +1,125 @@
+{% extends "admin_dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1>{{ campaign.name }}</h1>
+        <p>{{ campaign.description }}</p>
+    </div>
+    <a class="btn btn-secondary" href="{% url 'campaign_list' %}">
+        {% trans "Back to Campaigns" %}
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <p>
+            <strong>{% trans "Total cycles" %}:</strong>
+            {{ total_cycles }}
+            &nbsp; | &nbsp;
+            <strong>{% trans "Active" %}:</strong>
+            {{ active_cycles }}
+            &nbsp; | &nbsp;
+            <strong>{% trans "Completed" %}:</strong>
+            {{ completed_cycles }}
+        </p>
+    </div>
+</div>
+
+<div class="card" style="margin-top:1rem;">
+    <div class="card-header">
+        <h2 class="card-title">{% trans "Review cycles" %}</h2>
+    </div>
+
+    <div class="card-body">
+
+        {% if cycles %}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>{% trans "Participant" %}</th>
+                    <th>{% trans "Questionnaire" %}</th>
+                    <th>{% trans "Status" %}</th>
+                    <th>{% trans "Actions" %}</th>
+                </tr>
+            </thead>
+
+            <tbody>
+            {% for cycle in cycles %}
+                <tr>
+                    <td>{{ cycle.reviewee.name }}</td>
+                    <td>{{ cycle.questionnaire.name }}</td>
+                    <td>{{ cycle.get_status_display }}</td>
+                    <td>
+                        <a class="btn btn-sm btn-secondary"
+                           href="{% url 'review_cycle_detail' cycle.uuid %}">
+                            {% trans "Open" %}
+                        </a>
+
+                        <form method="post"
+                              action="{% url 'campaign_remove_cycle' campaign.id cycle.id %}"
+                              style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit"
+                                    class="btn btn-sm btn-secondary">
+                                {% trans "Remove" %}
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>{% trans "No review cycles assigned yet." %}</p>
+        {% endif %}
+
+    </div>
+</div>
+
+{% if not campaign.is_archived %}
+<div class="card" style="margin-top:1rem;">
+    <div class="card-header">
+        <h2 class="card-title">
+            {% trans "Add existing review cycle" %}
+        </h2>
+    </div>
+
+    <div class="card-body">
+        <form method="post"
+              action="{% url 'campaign_assign_cycle' campaign.id %}">
+            {% csrf_token %}
+
+            <label class="form-label" for="campaign-cycle">
+                {% trans "Review cycle" %}
+            </label>
+
+            <select id="campaign-cycle"
+                    name="cycle_id"
+                    class="form-control"
+                    required>
+                <option value="">
+                    {% trans "Select a review cycle" %}
+                </option>
+
+                {% for cycle in available_cycles %}
+                <option value="{{ cycle.id }}">
+                    {{ cycle.reviewee.name }}
+                    ({{ cycle.questionnaire.name }})
+                </option>
+                {% endfor %}
+            </select>
+
+            <button type="submit"
+                    class="btn btn-primary"
+                    style="margin-top:1rem;">
+                {% trans "Add to Campaign" %}
+            </button>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

@@ -80,6 +80,22 @@ urlpatterns = [
 
     path('dashboard/campaigns/', campaign_views.campaign_list, name='campaign_list'),
     path('dashboard/campaigns/create/', campaign_views.campaign_create, name='campaign_create'),
+    path(
+        'dashboard/campaigns/<int:campaign_id>/',
+        campaign_views.campaign_detail,
+        name='campaign_detail',
+    ),
+    path(
+        'dashboard/campaigns/<int:campaign_id>/assign/',
+        campaign_views.campaign_assign_cycle,
+        name='campaign_assign_cycle',
+    ),
+    path(
+        'dashboard/campaigns/<int:campaign_id>/cycles/<int:cycle_id>/remove/',
+        campaign_views.campaign_remove_cycle,
+        name='campaign_remove_cycle',
+    ),
+
     path('dashboard/campaigns/<int:campaign_id>/edit/', campaign_views.campaign_edit, name='campaign_edit'),
     path('dashboard/campaigns/<int:campaign_id>/archive/', campaign_views.campaign_archive, name='campaign_archive'),
     path('dashboard/cycles/', admin_views.review_cycle_list, name='review_cycle_list'),

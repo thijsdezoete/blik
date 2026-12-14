@@ -6,7 +6,8 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from accounts.permissions import login_required, is_organization_admin
-from reviews.models import Campaign
+from django.db import transaction
+from reviews.models import Campaign, ReviewCycle
 
 
 class CampaignForm(forms.ModelForm):
@@ -149,3 +150,122 @@ def campaign_archive(request, campaign_id):
     )
 
     return redirect('campaign_list')
+
+
+@login_required
+def campaign_detail(request, campaign_id):
+    org = campaign_admin(request)
+
+    campaign = get_object_or_404(
+        Campaign,
+        pk=campaign_id,
+        organization=org,
+    )
+
+    cycles = list(
+        campaign.review_cycles
+        .select_related('reviewee', 'questionnaire')
+        .order_by('reviewee__name', 'id')
+    )
+
+    available_cycles = (
+        ReviewCycle.objects
+        .filter(
+            reviewee__organization=org,
+            campaign__isnull=True,
+        )
+        .select_related('reviewee')
+        .order_by('reviewee__name', 'id')
+    )
+
+    return render(
+        request,
+        'admin_dashboard/campaign_detail.html',
+        {
+            'campaign': campaign,
+            'cycles': cycles,
+            'available_cycles': available_cycles,
+            'total_cycles': len(cycles),
+            'active_cycles': sum(
+                cycle.status == 'active'
+                for cycle in cycles
+            ),
+            'completed_cycles': sum(
+                cycle.status == 'completed'
+                for cycle in cycles
+            ),
+        },
+    )
+
+
+@login_required
+@require_POST
+def campaign_assign_cycle(request, campaign_id):
+    org = campaign_admin(request)
+
+    campaign = get_object_or_404(
+        Campaign,
+        pk=campaign_id,
+        organization=org,
+    )
+
+    cycle_id = request.POST.get('cycle_id')
+
+    with transaction.atomic():
+        campaign = get_object_or_404(
+            Campaign.objects.select_for_update(),
+            pk=campaign_id,
+            organization=org,
+        )
+
+        if campaign.is_archived:
+            raise PermissionDenied(
+                _('Archived campaigns cannot accept review cycles.')
+            )
+
+        cycle = get_object_or_404(
+            ReviewCycle.objects.select_for_update(),
+            pk=cycle_id,
+            reviewee__organization=org,
+            campaign__isnull=True,
+        )
+
+        cycle.campaign = campaign
+        cycle.save(update_fields=['campaign', 'updated_at'])
+
+    messages.success(
+        request,
+        _('Review cycle added to campaign.'),
+    )
+
+    return redirect('campaign_detail', campaign_id=campaign.id)
+
+
+@login_required
+@require_POST
+def campaign_remove_cycle(request, campaign_id, cycle_id):
+    org = campaign_admin(request)
+
+    campaign = get_object_or_404(
+        Campaign,
+        pk=campaign_id,
+        organization=org,
+    )
+
+    with transaction.atomic():
+        cycle = get_object_or_404(
+            ReviewCycle.objects.select_for_update(),
+            pk=cycle_id,
+            campaign=campaign,
+            reviewee__organization=org,
+        )
+
+        cycle.campaign = None
+        cycle.save(update_fields=['campaign', 'updated_at'])
+
+    messages.success(
+        request,
+        _('Review cycle removed from campaign.'),
+    )
+
+    return redirect('campaign_detail', campaign_id=campaign.id)

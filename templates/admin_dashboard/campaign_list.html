@@ -29,7 +29,9 @@
                 {% for campaign in campaigns %}
                 <tr>
                     <td>
-                        <strong>{{ campaign.name }}</strong>
+                        <a href="{% url 'campaign_detail' campaign.id %}">
+                            <strong>{{ campaign.name }}</strong>
+                        </a>
                         {% if campaign.description %}
                         <div class="help-text">{{ campaign.description }}</div>
                         {% endif %}

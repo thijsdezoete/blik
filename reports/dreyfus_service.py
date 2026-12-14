@@ -825,7 +825,13 @@ def _get_personalized_action_items(report_data: Dict, current_stage: int) -> Lis
                     {'question_id': question.id, 'key': action_item.get('key'), 'text': action_item['text']}
                 )
 
-    # Limit to top 5 most relevant action items
+    # Select the five lowest-scoring qualifying advice items.
+    # Stable sorting preserves the original order when scores are equal.
+    personalized_actions.sort(
+        key=lambda item: float(
+            question_scores[str(item['question_id'])]
+        )
+    )
     return personalized_actions[:5]
 
 

@@ -11331,3 +11331,51 @@ msgstr "Activo"
 msgctxt "organization status"
 msgid "Inactive"
 msgstr "Inactivo"
+
+msgid "Advice mode"
+msgstr "Modo de recomendaciones"
+
+msgid "Standard: 5 development suggestions"
+msgstr "Estándar: 5 recomendaciones de desarrollo"
+
+msgid "Balanced: 3 development + 2 strength suggestions"
+msgstr "Equilibrado: 3 recomendaciones de desarrollo + 2 sobre fortalezas"
+
+msgid "Development advice"
+msgstr "Consejos de desarrollo"
+
+msgid "Development opportunities"
+msgstr "Oportunidades de desarrollo"
+
+msgid "Build on your strengths"
+msgstr "Potencia tus fortalezas"
+
+msgid "Build on strengths"
+msgstr "Potenciar las fortalezas"
+
+msgid "Add strength advice"
+msgstr "Añadir recomendación sobre fortalezas"
+
+msgid "Show strength advice when the score is at least"
+msgstr "Mostrar recomendaciones sobre fortalezas cuando la puntuación sea al menos"
+
+msgid "With 4, strength advice appears for a score of 4 or above."
+msgstr "Con un umbral de 4, las recomendaciones aparecen con una puntuación de 4 o superior."
+
+msgid "No strength advice applies at this score and stage."
+msgstr "No hay recomendaciones sobre fortalezas aplicables a esta puntuación y etapa."
+
+msgid "Strength-based advice requires Balanced mode."
+msgstr "Las recomendaciones sobre fortalezas requieren el modo Equilibrado."
+
+msgid "Strength advice requires Balanced mode."
+msgstr "Las recomendaciones sobre fortalezas requieren el modo Equilibrado."
+
+msgid "These suggestions are based on your questionnaire feedback."
+msgstr "Estas recomendaciones se basan en los comentarios de tu cuestionario."
+
+msgid "Standard prioritises development opportunities."
+msgstr "El modo Estándar prioriza las oportunidades de desarrollo."
+
+msgid "Balanced combines development opportunities with suggestions for building on strengths."
+msgstr "El modo Equilibrado combina oportunidades de desarrollo con recomendaciones para potenciar las fortalezas."

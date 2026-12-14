@@ -1612,6 +1612,13 @@ def _advice_dialog(request, questionnaire):
         **_advice_try_context(question, **ADVICE_TRY_START),
         'rows': advice_rows(question),
         'threshold': advice_threshold(question),
+        'strength_rows': advice_rows(question, 'strength'),
+        'strength_threshold': advice_threshold(
+            question, 'strength'
+        ),
+        'balanced_mode': (
+            questionnaire.advice_mode == 'balanced'
+        ),
     }, request=request)
 
     return JsonResponse({'ok': True, 'html': html})

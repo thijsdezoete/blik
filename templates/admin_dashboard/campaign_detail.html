@@ -42,6 +42,7 @@
                     <th>{% trans "Participant" %}</th>
                     <th>{% trans "Questionnaire" %}</th>
                     <th>{% trans "Status" %}</th>
+                    <th>{% trans "Progress" %}</th>
                     <th>{% trans "Actions" %}</th>
                 </tr>
             </thead>
@@ -52,6 +53,11 @@
                     <td>{{ cycle.reviewee.name }}</td>
                     <td>{{ cycle.questionnaire.name }}</td>
                     <td>{{ cycle.get_status_display }}</td>
+                    <td>
+                        {% blocktrans trimmed with completed=cycle.completed_count total=cycle.token_count %}
+                        {{ completed }} / {{ total }} responses
+                        {% endblocktrans %}
+                    </td>
                     <td>
                         <a class="btn btn-sm btn-secondary"
                            href="{% url 'review_cycle_detail' cycle.uuid %}">

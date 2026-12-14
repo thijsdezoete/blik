@@ -162,10 +162,17 @@ def campaign_detail(request, campaign_id):
         organization=org,
     )
 
+    from blik import dashboard as dashboard_state
+
     cycles = list(
-        campaign.review_cycles
-        .select_related('reviewee', 'questionnaire')
-        .order_by('reviewee__name', 'id')
+        dashboard_state.with_progress(
+            campaign.review_cycles
+            .select_related('reviewee', 'questionnaire')
+            .prefetch_related(
+                'questionnaire__sections__questions',
+                'groups',
+            )
+        ).order_by('reviewee__name', 'id')
     )
 
     available_cycles = (

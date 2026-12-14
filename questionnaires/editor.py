@@ -827,7 +827,12 @@ def advice_for(question, stage, score):
     """The advice texts a person at this stage with this score on the 1 to 5 scale gets for the question, in the
     stored order, by the rule of the report."""
 
-    return [item['text'] for item in _advice_items(question) if advice_applies(item, score, stage)]
+    return [
+        item['text']
+        for item in _advice_items(question)
+        if item.get('type', 'development') == 'development'
+        and advice_applies(item, score, stage)
+    ]
 
 
 def example_score(question):

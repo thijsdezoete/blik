@@ -1,0 +1,77 @@
+{% extends "admin_dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>{% trans "Campaigns" %}</h1>
+        <p>{% trans "Organise and monitor related review cycles." %}</p>
+    </div>
+    <a class="btn btn-primary" href="{% url 'campaign_create' %}">
+        {% trans "Create Campaign" %}
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if campaigns %}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>{% trans "Campaign" %}</th>
+                    <th>{% trans "Dates" %}</th>
+                    <th>{% trans "Cycles" %}</th>
+                    <th>{% trans "Status" %}</th>
+                    <th>{% trans "Actions" %}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for campaign in campaigns %}
+                <tr>
+                    <td>
+                        <strong>{{ campaign.name }}</strong>
+                        {% if campaign.description %}
+                        <div class="help-text">{{ campaign.description }}</div>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {{ campaign.start_date|date:"SHORT_DATE_FORMAT"|default:"—" }}
+                        –
+                        {{ campaign.end_date|date:"SHORT_DATE_FORMAT"|default:"—" }}
+                    </td>
+                    <td>{{ campaign.review_cycles.count }}</td>
+                    <td>
+                        {% if campaign.is_archived %}
+                            {% trans "Archived" %}
+                        {% else %}
+                            {% trans "Active" %}
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a class="btn btn-sm btn-secondary"
+                           href="{% url 'campaign_edit' campaign.id %}">
+                            {% trans "Edit" %}
+                        </a>
+                        <form method="post"
+                              action="{% url 'campaign_archive' campaign.id %}"
+                              style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-secondary">
+                                {% if campaign.is_archived %}
+                                    {% trans "Reactivate" %}
+                                {% else %}
+                                    {% trans "Archive" %}
+                                {% endif %}
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>{% trans "No campaigns yet." %}</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

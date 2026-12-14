@@ -1,0 +1,151 @@
+from django import forms
+from django.contrib import messages
+from django.core.exceptions import PermissionDenied
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.translation import gettext as _
+from django.views.decorators.http import require_POST
+
+from accounts.permissions import login_required, is_organization_admin
+from reviews.models import Campaign
+
+
+class CampaignForm(forms.ModelForm):
+    class Meta:
+        model = Campaign
+        fields = [
+            'name',
+            'description',
+            'start_date',
+            'end_date',
+        ]
+        widgets = {
+            'name': forms.TextInput(attrs={'class': 'form-control'}),
+            'description': forms.Textarea(attrs={
+                'class': 'form-control',
+                'rows': 3,
+            }),
+            'start_date': forms.DateInput(attrs={
+                'class': 'form-control',
+                'type': 'date',
+            }, format='%Y-%m-%d'),
+            'end_date': forms.DateInput(attrs={
+                'class': 'form-control',
+                'type': 'date',
+            }, format='%Y-%m-%d'),
+        }
+
+    def clean(self):
+        cleaned = super().clean()
+        start = cleaned.get('start_date')
+        end = cleaned.get('end_date')
+
+        if start and end and end < start:
+            raise forms.ValidationError(
+                _('End date cannot be before start date.')
+            )
+
+        return cleaned
+
+
+def campaign_admin(request):
+    if not request.organization:
+        raise PermissionDenied
+
+    if not is_organization_admin(request.user):
+        raise PermissionDenied
+
+    return request.organization
+
+
+@login_required
+def campaign_list(request):
+    org = campaign_admin(request)
+
+    campaigns = Campaign.objects.filter(
+        organization=org
+    ).order_by('is_archived', '-created_at')
+
+    return render(
+        request,
+        'admin_dashboard/campaign_list.html',
+        {'campaigns': campaigns},
+    )
+
+
+@login_required
+def campaign_create(request):
+    org = campaign_admin(request)
+
+    form = CampaignForm(
+        request.POST if request.method == 'POST' else None
+    )
+
+    if request.method == 'POST' and form.is_valid():
+        campaign = form.save(commit=False)
+        campaign.organization = org
+        campaign.save()
+
+        messages.success(request, _('Campaign created.'))
+        return redirect('campaign_list')
+
+    return render(
+        request,
+        'admin_dashboard/campaign_form.html',
+        {
+            'form': form,
+            'heading': _('Create Campaign'),
+        },
+    )
+
+
+@login_required
+def campaign_edit(request, campaign_id):
+    org = campaign_admin(request)
+
+    campaign = get_object_or_404(
+        Campaign,
+        pk=campaign_id,
+        organization=org,
+    )
+
+    form = CampaignForm(
+        request.POST if request.method == 'POST' else None,
+        instance=campaign,
+    )
+
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        messages.success(request, _('Campaign updated.'))
+        return redirect('campaign_list')
+
+    return render(
+        request,
+        'admin_dashboard/campaign_form.html',
+        {
+            'form': form,
+            'heading': _('Edit Campaign'),
+            'campaign': campaign,
+        },
+    )
+
+
+@login_required
+@require_POST
+def campaign_archive(request, campaign_id):
+    org = campaign_admin(request)
+
+    campaign = get_object_or_404(
+        Campaign,
+        pk=campaign_id,
+        organization=org,
+    )
+
+    campaign.is_archived = not campaign.is_archived
+    campaign.save(update_fields=['is_archived', 'updated_at'])
+
+    messages.success(
+        request,
+        _('Campaign status updated.'),
+    )
+
+    return redirect('campaign_list')

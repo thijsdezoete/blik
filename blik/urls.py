@@ -5,7 +5,7 @@ from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
-from . import views, admin_views, email_text_views, group_views, seo_views, superuser_views
+from . import views, admin_views, campaign_views, email_text_views, group_views, seo_views, superuser_views
 from productreviews import api_views as review_api
 from subscriptions import views as subscription_views
 from accounts.models import Reviewee
@@ -78,6 +78,10 @@ urlpatterns = [
     path('dashboard/org-chart/memberships/create/', admin_views.org_chart_membership_create, name='org_chart_membership_create'),
     path('dashboard/org-chart/memberships/<int:membership_id>/delete/', admin_views.org_chart_membership_delete, name='org_chart_membership_delete'),
 
+    path('dashboard/campaigns/', campaign_views.campaign_list, name='campaign_list'),
+    path('dashboard/campaigns/create/', campaign_views.campaign_create, name='campaign_create'),
+    path('dashboard/campaigns/<int:campaign_id>/edit/', campaign_views.campaign_edit, name='campaign_edit'),
+    path('dashboard/campaigns/<int:campaign_id>/archive/', campaign_views.campaign_archive, name='campaign_archive'),
     path('dashboard/cycles/', admin_views.review_cycle_list, name='review_cycle_list'),
     path('dashboard/cycles/create/', admin_views.review_cycle_create, name='review_cycle_create'),
     path('dashboard/cycles/create/bulk-preview/', admin_views.review_cycle_bulk_preview, name='review_cycle_bulk_preview'),

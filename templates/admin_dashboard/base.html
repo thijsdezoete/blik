@@ -56,6 +56,7 @@
                 <li><a href="{% url 'admin_dashboard' %}" {% if url_name == 'admin_dashboard' %}class="active"{% endif %}>{% trans 'Dashboard' %}</a></li>
                 <li><a href="{% url 'reviewee_list' %}" {% if 'reviewee' in url_name %}class="active"{% endif %}>{% trans 'Reviewees' %}</a></li>
                 <li><a href="{% url 'review_cycle_list' %}" {% if 'cycle' in url_name %}class="active"{% endif %}>{% trans 'Cycles' %}</a></li>
+            <li><a href="{% url 'campaign_list' %}" {% if 'campaign' in url_name %}class="active"{% endif %}>{% trans 'Campaigns' %}</a></li>
                 <li>
                     <details class="nav-menu">
                         <summary {% if 'questionnaire' in url_name or 'team' in url_name or 'org_chart' in url_name or url_name == 'settings' or url_name == 'email_texts' or 'billing' in url_name %}class="active"{% endif %}>{% trans 'Organization' %}</summary>

@@ -1,5 +1,6 @@
 import uuid
 from django.db import models, transaction
+from django.core.exceptions import ValidationError
 from django.contrib.auth.models import User
 from django.utils.translation import gettext_lazy as _
 from core.models import TimeStampedModel
@@ -31,6 +32,53 @@ class ReviewerGroup(TimeStampedModel):
         ]
 
 
+class Campaign(TimeStampedModel):
+    """Administrative grouping of individual review cycles."""
+
+    organization = models.ForeignKey(
+        'core.Organization',
+        on_delete=models.CASCADE,
+        related_name='campaigns',
+        verbose_name=_('organization'),
+    )
+
+    name = models.CharField(
+        _('name'),
+        max_length=255,
+    )
+
+    description = models.TextField(
+        _('description'),
+        blank=True,
+    )
+
+    start_date = models.DateField(
+        _('start date'),
+        null=True,
+        blank=True,
+    )
+
+    end_date = models.DateField(
+        _('end date'),
+        null=True,
+        blank=True,
+    )
+
+    is_archived = models.BooleanField(
+        _('archived'),
+        default=False,
+    )
+
+    class Meta:
+        db_table = 'campaigns'
+        ordering = ['-created_at']
+        verbose_name = _('campaign')
+        verbose_name_plural = _('campaigns')
+
+    def __str__(self):
+        return self.name
+
+
 class ReviewCycle(TimeStampedModel):
     """360 feedback review cycle for a reviewee"""
 
@@ -55,6 +103,15 @@ class ReviewCycle(TimeStampedModel):
         related_name='review_cycles',
         verbose_name=_('reviewee')
     )
+    campaign = models.ForeignKey(
+        'reviews.Campaign',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='review_cycles',
+        verbose_name=_('campaign'),
+    )
+
     questionnaire = models.ForeignKey(
         Questionnaire,
         on_delete=models.PROTECT,
@@ -174,6 +231,18 @@ class ReviewCycle(TimeStampedModel):
 
     def save(self, *args, **kwargs):
         """On creation: copy the groups and pay for the cycle in one transaction."""
+
+        # A campaign must belong to the reviewee's organisation.
+        # Validate before creating the cycle or consuming credits.
+        if self.campaign_id is not None:
+            if self.campaign.organization_id != self.reviewee.organization_id:
+                raise ValidationError({
+                    'campaign': _(
+                        'The campaign must belong to the same '
+                        'organisation as the reviewee.'
+                    )
+                })
+
         flags = getattr(self, '_collection_flags', {})
         if not self._state.adding:
             with transaction.atomic():

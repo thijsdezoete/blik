@@ -919,6 +919,13 @@ def save_info(questionnaire, post):
     questionnaire.description = post.get('description', '').strip()
     questionnaire.source_language = source_language
     questionnaire.is_default = bool(post.get('is_default'))
+
+    advice_mode = post.get('advice_mode', questionnaire.advice_mode)
+
+    if advice_mode not in ('standard', 'balanced'):
+        raise EditorError(_('Choose a valid advice mode.'))
+
+    questionnaire.advice_mode = advice_mode
     questionnaire.save()
 
 

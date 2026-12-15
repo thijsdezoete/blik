@@ -8,6 +8,13 @@
         <h1>{{ campaign.name }}</h1>
         <p>{{ campaign.description }}</p>
     </div>
+    {% if not campaign.is_archived %}
+    <button type="button"
+            class="btn btn-primary"
+            id="campaign-open-participants">
+        {% trans "Add Participants" %}
+    </button>
+    {% endif %}
     <a class="btn btn-secondary" href="{% url 'campaign_list' %}">
         {% trans "Back to Campaigns" %}
     </a>
@@ -203,5 +210,9 @@
     updateCount();
 })();
 </script>
+
+{% if not campaign.is_archived %}
+{% include "admin_dashboard/campaign_participants.html" %}
+{% endif %}
 
 {% endblock %}

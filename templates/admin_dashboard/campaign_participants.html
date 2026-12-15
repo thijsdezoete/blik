@@ -1,0 +1,210 @@
+{% load i18n %}
+
+<dialog id="campaignParticipantsDialog"
+        class="modal-content reviewee-dialog"
+        style="max-width:56rem;width:95%;">
+
+    <div class="card-header">
+        <h2 class="card-title">{% trans "Add Participants" %}</h2>
+        <button type="button"
+                class="btn btn-sm btn-secondary"
+                id="campaign-close-participants">
+            &times;
+        </button>
+    </div>
+
+    <div class="card-body">
+
+        <p class="help-text">
+            {% trans "Select existing employees, add someone manually, or upload a CSV file." %}
+        </p>
+
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1rem;">
+            <button type="button" class="btn btn-sm btn-secondary"
+                    data-participant-tab="existing">
+                {% trans "Existing employees" %}
+            </button>
+            <button type="button" class="btn btn-sm btn-secondary"
+                    data-participant-tab="manual">
+                {% trans "Add manually" %}
+            </button>
+            <button type="button" class="btn btn-sm btn-secondary"
+                    data-participant-tab="csv">
+                {% trans "Import CSV" %}
+            </button>
+        </div>
+
+        <section data-participant-panel="existing">
+            <form method="post"
+                  action="{% url 'campaign_add_participants' campaign.id %}">
+                {% csrf_token %}
+                <input type="hidden" name="entry_method" value="existing">
+
+                <div class="form-group">
+                    <label class="form-label" for="participant-search">
+                        {% trans "Search employees" %}
+                    </label>
+                    <input id="participant-search" type="search"
+                           class="form-control"
+                           placeholder="{% trans 'Name or email' %}">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="participant-unit">
+                        {% trans "Organisational unit" %}
+                    </label>
+                    <select id="participant-unit" class="form-control">
+                        <option value="">{% trans "All units" %}</option>
+                        {% for unit in units %}
+                        <option value="{{ unit.id }}">{{ unit.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div style="max-height:18rem;overflow-y:auto;border:1px solid var(--border);padding:0.75rem;">
+                    {% for employee in employees %}
+                    <label data-participant-employee
+                           data-unit-ids="{{ employee.campaign_unit_ids }}"
+                           style="display:flex;gap:0.5rem;padding:0.4rem;">
+                        <input type="checkbox" name="reviewee_ids"
+                               value="{{ employee.id }}">
+                        <span>{{ employee.name }} ({{ employee.email }})</span>
+                    </label>
+                    {% endfor %}
+                </div>
+
+                <button type="submit" class="btn btn-primary"
+                        style="margin-top:1rem;">
+                    {% trans "Add selected employees" %}
+                </button>
+            </form>
+        </section>
+
+        <section data-participant-panel="manual" hidden>
+            <form method="post"
+                  action="{% url 'campaign_add_participants' campaign.id %}">
+                {% csrf_token %}
+                <input type="hidden" name="entry_method" value="manual">
+
+                <div class="form-group">
+                    <label class="form-label">{% trans "First name" %}</label>
+                    <input name="first_name" class="form-control" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">{% trans "Last name" %}</label>
+                    <input name="last_name" class="form-control" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">{% trans "Email" %}</label>
+                    <input name="email" type="email"
+                           class="form-control" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    {% trans "Add person" %}
+                </button>
+            </form>
+        </section>
+
+        <section data-participant-panel="csv" hidden>
+            <form method="post"
+                  enctype="multipart/form-data"
+                  action="{% url 'campaign_add_participants' campaign.id %}">
+                {% csrf_token %}
+                <input type="hidden" name="entry_method" value="csv">
+
+                <p class="help-text">
+                    {% trans "Use the existing Org Chart CSV format." %}
+                </p>
+
+                <div class="form-group">
+                    <label class="form-label" for="participant-csv">
+                        {% trans "CSV file" %}
+                    </label>
+                    <input id="participant-csv" name="file" type="file"
+                           accept=".csv,text/csv"
+                           class="form-control" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    {% trans "Import participants" %}
+                </button>
+            </form>
+        </section>
+
+        {% if pending_participants %}
+        <div style="margin-top:1.5rem;">
+            <a class="btn btn-primary"
+               href="{% url 'campaign_review_participants' campaign.id %}">
+                {% trans "Review and Create" %}
+            </a>
+
+            <h3 class="form-label">
+                {% trans "Selected participants" %}
+                ({{ pending_participants|length }})
+            </h3>
+            <ul>
+                {% for person in pending_participants %}
+                <li>{{ person.name }} ({{ person.email }})</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+    </div>
+
+    <div class="card-footer">
+        <button type="button" class="btn btn-secondary"
+                id="campaign-done-participants">
+            {% trans "Done" %}
+        </button>
+    </div>
+</dialog>
+
+<script>
+(function () {
+    const dialog = document.getElementById('campaignParticipantsDialog');
+    if (!dialog) return;
+
+    document.getElementById('campaign-open-participants')
+        .addEventListener('click', () => dialog.showModal());
+
+    for (const id of ['campaign-close-participants', 'campaign-done-participants']) {
+        document.getElementById(id).addEventListener('click', () => dialog.close());
+    }
+
+    const panels = Array.from(dialog.querySelectorAll('[data-participant-panel]'));
+
+    dialog.querySelectorAll('[data-participant-tab]').forEach(button => {
+        button.addEventListener('click', () => {
+            panels.forEach(panel => {
+                panel.hidden = panel.dataset.participantPanel !== button.dataset.participantTab;
+            });
+        });
+    });
+
+    const search = document.getElementById('participant-search');
+    const unit = document.getElementById('participant-unit');
+    const employees = Array.from(
+        dialog.querySelectorAll('[data-participant-employee]')
+    );
+
+    function filterEmployees() {
+        const query = search.value.trim().toLowerCase();
+        const unitId = unit.value;
+
+        employees.forEach(row => {
+            const matchesText = row.textContent.toLowerCase().includes(query);
+            const matchesUnit = !unitId ||
+                row.dataset.unitIds.split(',').includes(unitId);
+
+            row.hidden = !(matchesText && matchesUnit);
+        });
+    }
+
+    search.addEventListener('input', filterEmployees);
+    unit.addEventListener('change', filterEmployees);
+})();
+</script>

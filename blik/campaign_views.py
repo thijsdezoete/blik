@@ -8,7 +8,25 @@ from django.views.decorators.http import require_POST
 
 from accounts.permissions import login_required, is_organization_admin
 from django.db import transaction
+from django.db.models.functions import Lower
+from django.core.validators import validate_email
+from questionnaires.models import Questionnaire
+from subscriptions.utils import cycle_credits, employee_headroom
+
 from reviews.models import Campaign, ReviewCycle
+from accounts.models import Reviewee, OrgUnit, OrgUnitMembership
+from django.core.exceptions import ValidationError
+from reviews.campaign_participants import (
+    preview_participants,
+    clear_participant_selection,
+
+    normalize_participant,
+    participants_from_existing,
+    participants_from_csv,
+    load_participant_selection,
+    save_participant_selection,
+    merge_participant_selection,
+)
 
 
 class CampaignForm(forms.ModelForm):
@@ -186,11 +204,45 @@ def campaign_detail(request, campaign_id):
         .order_by('reviewee__name', 'id')
     )
 
+    employees = list(
+        Reviewee.objects.filter(
+            organization=org,
+            is_active=True,
+        ).order_by('name', 'pk')
+    )
+
+    units = list(
+        OrgUnit.objects.filter(
+            organization=org,
+        ).order_by('name', 'pk')
+    )
+
+    memberships = OrgUnitMembership.objects.filter(
+        unit__organization=org,
+    ).values_list('reviewee_id', 'unit_id')
+
+    employee_units = {}
+
+    for reviewee_id, unit_id in memberships:
+        employee_units.setdefault(reviewee_id, []).append(unit_id)
+
+    for employee in employees:
+        employee.campaign_unit_ids = ','.join(
+            str(pk) for pk in employee_units.get(employee.pk, [])
+        )
+
+    pending_participants = load_participant_selection(
+        request, campaign
+    )
+
     return render(
         request,
         'admin_dashboard/campaign_detail.html',
         {
             'campaign': campaign,
+            'employees': employees,
+            'units': units,
+            'pending_participants': pending_participants,
             'cycles': cycles,
             'available_cycles': available_cycles,
             'total_cycles': len(cycles),
@@ -297,3 +349,266 @@ def campaign_remove_cycle(request, campaign_id, cycle_id):
     )
 
     return redirect('campaign_detail', campaign_id=campaign.id)
+
+
+@login_required
+@require_POST
+def campaign_add_participants(request, campaign_id):
+    """Add participants to the campaign's pending selection."""
+    org = campaign_admin(request)
+
+    campaign = get_object_or_404(
+        Campaign,
+        pk=campaign_id,
+        organization=org,
+        is_archived=False,
+    )
+
+    method = request.POST.get('entry_method')
+
+    try:
+        if method == 'existing':
+            additions = participants_from_existing(
+                org,
+                request.POST.getlist('reviewee_ids'),
+            )
+
+        elif method == 'manual':
+            first = request.POST.get('first_name', '').strip()
+            last = request.POST.get('last_name', '').strip()
+
+            additions = [
+                normalize_participant(
+                    ' '.join(part for part in (first, last) if part),
+                    request.POST.get('email', ''),
+                )
+            ]
+
+        elif method == 'csv':
+            upload = request.FILES.get('file')
+
+            if not upload:
+                raise ValidationError(_('Choose a CSV file.'))
+
+            if upload.size > 1024 * 1024:
+                raise ValidationError(_('The file is too large.'))
+
+            additions = participants_from_csv(upload.read())
+
+        else:
+            raise ValidationError(_('Choose how to add participants.'))
+
+        if not additions:
+            raise ValidationError(_('Select at least one participant.'))
+
+        selected = load_participant_selection(request, campaign)
+
+        save_participant_selection(
+            request,
+            campaign,
+            merge_participant_selection(selected, additions),
+        )
+
+        messages.success(
+            request,
+            _('Participants added to the selection.'),
+        )
+
+    except (ValidationError, UnicodeDecodeError, ValueError) as error:
+        if isinstance(error, ValidationError):
+            message = '; '.join(error.messages)
+        else:
+            message = _('The CSV file could not be read.')
+
+        messages.error(request, message)
+
+    return redirect('campaign_detail', campaign_id=campaign.pk)
+
+
+@login_required
+def campaign_review_participants(request, campaign_id):
+    """Preview and atomically create campaign review cycles."""
+    org = campaign_admin(request)
+
+    campaign = get_object_or_404(
+        Campaign,
+        pk=campaign_id,
+        organization=org,
+        is_archived=False,
+    )
+
+    selected = load_participant_selection(request, campaign)
+
+    if not selected:
+        messages.error(request, _('Select participants first.'))
+        return redirect('campaign_detail', campaign_id=campaign.pk)
+
+    questionnaires = Questionnaire.objects.filter(
+        organization=org,
+        is_active=True,
+    ).order_by('-is_default', 'name')
+
+    questionnaire_id = (
+        request.POST.get('questionnaire')
+        if request.method == 'POST'
+        else request.GET.get('questionnaire')
+    )
+
+    questionnaire = None
+
+    if questionnaire_id:
+        questionnaire = get_object_or_404(
+            questionnaires,
+            pk=questionnaire_id,
+        )
+    else:
+        questionnaire = questionnaires.first()
+
+    if questionnaire is None:
+        messages.error(request, _('No active questionnaire available.'))
+        return redirect('campaign_detail', campaign_id=campaign.pk)
+
+    # Revalidate names, emails and current database state.
+    participants = [
+        normalize_participant(
+            row.get('name'),
+            row.get('email'),
+            row.get('department', ''),
+        )
+        for row in selected
+    ]
+
+    preview = preview_participants(
+        org,
+        questionnaire,
+        participants,
+    )
+
+    ready = [row for row in preview if row['status'] == 'ready']
+    blocked = [row for row in preview if row['status'] != 'ready']
+
+    credits = cycle_credits(org)
+    headroom = employee_headroom(org)
+
+    new_people = sum(row['is_new_employee'] for row in ready)
+
+    enough_credits = credits is None or credits >= len(ready)
+    enough_employees = headroom is None or headroom >= new_people
+
+    can_confirm = bool(ready) and enough_credits and enough_employees
+
+    if request.method == 'POST':
+        if not can_confirm:
+            messages.error(
+                request,
+                _('The selected participants cannot be created.'),
+            )
+        else:
+            # Lock the organisation to serialize concurrent campaign
+            # creation requests and recheck the participant state.
+            from core.models import Organization
+
+            with transaction.atomic():
+                Organization.objects.select_for_update().get(pk=org.pk)
+
+                locked_campaign = get_object_or_404(
+                    Campaign.objects.select_for_update(),
+                    pk=campaign.pk,
+                    organization=org,
+                    is_archived=False,
+                )
+
+                fresh = preview_participants(
+                    org,
+                    questionnaire,
+                    participants,
+                )
+
+                fresh_ready = [
+                    row for row in fresh if row['status'] == 'ready'
+                ]
+
+                if len(fresh_ready) != len(ready):
+                    raise ValidationError(
+                        _('Participant availability changed. Review again.')
+                    )
+
+                current_credits = cycle_credits(org)
+                current_headroom = employee_headroom(org)
+
+                needed_people = sum(
+                    row['is_new_employee'] for row in fresh_ready
+                )
+
+                if (
+                    current_credits is not None
+                    and current_credits < len(fresh_ready)
+                ):
+                    raise ValidationError(_('Insufficient review credits.'))
+
+                if (
+                    current_headroom is not None
+                    and current_headroom < needed_people
+                ):
+                    raise ValidationError(_('Employee limit exceeded.'))
+
+                created = []
+
+                for row in fresh_ready:
+                    reviewee = Reviewee.objects.filter(
+                        organization=org,
+                        email__iexact=row['email'],
+                    ).first()
+
+                    if reviewee is None:
+                        reviewee = Reviewee.objects.create(
+                            organization=org,
+                            name=row['name'],
+                            email=row['email'],
+                            department=row['department'],
+                        )
+
+                    cycle = ReviewCycle(
+                        reviewee=reviewee,
+                        questionnaire=questionnaire,
+                        campaign=locked_campaign,
+                        created_by=request.user,
+                        status='active',
+                        send_links_email=False,
+                        send_report_email=False,
+                    )
+
+                    cycle.collect({})
+                    cycle.save()
+                    created.append(cycle)
+
+            clear_participant_selection(request)
+
+            messages.success(
+                request,
+                _('%(count)s review cycles created. No emails sent.')
+                % {'count': len(created)},
+            )
+
+            return redirect(
+                'campaign_detail',
+                campaign_id=campaign.pk,
+            )
+
+    return render(
+        request,
+        'admin_dashboard/campaign_participants_review.html',
+        {
+            'campaign': campaign,
+            'questionnaires': questionnaires,
+            'questionnaire': questionnaire,
+            'preview': preview,
+            'ready_count': len(ready),
+            'blocked_count': len(blocked),
+            'credits': credits,
+            'headroom': headroom,
+            'enough_credits': enough_credits,
+            'enough_employees': enough_employees,
+            'can_confirm': can_confirm,
+        },
+    )

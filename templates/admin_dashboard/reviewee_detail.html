@@ -9,7 +9,8 @@
     <div>
         <div class="rv-title">
             <h1>{{ reviewee.name }}</h1>
-            {% if status == 'active' %}<span class="badge badge-info">{% trans 'In progress' %}</span>
+            {% if not reviewee.is_reviewee %}<span class="badge badge-secondary">{% trans 'Reviewer' %}</span>
+            {% elif status == 'active' %}<span class="badge badge-info">{% trans 'In progress' %}</span>
             {% elif status == 'completed' %}<span class="badge badge-success">{% trans 'Completed' %}</span>
             {% else %}<span class="badge badge-secondary">{% trans 'Not started' %}</span>{% endif %}
         </div>
@@ -21,11 +22,13 @@
         {% if latest_review %}<a href="{% url 'reports:view_report' latest_review.cycle.uuid %}" class="btn btn-secondary">{% trans 'View latest report' %}</a>{% endif %}
         {# The start button opens the dialog that shows the reviewers, the questionnaire and the email: its text says that nothing starts yet. #}
         {% if reminder_cycle %}<a href="{% url 'send_reminder_form' reminder_cycle.uuid %}" class="btn btn-primary">{% trans 'Send Reminder' %}</a>
+        {% elif access.manage and reviewee.is_active and not reviewee.is_reviewee %}<form method="post" action="{% url 'reviewee_make' reviewee.uuid %}">{% csrf_token %}<button type="submit" class="btn btn-primary">{% trans 'Make reviewee' %}</button></form>
         {% elif access.setup and questionnaires %}<button type="button" class="btn btn-primary" data-reviewee-dialog="start-review-detail" aria-haspopup="dialog">{% trans 'Start review (preview first)' %}</button>{% endif %}
         {% if access.manage or reminder_cycle and access.setup and questionnaires %}
         <button type="button" class="btn btn-secondary reviewee-more" popovertarget="reviewee-actions" data-reviewee-popover aria-label="{% trans 'Actions' %}: {{ reviewee.name }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="19" cy="12" r="2"></circle></svg></button>
         <div id="reviewee-actions" class="reviewee-popover reviewee-menu" popover="auto" aria-label="{% trans 'Actions' %}: {{ reviewee.name }}">
             {% if reminder_cycle and access.setup and questionnaires %}<button type="button" data-reviewee-dialog="start-review-detail" aria-haspopup="dialog">{% trans 'Start review (preview first)' %}</button>{% endif %}
+            {% if access.manage and reviewee.is_active and reviewee.is_reviewee and not active_cycles %}<form method="post" action="{% url 'reviewee_only_reviewer' reviewee.uuid %}">{% csrf_token %}<button type="submit">{% trans 'Change to only a reviewer' %}</button></form>{% endif %}
             {% if access.manage %}<a href="{% url 'reviewee_delete' reviewee.uuid %}" class="reviewee-delete">{% trans 'Delete' %}</a>{% endif %}
         </div>
         {% endif %}
@@ -33,7 +36,7 @@
     {% endif %}
 </div>
 
-{% if not reports %}
+{% if reviewee.is_reviewee and not reports %}
 <ol class="dash-steps rv-steps">
     <li class="is-done"><b>{% trans 'Details' %}</b>{% if reviewee.department %}{% trans 'Name, email and department are set.' %}{% else %}{% trans 'Name and email are set.' %}{% endif %}</li>
     <li class="{% if setup.source == 'saved' or has_cycles %}is-done{% else %}is-next{% endif %}"><b>{% trans 'Reviewers' %}</b>{% trans 'Select the people who give feedback.' %}</li>
@@ -44,10 +47,11 @@
 
 <div class="rv-grid">
     <div class="rv-main">
+        {% if not reviewee.is_reviewee %}<section class="card"><div class="card-body"><p>{% blocktrans trimmed with name=reviewee.name %}{{ name }} can give feedback to others and gets no reviews. Make this person a reviewee to start a review.{% endblocktrans %}</p></div></section>{% endif %}
         {% for review in current_reviews %}{% include 'admin_dashboard/partials/reviewee_current_review.html' %}{% endfor %}
         {% if results_first %}{% include 'admin_dashboard/partials/reviewee_results.html' %}{% endif %}
         {% if shows_reviewers %}{% include 'admin_dashboard/partials/reviewee_reviewers_card.html' %}{% endif %}
-        {% if not results_first %}{% include 'admin_dashboard/partials/reviewee_results.html' %}{% endif %}
+        {% if not results_first and reviewee.is_reviewee %}{% include 'admin_dashboard/partials/reviewee_results.html' %}{% endif %}
     </div>
 
     <aside class="rv-side">

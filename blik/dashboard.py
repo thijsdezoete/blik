@@ -153,7 +153,7 @@ def getting_started(org):
     """The four steps to the first report, each with whether the organization has done it and a number to show."""
     cycles = ReviewCycle.objects.filter(reviewee__organization=org)
     tokens = ReviewerToken.objects.filter(cycle__in=cycles)
-    people = Reviewee.objects.for_organization(org).filter(is_active=True).count()
+    people = Reviewee.objects.reviewees(org).count()
     invited = tokens.filter(
         Q(invitation_sent_at__isnull=False) | Q(claimed_at__isnull=False) | Q(completed_at__isnull=False)).count()
     reports = Report.objects.filter(cycle__in=cycles, available=True).count()
@@ -174,7 +174,7 @@ def getting_started(org):
 def suggestions(org, user, started):
     """Things that are not problems but make Blik more useful: accounts for managers, the org chart."""
     has_chart = OrgUnit.objects.filter(organization=org).exists()
-    people = Reviewee.objects.for_organization(org).filter(is_active=True)
+    people = Reviewee.objects.reviewees(org)
     return {
         'managers_without_account': (
             len(managers_without_account(org)) if user.has_perm('accounts.can_invite_members') else 0),
@@ -239,7 +239,7 @@ def personal_state(user, org, threshold, runs_team):
     below = direct_report_emails(user, org)
     team, team_reports = [], []
     if below:
-        people = {r.email.lower(): r for r in Reviewee.objects.for_organization(org).filter(is_active=True)}
+        people = {r.email.lower(): r for r in Reviewee.objects.reviewees(org)}
         team_cycles = [c for c in in_org.prefetch_related('tokens').order_by('reviewee__name', '-created_at')
                        if c.reviewee.email.lower() in below]
         seen = set()

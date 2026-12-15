@@ -33,6 +33,7 @@ from accounts.chart_link import (
     append_membership, apply_chart_choice, chart_relation, chart_shown, unplaced_with_manager,
 )
 from accounts.models import Reviewee, ReviewSetup, UserProfile, OrganizationInvitation, OrgUnit, OrgUnitMembership
+from accounts.people import PlanFull, ReviewRunning, add_reviewer, find_person, make_reviewee, make_reviewer_only
 from accounts.permissions import (
     assign_organization_admin,
     assign_organization_member,
@@ -119,7 +120,6 @@ from subscriptions.utils import (
     ReviewerLimit,
     billing_context,
     can_see_billing,
-    check_employee_limit,
     cycle_credits,
     get_subscription_status,
 )
@@ -495,6 +495,9 @@ def reviewee_list(request):
     """Find people and understand their feedback status before taking action."""
     org = request.organization
     people = Reviewee.objects.for_organization(org).filter(is_active=True)
+    can_manage = request.user.has_perm('accounts.can_manage_organization')
+    if not can_manage:
+        people = people.filter(is_reviewee=True)
     sees_all_reports = can_view_all_reports(request.user)
     if not sees_all_reports:
         # Everyone else sees themselves and, as a manager, their direct reports.
@@ -541,11 +544,15 @@ def reviewee_list(request):
                 Questionnaire.objects.for_organization(org).filter(uuid=questionnaire_uuid).values('id'))
 
     # Counts describe what each stage will show with the other filters applied.
+    only_reviewers = reviewees_qs.filter(is_reviewee=False)
+    reviewees_qs = reviewees_qs.filter(is_reviewee=True)
     stage_counts = {key: reviewees_qs.filter(condition).count()
                     for key, (_label, condition) in REVIEWEE_STAGES.items()}
     stage = request.GET.get('stage', '')
     if stage in REVIEWEE_STAGES:
         reviewees_qs = reviewees_qs.filter(REVIEWEE_STAGES[stage][1])
+    elif stage == 'reviewers' and can_manage:
+        reviewees_qs = only_reviewers
     else:
         stage = ''
     sort = request.GET.get('sort', 'name')
@@ -601,7 +608,7 @@ def reviewee_list(request):
     }
     # Where a review of the person would get its reviewers, with the number per category.
     # For users who can start a review from this list. Four queries for the page.
-    shows_reviewers = request.user.has_perm('accounts.can_manage_organization')
+    shows_reviewers = can_manage
     groups = groups_for(org)
     counts_by_source = ()
     prepared_by_person, reviewers_left_out = {}, set()
@@ -665,8 +672,10 @@ def reviewee_list(request):
         'stage': stage,
         'stages': [(key, label, stage_counts[key]) for key, (label, _cond) in REVIEWEE_STAGES.items()],
         'stage_counts': stage_counts,
+        'reviewer_count': only_reviewers.count(),
         'total_count': sum(stage_counts.values()),
         'has_reviewees': has_reviewees,
+        'can_add': is_organization_admin(request.user) or find_person(org, request.user.email) is None,
         'is_filtered': bool(q or department or questionnaire_filter or stage),
     })
 
@@ -682,7 +691,10 @@ def place_in_department(org, reviewee, name, manager=None, leads=False):
         unit = OrgUnit.objects.create(organization=org, name=name, display_order=last + 1)
         if manager and not leads:
             append_membership(unit, manager, OrgUnitMembership.MANAGER)
-    append_membership(unit, reviewee, OrgUnitMembership.MANAGER if leads else OrgUnitMembership.MEMBER)
+    if not leads:
+        reviewee.unit_memberships.filter(role=OrgUnitMembership.MEMBER).exclude(unit=unit).delete()
+    if not unit.memberships.filter(reviewee=reviewee).exists():
+        append_membership(unit, reviewee, OrgUnitMembership.MANAGER if leads else OrgUnitMembership.MEMBER)
     reviewee.department = unit.name
     reviewee.save(update_fields=['department'])
 
@@ -695,6 +707,23 @@ def department_choices(request):
     return {'department_units': units, 'department_units_json': json.dumps(units)}
 
 
+def reviewer_choices(request):
+    if not request.user.has_perm('accounts.can_manage_organization'):
+        return {}
+    badge = _('Reviewer')
+    reviewers = [
+        {'name': p.name, 'email': p.email, 'department': p.department, 'language': p.language, 'badge': badge}
+        for p in Reviewee.objects.for_organization(request.organization).filter(
+            is_active=True, is_reviewee=False).order_by('name', 'pk')
+    ]
+    if not reviewers:
+        return {}
+    return {
+        'reviewers_by_name': json.dumps([{**r, 'text': r['name'], 'note': r['email']} for r in reviewers]),
+        'reviewers_by_email': json.dumps([{**r, 'text': r['email'], 'note': r['name']} for r in reviewers]),
+    }
+
+
 def to_person_page(request, organization, reviewee):
     """The person's page, or the list for one who may add people but not read about them."""
     if reviewee_page_access(request.user, organization, reviewee) is None:
@@ -702,14 +731,27 @@ def to_person_page(request, organization, reviewee):
     return redirect('reviewee_detail', reviewee_uuid=reviewee.uuid)
 
 
+NOT_A_REVIEWEE = gettext_lazy('You are not in the list of reviewees, so you cannot start a review for yourself. '
+                              'Ask an administrator of your organization.')
 EMAIL_TAKEN = gettext_lazy('Another person in your organization already has this email address.')
+
+
+def reviewee_outcome(request, person, outcome):
+    if outcome == 'unchanged':
+        messages.info(request, _('%(name)s is already a reviewee. Nothing was changed.') % {'name': person.name})
+        return
+    text = {
+        'created': _('Reviewee "%(name)s" created successfully.'),
+        'converted': _('%(name)s was only a reviewer and is now a reviewee too.'),
+        'reactivated': _('%(name)s was deactivated and is now active again, with the earlier reviews.'),
+    }[outcome]
+    messages.success(request, text % {'name': person.name})
 
 
 @login_required
 def reviewee_create(request):
-    """Create a new reviewee"""
     if request.method == 'POST':
-        name = request.POST.get('name')
+        name = request.POST.get('name', '').strip()
         email = request.POST.get('email', '').strip()
         department = request.POST.get('department', '').strip()
         language = request.POST.get('language', '')
@@ -726,53 +768,35 @@ def reviewee_create(request):
                     messages.error(request, _('You can only create a reviewee profile for yourself.'))
                     return redirect('reviewee_list')
 
-            # The person can be there without this form: an accepted invitation, the org
-            # import and the people picker add them. A deactivated person is not in the list.
-            existing = Reviewee.objects.filter(
-                organization=organization, email__iexact=email).order_by('-is_active').first()
-            if existing and existing.is_active:
-                messages.info(request, _('%(email)s is already in the list. Nothing was changed.') % {
-                    'email': existing.email})
-                return to_person_page(request, organization, existing)
+            can_manage = request.user.has_perm('accounts.can_manage_organization')
             # Reactivating gives the person their account access back: as for
             # deactivating, only for one who manages the organization.
-            if existing and not request.user.has_perm('accounts.can_manage_organization'):
+            person = find_person(organization, email)
+            has_place = bool(person and person.department == department and person.unit_memberships.exists())
+            if person and not person.is_active and not can_manage:
                 messages.error(request, _('%(email)s is deactivated. Only an organization administrator can '
-                                          'reactivate this person.') % {'email': existing.email})
+                                          'reactivate this person.') % {'email': person.email})
                 return redirect('reviewee_list')
-
-            # Check employee limit
-            allowed, error_message = check_employee_limit(organization)
-            if not allowed:
-                messages.error(request, error_message)
+            if person and not person.is_reviewee and not is_organization_admin(request.user):
+                messages.error(request, NOT_A_REVIEWEE)
                 return redirect('reviewee_list')
-
-            if existing:
-                existing.is_active = True
-                existing.save(update_fields=['is_active', 'updated_at'])
-                messages.success(request, _('%(name)s was deactivated and is now active again, with the earlier '
-                                            'details and reviews.') % {'name': existing.name})
-                return to_person_page(request, organization, existing)
 
             try:
                 with transaction.atomic():
-                    reviewee = Reviewee.objects.create(
-                        organization=organization,
-                        name=name,
-                        email=email,
-                        department=department,
-                        language=language if is_language(language) else '',
-                    )
+                    reviewee, outcome = make_reviewee(
+                        organization, name=name, email=email, department=department,
+                        language=language if is_language(language) else '')
                     # The department is a unit in the org chart, for those who may edit the chart.
-                    if department and request.user.has_perm('accounts.can_manage_organization'):
+                    if outcome != 'unchanged' and department and can_manage and not has_place:
                         manager = Reviewee.objects.for_organization(organization).filter(
                             uuid=request.POST.get('department_manager') or None).first()
                         place_in_department(organization, reviewee, department, manager,
                                             leads=request.POST.get('department_lead') == '1')
-                messages.success(request, _('Reviewee "%(name)s" created successfully.') % {'name': reviewee.name})
+                reviewee_outcome(request, reviewee, outcome)
                 return to_person_page(request, organization, reviewee)
-            except IntegrityError:  # the same person was added a moment ago, by a double click for example
-                messages.error(request, EMAIL_TAKEN)
+            except PlanFull as e:
+                messages.error(request, str(e))
+                return redirect('reviewee_list')
             except Exception as e:
                 messages.error(request, _('Error creating reviewee: %(error)s') % {'error': str(e)})
         else:
@@ -782,7 +806,35 @@ def reviewee_create(request):
         'action': 'Create',
         'default_language_name': language_name(default_language(request.organization)),
         **department_choices(request),
+        **reviewer_choices(request),
     })
+
+
+@login_required
+@require_POST
+@can_manage_organization_required(redirect_url='reviewee_list')
+def reviewee_make(request, reviewee_uuid):
+    org = request.organization
+    person = get_object_or_404(Reviewee.objects.for_organization(org), uuid=reviewee_uuid, is_active=True)
+    try:
+        reviewee_outcome(request, *make_reviewee(org, email=person.email))
+    except PlanFull as e:
+        messages.error(request, str(e))
+    return redirect('reviewee_detail', reviewee_uuid=person.uuid)
+
+
+@login_required
+@require_POST
+@can_manage_organization_required(redirect_url='reviewee_list')
+def reviewee_only_reviewer(request, reviewee_uuid):
+    person = get_object_or_404(Reviewee.objects.reviewees(request.organization), uuid=reviewee_uuid)
+    try:
+        make_reviewer_only(person)
+        messages.success(request, _('%(name)s is only a reviewer now. Earlier reviews and reports stay.') % {
+            'name': person.name})
+    except ReviewRunning as e:
+        messages.error(request, str(e))
+    return redirect('reviewee_detail', reviewee_uuid=person.uuid)
 
 
 @login_required
@@ -1063,7 +1115,7 @@ def reviewee_detail(request, reviewee_uuid):
         'results_first': latest_review is not None and not current_reviews,
         'has_cycles': bool(cycles),
         'categories': categories,
-        'shows_reviewers': access['setup'] or access['reader'] == 'all',
+        'shows_reviewers': reviewee.is_reviewee and (access['setup'] or access['reader'] == 'all'),
         'is_own_page': bool(request.user.email) and reviewee.email.lower() == request.user.email.lower(),
         'differs_from_chart': differs_from_chart(setup),
         'threshold': threshold,
@@ -1110,15 +1162,11 @@ def reviewee_chart_relation(request, reviewee_uuid):
 @require_POST
 def reviewee_quick_create(request):
     """
-    Create or return an existing Reviewee for the reviewee picker component.
+    Add a person from a people picker: `as=reviewer` in a field for people who give feedback, else a
+    reviewee. A person who is there already is returned as they are, or made a reviewee.
 
     Accepts form-encoded POST with `name`, `email`, optional `department`.
-    Returns JSON: {uuid, name, email, department, created}.
-
-    If a Reviewee with the same (organization, email) already exists, returns
-    that one (reactivating it if it was soft-deleted) rather than erroring —
-    the picker flow treats email as the unique identity, and admins will
-    routinely "re-add" someone by email from memory.
+    Returns JSON: {uuid, name, email, department, is_reviewee, created}.
     """
     if not request.user.has_perm('accounts.can_manage_organization'):
         return JsonResponse(
@@ -1145,43 +1193,25 @@ def reviewee_quick_create(request):
     except ValidationError:
         return JsonResponse({'error': _('Invalid email address.')}, status=400)
 
-    existing = Reviewee.objects.filter(organization=org, email=email).first()
-    if existing:
-        reactivated = False
-        if not existing.is_active:
-            existing.is_active = True
-            reactivated = True
-        # Only update name if caller provided one and the record currently
-        # has no name — don't silently overwrite an existing admin-set name.
-        if not existing.name:
-            existing.name = name
-        if reactivated or not existing.name:
-            existing.save()
-        return JsonResponse({
-            'uuid': str(existing.uuid),
-            'name': existing.name,
-            'email': existing.email,
-            'department': existing.department,
-            'created': False,
-        })
-
-    allowed, error_message = check_employee_limit(org)
-    if not allowed:
-        return JsonResponse({'error': error_message}, status=400)
-
-    reviewee = Reviewee.objects.create(
-        organization=org,
-        name=name,
-        email=email,
-        department=department,
-    )
+    created = find_person(org, email) is None
+    if request.POST.get('as') == 'reviewer':
+        try:
+            person = add_reviewer(org, name=name, email=email)
+        except ReviewRunning as e:
+            return JsonResponse({'error': str(e)}, status=400)
+    else:
+        try:
+            person, _outcome = make_reviewee(org, email=email, name=name if created else '', department=department)
+        except PlanFull as e:
+            return JsonResponse({'error': str(e)}, status=400)
     return JsonResponse({
-        'uuid': str(reviewee.uuid),
-        'name': reviewee.name,
-        'email': reviewee.email,
-        'department': reviewee.department,
-        'created': True,
-    }, status=201)
+        'uuid': str(person.uuid),
+        'name': person.name,
+        'email': person.email,
+        'department': person.department,
+        'is_reviewee': person.is_reviewee,
+        'created': created,
+    }, status=201 if created else 200)
 
 
 @login_required
@@ -1199,7 +1229,7 @@ def quick_cycle_create(request, reviewee_uuid):
     empty places (1 self, 3 peers, 1 manager).
     """
     org = request.organization
-    reviewee = get_object_or_404(Reviewee, uuid=reviewee_uuid, organization=org, is_active=True)
+    reviewee = get_object_or_404(Reviewee.objects.reviewees(org), uuid=reviewee_uuid)
     questionnaire_id = request.POST.get('questionnaire_id')
 
     if not questionnaire_id:
@@ -2579,18 +2609,28 @@ def review_cycle_create(request):
             person_uuid = UUID(person)
         except ValueError:
             raise Http404
-        return redirect('reviewee_detail', reviewee_uuid=get_object_or_404(reviewees, uuid=person_uuid).uuid)
+        found = (Reviewee.objects.for_organization(org).filter(is_active=True)
+                 if request.user.has_perm('accounts.can_manage_organization') else reviewees)
+        return redirect('reviewee_detail', reviewee_uuid=get_object_or_404(found, uuid=person_uuid).uuid)
 
     can_create_for_others = may_create_for_others(request.user)
     if not can_create_for_others:
         # Without the permission the reviewees are the own record only.
         own = reviewees.filter(email__iexact=request.user.email or '').first()
         if own is None:
-            messages.error(request, _('You are not in the list of reviewees, so you cannot start a review for yourself. Ask an administrator of your organization.'))
+            messages.error(request, NOT_A_REVIEWEE)
             return redirect('admin_dashboard')
         return redirect('reviewee_detail', reviewee_uuid=own.uuid)
 
-    if not reviewees.exists():
+    yourself = None
+    if request.user.has_perm('accounts.can_manage_organization') and request.user.email and not (
+            ReviewCycle.objects.filter(reviewee__organization=org).exists()):
+        yourself = Reviewee.objects.for_organization(org).filter(
+            email__iexact=request.user.email, is_active=True, is_reviewee=False).first()
+    if not yourself and not reviewees.exists():
+        if not is_organization_admin(request.user):
+            messages.error(request, NOT_A_REVIEWEE)
+            return redirect('admin_dashboard')
         return redirect('reviewee_create')
 
     # Only show questionnaires from user's organization.
@@ -2612,6 +2652,7 @@ def review_cycle_create(request):
     creates_for_whole_organization = request.user.has_perm('accounts.can_manage_organization')
 
     context = {
+        'yourself': yourself,
         'reviewees': reviewees,
         'questionnaires': questionnaires,
         'creates_for_whole_organization': creates_for_whole_organization,
@@ -4354,8 +4395,8 @@ def _org_chart_context(organization):
     return {
         'nodes': _org_nodes(tree),
         'unplaced': (
-            Reviewee.objects.for_organization(organization)
-            .filter(is_active=True, unit_memberships__isnull=True)
+            Reviewee.objects.reviewees(organization)
+            .filter(unit_memberships__isnull=True)
             .order_by('name')
         ),
     }

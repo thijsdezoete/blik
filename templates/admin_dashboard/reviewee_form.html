@@ -1,19 +1,19 @@
 {% extends "admin_dashboard/base.html" %}
 {% load i18n static %}
 
-{% block title %}{% if reviewee %}{% trans 'Edit Reviewee' %}{% else %}{% trans 'Create Reviewee' %}{% endif %}{% endblock %}
+{% block title %}{% if reviewee %}{% trans 'Edit Reviewee' %}{% else %}{% trans 'Add Reviewee' %}{% endif %}{% endblock %}
 
 {% block extra_css %}{% if department_units is not None %}<link rel="stylesheet" href="{% static 'css/reviewees.css' %}">
 <style>#departmentDialog { overflow: visible; } /* the manager suggestions hang below the field */</style>{% endif %}{% endblock %}
 
 {% block content %}
 <div style="margin-bottom: 2rem;">
-    <h1 style="font-size: 2rem; font-weight: 700; margin-bottom: 0.5rem;">{% if reviewee %}{% trans 'Edit Reviewee' %}{% else %}{% trans 'Create Reviewee' %}{% endif %}</h1>
+    <h1 style="font-size: 2rem; font-weight: 700; margin-bottom: 0.5rem;">{% if reviewee %}{% trans 'Edit Reviewee' %}{% else %}{% trans 'Add Reviewee' %}{% endif %}</h1>
     <p style="color: #64748b;">
         {% if reviewee %}
         {% blocktrans trimmed with name=reviewee.name %}Update information for {{ name }}{% endblocktrans %}
         {% else %}
-        {% trans 'Add a new person who will receive 360-degree feedback' %}
+        {% if reviewers_by_name %}{% trans 'Add a person who will receive 360-degree feedback: somebody new, or a reviewer you already have.' %}{% else %}{% trans 'Add a new person who will receive 360-degree feedback' %}{% endif %}
         {% endif %}
     </p>
 </div>
@@ -26,6 +26,9 @@
 
                 <div class="form-group">
                     <label for="name" class="form-label">{% trans 'Name' %} *</label>
+                    {% if reviewers_by_name %}
+                    <div data-suggest-field data-field-name="name" data-input-id="name" data-required data-options="{{ reviewers_by_name }}" data-placeholder="{% trans 'John Doe' %}"></div>
+                    {% else %}
                     <input
                         type="text"
                         id="name"
@@ -35,10 +38,15 @@
                         required
                         placeholder="{% trans 'John Doe' %}"
                     >
+                    {% endif %}
                 </div>
 
                 <div class="form-group">
                     <label for="email" class="form-label">{% trans 'Email' %} *</label>
+                    {% if reviewers_by_name %}
+                    <div data-suggest-field data-field-name="email" data-input-id="email" data-type="email" data-required data-options="{{ reviewers_by_email }}" data-placeholder="{% trans 'john.doe@company.com' %}"></div>
+                    <p class="help-text" id="reviewerHelp" role="status" hidden></p>
+                    {% else %}
                     <input
                         type="email"
                         id="email"
@@ -48,6 +56,7 @@
                         required
                         placeholder="{% trans 'john.doe@company.com' %}"
                     >
+                    {% endif %}
                 </div>
 
                 {% if department_units is not None %}
@@ -89,8 +98,8 @@
                 </div>
 
                 <div style="display: flex; gap: 1rem; margin-top: 2rem;">
-                    <button type="submit" class="btn btn-primary">
-                        {% if reviewee %}{% trans 'Update Reviewee' %}{% else %}{% trans 'Create Reviewee' %}{% endif %}
+                    <button type="submit" class="btn btn-primary" id="saveReviewee">
+                        {% if reviewee %}{% trans 'Update Reviewee' %}{% else %}{% trans 'Add Reviewee' %}{% endif %}
                     </button>
                     <a href="{% url 'reviewee_list' %}" class="btn btn-secondary">{% trans 'Cancel' %}</a>
                 </div>
@@ -100,6 +109,7 @@
 </div>
 
 {% if department_units is not None %}
+{% blocktrans trimmed asvar managed_by with name='%(name)s' %}A new department, managed by {{ name }}.{% endblocktrans %}
 {% csrf_token %}
 <dialog id="departmentDialog" class="modal-content reviewee-dialog" aria-labelledby="departmentDialogTitle">
     <div class="card-header">
@@ -163,7 +173,7 @@
         leadInput.value = leads.checked ? '1' : '';
         help.textContent = leads.checked
             ? '{{ _('A new department, managed by this person.')|escapejs }}'
-            : manager ? '{{ _('A new department, managed by %(name)s.')|escapejs }}'.replace('%(name)s', manager.name)
+            : manager ? '{{ managed_by|escapejs }}'.replace('%(name)s', manager.name)
             : '{{ _('A new department, without a manager yet.')|escapejs }}';
         dialog.close();
     });
@@ -172,5 +182,6 @@
         if (e.target.id !== 'department') return; managerInput.value = ''; leadInput.value = ''; help.textContent = helpText; });
 })();
 </script>
+{% if reviewers_by_name %}<script src="{% static 'js/reviewee_form.js' %}"></script>{% endif %}
 {% endif %}
 {% endblock %}

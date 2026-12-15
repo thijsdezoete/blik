@@ -15,6 +15,7 @@ from django.core.exceptions import ValidationError
 from django.utils.crypto import get_random_string
 from django.utils import timezone
 from django.utils.translation import gettext as _
+from accounts.people import find_person, import_person
 from core.languages import is_language
 from questionnaires.action_items import add_action_item_keys
 from questionnaires.answer_options import save_options
@@ -236,7 +237,6 @@ def import_reviewees(organization, reviewees_data, conflict_resolution='skip'):
     Returns:
         dict: Import result with counts and warnings
     """
-    from accounts.models import Reviewee
 
     result = {
         'created': 0,
@@ -255,10 +255,11 @@ def import_reviewees(organization, reviewees_data, conflict_resolution='skip'):
             email = reviewee_data['email']
 
             # Check if reviewee exists (match by email within organization)
-            existing = Reviewee.objects.filter(
-                organization=organization,
-                email=email
-            ).first()
+            existing = find_person(organization, email)
+            person = {
+                'name': name, 'department': reviewee_data.get('department', ''),
+                'is_active': reviewee_data.get('is_active', True), 'is_reviewee': reviewee_data.get('is_reviewee', True),
+            }
 
             if existing:
                 if conflict_resolution == 'skip':
@@ -266,17 +267,18 @@ def import_reviewees(organization, reviewees_data, conflict_resolution='skip'):
                     continue
 
                 elif conflict_resolution == 'overwrite':
-                    existing.name = name
-                    existing.department = reviewee_data.get('department', '')
-                    existing.is_active = reviewee_data.get('is_active', True)
-                    existing.save()
+                    import_person(organization, email=email, **person)
                     result['updated'] += 1
                     continue
 
                 elif conflict_resolution == 'duplicate':
                     # Create with modified email
                     original_email = email
-                    email = f"imported_{email}"
+                    email = f"imported_{original_email}"
+                    suffix = 2
+                    while find_person(organization, email):
+                        email = f"imported{suffix}_{original_email}"
+                        suffix += 1
                     add_warning(
                         _('Created duplicate reviewee: %(name)s with email %(email)s (original: %(original)s)'),
                         name=name,
@@ -285,13 +287,7 @@ def import_reviewees(organization, reviewees_data, conflict_resolution='skip'):
                     )
 
             # Create new reviewee
-            Reviewee.objects.create(
-                organization=organization,
-                name=name,
-                email=email,
-                department=reviewee_data.get('department', ''),
-                is_active=reviewee_data.get('is_active', True),
-            )
+            import_person(organization, email=email, **person)
             result['created'] += 1
 
         except Exception as e:

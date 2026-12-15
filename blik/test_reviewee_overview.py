@@ -10,6 +10,7 @@ from django.urls import reverse
 
 from accounts.factories import OrgUnitFactory, OrgUnitMembershipFactory, RevieweeFactory, UserProfileFactory
 from accounts.models import OrgUnitMembership, Reviewee
+from accounts.people import make_reviewee
 from accounts.permissions import assign_organization_admin, assign_organization_member
 from core.factories import OrganizationFactory
 from questionnaires.factories import QuestionFactory, QuestionnaireFactory
@@ -167,7 +168,7 @@ class RevieweeOverviewTests(TestCase):
         self.org.save()
         profile = UserProfileFactory(organization=self.org, user__email='reader@acme.example')
         assign_organization_member(profile.user)
-        person = Reviewee.objects.get(organization=self.org, email=profile.user.email)
+        person = make_reviewee(self.org, email=profile.user.email)[0]
         # Email matching is case-insensitive, as on the person's page.
         person.email = 'Reader@acme.example'
         person.save()

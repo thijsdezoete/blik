@@ -1,10 +1,11 @@
 import uuid
 from django.contrib.auth.models import User
 from django.db import models
+from django.db.models.functions import Lower
 from django.utils.translation import gettext, gettext_lazy as _
 from django.utils.crypto import get_random_string
 from core.models import TimeStampedModel, Organization
-from core.managers import OrganizationManager
+from core.managers import OrganizationManager, PersonManager
 from reviews.groups import groups_for
 
 
@@ -151,7 +152,6 @@ class PasswordResetToken(TimeStampedModel):
 
 
 class Reviewee(TimeStampedModel):
-    """Person being reviewed in 360 feedback"""
     # Public UUID for external references (API, URLs)
     uuid = models.UUIDField(
         default=uuid.uuid4,
@@ -179,18 +179,26 @@ class Reviewee(TimeStampedModel):
         verbose_name=_('language')
     )
     is_active = models.BooleanField(_('active'), default=True)
+    is_reviewee = models.BooleanField(
+        _('reviewee'), default=True, help_text=_('Gets reviews. Without it the person only reviews others.'))
 
-    objects = OrganizationManager()
+    objects = PersonManager()
 
     class Meta:
         verbose_name = _('reviewee')
         verbose_name_plural = _('reviewees')
         db_table = 'reviewees'
         ordering = ['name']
-        unique_together = ['organization', 'email']
+        constraints = [
+            models.UniqueConstraint('organization', Lower('email'), name='reviewee_unique_email'),
+        ]
 
     def __str__(self):
         return f"{self.name} ({self.email})"
+
+    def save(self, *args, **kwargs):
+        self.email = self.email.strip().lower()
+        super().save(*args, **kwargs)
 
 
 class OrgUnit(TimeStampedModel):

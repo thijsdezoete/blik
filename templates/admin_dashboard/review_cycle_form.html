@@ -23,6 +23,18 @@
     </div>
     {% endif %}
 
+    {% if yourself %}
+    <section class="card" aria-labelledby="yourself-title">
+        <div class="card-header"><h2 class="card-title" id="yourself-title">{% trans 'Try it on yourself' %}</h2></div>
+        <form method="post" action="{% url 'reviewee_make' yourself.uuid %}">
+            {% csrf_token %}
+            <div class="card-body"><p>{% trans 'Ask a few colleagues you trust for feedback on you. You see the report your team would get.' %}</p>
+                <p class="help-text">{% trans 'You are only a reviewer now. This button adds you to the reviewees.' %}</p></div>
+            <div class="card-footer"><button type="submit" class="btn btn-primary">{% trans 'Start a test cycle' %}</button></div>
+        </form>
+    </section>
+    {% endif %}
+
     <section class="card" aria-labelledby="one-person-title">
         <div class="card-header"><h2 class="card-title" id="one-person-title">{% trans 'One person' %}</h2></div>
         <form method="get" action="{% url 'review_cycle_create' %}" id="personForm">
@@ -47,6 +59,7 @@
         </form>
     </section>
 
+    {% if reviewees %}
     <section class="card" aria-labelledby="several-people-title">
         <div class="card-header"><h2 class="card-title" id="several-people-title">{% trans 'Several people' %}</h2></div>
         <form method="post" action="{% url 'review_cycle_create' %}" id="cycleForm" data-sends-mail="reviewer">
@@ -184,6 +197,7 @@
             </div>
         </form>
     </section>
+    {% endif %}
 </div>
 
 <script src="{% url 'javascript-catalog' %}?language={{ LANGUAGE_CODE }}"></script>
@@ -206,6 +220,7 @@
     });
 
     const form = document.getElementById('cycleForm');
+    if (!form) return;
     const box = document.getElementById('bulkCount');
     const questionnaire = document.getElementById('questionnaire');
     const toggles = form.querySelectorAll('.category-toggle');

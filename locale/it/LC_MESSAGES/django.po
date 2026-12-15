@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 22:29+0000\n"
+"POT-Creation-Date: 2026-12-15 23:46+0000\n"
 "PO-Revision-Date: 2026-11-09 17:08+0000\n"
 "Last-Translator: Chris Maugino <maugino@gmail.com>\n"
 "Language-Team: Italian\n"
@@ -424,6 +424,10 @@ msgid_plural "%(count)s invitations are queued and go out within about five minu
 msgstr[0] "%(count)s email di invito verrà inviata entro circa cinque minuti."
 msgstr[1] "%(count)s email di invito verranno inviate entro circa cinque minuti."
 
+#, python-format
+msgid "%(email)s is deactivated. Only an organization administrator can reactivate this person."
+msgstr "Il profilo %(email)s è disattivato. Solo un amministratore dell’organizzazione può riattivare questa persona."
+
 #, fuzzy, python-format
 #| msgid "Invitation sent to %(email)s"
 msgid "The invitation to %(email)s is withdrawn."
@@ -451,6 +455,10 @@ msgstr "Invio di invito a %(email)s"
 #, python-format
 msgid "Failed to send invitation: %(error)s"
 msgstr "Non inviato l'invito: %(error)s"
+
+#, python-format
+msgid "Your access to %(organization)s is deactivated. Please ask the person who invited you."
+msgstr "Il tuo accesso a %(organization)s è disattivato. Chiedi alla persona che ti ha invitato."
 
 msgid "This invitation has expired or been used."
 msgstr "Questo invito è scaduto o è stato utilizzato."
@@ -572,6 +580,9 @@ msgstr "Attivo"
 msgid "reviewee"
 msgstr "persona valutata"
 
+msgid "Gets reviews. Without it the person only reviews others."
+msgstr "Riceve valutazioni. Altrimenti la persona valuta solo gli altri."
+
 msgid "reviewees"
 msgstr "persone valutate"
 
@@ -653,6 +664,16 @@ msgstr "Etichetta della valutazione %(value)s"
 #| msgid "Department (Optional)"
 msgid "Department: %(value)s"
 msgstr "Dipartimento (Opzionale)"
+
+msgid "Only a reviewer"
+msgstr "Solo valutatore"
+
+msgid "Reviewee"
+msgstr "Persona valutata"
+
+#, python-format
+msgid "%(name)s has a running review. Close it first."
+msgstr "È in corso una valutazione di %(name)s. Chiudila prima."
 
 msgid "Authentication required"
 msgstr "Autenticazione richiesta"
@@ -1043,8 +1064,30 @@ msgstr "Nome Z–A"
 msgid "Largest self/others difference"
 msgstr "La differenza più grande tra sé/altri"
 
+msgid "Reviewer"
+msgstr "Valutatore"
+
+msgid "You are not in the list of reviewees, so you cannot start a review for yourself. Ask an administrator of your organization."
+msgstr "Non sei nella lista delle persone valutate, quindi non puoi avviare un ciclo di valutazione per te. Chiedi a un amministratore della tua organizzazione."
+
 msgid "Another person in your organization already has this email address."
 msgstr "Un’altra persona della tua organizzazione ha già questo indirizzo email."
+
+#, python-format
+msgid "%(name)s is already a reviewee. Nothing was changed."
+msgstr "%(name)s è già una persona valutata. Non è stato modificato nulla."
+
+#, python-format
+msgid "Reviewee \"%(name)s\" created successfully."
+msgstr "persona valutata \"%(name)s\" creato con successo."
+
+#, python-format
+msgid "%(name)s was only a reviewer and is now a reviewee too."
+msgstr "%(name)s era solo valutatore e ora è anche una persona valutata."
+
+#, python-format
+msgid "%(name)s was deactivated and is now active again, with the earlier reviews."
+msgstr "Il profilo di %(name)s era disattivato ed è di nuovo attivo, con le valutazioni precedenti."
 
 msgid "No organization found. Please run setup first."
 msgstr "Nessuna organizzazione trovata. avvia prima la configurazione."
@@ -1053,27 +1096,15 @@ msgid "You can only create a reviewee profile for yourself."
 msgstr "Puoi creare solo un profilo persona valutata per te stesso."
 
 #, python-format
-msgid "%(email)s is already in the list. Nothing was changed."
-msgstr "%(email)s è già nell’elenco. Non è stato modificato nulla."
-
-#, python-format
-msgid "%(email)s is deactivated. Only an organization administrator can reactivate this person."
-msgstr "Il profilo %(email)s è disattivato. Solo un amministratore dell’organizzazione può riattivare questa persona."
-
-#, python-format
-msgid "%(name)s was deactivated and is now active again, with the earlier details and reviews."
-msgstr "Il profilo di %(name)s era disattivato ed è di nuovo attivo, con i dati e le valutazioni precedenti."
-
-#, python-format
-msgid "Reviewee \"%(name)s\" created successfully."
-msgstr "persona valutata \"%(name)s\" creato con successo."
-
-#, python-format
 msgid "Error creating reviewee: %(error)s"
 msgstr "Errore durante la creazione della persona valutata: %(error)s"
 
 msgid "Name and email are required."
 msgstr "Sono richiesti nome ed email."
+
+#, python-format
+msgid "%(name)s is only a reviewer now. Earlier reviews and reports stay."
+msgstr "%(name)s ora è solo valutatore. Le valutazioni e i report precedenti restano."
 
 msgid "You do not have permission to edit reviewees. Only organization administrators can access this feature."
 msgstr "Non hai il permesso di modificare le persone valutate. Solo gli amministratori delle organizzazioni possono accedere a questa funzione."
@@ -1286,9 +1317,6 @@ msgstr "Creato %(count)s cicli di valutazione. Non sono ancora stati inviati inv
 #, python-format
 msgid "Error creating review cycle: %(error)s"
 msgstr "ciclo di valutazione che crea errori: %(error)s"
-
-msgid "You are not in the list of reviewees, so you cannot start a review for yourself. Ask an administrator of your organization."
-msgstr "Non sei nella lista delle persone valutate, quindi non puoi avviare un ciclo di valutazione per te. Chiedi a un amministratore della tua organizzazione."
 
 msgid "No pending cycles to send invitations for."
 msgstr "Nessun ciclo in sospeso per cui inviare inviti."
@@ -4754,9 +4782,6 @@ msgstr "Controlla l’elenco qui sotto e fai clic su <em>Invia inviti</em> per m
 msgid "You can also skip for now and send individual invitations later from the cycles list."
 msgstr "Puoi anche saltare per ora e inviare gli inviti individuali più avanti dalla lista dei cicli."
 
-msgid "Reviewee"
-msgstr "Persona valutata"
-
 msgid "Created"
 msgstr "Creazione"
 
@@ -4820,6 +4845,9 @@ msgstr[1] ""
 
 msgid "Add the people who get feedback. They need no account."
 msgstr ""
+
+msgid "Try it on yourself"
+msgstr "Provalo su di te"
 
 #, fuzzy
 #| msgid "Create a review cycle"
@@ -6638,9 +6666,6 @@ msgstr "Avviso sulla privacy"
 
 msgid "Email addresses are never displayed to protect reviewer anonymity. Only response status is shown."
 msgstr "Gli indirizzi email non vengono mai mostrati per proteggere l'anonimato dei valutatori. Viene mostrato solo lo stato della risposta."
-
-msgid "Reviewer"
-msgstr "Valutatore"
 
 msgid "Response Status"
 msgstr "Stato della risposta"
@@ -8547,6 +8572,15 @@ msgstr "I cicli in corso continuano e i tuoi report restano disponibili. Per ini
 msgid "Credits left: <strong>%(cycle_credits)s</strong>. Each cycle you create uses one credit."
 msgstr "cicli di valutazione rimanenti: <strong>%(cycle_credits)s</strong>. Ogni ciclo che crei ne utilizza uno."
 
+msgid "Ask a few colleagues you trust for feedback on you. You see the report your team would get."
+msgstr "Chiedi un feedback su di te ad alcuni colleghi di cui ti fidi. Vedi il report che riceverebbe il tuo team."
+
+msgid "You are only a reviewer now. This button adds you to the reviewees."
+msgstr "Ora sei solo valutatore. Questo pulsante ti aggiunge alle persone valutate."
+
+msgid "Start a test cycle"
+msgstr "Avvia un ciclo di test"
+
 msgid "One person"
 msgstr "Una persona"
 
@@ -8779,8 +8813,14 @@ msgstr "Dettagli modifica"
 msgid "View latest report"
 msgstr "Visualizza l'ultimo rapporto"
 
+msgid "Make reviewee"
+msgstr "Aggiungi alle persone valutate"
+
 msgid "Start review (preview first)"
 msgstr "Avvia la valutazione (prima l’anteprima)"
+
+msgid "Change to only a reviewer"
+msgstr "Cambia in solo valutatore"
 
 #, fuzzy
 #| msgid "Name, email or department"
@@ -8806,6 +8846,10 @@ msgstr ""
 msgid "Read the combined results when the review is closed."
 msgstr ""
 
+#, python-format
+msgid "%(name)s can give feedback to others and gets no reviews. Make this person a reviewee to start a review."
+msgstr "%(name)s può dare feedback ad altri e non riceve valutazioni. Aggiungi questa persona alle persone valutate per avviare una valutazione."
+
 msgid "The questionnaire of the next review."
 msgstr "Il questionario del prossimo ciclo di valutazione."
 
@@ -8818,12 +8862,15 @@ msgstr "Invia email di invito immediatamente dopo il ciclo di creazione"
 msgid "Edit Reviewee"
 msgstr "Modifica persona valutata"
 
-msgid "Create Reviewee"
-msgstr "Crea persona valutata"
+msgid "Add Reviewee"
+msgstr "Aggiungi persona valutata"
 
 #, python-format
 msgid "Update information for %(name)s"
 msgstr "Aggiornamenti per %(name)s"
+
+msgid "Add a person who will receive 360-degree feedback: somebody new, or a reviewer you already have."
+msgstr "Aggiungi una persona che riceverà un feedback a 360 gradi: una persona nuova o un valutatore già presente."
 
 msgid "Add a new person who will receive 360-degree feedback"
 msgstr "Aggiungi una nuova persona che riceverà un feedback a 360 gradi"
@@ -8854,6 +8901,10 @@ msgstr "Linguaggio delle email a questa persona e della sua autovalutazione."
 msgid "Update Reviewee"
 msgstr "Aggiorna persona valutata"
 
+#, python-format
+msgid "A new department, managed by %(name)s."
+msgstr ""
+
 msgid "The new person manages this department"
 msgstr ""
 
@@ -8863,10 +8914,6 @@ msgid "Manager (optional)"
 msgstr "Fasi (opzionali)"
 
 msgid "A new department, managed by this person."
-msgstr ""
-
-#, python-format
-msgid "A new department, managed by %(name)s."
 msgstr ""
 
 msgid "A new department, without a manager yet."
@@ -8879,9 +8926,6 @@ msgstr "Trova le persone, monitora i loro feedback e pianifica la prossima valut
 msgid "%(current)s / %(max)s reviewees (%(remaining)s remaining)"
 msgstr "%(current)s / %(max)s recensioni (%(remaining)s rimanente)"
 
-msgid "Add Reviewee"
-msgstr "Aggiungi persona valutata"
-
 msgid "Add Myself"
 msgstr "Aggiungo me stesso"
 
@@ -8890,6 +8934,9 @@ msgstr "Filtra per stato della valutazione"
 
 msgid "All people"
 msgstr "Tutte le persone"
+
+msgid "Only reviewers"
+msgstr "Solo valutatori"
 
 msgid "Name, email or department"
 msgstr "Nome, email o dipartimento"
@@ -8918,6 +8965,12 @@ msgstr "Positivo: si valuta più in alto. Negativo: si valuta più in basso. Zer
 msgid "A difference is shown only when there is enough feedback to protect anonymity. Use it as a conversation starter, not a performance score."
 msgstr "Una differenza si manifesta solo quando c'è abbastanza feedback per proteggere l'anonimato. Usalo come inizio di conversazione, non come punteggio di prestazione."
 
+msgid "These people can give feedback and get no reviews themselves."
+msgstr "Queste persone possono dare feedback e non ricevono valutazioni."
+
+msgid "They do not count for your plan."
+msgstr "Non contano per il tuo piano."
+
 msgid "Review status"
 msgstr "Stato della valutazione"
 
@@ -8933,6 +8986,12 @@ msgstr "Non ancora selezionato"
 msgid "Start a new review"
 msgstr "Inizia una nuova recensione"
 
+msgid "No reviewees yet"
+msgstr "Nessuna persona valutata per ora"
+
+msgid "Add your first reviewee to start creating review cycles"
+msgstr "Aggiungi la prima persona valutata per iniziare a creare cicli di valutazione"
+
 msgid "No people match these filters."
 msgstr "Nessuno corrisponde a questi filtri."
 
@@ -8946,14 +9005,11 @@ msgstr "Mostrare %(first)s–%(last)s di %(total)s persone"
 msgid "Reviewee pages"
 msgstr "Pagine delle persone valutate"
 
-msgid "No reviewees yet"
-msgstr "Nessuna persona valutata per ora"
-
-msgid "Add your first reviewee to start creating review cycles"
-msgstr "Aggiungi la prima persona valutata per iniziare a creare cicli di valutazione"
-
 msgid "Add yourself as a reviewee to start receiving feedback"
 msgstr "Aggiungiti a te stesso come persona persona valutata per iniziare a ricevere feedback"
+
+msgid "An administrator of your organization adds the reviewees."
+msgstr "Un amministratore della tua organizzazione aggiunge le persone valutate."
 
 #, python-format
 msgid "Send Reminders - %(name)s"
@@ -10565,9 +10621,6 @@ msgstr "Hai cambiato idea? Mantieni l'abbonamento prima di %(date)s, e nulla cam
 
 msgid "Go to your open cycles"
 msgstr "Vai ai tuoi cicli aperti"
-
-msgid "Start a test cycle"
-msgstr "Avvia un ciclo di test"
 
 msgid "Start a new review cycle"
 msgstr "Avvia un nuovo ciclo di valutazione"

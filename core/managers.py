@@ -71,6 +71,11 @@ class OrganizationManager(models.Manager):
         return self.get_queryset().for_organization(organization, include_deleted=include_deleted)
 
 
+class PersonManager(OrganizationManager):
+    def reviewees(self, organization):
+        return self.for_organization(organization).filter(is_active=True, is_reviewee=True)
+
+
 class QuestionnaireManager(models.Manager):
     """
     Manager for Questionnaire with special handling for default templates.

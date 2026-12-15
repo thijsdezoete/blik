@@ -5,9 +5,11 @@ import re
 
 from django.contrib.auth.models import User
 from django.http import QueryDict
+from django.template.defaultfilters import floatformat
 from django.test import TestCase
 from django.urls import reverse
 
+from accounts.factories import RevieweeFactory
 from accounts.models import Reviewee, UserProfile
 from accounts.permissions import assign_organization_admin, ensure_permission_groups
 from core.models import Organization
@@ -145,6 +147,7 @@ class EditorTopicTests(TestCase):
         defaults = Questionnaire.objects.filter(organization=organization, is_default=True)
         self.assertEqual(list(defaults), [self.q])
         # The start of a cycle offers the default first, and marks only that one
+        RevieweeFactory(organization=organization)
         form = self.client.get(reverse('review_cycle_create')).content.decode()
         self.assertEqual(form.count('(Default)'), 1)
         self.assertLess(form.index('Team lead 360'), form.index('Old default'))
@@ -751,7 +754,7 @@ class EditorReportCardTests(TestCase):
         report = self.post(action='refresh').json()['slots']['report']
         score = example_score(self.question)
 
-        self.assertIn(f'({score:.1f} x 2) / 2 = {score:.2f}<', report)
+        self.assertIn(f'({score:.1f} x 2) / 2 = {floatformat(score, -2)}<', report)
         self.assertIn('<td>Counts double</td>', report)
         self.assertIn('data-level="agency"', report)
         self.assertNotIn('data-level="skill"', report)

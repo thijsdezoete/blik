@@ -43,7 +43,7 @@
 .dash-steps li.is-done { color: var(--text-secondary); }
 .dash-steps li.is-done b::before { content: "\2713\00a0"; color: var(--success); }
 .dash-steps li.is-next { border-color: var(--primary); }
-.dash-steps .dash-actions { margin-top: auto; padding-top: 0.75rem; }
+.dash-steps .dash-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: auto; padding-top: 0.75rem; }
 .dash-later { display: flex; align-items: center; gap: 1.5rem; padding: 1rem 1.125rem; border: 1px dashed var(--border); border-radius: 8px; font-size: 0.875rem; }
 .dash-later .dash-what b { display: block; font-size: 0.9375rem; }
 .dash-later .dash-buttons { display: flex; gap: 0.75rem; flex-shrink: 0; align-items: center; margin: 0; }

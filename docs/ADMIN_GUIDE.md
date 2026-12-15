@@ -167,15 +167,37 @@ Both columns are visible at first and can be switched off under **Columns**. The
 
 Every row has the same two buttons: **View** opens the page of the person, and the **⋯** menu holds the other steps. The menu has **View Cycle** for a person with a running review, **Start review** (**Start a new review** when a review runs), **View latest report**, **Edit details** and **Delete**. A user who may not manage the organization sees only **View Cycle** and **View latest report** there.
 
+### Reviewees and reviewers
+
+A **reviewee** gets reviews. A **reviewer** only gives feedback to others. A new person in a reviewer field (on the page of a reviewee, or on the page that assigns reviewers) becomes a reviewer, not a reviewee. A team member is a reviewer too: somebody who signs up or accepts an invitation does not become a reviewee.
+
+Only active reviewees count for your plan, and only if you have a subscription. Reviewers and team members never count: you can invite them also when the plan is full. If you pay with credits, a review cycle costs one credit. A reviewee costs no credit, and there is no limit on the number of reviewees.
+
+The tab **Only reviewers** of the reviewee list shows the reviewers. To review one of them, make the person a reviewee in one of these ways:
+
+- Click **Make reviewee** on the tab or on the page of the person.
+- Click **Add Reviewee** and type the name or the email. Blik suggests the reviewers you have. Choose one, and the form fills in what Blik knows.
+- To test Blik on yourself, open **New cycle** and click **Start a test cycle** under **Try it on yourself**. Blik shows this until the first review cycle exists.
+
+People who come in through a CSV import or the API become reviewees, also when they were a reviewer before. A new person from **Add member** in the org chart becomes a reviewee. A reviewer that you choose there stays a reviewer. Only an administrator can make somebody a reviewee.
+
+To invite a deactivated person again, you need the permission to manage the organization. The person then becomes active as a reviewer. An invitation from before the deactivation does not work any more.
+
+To go back, choose **Change to only a reviewer** in the **⋯** menu on the page of the person. The earlier reviews and reports stay. Blik refuses this while a review of the person runs.
+
+When your plan is full, Blik does not add a reviewee and says so.
+
+Blik recognises a person by the email address, and capitals make no difference.
+
 ### Creating Reviewees
 
-1. Navigate to **Dashboard → Reviewees → Create New**
+1. Navigate to **Dashboard → Reviewees → Add Reviewee**
 2. Enter:
    - **Name** - Full name of the person being reviewed
    - **Email** - Email for notifications (self-assessment link, report ready)
    - **Department** (optional) - Organizational unit
    - **Position** (optional) - Job title
-3. Click **Create Reviewee**
+3. Click **Add Reviewee**
 
 ### Editing Reviewees
 
@@ -253,7 +275,7 @@ Before the import, Blik shows the org chart as it is after the import. New units
 
 Blik checks the file before it writes anything. It reports these errors with the line number: an invalid email, an email that is in the file twice, an empty name, a manager who is not in the file, a manager name that matches more than one person (use the email instead), and a person who is their own manager. Nothing is imported while there is an error.
 
-**The import replaces the chart.** All current units are deleted and built again from the file. People who are not in the file stay in Blik as reviewees, but they are no longer in a unit. People in the file are matched by email: an existing reviewee gets the name and department from the file and is set active; a new reviewee is created. The reviewee limit of your plan applies to each new person.
+**The import replaces the chart.** All current units are deleted and built again from the file. People who are not in the file stay in Blik as reviewees, but they are no longer in a unit. People in the file are matched by email: an existing reviewee gets the name and department from the file and is set active; a new reviewee is created. A person who was only a reviewer becomes a reviewee. The reviewee limit of your plan applies to each person who becomes a reviewee: when there are not enough places, nothing is imported.
 
 ### Who Reviews Whom
 

@@ -5,6 +5,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from accounts.models import Reviewee, UserProfile
+from accounts.people import make_reviewee, make_reviewer_only
 from accounts.permissions import assign_organization_member, ensure_permission_groups
 from core.models import Organization
 from questionnaires.factories import QuestionnaireFactory
@@ -20,8 +21,7 @@ class CycleCreatePermissionTests(TestCase):
         self.member = User.objects.create_user(username='m', email='member@acme.example', password='pw')
         UserProfile.objects.create(user=self.member, organization=self.org)
         assign_organization_member(self.member)
-        self.own, _ = Reviewee.objects.get_or_create(
-            organization=self.org, email='member@acme.example', defaults={'name': 'Member'})
+        self.own = make_reviewee(self.org, email='member@acme.example')[0]
         self.colleague = Reviewee.objects.create(organization=self.org, email='colleague@acme.example', name='Colleague')
         self.questionnaire = QuestionnaireFactory(organization=self.org)
 
@@ -141,6 +141,25 @@ class CycleCreatePermissionTests(TestCase):
 
         self.assertRedirects(response, reverse('admin_dashboard'), fetch_redirect_response=False)
         self.assertEqual(len(get_messages(response.wsgi_request)), 1)
+
+    def test_new_cycle_offers_a_first_test_to_an_admin_who_is_only_a_reviewer(self):
+        from accounts.permissions import assign_organization_admin
+        make_reviewer_only(self.own)
+        self.client.force_login(self.member)
+        self.assertRedirects(self.client.get(reverse('review_cycle_create')), reverse('admin_dashboard'),
+                             fetch_redirect_response=False)
+
+        self.member.profile.can_create_cycles_for_others = True
+        self.member.profile.save()
+        assign_organization_admin(self.member)
+        Reviewee.objects.filter(pk=self.colleague.pk).delete()
+        self.assertEqual(self.client.get(reverse('review_cycle_create')).context['yourself'], self.own)
+
+        response = self.client.post(reverse('reviewee_make', args=[self.own.uuid]))
+
+        self.assertRedirects(response, reverse('reviewee_detail', args=[self.own.uuid]), fetch_redirect_response=False)
+        self.assertEqual(list(Reviewee.objects.reviewees(self.org)), [self.own])
+        self.assertIsNone(self.client.get(reverse('review_cycle_create')).context['yourself'])
 
     def test_new_cycle_with_a_person_leads_to_the_page_of_that_person(self):
         report = self.with_permission_and_a_direct_report()

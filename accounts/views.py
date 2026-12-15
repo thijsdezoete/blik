@@ -10,6 +10,7 @@ from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.utils.translation import gettext as _
 from django_ratelimit.decorators import ratelimit
+from accounts.invitation_views import deactivated_text
 from accounts.models import UserProfile, OrganizationInvitation, PasswordResetToken
 from accounts.services import create_user_with_email_as_username
 from accounts.forms import ForgotPasswordForm, FreeSignupForm, ResetPasswordForm
@@ -120,6 +121,10 @@ def signup_view(request):
             return redirect('login')
     except OrganizationInvitation.DoesNotExist:
         messages.error(request, _('Invalid invitation.'))
+        return redirect('login')
+    refusal = deactivated_text(invitation)
+    if refusal:
+        messages.error(request, refusal)
         return redirect('login')
 
     if request.method == 'POST':

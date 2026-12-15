@@ -16,11 +16,11 @@ from django.utils.translation import gettext as _, ngettext
 from django.views.decorators.http import require_POST
 from accounts import sender_identity
 from accounts.models import OrganizationInvitation
-from accounts.permissions import managers_without_account, organization_admin_required
+from accounts.people import ReviewRunning, add_reviewer, find_person
+from accounts.permissions import can_manage_organization, managers_without_account, organization_admin_required
 from core.languages import recipient_language
 from core.email import inviter_name, send_email
 from core.url import get_absolute_url
-from subscriptions.utils import check_user_limit
 
 
 def invitation_email(org, user, invite_url, message=''):
@@ -106,12 +106,25 @@ def invite_managers(request):
             queued += 1
     if not queued:
         messages.error(request, _('Select at least one manager.'))
-    if queued:
+    else:
         messages.success(request, ngettext(
             '%(count)s invitation is queued and goes out within about five minutes.',
             '%(count)s invitations are queued and go out within about five minutes.',
             queued) % {'count': queued})
     return redirect('org_chart')
+
+
+def bring_back(user, org, email):
+    person = find_person(org, email)
+    if person is None or person.is_active:
+        return None
+    if not can_manage_organization(user):
+        return _('%(email)s is deactivated. Only an organization administrator can reactivate this person.') % {
+            'email': person.email}
+    try:
+        add_reviewer(org, name=person.name, email=person.email)
+    except ReviewRunning as e:
+        return str(e)
 
 
 def _open_invitation_or_404(request, pk):
@@ -137,6 +150,10 @@ def withdraw_invitation(request, pk):
 def resend_invitation(request, pk):
     """Send an open invitation again: a new link, seven more days, the same message. The cron sends it."""
     invitation = _open_invitation_or_404(request, pk)
+    refusal = bring_back(request.user, invitation.organization, invitation.email)
+    if refusal:
+        messages.error(request, refusal)
+        return redirect('team_list')
     open_invitation(invitation.organization, invitation.email, request.user, invitation.message,
                     email_queued_at=timezone.now())
     messages.success(request, _('The invitation to %(email)s is queued and goes out within about five minutes.')
@@ -168,10 +185,9 @@ def send_invitation(request):
             messages.error(request, _('Email address is required.'))
             return redirect('admin_dashboard')
 
-        # Check user limit
-        allowed, error_message = check_user_limit(request)
-        if not allowed:
-            messages.error(request, error_message)
+        refusal = bring_back(request.user, org, email)
+        if refusal:
+            messages.error(request, refusal)
             return redirect('team_list')
 
         # Check if invitation already exists
@@ -243,6 +259,14 @@ def invitation_preview(request):
     return JsonResponse({'subject': subject, 'html': html})
 
 
+def deactivated_text(invitation):
+    person = find_person(invitation.organization, invitation.email)
+    if person is None or person.is_active:
+        return None
+    return _('Your access to %(organization)s is deactivated. Please ask the person who invited you.') % {
+        'organization': invitation.organization.name}
+
+
 def accept_invitation(request, token):
     """Accept invitation - redirects to login if user exists, or shows signup form"""
     invitation = get_object_or_404(OrganizationInvitation, token=token)
@@ -250,10 +274,14 @@ def accept_invitation(request, token):
     if not invitation.is_valid():
         messages.error(request, _('This invitation has expired or been used.'))
         return redirect('login')
+    refusal = deactivated_text(invitation)
+    if refusal:
+        messages.error(request, refusal)
+        return redirect('login')
 
     # Check if user already exists with this email
     from django.contrib.auth.models import User
-    existing_user = User.objects.filter(email=invitation.email).first()
+    existing_user = User.objects.filter(email__iexact=invitation.email).first()
 
     if existing_user:
         # User exists - create profile and mark invitation accepted

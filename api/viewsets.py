@@ -192,6 +192,8 @@ class RevieweeViewSet(TokenScopeMixin, viewsets.ModelViewSet):
 
         if self.action == "list":
             qs = qs.annotate(review_count=Count("review_cycles"))
+            if self.request.query_params.get("include_reviewers") != "true":
+                qs = qs.filter(is_reviewee=True)
 
         return qs
 
@@ -266,11 +268,12 @@ class RevieweeViewSet(TokenScopeMixin, viewsets.ModelViewSet):
 
         for data in reviewees_data:
             serializer = RevieweeSerializer(data=data, context={"request": request})
-            if serializer.is_valid():
+            try:
+                serializer.is_valid(raise_exception=True)
                 serializer.save()
                 created.append(serializer.data)
-            else:
-                errors.append({"data": data, "errors": serializer.errors})
+            except ValidationError as e:
+                errors.append({"data": data, "errors": e.detail})
 
         response_status = status.HTTP_201_CREATED if created else status.HTTP_400_BAD_REQUEST
 

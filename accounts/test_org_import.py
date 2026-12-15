@@ -368,7 +368,7 @@ class ImportViewTests(TestCase):
 
         ensure_permission_groups()
         org = OrganizationFactory()
-        subscribe(org, max_employees=3)  # the admin's own reviewee row and Ada fill two seats
+        subscribe(org, max_employees=2)
         RevieweeFactory(organization=org, email='ada@x.example')
         user = UserFactory()
         UserProfileFactory(user=user, organization=org)

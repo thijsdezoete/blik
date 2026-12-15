@@ -237,8 +237,12 @@ chips, and the addresses go in one hidden field with that name, joined with `, `
 `data-search="off"` the picker has no people search and no "Create new reviewee", so only
 addresses are possible. The list closes when the focus leaves the picker.
 
+With `data-creates="reviewer"` a new person only reviews others. Without it a new person is a
+reviewee, and the list marks the people who are only reviewers. Use it on every field that
+chooses the people who give feedback.
+
 - Classes: `.reviewee-picker`, `.rp-chips`, `.rp-chip`, `.rp-chip-remove`, `.rp-input`, `.rp-dropdown`
-- Attributes: `data-reviewee-picker`, `data-field-name`, `data-email-field-name`, `data-search`, `data-initial`, `data-placeholder`
+- Attributes: `data-reviewee-picker`, `data-field-name`, `data-email-field-name`, `data-search`, `data-creates`, `data-initial`, `data-placeholder`
 - Stylesheet: `main.css`
 - Template: `templates/admin_dashboard/partials/reviewee_reviewers_card.html`
 

@@ -31,7 +31,7 @@
                 <b>{% trans 'Add people' %}</b>
                 {% if step.done %}{% blocktrans trimmed count counter=step.count %}{{ counter }} reviewee added. A reviewee needs no account.{% plural %}{{ counter }} reviewees added. They need no account.{% endblocktrans %}
                 {% else %}{% trans 'Add the people who get feedback. They need no account.' %}
-                {% if step.next %}<div class="dash-actions"><a href="{% url 'reviewee_list' %}" class="btn btn-sm btn-primary">{% trans 'Add people' %}</a></div>{% endif %}{% endif %}
+                {% if step.next %}<div class="dash-actions"><a href="{% url 'reviewee_list' %}" class="btn btn-sm btn-primary">{% trans 'Add people' %}</a>{% if perms.accounts.can_manage_organization %}<a href="{% url 'review_cycle_create' %}" class="btn btn-sm btn-secondary">{% trans 'Try it on yourself' %}</a>{% endif %}</div>{% endif %}{% endif %}
                 {% elif step.key == 'cycle' %}
                 <b>{% trans 'Create the first cycle' %}</b>
                 {% if step.done %}{% blocktrans trimmed count counter=step.count %}{{ counter }} cycle created.{% plural %}{{ counter }} cycles created.{% endblocktrans %}

@@ -2619,6 +2619,7 @@ body {
     box-shadow: var(--shadow-md);
 }
 .rp-dropdown[hidden] { display: none; }
+.card:has(.rp-dropdown:not([hidden])) { overflow: visible; }
 
 .rp-option {
     display: flex;

@@ -254,12 +254,12 @@ fetch(`${BASE_URL}/cycles/`, {
                             <tr>
                                 <td><code>GET</code></td>
                                 <td><code>/api/v1/reviewees/</code></td>
-                                <td>List all reviewees</td>
+                                <td>List all reviewees; <code>?include_reviewers=true</code> adds the people who only review others</td>
                             </tr>
                             <tr>
                                 <td><code>POST</code></td>
                                 <td><code>/api/v1/reviewees/</code></td>
-                                <td>Create reviewee</td>
+                                <td>Create a reviewee, or make an existing reviewer one</td>
                             </tr>
                             <tr>
                                 <td><code>GET</code></td>

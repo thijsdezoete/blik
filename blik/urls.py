@@ -69,6 +69,7 @@ urlpatterns = [
     # Org chart
     path('dashboard/org-chart/', admin_views.org_chart, name='org_chart'),
     path('dashboard/org-chart/place/', admin_views.org_chart_place, name='org_chart_place'),
+    path('dashboard/org-chart/import/template/', admin_views.org_chart_csv_template, name='org_chart_csv_template'),
     path('dashboard/org-chart/import/', admin_views.org_chart_import, name='org_chart_import'),
     path('dashboard/org-chart/import/columns/', admin_views.org_chart_import_map, name='org_chart_import_map'),
     path('dashboard/org-chart/units/create/', admin_views.org_chart_unit_create, name='org_chart_unit_create'),

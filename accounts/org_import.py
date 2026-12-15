@@ -175,7 +175,7 @@ def check_rows(rows):
 
 
 def count_new_people(organization, rows):
-    """How many people in `rows` need a seat: they are not active reviewees of the organization yet."""
+    """How many people in `rows` are not yet reviewees of the organization."""
     emails = {row['email'].lower() for row in rows}
     return len(emails - set(Reviewee.objects.reviewees(organization).values_list('email', flat=True)))
 
@@ -268,8 +268,6 @@ def import_org_chart(organization, rows, deactivate_missing=False, dry_run=False
             for profile in UserProfile.objects.filter(organization=organization).select_related('user')
             if is_organization_admin(profile.user) or can_manage_organization(profile.user)
         }
-        # Nor does it deactivate people who only review others: a file of the company does not
-        # have an outside reviewer.
         missing = (Reviewee.objects.reviewees(organization)
                    .exclude(pk__in=[p.pk for p in people.values()])
                    .annotate(email_lower=Lower('email')).exclude(email_lower__in=admins).order_by('name'))

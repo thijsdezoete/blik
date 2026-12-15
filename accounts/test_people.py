@@ -1,4 +1,3 @@
-"""Who becomes a reviewee, who stays a reviewer, and who takes a seat: the rules of accounts/people.py."""
 import re
 import threading
 from importlib import import_module
@@ -19,7 +18,6 @@ from subscriptions.testing import subscribe
 from subscriptions.utils import employee_headroom
 
 EMAIL = 'dana@acme.example'
-# The state of the person before: None, or (is_reviewee, is_active).
 BEFORE = {
     'nobody': None,
     'reviewer': (False, True),
@@ -30,7 +28,6 @@ BEFORE = {
 
 
 def put(organization, before):
-    """The person in the state `before`, or None."""
     if BEFORE[before] is None:
         return None
     is_reviewee, is_active = BEFORE[before]
@@ -54,7 +51,6 @@ class PeopleTests(TestCase):
                     .values_list('is_reviewee', 'is_active'))
 
     def each(self, check):
-        """check(before, email, person) from every state before, with the email in two spellings."""
         for before in BEFORE:
             for email in (EMAIL, ' Dana@ACME.example '):
                 with self.subTest(before=before, email=email), transaction.atomic():
@@ -105,7 +101,7 @@ class PeopleTests(TestCase):
 
         def check(before, email, _was):
             people = self.people()
-            if before == 'reviewee':  # has a seat already
+            if before == 'reviewee':
                 make_reviewee(self.org, name='New name', email=email)
             else:
                 with self.assertRaises(PlanFull):
@@ -146,17 +142,17 @@ class PeopleTests(TestCase):
 
 
 class OnlyOneWayTests(TestCase):
-    def test_no_other_code_creates_people(self):
-        """A new way to add a person must use accounts/people.py, or the rules above do not hold for it."""
+    def test_no_other_code_creates_people_or_changes_who_is_a_reviewee(self):
         allowed = {
             'accounts/people.py',
-            'reports/sample.py',  # the sample report, rolled back
+            'reports/sample.py',
             'core/management/commands/generate_demo_data.py',
             'core/management/commands/generate_screenshot_data.py',
         }
         creates = re.compile(
             r'\bReviewee(\.objects\.(create|get_or_create|update_or_create|bulk_create))?\('
-            r'|\breviewees\.(create|get_or_create|update_or_create|bulk_create)\(')
+            r'|\breviewees\.(create|get_or_create|update_or_create|bulk_create)\('
+            r'|\.is_reviewee = |\bupdate\([^)]*is_reviewee=')
         root = Path(settings.BASE_DIR)
         own = {path.split('.')[0] for path in settings.INSTALLED_APPS if (root / path.split('.')[0]).is_dir()}
         found = {
@@ -165,12 +161,10 @@ class OnlyOneWayTests(TestCase):
             if 'migrations' not in path.parts and not path.name.startswith(('test', 'factories'))
             and creates.search(re.sub(r'class Reviewee\(', '', path.read_text()))
         }
-        self.assertEqual(found - allowed, set())
+        self.assertEqual(found - allowed, set(), 'Add people with accounts/people.py: it has the rules for seats and duplicates.')
 
 
 class MergeMigrationTests(TestCase):
-    """Migration accounts.0020, run on pairs the constraint does not allow any more."""
-
     def setUp(self):
         self.org = OrganizationFactory()
         constraint = next(c for c in Reviewee._meta.constraints if c.name == 'reviewee_unique_email')
@@ -178,7 +172,6 @@ class MergeMigrationTests(TestCase):
             editor.remove_constraint(Reviewee, constraint)
         self.old = RevieweeFactory(organization=self.org, email='placeholder@acme.example', department='')
         self.new = RevieweeFactory(organization=self.org, email=EMAIL, department='Sales')
-        # update(): save() stores the email in lower case.
         Reviewee.objects.filter(pk=self.old.pk).update(email='Dana@acme.example', is_active=False)
 
     def merge(self):
@@ -217,16 +210,30 @@ class MergeMigrationTests(TestCase):
         rows = set(SetupReviewer.objects.values_list('setup__reviewee', 'person'))
         self.assertEqual(rows, {(self.old.pk, blair.pk), (self.old.pk, casey.pk), (blair.pk, self.old.pk)})
 
+    def test_nobody_is_in_two_groups_of_a_list_after_the_merge(self):
+        blair, casey = (RevieweeFactory(organization=self.org) for _ in range(2))
+        lists = {p.pk: ReviewSetup.objects.create(reviewee=p) for p in (self.old, self.new, casey)}
+        for owner, group, person, email in (
+                (self.old, 'peer', blair, ''), (self.new, 'manager', blair, ''),
+                (self.old, 'direct_report', None, 'guest@partner.example'), (self.new, 'peer', None, 'guest@partner.example'),
+                (casey, 'peer', self.old, ''), (casey, 'manager', self.new, '')):
+            SetupReviewer.objects.create(setup=lists[owner.pk], category=group, person=person, email=email)
+
+        self.merge()
+
+        self.assertEqual(set(SetupReviewer.objects.values_list('setup__reviewee', 'category', 'person', 'email')), {
+            (self.old.pk, 'manager', blair.pk, ''), (self.old.pk, 'direct_report', None, 'guest@partner.example'),
+            (casey.pk, 'manager', self.old.pk, '')})
+
 
 def at_once(fn):
-    """fn(0) and fn(1) in two threads released together; their results or exceptions."""
     barrier, results = threading.Barrier(2), []
 
     def worker(number):
         try:
             barrier.wait(timeout=5)
             results.append(fn(number))
-        except Exception as exc:  # collected for the assertions
+        except Exception as exc:
             results.append(exc)
         finally:
             connections.close_all()

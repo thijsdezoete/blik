@@ -3,7 +3,6 @@ from unittest.mock import patch
 from django.test import TestCase, Client
 from django.urls import reverse
 
-from accounts.models import Reviewee
 from accounts.permissions import assign_organization_admin
 from core.factories import OrganizationFactory, UserFactory
 from accounts.factories import UserProfileFactory, RevieweeFactory
@@ -36,13 +35,7 @@ class BulkCycleCreationTestCase(TestCase):
             RevieweeFactory(organization=self.org, name=f'Reviewee {i}')
             for i in range(3)
         ]
-        # Saving a UserProfile auto-creates a Reviewee via post_save signal
-        # (accounts/signals.py). Bulk cycle creation targets *every* active
-        # reviewee in the org, so derive the expected count at runtime rather
-        # than hard-coding len(self.reviewees).
-        self.expected_cycle_count = Reviewee.objects.for_organization(
-            self.org
-        ).filter(is_active=True).count()
+        self.expected_cycle_count = len(self.reviewees)
 
         self.client = Client()
         self.client.force_login(self.user)

@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 23:29+0000\n"
+"POT-Creation-Date: 2026-12-15 23:46+0000\n"
 "Language: de_Informal\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -49,7 +49,7 @@ msgstr ""
 msgid "Make %(name)s a reviewee"
 msgstr ""
 
-msgid "%(name)s already gives feedback as a reviewer. Earlier answers stay as they are."
+msgid "%(name)s is already in Blik as a reviewer. Earlier answers stay as they are."
 msgstr ""
 
 msgid "Type an email address"

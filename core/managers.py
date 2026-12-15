@@ -72,10 +72,7 @@ class OrganizationManager(models.Manager):
 
 
 class PersonManager(OrganizationManager):
-    """Manager of the people of an organization (accounts.Reviewee)."""
-
     def reviewees(self, organization):
-        """The people who get reviews and take a seat of the plan: not those who only review others."""
         return self.for_organization(organization).filter(is_active=True, is_reviewee=True)
 
 

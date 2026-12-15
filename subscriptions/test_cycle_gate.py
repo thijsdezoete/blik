@@ -28,9 +28,7 @@ class CycleGateBase(TestCase):
             RevieweeFactory(organization=self.org, name=f'Reviewee {i}') for i in range(3)
         ]
         self.reviewee = self.reviewees[0]
-        # A UserProfile auto-creates a Reviewee for its user (accounts/signals.py).
-        self.active_reviewees = Reviewee.objects.for_organization(
-            self.org).filter(is_active=True).count()
+        self.active_reviewees = Reviewee.objects.reviewees(self.org).count()
         self.client = Client()
         self.client.force_login(self.user)
 

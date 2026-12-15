@@ -169,18 +169,23 @@ Every row has the same two buttons: **View** opens the page of the person, and t
 
 ### Reviewees and reviewers
 
-A **reviewee** gets reviews. A **reviewer** only gives feedback to others. A new person in a reviewer field (on the page of a reviewee, or on the page that assigns reviewers) becomes a reviewer, not a reviewee. Only active reviewees count for your plan.
+A **reviewee** gets reviews. A **reviewer** only gives feedback to others. A new person in a reviewer field (on the page of a reviewee, or on the page that assigns reviewers) becomes a reviewer, not a reviewee. A team member is a reviewer too: somebody who signs up or accepts an invitation does not become a reviewee.
+
+Only active reviewees count for your plan, and only if you have a subscription. Reviewers and team members never count: you can invite them also when the plan is full. If you pay with credits, a review cycle costs one credit. A reviewee costs no credit, and there is no limit on the number of reviewees.
 
 The tab **Only reviewers** of the reviewee list shows the reviewers. To review one of them, make the person a reviewee in one of these ways:
 
 - Click **Make reviewee** on the tab or on the page of the person.
 - Click **Add Reviewee** and type the name or the email. Blik suggests the reviewers you have. Choose one, and the form fills in what Blik knows.
+- To test Blik on yourself, open **New cycle** and click **Start a test cycle** under **Try it on yourself**. Blik shows this until the first review cycle exists.
 
-People who come in through a CSV import, the API, **Add member** in the org chart or an accepted invitation become reviewees, also when they were a reviewer before.
+People who come in through a CSV import or the API become reviewees, also when they were a reviewer before. A new person from **Add member** in the org chart becomes a reviewee. A reviewer that you choose there stays a reviewer. Only an administrator can make somebody a reviewee.
+
+To invite a deactivated person again, you need the permission to manage the organization. The person then becomes active as a reviewer. An invitation from before the deactivation does not work any more.
 
 To go back, choose **Change to only a reviewer** in the **⋯** menu on the page of the person. The earlier reviews and reports stay. Blik refuses this while a review of the person runs.
 
-When your plan is full, Blik does not add a reviewee and says so. It does not send an invitation to a person who needs a place either. When the plan fills up after the invitation went out, the person cannot accept it yet: the invitation stays open until it expires.
+When your plan is full, Blik does not add a reviewee and says so.
 
 Blik recognises a person by the email address, and capitals make no difference.
 

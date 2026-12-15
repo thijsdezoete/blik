@@ -167,7 +167,7 @@ class BulkChartDerivationTests(TestCase):
         RevieweeFactory(organization=self.org, email='bob@example.com')
         previous = ReviewCycleFactory(reviewee=alice, questionnaire=self.questionnaire)
         ReviewerTokenFactory(cycle=previous, category='peer', reviewer_email='pal@example.com')
-        people = Reviewee.objects.filter(organization=self.org, is_active=True).count()
+        people = Reviewee.objects.reviewees(self.org).count()
 
         def preview(source):
             data = self.client.post(reverse('review_cycle_bulk_preview'), {'bulk_source': source}).json()

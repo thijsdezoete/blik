@@ -27,7 +27,6 @@
                 <div class="form-group">
                     <label for="name" class="form-label">{% trans 'Name' %} *</label>
                     {% if reviewers_by_name %}
-                    {# The reviewers of the organization are suggested: choosing one makes them a reviewee too. #}
                     <div data-suggest-field data-field-name="name" data-input-id="name" data-required data-options="{{ reviewers_by_name }}" data-placeholder="{% trans 'John Doe' %}"></div>
                     {% else %}
                     <input

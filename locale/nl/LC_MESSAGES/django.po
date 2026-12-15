@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 23:29+0000\n"
+"POT-Creation-Date: 2026-12-15 23:46+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -421,6 +421,10 @@ msgstr[0] "%(count)s uitnodiging wordt binnen enkele minuten verzonden."
 msgstr[1] "%(count)s uitnodigingen worden binnen enkele minuten verzonden."
 
 #, python-format
+msgid "%(email)s is deactivated. Only an organization administrator can reactivate this person."
+msgstr "%(email)s is gedeactiveerd. Alleen een organisatiebeheerder kan deze persoon opnieuw activeren."
+
+#, python-format
 msgid "The invitation to %(email)s is withdrawn."
 msgstr "De uitnodiging aan %(email)s is ingetrokken."
 
@@ -447,8 +451,8 @@ msgid "Failed to send invitation: %(error)s"
 msgstr "Uitnodiging kon niet worden verzonden: %(error)s"
 
 #, python-format
-msgid "The plan of %(organization)s has no room for another person at the moment. Please ask the person who invited you. The invitation stays open."
-msgstr "Het abonnement van %(organization)s heeft op dit moment geen plaats voor nog een persoon. Vraag het na bij de persoon die je heeft uitgenodigd. De uitnodiging blijft open."
+msgid "Your access to %(organization)s is deactivated. Please ask the person who invited you."
+msgstr "Je toegang tot %(organization)s is gedeactiveerd. Vraag het na bij de persoon die je heeft uitgenodigd."
 
 msgid "This invitation has expired or been used."
 msgstr "Deze uitnodiging is verlopen of al gebruikt."
@@ -651,6 +655,10 @@ msgstr "Alleen feedbackgever"
 
 msgid "Reviewee"
 msgstr "Feedbackontvanger"
+
+#, python-format
+msgid "%(name)s has a running review. Close it first."
+msgstr "Voor %(name)s loopt nog een feedbackronde. Sluit die eerst af."
 
 msgid "Authentication required"
 msgstr "Inloggen vereist"
@@ -1043,6 +1051,9 @@ msgstr "Grootste verschil tussen zelfevaluatie en anderen"
 msgid "Reviewer"
 msgstr "Feedbackgever"
 
+msgid "You are not in the list of reviewees, so you cannot start a review for yourself. Ask an administrator of your organization."
+msgstr "Je staat niet in de lijst met feedbackontvangers, dus je kunt geen feedbackronde voor jezelf starten. Vraag het aan een beheerder van je organisatie."
+
 msgid "Another person in your organization already has this email address."
 msgstr "Een andere persoon in je organisatie heeft dit e-mailadres al."
 
@@ -1055,8 +1066,8 @@ msgid "Reviewee \"%(name)s\" created successfully."
 msgstr "Feedbackontvanger \"%(name)s\" aangemaakt."
 
 #, python-format
-msgid "%(name)s already gives feedback as a reviewer, and is now a reviewee too."
-msgstr "%(name)s geeft al feedback als feedbackgever en is nu ook feedbackontvanger."
+msgid "%(name)s was only a reviewer and is now a reviewee too."
+msgstr "%(name)s was alleen feedbackgever en is nu ook feedbackontvanger."
 
 #, python-format
 msgid "%(name)s was deactivated and is now active again, with the earlier reviews."
@@ -1069,10 +1080,6 @@ msgid "You can only create a reviewee profile for yourself."
 msgstr "Je kunt alleen voor jezelf een profiel als feedbackontvanger aanmaken."
 
 #, python-format
-msgid "%(email)s is deactivated. Only an organization administrator can reactivate this person."
-msgstr "%(email)s is gedeactiveerd. Alleen een organisatiebeheerder kan deze persoon opnieuw activeren."
-
-#, python-format
 msgid "Error creating reviewee: %(error)s"
 msgstr "Fout bij het aanmaken van de feedbackontvanger: %(error)s"
 
@@ -1082,10 +1089,6 @@ msgstr "Naam en e-mailadres zijn verplicht."
 #, python-format
 msgid "%(name)s is only a reviewer now. Earlier reviews and reports stay."
 msgstr "%(name)s is nu alleen feedbackgever. Eerdere feedbackrondes en rapporten blijven bewaard."
-
-#, python-format
-msgid "%(name)s has a running review. Close it first."
-msgstr "Voor %(name)s loopt nog een feedbackronde. Sluit die eerst af."
 
 msgid "You do not have permission to edit reviewees. Only organization administrators can access this feature."
 msgstr "Je hebt geen toestemming om feedbackontvangers te bewerken. Alleen organisatiebeheerders hebben toegang tot deze functie."
@@ -1290,9 +1293,6 @@ msgstr "%(count)s feedbackrondes aangemaakt. Er zijn nog geen uitnodigingen verz
 #, python-format
 msgid "Error creating review cycle: %(error)s"
 msgstr "Fout bij het aanmaken van de feedbackronde: %(error)s"
-
-msgid "You are not in the list of reviewees, so you cannot start a review for yourself. Ask an administrator of your organization."
-msgstr "Je staat niet in de lijst met feedbackontvangers, dus je kunt geen feedbackronde voor jezelf starten. Vraag het aan een beheerder van je organisatie."
 
 msgid "No pending cycles to send invitations for."
 msgstr "Er zijn geen openstaande feedbackrondes om uitnodigingen voor te verzenden."
@@ -4732,6 +4732,9 @@ msgstr[1] "%(counter)s feedbackontvangers toegevoegd. Ze hebben geen account nod
 msgid "Add the people who get feedback. They need no account."
 msgstr "Voeg de mensen toe die feedback krijgen. Ze hebben geen account nodig."
 
+msgid "Try it on yourself"
+msgstr "Probeer het uit op jezelf"
+
 msgid "Create the first cycle"
 msgstr "Eerste feedbackronde aanmaken"
 
@@ -8040,6 +8043,15 @@ msgstr "Lopende feedbackrondes gaan door en je rapporten blijven beschikbaar. Ko
 msgid "Credits left: <strong>%(cycle_credits)s</strong>. Each cycle you create uses one credit."
 msgstr "Credits over: <strong>%(cycle_credits)s</strong>. Elke feedbackronde die je aanmaakt, kost één credit."
 
+msgid "Ask a few colleagues you trust for feedback on you. You see the report your team would get."
+msgstr "Vraag een paar collega's die je vertrouwt om feedback over jou. Je ziet het rapport dat je team zou krijgen."
+
+msgid "You are only a reviewer now. This button adds you to the reviewees."
+msgstr "Je bent nu alleen feedbackgever. Met deze knop word je ook feedbackontvanger."
+
+msgid "Start a test cycle"
+msgstr "Proefronde starten"
+
 msgid "One person"
 msgstr "Eén persoon"
 
@@ -8289,8 +8301,8 @@ msgid "Read the combined results when the review is closed."
 msgstr "Lees de gecombineerde resultaten als de feedbackronde is afgesloten."
 
 #, python-format
-msgid "%(name)s gives feedback to others and gets no reviews. Make this person a reviewee to start a review."
-msgstr "%(name)s geeft feedback aan anderen en krijgt zelf geen feedback. Voeg deze persoon toe als feedbackontvanger om een feedbackronde te starten."
+msgid "%(name)s can give feedback to others and gets no reviews. Make this person a reviewee to start a review."
+msgstr "%(name)s kan feedback geven aan anderen en krijgt zelf geen feedback. Voeg deze persoon toe als feedbackontvanger om een feedbackronde te starten."
 
 msgid "The questionnaire of the next review."
 msgstr "De vragenlijst van de volgende feedbackronde."
@@ -8403,8 +8415,8 @@ msgstr "Positief: geeft zichzelf een hogere score. Negatief: geeft zichzelf een 
 msgid "A difference is shown only when there is enough feedback to protect anonymity. Use it as a conversation starter, not a performance score."
 msgstr "Een verschil wordt alleen getoond als er genoeg feedback is om de anonimiteit te beschermen. Gebruik het als startpunt voor een gesprek, niet als prestatiescore."
 
-msgid "These people give feedback and get no reviews themselves."
-msgstr "Deze personen geven feedback en krijgen zelf geen feedback."
+msgid "These people can give feedback and get no reviews themselves."
+msgstr "Deze mensen kunnen feedback geven en krijgen zelf geen feedback."
 
 msgid "They do not count for your plan."
 msgstr "Ze tellen niet mee voor je abonnement."
@@ -8424,6 +8436,12 @@ msgstr "Nog niet gekozen"
 msgid "Start a new review"
 msgstr "Nieuwe feedbackronde starten"
 
+msgid "No reviewees yet"
+msgstr "Nog geen feedbackontvangers"
+
+msgid "Add your first reviewee to start creating review cycles"
+msgstr "Voeg je eerste feedbackontvanger toe om feedbackrondes aan te maken"
+
 msgid "No people match these filters."
 msgstr "Geen personen gevonden met deze filters."
 
@@ -8437,14 +8455,11 @@ msgstr "%(first)s–%(last)s van %(total)s personen"
 msgid "Reviewee pages"
 msgstr "Pagina's met feedbackontvangers"
 
-msgid "No reviewees yet"
-msgstr "Nog geen feedbackontvangers"
-
-msgid "Add your first reviewee to start creating review cycles"
-msgstr "Voeg je eerste feedbackontvanger toe om feedbackrondes aan te maken"
-
 msgid "Add yourself as a reviewee to start receiving feedback"
 msgstr "Voeg jezelf toe als feedbackontvanger om feedback te krijgen"
+
+msgid "An administrator of your organization adds the reviewees."
+msgstr "Een beheerder van je organisatie voegt de feedbackontvangers toe."
 
 #, python-format
 msgid "Send Reminders - %(name)s"
@@ -10041,9 +10056,6 @@ msgstr "Ben je van gedachten veranderd? Behoud je abonnement vóór %(date)s, da
 
 msgid "Go to your open cycles"
 msgstr "Naar je open feedbackrondes"
-
-msgid "Start a test cycle"
-msgstr "Proefronde starten"
 
 msgid "Start a new review cycle"
 msgstr "Nieuwe feedbackronde starten"

@@ -16,8 +16,8 @@ from django.utils.translation import gettext as _, ngettext
 from django.views.decorators.http import require_POST
 from accounts import sender_identity
 from accounts.models import OrganizationInvitation
-from accounts.people import PlanFull, make_reviewee, seat_refusal
-from accounts.permissions import managers_without_account, organization_admin_required
+from accounts.people import ReviewRunning, add_reviewer, find_person
+from accounts.permissions import can_manage_organization, managers_without_account, organization_admin_required
 from core.languages import recipient_language
 from core.email import inviter_name, send_email
 from core.url import get_absolute_url
@@ -98,26 +98,33 @@ def invite_managers(request):
     selected = {email.lower() for email in request.POST.getlist('emails')}
     # Only queue: the send_queued_invitations cron sends the emails, so a slow
     # mail server does not hold up this request.
-    queued, refusal = 0, None
+    queued = 0
     for manager in managers_without_account(org):
         # The posted addresses only choose from this list; they never add to it.
         if not manager.invited and manager.email.lower() in selected:
-            # A manager who only reviews others becomes a reviewee on accepting.
-            refusal = seat_refusal(org, manager.email)
-            if refusal:
-                break
             open_invitation(org, manager.email.lower(), request.user, message, email_queued_at=timezone.now())
             queued += 1
-    if refusal:
-        messages.error(request, refusal)
-    elif not queued:
+    if not queued:
         messages.error(request, _('Select at least one manager.'))
-    if queued:
+    else:
         messages.success(request, ngettext(
             '%(count)s invitation is queued and goes out within about five minutes.',
             '%(count)s invitations are queued and go out within about five minutes.',
             queued) % {'count': queued})
     return redirect('org_chart')
+
+
+def bring_back(user, org, email):
+    person = find_person(org, email)
+    if person is None or person.is_active:
+        return None
+    if not can_manage_organization(user):
+        return _('%(email)s is deactivated. Only an organization administrator can reactivate this person.') % {
+            'email': person.email}
+    try:
+        add_reviewer(org, name=person.name, email=person.email)
+    except ReviewRunning as e:
+        return str(e)
 
 
 def _open_invitation_or_404(request, pk):
@@ -143,7 +150,7 @@ def withdraw_invitation(request, pk):
 def resend_invitation(request, pk):
     """Send an open invitation again: a new link, seven more days, the same message. The cron sends it."""
     invitation = _open_invitation_or_404(request, pk)
-    refusal = seat_refusal(invitation.organization, invitation.email)
+    refusal = bring_back(request.user, invitation.organization, invitation.email)
     if refusal:
         messages.error(request, refusal)
         return redirect('team_list')
@@ -178,8 +185,7 @@ def send_invitation(request):
             messages.error(request, _('Email address is required.'))
             return redirect('admin_dashboard')
 
-        # Who accepts becomes a reviewee.
-        refusal = seat_refusal(org, email)
+        refusal = bring_back(request.user, org, email)
         if refusal:
             messages.error(request, refusal)
             return redirect('team_list')
@@ -253,10 +259,12 @@ def invitation_preview(request):
     return JsonResponse({'subject': subject, 'html': html})
 
 
-def no_seat_text(organization):
-    """For the invited person: the plan filled up after the invitation was sent."""
-    return _('The plan of %(organization)s has no room for another person at the moment. Please ask the '
-             'person who invited you. The invitation stays open.') % {'organization': organization.name}
+def deactivated_text(invitation):
+    person = find_person(invitation.organization, invitation.email)
+    if person is None or person.is_active:
+        return None
+    return _('Your access to %(organization)s is deactivated. Please ask the person who invited you.') % {
+        'organization': invitation.organization.name}
 
 
 def accept_invitation(request, token):
@@ -265,6 +273,10 @@ def accept_invitation(request, token):
 
     if not invitation.is_valid():
         messages.error(request, _('This invitation has expired or been used.'))
+        return redirect('login')
+    refusal = deactivated_text(invitation)
+    if refusal:
+        messages.error(request, refusal)
         return redirect('login')
 
     # Check if user already exists with this email
@@ -276,20 +288,13 @@ def accept_invitation(request, token):
         from accounts.models import UserProfile
         from accounts.permissions import assign_organization_member
 
-        try:
-            with transaction.atomic():
-                profile, created = UserProfile.objects.get_or_create(
-                    user=existing_user,
-                    defaults={
-                        'organization': invitation.organization,
-                        'can_create_cycles_for_others': invitation.organization.default_users_can_create_cycles
-                    }
-                )
-                if profile.organization == invitation.organization:
-                    make_reviewee(invitation.organization, email=existing_user.email)
-        except PlanFull:
-            messages.error(request, no_seat_text(invitation.organization))
-            return redirect('login')
+        profile, created = UserProfile.objects.get_or_create(
+            user=existing_user,
+            defaults={
+                'organization': invitation.organization,
+                'can_create_cycles_for_others': invitation.organization.default_users_can_create_cycles
+            }
+        )
 
         if not created and profile.organization != invitation.organization:
             messages.error(

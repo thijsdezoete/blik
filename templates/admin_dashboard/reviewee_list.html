@@ -11,7 +11,7 @@
         <p class="help-text">{% blocktrans trimmed with current=subscription_status.current_reviewees max=subscription_status.max_employees remaining=subscription_status.reviewees_remaining %}{{ current }} / {{ max }} reviewees ({{ remaining }} remaining){% endblocktrans %}</p>
         {% endif %}
     </div>
-    <a href="{% url 'reviewee_create' %}" class="btn btn-primary">{% if perms.accounts.can_manage_organization %}{% trans 'Add Reviewee' %}{% else %}{% trans 'Add Myself' %}{% endif %}</a>
+    {% if can_add %}<a href="{% url 'reviewee_create' %}" class="btn btn-primary">{% if perms.accounts.can_manage_organization %}{% trans 'Add Reviewee' %}{% else %}{% trans 'Add Myself' %}{% endif %}</a>{% endif %}
 </div>
 
 {% if has_reviewees or is_filtered %}
@@ -63,7 +63,7 @@
     </div>
 
     <div class="card-body">
-        {% if reviewees and stage == 'reviewers' %}<p class="help-text">{% trans 'These people give feedback and get no reviews themselves.' %}{% if subscription_status.has_subscription %} {% trans 'They do not count for your plan.' %}{% endif %}</p>{% endif %}
+        {% if reviewees and stage == 'reviewers' %}<p class="help-text">{% trans 'These people can give feedback and get no reviews themselves.' %}{% if subscription_status.has_subscription %} {% trans 'They do not count for your plan.' %}{% endif %}</p>{% endif %}
         {% if reviewees %}
         <div class="table-wrapper" role="region" aria-label="{% trans 'Reviewees' %}" tabindex="0">
             <table class="table reviewees-table">
@@ -143,6 +143,8 @@
                 </tbody>
             </table>
         </div>
+        {% elif not is_filtered %}
+        <div class="empty-state"><h2 class="card-title">{% trans 'No reviewees yet' %}</h2><p class="help-text">{% trans 'Add your first reviewee to start creating review cycles' %}</p></div>
         {% else %}
         <div class="empty-state"><h2 class="card-title">{% trans 'No people match these filters.' %}</h2><p class="help-text">{% trans 'Try another name or clear the filters to see everyone.' %}</p></div>
         {% endif %}
@@ -172,7 +174,7 @@
 {% else %}
 <div class="card"><div class="card-body"><div class="empty-state">
     <h2 class="card-title">{% trans 'No reviewees yet' %}</h2>
-    <p class="help-text">{% if perms.accounts.can_manage_organization %}{% trans 'Add your first reviewee to start creating review cycles' %}{% else %}{% trans 'Add yourself as a reviewee to start receiving feedback' %}{% endif %}</p>
+    <p class="help-text">{% if perms.accounts.can_manage_organization %}{% trans 'Add your first reviewee to start creating review cycles' %}{% elif can_add %}{% trans 'Add yourself as a reviewee to start receiving feedback' %}{% else %}{% trans 'An administrator of your organization adds the reviewees.' %}{% endif %}</p>
 </div></div></div>
 {% endif %}
 

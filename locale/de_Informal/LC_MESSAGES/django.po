@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 23:29+0000\n"
+"POT-Creation-Date: 2026-12-15 23:46+0000\n"
 "Language: de_Informal\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -410,6 +410,10 @@ msgstr[0] ""
 msgstr[1] ""
 
 #, python-format
+msgid "%(email)s is deactivated. Only an organization administrator can reactivate this person."
+msgstr ""
+
+#, python-format
 msgid "The invitation to %(email)s is withdrawn."
 msgstr ""
 
@@ -436,7 +440,7 @@ msgid "Failed to send invitation: %(error)s"
 msgstr ""
 
 #, python-format
-msgid "The plan of %(organization)s has no room for another person at the moment. Please ask the person who invited you. The invitation stays open."
+msgid "Your access to %(organization)s is deactivated. Please ask the person who invited you."
 msgstr ""
 
 msgid "This invitation has expired or been used."
@@ -639,6 +643,10 @@ msgid "Only a reviewer"
 msgstr ""
 
 msgid "Reviewee"
+msgstr ""
+
+#, python-format
+msgid "%(name)s has a running review. Close it first."
 msgstr ""
 
 msgid "Authentication required"
@@ -1032,6 +1040,9 @@ msgstr ""
 msgid "Reviewer"
 msgstr ""
 
+msgid "You are not in the list of reviewees, so you cannot start a review for yourself. Ask an administrator of your organization."
+msgstr ""
+
 msgid "Another person in your organization already has this email address."
 msgstr ""
 
@@ -1044,7 +1055,7 @@ msgid "Reviewee \"%(name)s\" created successfully."
 msgstr ""
 
 #, python-format
-msgid "%(name)s already gives feedback as a reviewer, and is now a reviewee too."
+msgid "%(name)s was only a reviewer and is now a reviewee too."
 msgstr ""
 
 #, python-format
@@ -1058,10 +1069,6 @@ msgid "You can only create a reviewee profile for yourself."
 msgstr "Du kannst nur für dich selbst ein Profil als feedbacknehmende Person anlegen."
 
 #, python-format
-msgid "%(email)s is deactivated. Only an organization administrator can reactivate this person."
-msgstr ""
-
-#, python-format
 msgid "Error creating reviewee: %(error)s"
 msgstr ""
 
@@ -1070,10 +1077,6 @@ msgstr ""
 
 #, python-format
 msgid "%(name)s is only a reviewer now. Earlier reviews and reports stay."
-msgstr ""
-
-#, python-format
-msgid "%(name)s has a running review. Close it first."
 msgstr ""
 
 msgid "You do not have permission to edit reviewees. Only organization administrators can access this feature."
@@ -1278,9 +1281,6 @@ msgstr ""
 
 #, python-format
 msgid "Error creating review cycle: %(error)s"
-msgstr ""
-
-msgid "You are not in the list of reviewees, so you cannot start a review for yourself. Ask an administrator of your organization."
 msgstr ""
 
 msgid "No pending cycles to send invitations for."
@@ -4722,6 +4722,9 @@ msgstr[1] ""
 msgid "Add the people who get feedback. They need no account."
 msgstr ""
 
+msgid "Try it on yourself"
+msgstr ""
+
 msgid "Create the first cycle"
 msgstr ""
 
@@ -8033,6 +8036,15 @@ msgstr ""
 msgid "Credits left: <strong>%(cycle_credits)s</strong>. Each cycle you create uses one credit."
 msgstr ""
 
+msgid "Ask a few colleagues you trust for feedback on you. You see the report your team would get."
+msgstr ""
+
+msgid "You are only a reviewer now. This button adds you to the reviewees."
+msgstr ""
+
+msgid "Start a test cycle"
+msgstr ""
+
 msgid "One person"
 msgstr ""
 
@@ -8282,7 +8294,7 @@ msgid "Read the combined results when the review is closed."
 msgstr ""
 
 #, python-format
-msgid "%(name)s gives feedback to others and gets no reviews. Make this person a reviewee to start a review."
+msgid "%(name)s can give feedback to others and gets no reviews. Make this person a reviewee to start a review."
 msgstr ""
 
 msgid "The questionnaire of the next review."
@@ -8397,7 +8409,7 @@ msgstr ""
 msgid "A difference is shown only when there is enough feedback to protect anonymity. Use it as a conversation starter, not a performance score."
 msgstr "Eine Differenz wird nur angezeigt, wenn genug Feedback vorliegt, um die Anonymität zu wahren. Nutze sie als Gesprächsanlass, nicht als Leistungsbewertung."
 
-msgid "These people give feedback and get no reviews themselves."
+msgid "These people can give feedback and get no reviews themselves."
 msgstr ""
 
 msgid "They do not count for your plan."
@@ -8418,6 +8430,12 @@ msgstr ""
 msgid "Start a new review"
 msgstr ""
 
+msgid "No reviewees yet"
+msgstr ""
+
+msgid "Add your first reviewee to start creating review cycles"
+msgstr ""
+
 msgid "No people match these filters."
 msgstr ""
 
@@ -8431,13 +8449,10 @@ msgstr ""
 msgid "Reviewee pages"
 msgstr ""
 
-msgid "No reviewees yet"
-msgstr ""
-
-msgid "Add your first reviewee to start creating review cycles"
-msgstr ""
-
 msgid "Add yourself as a reviewee to start receiving feedback"
+msgstr ""
+
+msgid "An administrator of your organization adds the reviewees."
 msgstr ""
 
 #, python-format
@@ -10035,9 +10050,6 @@ msgid "Did you change your mind? Keep your subscription before %(date)s, and not
 msgstr "Hast du es dir anders überlegt? Wenn du dein Abonnement vor dem %(date)s behältst, ändert sich für dein Team nichts:"
 
 msgid "Go to your open cycles"
-msgstr ""
-
-msgid "Start a test cycle"
 msgstr ""
 
 msgid "Start a new review cycle"

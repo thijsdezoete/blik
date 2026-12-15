@@ -9,6 +9,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from accounts.models import Reviewee, UserProfile
+from accounts.people import make_reviewee
 from accounts.permissions import (
     assign_organization_admin,
     assign_organization_member,
@@ -92,8 +93,13 @@ class RevieweeCreateExistingPersonTests(RevieweeViewPermissionTestCase):
         self.assertRedirects(response, reverse('reviewee_detail', args=[self.reviewee.uuid]))
         self.assertEqual(self._people(), [('Dana Doe', True)])
 
-    def test_a_member_who_adds_themselves_gets_their_own_page(self):
-        own = Reviewee.objects.get(organization=self.org, email='member@acme.example')
+    def test_a_member_cannot_make_themselves_a_reviewee(self):
+        self._create(self.member, email='member@acme.example')
+
+        self.assertFalse(Reviewee.objects.reviewees(self.org).filter(email='member@acme.example').exists())
+
+    def test_a_member_who_is_a_reviewee_gets_their_own_page(self):
+        own = make_reviewee(self.org, email='member@acme.example')[0]
 
         response = self._create(self.member, email='member@acme.example')
 
@@ -105,7 +111,6 @@ class RevieweeCreateExistingPersonTests(RevieweeViewPermissionTestCase):
         response = self._create(self.admin)
 
         self.assertRedirects(response, reverse('reviewee_detail', args=[self.reviewee.uuid]))
-        # The form is what the admin sees: its name replaces the old one.
         self.assertEqual(self._people(), [('Someone Else', True)])
 
     def test_one_who_may_only_invite_cannot_reactivate(self):

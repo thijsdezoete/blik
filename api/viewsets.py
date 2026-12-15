@@ -192,7 +192,6 @@ class RevieweeViewSet(TokenScopeMixin, viewsets.ModelViewSet):
 
         if self.action == "list":
             qs = qs.annotate(review_count=Count("review_cycles"))
-            # The people who only review others are no reviewees: the search of the interface asks for them.
             if self.request.query_params.get("include_reviewers") != "true":
                 qs = qs.filter(is_reviewee=True)
 

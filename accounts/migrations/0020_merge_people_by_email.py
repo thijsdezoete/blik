@@ -3,12 +3,10 @@ from django.db.models import F
 from django.db.models.functions import Lower, Trim
 
 
-def merge_people(apps, schema_editor):
-    """
-    Make one person of those whose emails differ only in capitals, and store every email in lower case.
+KEEPER_PRIORITY = ('manager', 'direct_report', 'peer', 'other')
 
-    The oldest record stays and takes over the reviews, org chart places and reviewer rows of the others.
-    """
+
+def merge_people(apps, schema_editor):
     Reviewee = apps.get_model('accounts', 'Reviewee')
     kept = {}
     for person in Reviewee.objects.order_by('created_at', 'pk').only('pk', 'organization_id', 'email').iterator():
@@ -31,7 +29,6 @@ def _merge(apps, kept_pk, other_pk):
 
     for place in Membership.objects.filter(reviewee=other):
         same_unit = Membership.objects.filter(unit=place.unit_id, reviewee=kept).first()
-        # Row 0 is the manager row: that place wins.
         if same_unit and same_unit.row <= place.row:
             place.delete()
             continue
@@ -39,7 +36,8 @@ def _merge(apps, kept_pk, other_pk):
             same_unit.delete()
         Membership.objects.filter(pk=place.pk).update(reviewee=kept)
 
-    # The saved reviewer list of the other person joins that of the one who stays.
+    lists = set(SetupReviewer.objects.filter(person=other).values_list('setup', flat=True))
+
     other_list = ReviewSetup.objects.filter(reviewee=other).first()
     if other_list:
         kept_list = ReviewSetup.objects.filter(reviewee=kept).first()
@@ -51,6 +49,9 @@ def _merge(apps, kept_pk, other_pk):
                     setup=kept_list, category=row.category, person=row.person_id, email=row.email)
                 if not same.exists():
                     SetupReviewer.objects.filter(pk=row.pk).update(setup=kept_list)
+            if kept_list.questionnaire_id is None and other_list.questionnaire_id:
+                ReviewSetup.objects.filter(pk=kept_list.pk).update(questionnaire=other_list.questionnaire_id)
+            lists.add(kept_list.pk)
             other_list.delete()
 
     for row in SetupReviewer.objects.filter(person=other):
@@ -59,6 +60,8 @@ def _merge(apps, kept_pk, other_pk):
         else:
             SetupReviewer.objects.filter(pk=row.pk).update(person=kept)
     SetupReviewer.objects.filter(setup__reviewee=kept, person=kept).delete()
+    for pk in lists:
+        _one_group_per_person(apps, pk, kept.organization_id)
 
     Reviewee.objects.filter(pk=kept.pk).update(
         department=kept.department or other.department,
@@ -66,6 +69,22 @@ def _merge(apps, kept_pk, other_pk):
         is_active=kept.is_active or other.is_active,
     )
     other.delete()
+
+
+def _one_group_per_person(apps, setup_pk, organization_pk):
+    groups = {
+        group.code: (KEEPER_PRIORITY.index(group.kind) if group.kind in KEEPER_PRIORITY else 9, group.position)
+        for group in apps.get_model('reviews', 'ReviewerGroup').objects.filter(organization=organization_pk)
+    }
+    for position, kind in enumerate(KEEPER_PRIORITY):
+        groups.setdefault(kind, (position, 0))
+    rows = apps.get_model('accounts', 'SetupReviewer').objects.filter(setup=setup_pk).select_related('person')
+    seen = set()
+    for row in sorted(rows, key=lambda row: (groups.get(row.category, (9, 0)), row.pk)):
+        email = (row.person.email if row.person else row.email).strip().lower()
+        if email in seen:
+            row.delete()
+        seen.add(email)
 
 
 class Migration(migrations.Migration):

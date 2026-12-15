@@ -17,7 +17,6 @@ class IsOwnCycleTests(TestCase):
         UserProfile.objects.create(user=self.user, organization=self.acme)
 
     def cycle_in(self, organization):
-        # The account made Dana a person of their own organization already.
         reviewee, _created = Reviewee.objects.get_or_create(
             email='dana@shared.example', organization=organization, defaults={'name': 'Dana'})
         questionnaire = Questionnaire.objects.create(name='Q', organization=organization)

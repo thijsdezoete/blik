@@ -152,10 +152,6 @@ class PasswordResetToken(TimeStampedModel):
 
 
 class Reviewee(TimeStampedModel):
-    """
-    A person of the organization. With `is_reviewee` they get reviews and take a seat of the plan;
-    without it they only review others. accounts/people.py adds people and changes `is_reviewee`.
-    """
     # Public UUID for external references (API, URLs)
     uuid = models.UUIDField(
         default=uuid.uuid4,

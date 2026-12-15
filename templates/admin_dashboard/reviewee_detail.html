@@ -47,7 +47,7 @@
 
 <div class="rv-grid">
     <div class="rv-main">
-        {% if not reviewee.is_reviewee %}<section class="card"><div class="card-body"><p>{% blocktrans trimmed with name=reviewee.name %}{{ name }} gives feedback to others and gets no reviews. Make this person a reviewee to start a review.{% endblocktrans %}</p></div></section>{% endif %}
+        {% if not reviewee.is_reviewee %}<section class="card"><div class="card-body"><p>{% blocktrans trimmed with name=reviewee.name %}{{ name }} can give feedback to others and gets no reviews. Make this person a reviewee to start a review.{% endblocktrans %}</p></div></section>{% endif %}
         {% for review in current_reviews %}{% include 'admin_dashboard/partials/reviewee_current_review.html' %}{% endfor %}
         {% if results_first %}{% include 'admin_dashboard/partials/reviewee_results.html' %}{% endif %}
         {% if shows_reviewers %}{% include 'admin_dashboard/partials/reviewee_reviewers_card.html' %}{% endif %}

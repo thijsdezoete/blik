@@ -256,7 +256,6 @@ def import_reviewees(organization, reviewees_data, conflict_resolution='skip'):
 
             # Check if reviewee exists (match by email within organization)
             existing = find_person(organization, email)
-            # A file from before the mark has only reviewees.
             person = {
                 'name': name, 'department': reviewee_data.get('department', ''),
                 'is_active': reviewee_data.get('is_active', True), 'is_reviewee': reviewee_data.get('is_reviewee', True),
@@ -275,7 +274,11 @@ def import_reviewees(organization, reviewees_data, conflict_resolution='skip'):
                 elif conflict_resolution == 'duplicate':
                     # Create with modified email
                     original_email = email
-                    email = f"imported_{email}"
+                    email = f"imported_{original_email}"
+                    suffix = 2
+                    while find_person(organization, email):
+                        email = f"imported{suffix}_{original_email}"
+                        suffix += 1
                     add_warning(
                         _('Created duplicate reviewee: %(name)s with email %(email)s (original: %(original)s)'),
                         name=name,

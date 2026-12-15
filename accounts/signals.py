@@ -18,15 +18,15 @@ User = get_user_model()
 
 
 @receiver(post_save, sender=UserProfile)
-def create_reviewee_from_user(sender, instance, created, **kwargs):
+def add_person_of_user(sender, instance, created, **kwargs):
     """
-    A user who is nobody in the organization yet becomes a reviewee, so that team members are in the list.
-    Somebody who is there stays what they are: an accepted invitation makes them a reviewee itself.
+    A user who is nobody in the organization yet becomes a person who can review others, and takes no seat.
+    An admin makes them a reviewee when they get reviews. Somebody who is there stays what they are.
     """
     if not created:
         return
-    from accounts.people import find_person, make_reviewee
+    from accounts.people import add_reviewer, find_person
 
     user = instance.user
     if find_person(instance.organization, user.email) is None:
-        make_reviewee(instance.organization, email=user.email, name=user.get_full_name() or user.username)
+        add_reviewer(instance.organization, email=user.email, name=user.get_full_name() or user.username)

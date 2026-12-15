@@ -61,11 +61,21 @@ data-participant-tab="existing" aria-pressed="true">
                     </select>
                 </div>
 
-                <div style="max-height:18rem;overflow-y:auto;border:1px solid var(--border);padding:0.75rem;">
+                <div style="max-height:18rem;
+overflow-y:auto;
+border:1px solid var(--border-color);
+border-radius:0.375rem;
+background:var(--bg-secondary);
+color:var(--text-primary);
+padding:0.75rem;">
                     {% for employee in employees %}
                     <label data-participant-employee
                            data-unit-ids="{{ employee.campaign_unit_ids }}"
-                           style="display:flex;gap:0.5rem;padding:0.4rem;">
+                           style="display:flex;
+gap:0.5rem;
+padding:0.4rem;
+color:inherit;
+cursor:pointer;">
                         <input type="checkbox" name="reviewee_ids"
                                value="{{ employee.id }}">
                         <span>{{ employee.name }} ({{ employee.email }})</span>
@@ -163,63 +173,122 @@ data-participant-tab="existing" aria-pressed="true">
     </div>
 </dialog>
 
+
 <script>
 (function () {
-    const dialog = document.getElementById('campaignParticipantsDialog');
-    if (!dialog) return;
+    "use strict";
 
-    document.getElementById('campaign-open-participants')
-        .addEventListener('click', () => dialog.showModal());
+    function initialiseCampaignParticipants() {
+        const dialog = document.getElementById(
+            "campaignParticipantsDialog"
+        );
 
-    for (const id of ['campaign-close-participants', 'campaign-done-participants']) {
-        document.getElementById(id).addEventListener('click', () => dialog.close());
-    }
+        if (!dialog) return;
 
-    const panels = Array.from(dialog.querySelectorAll('[data-participant-panel]'));
+        const openButtons = document.querySelectorAll(
+            "[data-campaign-open-participants]"
+        );
 
-    const tabs = Array.from(
-        dialog.querySelectorAll('[data-participant-tab]')
-    );
+        const closeButton = document.getElementById(
+            "campaign-close-participants"
+        );
 
-    tabs.forEach(button => {
-        button.addEventListener('click', () => {
-            const selected = button.dataset.participantTab;
+        const doneButton = document.getElementById(
+            "campaign-done-participants"
+        );
 
-            panels.forEach(panel => {
-                panel.hidden = panel.dataset.participantPanel !== selected;
-            });
-
-            tabs.forEach(tab => {
-                const active = tab.dataset.participantTab === selected;
-                tab.setAttribute('aria-pressed', String(active));
-                tab.classList.toggle('btn-primary', active);
-                tab.classList.toggle('btn-secondary', !active);
+        openButtons.forEach(function (button) {
+            button.addEventListener("click", function () {
+                if (!dialog.open) dialog.showModal();
             });
         });
-    });
+
+        [closeButton, doneButton].forEach(function (button) {
+            if (button) {
+                button.addEventListener("click", function () {
+                    dialog.close();
+                });
+            }
         });
-    });
 
-    const search = document.getElementById('participant-search');
-    const unit = document.getElementById('participant-unit');
-    const employees = Array.from(
-        dialog.querySelectorAll('[data-participant-employee]')
-    );
+        const tabs = Array.from(
+            dialog.querySelectorAll("[data-participant-tab]")
+        );
 
-    function filterEmployees() {
-        const query = search.value.trim().toLowerCase();
-        const unitId = unit.value;
+        const panels = Array.from(
+            dialog.querySelectorAll("[data-participant-panel]")
+        );
 
-        employees.forEach(row => {
-            const matchesText = row.textContent.toLowerCase().includes(query);
-            const matchesUnit = !unitId ||
-                row.dataset.unitIds.split(',').includes(unitId);
+        function activateTab(name) {
+            tabs.forEach(function (tab) {
+                const active = tab.dataset.participantTab === name;
 
-            row.hidden = !(matchesText && matchesUnit);
+                tab.setAttribute("aria-pressed", String(active));
+                tab.classList.toggle("btn-primary", active);
+                tab.classList.toggle("btn-secondary", !active);
+            });
+
+            panels.forEach(function (panel) {
+                panel.hidden =
+                    panel.dataset.participantPanel !== name;
+            });
+        }
+
+        tabs.forEach(function (tab) {
+            tab.addEventListener("click", function () {
+                activateTab(tab.dataset.participantTab);
+            });
         });
+
+        activateTab("existing");
+
+        const search = document.getElementById(
+            "participant-search"
+        );
+
+        const unit = document.getElementById(
+            "participant-unit"
+        );
+
+        const employees = Array.from(
+            dialog.querySelectorAll("[data-participant-employee]")
+        );
+
+        function filterEmployees() {
+            const query = search ? search.value.trim().toLowerCase() : "";
+            const unitId = unit ? unit.value : "";
+
+            employees.forEach(function (row) {
+                const matchesText =
+                    row.textContent.toLowerCase().includes(query);
+
+                const matchesUnit =
+                    !unitId ||
+                    (row.dataset.unitIds || "")
+                        .split(",")
+                        .includes(unitId);
+
+                row.hidden = !(matchesText && matchesUnit);
+            });
+        }
+
+        if (search) {
+            search.addEventListener("input", filterEmployees);
+        }
+
+        if (unit) {
+            unit.addEventListener("change", filterEmployees);
+        }
     }
 
-    search.addEventListener('input', filterEmployees);
-    unit.addEventListener('change', filterEmployees);
+    if (document.readyState === "loading") {
+        document.addEventListener(
+            "DOMContentLoaded",
+            initialiseCampaignParticipants,
+            { once: true }
+        );
+    } else {
+        initialiseCampaignParticipants();
+    }
 })();
 </script>

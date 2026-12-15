@@ -35,7 +35,7 @@ style="display:flex;justify-content:space-between;align-items:center;gap:1rem;fl
 <h2 class="card-title">{% trans "Review cycles" %}</h2>
 {% if cycles and not campaign.is_archived %}
 <button type="button" class="btn btn-primary"
-id="campaign-open-participants">
+data-campaign-open-participants>
 {% trans "Add Participants" %}
 </button>
 {% endif %}
@@ -94,7 +94,7 @@ id="campaign-open-participants">
 </p>
 {% if not campaign.is_archived %}
 <button type="button" class="btn btn-primary"
-id="campaign-open-participants">
+data-campaign-open-participants>
 {% trans "Add Participants" %}
 </button>
 {% endif %}
@@ -105,10 +105,11 @@ id="campaign-open-participants">
 </div>
 
 {% if not campaign.is_archived %}
-<details class="card" style="margin-top:1rem;">
+<details class="card campaign-assignment" style="margin-top:1rem;">
 <summary class="card-header"
 style="cursor:pointer;padding:1rem 1.25rem;">
 <strong>{% trans "Assign existing review cycles" %}</strong>
+<span class="campaign-expand-icon" aria-hidden="true">⌄</span>
 </summary>
 
     <div class="card-body">
@@ -246,5 +247,36 @@ questionnaireFilter.addEventListener('change', filterCycles);
 {% if not campaign.is_archived %}
 {% include "admin_dashboard/campaign_participants.html" %}
 {% endif %}
+
+
+<style>
+.campaign-assignment > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    list-style: none;
+}
+
+.campaign-assignment > summary::-webkit-details-marker {
+    display: none;
+}
+
+.campaign-expand-icon {
+    font-size: 1.5rem;
+    line-height: 1;
+    transition: transform 0.2s ease;
+    color: var(--text-secondary, #64748b);
+}
+
+.campaign-assignment[open] .campaign-expand-icon {
+    transform: rotate(180deg);
+}
+
+.campaign-assignment > summary:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -3px;
+}
+</style>
 
 {% endblock %}

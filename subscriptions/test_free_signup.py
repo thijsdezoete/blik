@@ -1,3 +1,4 @@
+from django.contrib.auth.models import User
 from django.core import mail
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -26,6 +27,7 @@ class FreeSignupTests(TestCase):
         self.assertEqual(entitlement(org), 'credits')
         self.assertEqual(cycle_credits(org), 1)
         self.assertEqual(mail.outbox[0].to, ['new@example.com'])
+        self.assertFalse(User.objects.get(email='new@example.com').is_staff)
 
         reviewee = org.reviewees.get()  # a UserProfile auto-creates one (accounts/signals.py)
         questionnaire = QuestionnaireFactory(organization=org)

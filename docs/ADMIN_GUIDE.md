@@ -635,7 +635,8 @@ These cannot be guessed or enumerated, protecting privacy and preventing unautho
 
 ### Access Control
 
-- Admin dashboard requires staff user login
+- The dashboard requires a login; what a user sees there depends on their role and permissions
+- The Django admin (`/admin/`) is for the operator of the installation only. Organization admins have no access
 - Reviewee reports are accessible via secure token (no login required)
 - Feedback forms are accessible via token (anonymous, no login)
 

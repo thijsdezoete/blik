@@ -62,7 +62,7 @@ class OrganizationMiddleware:
 
     For authenticated users:
     - Uses their profile organization
-    - Falls back to first organization for staff/superuser without profiles
+    - Falls back to first organization for superusers without profiles
 
     For anonymous users:
     - Organization context not available (public endpoints only)

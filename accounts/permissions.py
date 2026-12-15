@@ -145,10 +145,6 @@ def assign_organization_admin(user):
     _drop_direct_grants(
         user, admin_group.permissions.values_list('codename', flat=True))
 
-    # Set is_staff flag for backward compatibility
-    user.is_staff = True
-    user.save()
-
     # Set can_create_cycles_for_others flag
     if hasattr(user, 'profile'):
         user.profile.can_create_cycles_for_others = True
@@ -181,10 +177,6 @@ def assign_organization_member(user, can_create_cycles_for_others=False):
     # Accounts made admin by a direct grant (the old setup page and import)
     # would otherwise stay admin.
     _drop_direct_grants(user, ADMIN_ROLE_CODENAMES)
-
-    # Ensure is_staff is False (not an admin)
-    user.is_staff = False
-    user.save()
 
     # Set can_create_cycles_for_others flag
     if hasattr(user, 'profile'):

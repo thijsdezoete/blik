@@ -83,7 +83,7 @@ def free_signup(email, name):
     if RoundPurchase.objects.filter(free_signup_inbox=inbox).exists():
         return None
     user, password = create_user_with_email_as_username(
-        email=email, password=None, is_staff=True, is_active=True,
+        email=email, password=None, is_active=True,
     )
     organization = _create_organization(user, name or email, email)
     RoundPurchase.objects.create(
@@ -126,7 +126,7 @@ def resolve_checkout_account(session):
 
     if user is None:
         user, password = create_user_with_email_as_username(
-            email=email, password=None, is_staff=True, is_active=True,
+            email=email, password=None, is_active=True,
         )
         return Account(organization=_create_organization(user, name, email),
                        user=user, user_created=True, password=password)

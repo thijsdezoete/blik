@@ -1,3 +1,6 @@
+from importlib import import_module
+
+from django.apps import apps
 from django.contrib.auth import get_user_model
 from django.conf import settings
 from django.contrib.auth.models import AnonymousUser, Group, Permission
@@ -65,7 +68,28 @@ class PermissionAssignmentTestCase(TestCase):
         self.assertFalse(user.groups.filter(name=ORG_MEMBER_GROUP).exists())
         self.assertTrue(user.groups.filter(name=ORG_ADMIN_GROUP).exists())
         self.assertTrue(user.has_perm('accounts.can_manage_organization'))
-        self.assertTrue(user.is_staff)
+
+    def test_an_organization_admin_cannot_open_the_django_admin(self):
+        """is_staff is for the platform operator, never for a customer."""
+        assign_organization_admin(self.user)
+        self.client.force_login(self._reload_user())
+
+        response = self.client.get(reverse('admin:index'))
+
+        self.assertRedirects(response, f"{reverse('admin:login')}?next={reverse('admin:index')}")
+
+    def test_the_migration_takes_staff_status_from_customer_admins_only(self):
+        in_group, direct, root, operator = (UserFactory(is_staff=True) for _ in range(4))
+        User.objects.filter(pk=root.pk).update(is_superuser=True)
+        for user in (in_group, root):
+            user.groups.add(Group.objects.get(name=ORG_ADMIN_GROUP))
+        direct.user_permissions.add(Permission.objects.get(codename='can_manage_organization'))
+
+        migration = import_module('accounts.migrations.0018_org_admins_are_not_staff')
+        migration.clear_staff_status(apps, None)
+
+        staff = set(User.objects.filter(is_staff=True).values_list('pk', flat=True))
+        self.assertEqual(staff, {root.pk, operator.pk})
 
     def _grant_directly(self, *codenames):
         content_type = ContentType.objects.get_for_model(UserProfile)

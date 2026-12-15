@@ -102,21 +102,46 @@
                 {% trans "Review cycle" %}
             </label>
 
-            <select id="campaign-cycle"
-                    name="cycle_id"
-                    class="form-control"
-                    required>
-                <option value="">
-                    {% trans "Select a review cycle" %}
-                </option>
+            <div id="campaign-cycle-picker">
+    <div style="display:flex; gap:0.75rem; align-items:center; flex-wrap:wrap; margin-bottom:0.75rem;">
+        <button type="button" class="btn btn-sm btn-secondary"
+                id="campaign-select-all">
+            {% trans "Select all" %}
+        </button>
+        <button type="button" class="btn btn-sm btn-secondary"
+                id="campaign-clear-selection">
+            {% trans "Clear selection" %}
+        </button>
+        <span id="campaign-selected-count" aria-live="polite">
+            0 selected
+        </span>
+    </div>
 
-                {% for cycle in available_cycles %}
-                <option value="{{ cycle.id }}">
-                    {{ cycle.reviewee.name }}
-                    ({{ cycle.questionnaire.name }})
-                </option>
-                {% endfor %}
-            </select>
+    <input type="search"
+           id="campaign-cycle-search"
+           class="form-control"
+           placeholder="{% trans 'Search review cycles' %}"
+           aria-label="{% trans 'Search review cycles' %}"
+           style="margin-bottom:0.75rem;">
+
+    <div style="max-height:20rem; overflow-y:auto; border:1px solid var(--border); border-radius:0.5rem; padding:0.75rem;">
+        {% for cycle in available_cycles %}
+        <label data-campaign-cycle-row
+               style="display:flex; gap:0.75rem; align-items:center; padding:0.5rem; cursor:pointer;">
+            <input type="checkbox"
+                   name="cycle_ids"
+                   value="{{ cycle.id }}"
+                   data-campaign-cycle-checkbox>
+            <span>
+                {{ cycle.reviewee.name }}
+                ({{ cycle.questionnaire.name }})
+            </span>
+        </label>
+        {% empty %}
+        <p class="help-text">{% trans "No unassigned review cycles available." %}</p>
+        {% endfor %}
+    </div>
+</div>
 
             <button type="submit"
                     class="btn btn-primary"
@@ -127,5 +152,56 @@
     </div>
 </div>
 {% endif %}
+
+
+<script>
+(function () {
+    const picker = document.getElementById('campaign-cycle-picker');
+    if (!picker) return;
+
+    const boxes = Array.from(
+        picker.querySelectorAll('[data-campaign-cycle-checkbox]')
+    );
+    const rows = Array.from(
+        picker.querySelectorAll('[data-campaign-cycle-row]')
+    );
+    const count = document.getElementById('campaign-selected-count');
+    const search = document.getElementById('campaign-cycle-search');
+    const selectAll = document.getElementById('campaign-select-all');
+    const clear = document.getElementById('campaign-clear-selection');
+
+    function updateCount() {
+        const selected = boxes.filter(box => box.checked).length;
+        count.textContent = selected + ' selected';
+    }
+
+    selectAll.addEventListener('click', function () {
+        rows.forEach(row => {
+            if (!row.hidden) {
+                row.querySelector('input').checked = true;
+            }
+        });
+        updateCount();
+    });
+
+    clear.addEventListener('click', function () {
+        boxes.forEach(box => box.checked = false);
+        updateCount();
+    });
+
+    search.addEventListener('input', function () {
+        const query = search.value.trim().toLowerCase();
+        rows.forEach(row => {
+            row.hidden = !row.textContent.toLowerCase().includes(query);
+        });
+    });
+
+    boxes.forEach(box => {
+        box.addEventListener('change', updateCount);
+    });
+
+    updateCount();
+})();
+</script>
 
 {% endblock %}

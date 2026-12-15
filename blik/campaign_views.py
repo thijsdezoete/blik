@@ -1,6 +1,7 @@
 from django import forms
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
@@ -208,15 +209,25 @@ def campaign_detail(request, campaign_id):
 @login_required
 @require_POST
 def campaign_assign_cycle(request, campaign_id):
+    """Atomically assign one or more existing cycles to a campaign."""
     org = campaign_admin(request)
 
-    campaign = get_object_or_404(
-        Campaign,
-        pk=campaign_id,
-        organization=org,
-    )
+    # Support the new checkbox form and older single-cycle requests.
+    submitted = request.POST.getlist('cycle_ids')
+    if not submitted:
+        single = request.POST.get('cycle_id')
+        if single:
+            submitted = [single]
 
-    cycle_id = request.POST.get('cycle_id')
+    try:
+        cycle_ids = list(dict.fromkeys(
+            int(value) for value in submitted
+        ))
+    except (TypeError, ValueError):
+        raise PermissionDenied(_('Invalid review cycle selection.'))
+
+    if not cycle_ids or any(pk <= 0 for pk in cycle_ids):
+        raise PermissionDenied(_('Select at least one review cycle.'))
 
     with transaction.atomic():
         campaign = get_object_or_404(
@@ -230,22 +241,32 @@ def campaign_assign_cycle(request, campaign_id):
                 _('Archived campaigns cannot accept review cycles.')
             )
 
-        cycle = get_object_or_404(
-            ReviewCycle.objects.select_for_update(),
-            pk=cycle_id,
-            reviewee__organization=org,
-            campaign__isnull=True,
+        cycles = list(
+            ReviewCycle.objects.select_for_update().filter(
+                pk__in=cycle_ids,
+                reviewee__organization=org,
+                campaign__isnull=True,
+            ).select_related('reviewee')
         )
 
-        cycle.campaign = campaign
-        cycle.save(update_fields=['campaign', 'updated_at'])
+        if len(cycles) != len(cycle_ids):
+            if len(cycle_ids) == 1:
+                raise Http404
+            raise PermissionDenied(
+                _('One or more selected cycles are unavailable.')
+            )
+
+        for cycle in cycles:
+            cycle.campaign = campaign
+            cycle.save(update_fields=['campaign', 'updated_at'])
 
     messages.success(
         request,
-        _('Review cycle added to campaign.'),
+        _('Review cycles added to campaign.'),
     )
 
     return redirect('campaign_detail', campaign_id=campaign.id)
+
 
 
 @login_required

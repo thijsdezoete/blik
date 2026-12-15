@@ -14,7 +14,7 @@ from django.contrib import messages
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
 from django.core.validators import validate_email
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.db.models import ProtectedError
 from django.db.models import Avg, Count, Exists, F, Max, OuterRef, Q, Subquery
 from django.db.models.functions import Lower
@@ -695,12 +695,22 @@ def department_choices(request):
     return {'department_units': units, 'department_units_json': json.dumps(units)}
 
 
+def to_person_page(request, organization, reviewee):
+    """The person's page, or the list for one who may add people but not read about them."""
+    if reviewee_page_access(request.user, organization, reviewee) is None:
+        return redirect('reviewee_list')
+    return redirect('reviewee_detail', reviewee_uuid=reviewee.uuid)
+
+
+EMAIL_TAKEN = gettext_lazy('Another person in your organization already has this email address.')
+
+
 @login_required
 def reviewee_create(request):
     """Create a new reviewee"""
     if request.method == 'POST':
         name = request.POST.get('name')
-        email = request.POST.get('email')
+        email = request.POST.get('email', '').strip()
         department = request.POST.get('department', '').strip()
         language = request.POST.get('language', '')
 
@@ -716,11 +726,33 @@ def reviewee_create(request):
                     messages.error(request, _('You can only create a reviewee profile for yourself.'))
                     return redirect('reviewee_list')
 
+            # The person can be there without this form: an accepted invitation, the org
+            # import and the people picker add them. A deactivated person is not in the list.
+            existing = Reviewee.objects.filter(
+                organization=organization, email__iexact=email).order_by('-is_active').first()
+            if existing and existing.is_active:
+                messages.info(request, _('%(email)s is already in the list. Nothing was changed.') % {
+                    'email': existing.email})
+                return to_person_page(request, organization, existing)
+            # Reactivating gives the person their account access back: as for
+            # deactivating, only for one who manages the organization.
+            if existing and not request.user.has_perm('accounts.can_manage_organization'):
+                messages.error(request, _('%(email)s is deactivated. Only an organization administrator can '
+                                          'reactivate this person.') % {'email': existing.email})
+                return redirect('reviewee_list')
+
             # Check employee limit
             allowed, error_message = check_employee_limit(organization)
             if not allowed:
                 messages.error(request, error_message)
                 return redirect('reviewee_list')
+
+            if existing:
+                existing.is_active = True
+                existing.save(update_fields=['is_active', 'updated_at'])
+                messages.success(request, _('%(name)s was deactivated and is now active again, with the earlier '
+                                            'details and reviews.') % {'name': existing.name})
+                return to_person_page(request, organization, existing)
 
             try:
                 with transaction.atomic():
@@ -738,10 +770,9 @@ def reviewee_create(request):
                         place_in_department(organization, reviewee, department, manager,
                                             leads=request.POST.get('department_lead') == '1')
                 messages.success(request, _('Reviewee "%(name)s" created successfully.') % {'name': reviewee.name})
-                # One who may add people but not read about them cannot open the page.
-                if reviewee_page_access(request.user, organization, reviewee) is None:
-                    return redirect('reviewee_list')
-                return redirect('reviewee_detail', reviewee_uuid=reviewee.uuid)
+                return to_person_page(request, organization, reviewee)
+            except IntegrityError:  # the same person was added a moment ago, by a double click for example
+                messages.error(request, EMAIL_TAKEN)
             except Exception as e:
                 messages.error(request, _('Error creating reviewee: %(error)s') % {'error': str(e)})
         else:
@@ -772,9 +803,12 @@ def reviewee_edit(request, reviewee_uuid):
         reviewee.language = language if is_language(language) else ''
 
         try:
-            reviewee.save()
+            with transaction.atomic():
+                reviewee.save()
             messages.success(request, _('Reviewee "%(name)s" updated successfully.') % {'name': reviewee.name})
             return redirect('reviewee_detail', reviewee_uuid=reviewee.uuid)
+        except IntegrityError:
+            messages.error(request, EMAIL_TAKEN)
         except Exception as e:
             messages.error(request, _('Error updating reviewee: %(error)s') % {'error': str(e)})
 

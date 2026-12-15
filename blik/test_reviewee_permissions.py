@@ -3,6 +3,8 @@
 These three views used to check the permission inline; the checks now sit in
 decorators. The tests pin down what the checks do, not how they are written.
 """
+from unittest.mock import patch
+
 from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
@@ -12,6 +14,7 @@ from accounts.permissions import (
     assign_organization_admin,
     assign_organization_member,
     ensure_permission_groups,
+    set_user_permission,
 )
 from core.models import Organization
 from questionnaires.models import Questionnaire
@@ -59,6 +62,67 @@ class RevieweeEditAccessTests(RevieweeViewPermissionTestCase):
 
         self.reviewee.refresh_from_db()
         self.assertEqual(self.reviewee.name, 'Renamed')
+
+
+    def test_an_email_of_another_person_gets_a_readable_error(self):
+        self.client.force_login(self.admin)
+        response = self.client.post(self._url(), {'name': 'Dana Doe', 'email': 'member@acme.example'})
+
+        self.assertEqual([str(m) for m in response.context['messages']],
+                         ['Another person in your organization already has this email address.'])
+        self.reviewee.refresh_from_db()
+        self.assertEqual(self.reviewee.email, 'dana@acme.example')
+
+
+class RevieweeCreateExistingPersonTests(RevieweeViewPermissionTestCase):
+    """Creating a person whose email is already there used to show the raw database error."""
+
+    def _create(self, user, email='Dana@acme.example'):
+        self.client.force_login(user)
+        return self.client.post(reverse('reviewee_create'), {'name': 'Someone Else', 'email': email})
+
+    def _people(self, email='dana@acme.example'):
+        return list(Reviewee.objects.filter(organization=self.org, email__iexact=email).values_list('name', 'is_active'))
+
+    def _deactivate(self):
+        Reviewee.objects.filter(pk=self.reviewee.pk).update(is_active=False)
+
+    def test_an_active_person_is_opened_unchanged(self):
+        response = self._create(self.admin)
+
+        self.assertRedirects(response, reverse('reviewee_detail', args=[self.reviewee.uuid]))
+        self.assertEqual(self._people(), [('Dana Doe', True)])
+
+    def test_a_member_who_adds_themselves_gets_their_own_page(self):
+        own = Reviewee.objects.get(organization=self.org, email='member@acme.example')
+
+        response = self._create(self.member, email='member@acme.example')
+
+        self.assertRedirects(response, reverse('reviewee_detail', args=[own.uuid]))
+
+    def test_an_admin_gets_a_deactivated_person_back(self):
+        self._deactivate()
+
+        response = self._create(self.admin)
+
+        self.assertRedirects(response, reverse('reviewee_detail', args=[self.reviewee.uuid]))
+        self.assertEqual(self._people(), [('Dana Doe', True)])
+
+    def test_reactivating_respects_the_employee_limit(self):
+        self._deactivate()
+
+        with patch('blik.admin_views.check_employee_limit', return_value=(False, 'Limit reached')):
+            self._create(self.admin)
+
+        self.assertEqual(self._people(), [('Dana Doe', False)])
+
+    def test_one_who_may_only_invite_cannot_reactivate(self):
+        self._deactivate()
+        set_user_permission(self.member, 'can_invite_members', True)
+
+        self._create(self.member)
+
+        self.assertEqual(self._people(), [('Dana Doe', False)])
 
 
 class RevieweeDeleteAccessTests(RevieweeViewPermissionTestCase):

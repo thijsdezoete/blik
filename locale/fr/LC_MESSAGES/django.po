@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 11:57+0000\n"
+"POT-Creation-Date: 2026-12-15 22:29+0000\n"
 "PO-Revision-Date: 2026-11-14 12:05+0000\n"
 "Last-Translator: Chris Maugino <maugino@gmail.com>\n"
 "Language-Team: French\n"
@@ -1046,11 +1046,26 @@ msgstr "Nom Z–A"
 msgid "Largest self/others difference"
 msgstr "Plus grande différence entre soi et autres"
 
+msgid "Another person in your organization already has this email address."
+msgstr "Une autre personne de votre organisation utilise déjà cette adresse e-mail."
+
 msgid "No organization found. Please run setup first."
 msgstr "Aucune organisation trouvée. Veuillez lancer la configuration d’abord."
 
 msgid "You can only create a reviewee profile for yourself."
 msgstr "Vous ne pouvez créer qu’un profil évalué pour vous-même."
+
+#, python-format
+msgid "%(email)s is already in the list. Nothing was changed."
+msgstr "%(email)s figure déjà dans la liste. Rien n’a été modifié."
+
+#, python-format
+msgid "%(email)s is deactivated. Only an organization administrator can reactivate this person."
+msgstr "Le profil %(email)s est désactivé. Seul un admin de l’organisation peut réactiver cette personne."
+
+#, python-format
+msgid "%(name)s was deactivated and is now active again, with the earlier details and reviews."
+msgstr "Le profil de %(name)s était désactivé. Il est de nouveau actif, avec les informations et les évaluations antérieures."
 
 #, python-format
 msgid "Reviewee \"%(name)s\" created successfully."

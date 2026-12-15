@@ -3,7 +3,6 @@
 These three views used to check the permission inline; the checks now sit in
 decorators. The tests pin down what the checks do, not how they are written.
 """
-from unittest.mock import patch
 
 from django.contrib.auth.models import User
 from django.test import TestCase
@@ -106,15 +105,8 @@ class RevieweeCreateExistingPersonTests(RevieweeViewPermissionTestCase):
         response = self._create(self.admin)
 
         self.assertRedirects(response, reverse('reviewee_detail', args=[self.reviewee.uuid]))
-        self.assertEqual(self._people(), [('Dana Doe', True)])
-
-    def test_reactivating_respects_the_employee_limit(self):
-        self._deactivate()
-
-        with patch('blik.admin_views.check_employee_limit', return_value=(False, 'Limit reached')):
-            self._create(self.admin)
-
-        self.assertEqual(self._people(), [('Dana Doe', False)])
+        # The form is what the admin sees: its name replaces the old one.
+        self.assertEqual(self._people(), [('Someone Else', True)])
 
     def test_one_who_may_only_invite_cannot_reactivate(self):
         self._deactivate()

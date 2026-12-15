@@ -58,6 +58,7 @@ def export_organization_data(organization):
             'email': reviewee.email,
             'department': reviewee.department,
             'is_active': reviewee.is_active,
+            'is_reviewee': reviewee.is_reviewee,
             'created_at': reviewee.created_at.isoformat(),
         })
 

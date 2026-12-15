@@ -148,7 +148,7 @@ def unplaced_with_manager(organization):
     found = []
     # Only a saved list or a previous review can name a manager for someone in no unit:
     # an organization without a chart has everyone unplaced, and most of them have neither.
-    people = (Reviewee.objects.for_organization(organization).filter(is_active=True)
+    people = (Reviewee.objects.reviewees(organization)
               .exclude(unit_memberships__role=OrgUnitMembership.MEMBER)
               .filter(Q(review_setup__isnull=False) | Q(review_cycles__isnull=False)).distinct()
               .order_by('name', 'pk'))

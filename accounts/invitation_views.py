@@ -16,11 +16,11 @@ from django.utils.translation import gettext as _, ngettext
 from django.views.decorators.http import require_POST
 from accounts import sender_identity
 from accounts.models import OrganizationInvitation
+from accounts.people import PlanFull, make_reviewee, seat_refusal
 from accounts.permissions import managers_without_account, organization_admin_required
 from core.languages import recipient_language
 from core.email import inviter_name, send_email
 from core.url import get_absolute_url
-from subscriptions.utils import check_user_limit
 
 
 def invitation_email(org, user, invite_url, message=''):
@@ -98,13 +98,19 @@ def invite_managers(request):
     selected = {email.lower() for email in request.POST.getlist('emails')}
     # Only queue: the send_queued_invitations cron sends the emails, so a slow
     # mail server does not hold up this request.
-    queued = 0
+    queued, refusal = 0, None
     for manager in managers_without_account(org):
         # The posted addresses only choose from this list; they never add to it.
         if not manager.invited and manager.email.lower() in selected:
+            # A manager who only reviews others becomes a reviewee on accepting.
+            refusal = seat_refusal(org, manager.email)
+            if refusal:
+                break
             open_invitation(org, manager.email.lower(), request.user, message, email_queued_at=timezone.now())
             queued += 1
-    if not queued:
+    if refusal:
+        messages.error(request, refusal)
+    elif not queued:
         messages.error(request, _('Select at least one manager.'))
     if queued:
         messages.success(request, ngettext(
@@ -137,6 +143,10 @@ def withdraw_invitation(request, pk):
 def resend_invitation(request, pk):
     """Send an open invitation again: a new link, seven more days, the same message. The cron sends it."""
     invitation = _open_invitation_or_404(request, pk)
+    refusal = seat_refusal(invitation.organization, invitation.email)
+    if refusal:
+        messages.error(request, refusal)
+        return redirect('team_list')
     open_invitation(invitation.organization, invitation.email, request.user, invitation.message,
                     email_queued_at=timezone.now())
     messages.success(request, _('The invitation to %(email)s is queued and goes out within about five minutes.')
@@ -168,10 +178,10 @@ def send_invitation(request):
             messages.error(request, _('Email address is required.'))
             return redirect('admin_dashboard')
 
-        # Check user limit
-        allowed, error_message = check_user_limit(request)
-        if not allowed:
-            messages.error(request, error_message)
+        # Who accepts becomes a reviewee.
+        refusal = seat_refusal(org, email)
+        if refusal:
+            messages.error(request, refusal)
             return redirect('team_list')
 
         # Check if invitation already exists
@@ -243,6 +253,12 @@ def invitation_preview(request):
     return JsonResponse({'subject': subject, 'html': html})
 
 
+def no_seat_text(organization):
+    """For the invited person: the plan filled up after the invitation was sent."""
+    return _('The plan of %(organization)s has no room for another person at the moment. Please ask the '
+             'person who invited you. The invitation stays open.') % {'organization': organization.name}
+
+
 def accept_invitation(request, token):
     """Accept invitation - redirects to login if user exists, or shows signup form"""
     invitation = get_object_or_404(OrganizationInvitation, token=token)
@@ -253,20 +269,27 @@ def accept_invitation(request, token):
 
     # Check if user already exists with this email
     from django.contrib.auth.models import User
-    existing_user = User.objects.filter(email=invitation.email).first()
+    existing_user = User.objects.filter(email__iexact=invitation.email).first()
 
     if existing_user:
         # User exists - create profile and mark invitation accepted
         from accounts.models import UserProfile
         from accounts.permissions import assign_organization_member
 
-        profile, created = UserProfile.objects.get_or_create(
-            user=existing_user,
-            defaults={
-                'organization': invitation.organization,
-                'can_create_cycles_for_others': invitation.organization.default_users_can_create_cycles
-            }
-        )
+        try:
+            with transaction.atomic():
+                profile, created = UserProfile.objects.get_or_create(
+                    user=existing_user,
+                    defaults={
+                        'organization': invitation.organization,
+                        'can_create_cycles_for_others': invitation.organization.default_users_can_create_cycles
+                    }
+                )
+                if profile.organization == invitation.organization:
+                    make_reviewee(invitation.organization, email=existing_user.email)
+        except PlanFull:
+            messages.error(request, no_seat_text(invitation.organization))
+            return redirect('login')
 
         if not created and profile.organization != invitation.organization:
             messages.error(

@@ -10,6 +10,7 @@ from rest_framework import serializers
 from django.db import transaction
 from django.db.models import Count, Q
 from accounts.models import Reviewee
+from accounts.people import PlanFull, find_person, make_reviewee
 from accounts.permissions import creatable_reviewees
 from core.url import get_absolute_url
 from reviews.groups import BUILT_IN, groups_for, organization_group_rows
@@ -52,23 +53,24 @@ class RevieweeSerializer(serializers.ModelSerializer):
             "email",
             "department",
             "is_active",
+            "is_reviewee",
             "created_at",
             "updated_at",
         ]
-        read_only_fields = ["uuid", "created_at", "updated_at"]
+        read_only_fields = ["uuid", "is_reviewee", "created_at", "updated_at"]
 
     def validate_email(self, value):
         """
-        Ensure email is unique within organization.
+        Ensure email is unique within organization. A new reviewee may be there already
+        as a reviewer or as a deactivated person: create() makes them a reviewee.
         """
-        org = self.context["request"].organization
-
-        # Check for existing reviewee (excluding current instance if updating)
-        qs = Reviewee.objects.for_organization(org).filter(email=value)
+        person = find_person(self.context["request"].organization, value)
         if self.instance:
-            qs = qs.exclude(pk=self.instance.pk)
+            taken = person is not None and person.pk != self.instance.pk
+        else:
+            taken = person is not None and person.is_active and person.is_reviewee
 
-        if qs.exists():
+        if taken:
             raise serializers.ValidationError(
                 "A reviewee with this email already exists in your organization."
             )
@@ -79,8 +81,24 @@ class RevieweeSerializer(serializers.ModelSerializer):
         """
         Auto-set organization from request context.
         """
-        validated_data["organization"] = self.context["request"].organization
-        return super().create(validated_data)
+        is_active = validated_data.pop("is_active", True)
+        person = self._make_reviewee(**validated_data)
+        if not is_active:
+            person.is_active = False
+            person.save(update_fields=["is_active", "updated_at"])
+        return person
+
+    def update(self, instance, validated_data):
+        """Making a deactivated reviewee active again takes a seat of the plan."""
+        if validated_data.get("is_active") and not instance.is_active and instance.is_reviewee:
+            instance = self._make_reviewee(email=instance.email)
+        return super().update(instance, validated_data)
+
+    def _make_reviewee(self, **details):
+        try:
+            return make_reviewee(self.context["request"].organization, **details)[0]
+        except PlanFull as e:
+            raise serializers.ValidationError({"detail": str(e)})
 
 
 class RevieweeListSerializer(serializers.ModelSerializer):
@@ -92,7 +110,7 @@ class RevieweeListSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Reviewee
-        fields = ["uuid", "name", "email", "department", "is_active", "review_count"]
+        fields = ["uuid", "name", "email", "department", "is_active", "is_reviewee", "review_count"]
 
 
 # =============================================================================

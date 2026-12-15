@@ -5,6 +5,7 @@ import re
 
 from django.contrib.auth.models import User
 from django.http import QueryDict
+from django.template.defaultfilters import floatformat
 from django.test import TestCase
 from django.urls import reverse
 
@@ -751,7 +752,8 @@ class EditorReportCardTests(TestCase):
         report = self.post(action='refresh').json()['slots']['report']
         score = example_score(self.question)
 
-        self.assertIn(f'({score:.1f} x 2) / 2 = {score:.2f}<', report)
+        # A whole number shows without decimals
+        self.assertIn(f'({score:.1f} x 2) / 2 = {floatformat(score, -2)}<', report)
         self.assertIn('<td>Counts double</td>', report)
         self.assertIn('data-level="agency"', report)
         self.assertNotIn('data-level="skill"', report)

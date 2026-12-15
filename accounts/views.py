@@ -4,13 +4,16 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.contrib.auth.views import LoginView
+from django.db import transaction
 from django.shortcuts import render, redirect
 from django.views.decorators.http import require_http_methods
 from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.utils.translation import gettext as _
 from django_ratelimit.decorators import ratelimit
+from accounts.invitation_views import no_seat_text
 from accounts.models import UserProfile, OrganizationInvitation, PasswordResetToken
+from accounts.people import PlanFull, make_reviewee
 from accounts.services import create_user_with_email_as_username
 from accounts.forms import ForgotPasswordForm, FreeSignupForm, ResetPasswordForm
 from core.email import send_email_changed_email, send_password_changed_email
@@ -155,19 +158,22 @@ def signup_view(request):
                 'invitation_email': invitation.email
             })
 
-        # Create user using centralized function
+        # Create user using centralized function. Without a seat in the plan there is no account either.
         try:
-            user, generated_password = create_user_with_email_as_username(email=email, password=password1)
+            with transaction.atomic():
+                user, generated_password = create_user_with_email_as_username(email=email, password=password1)
+                make_reviewee(invitation.organization, email=email)
+                UserProfile.objects.create(
+                    user=user,
+                    organization=invitation.organization,
+                    can_create_cycles_for_others=invitation.organization.default_users_can_create_cycles
+                )
         except ValueError as e:
             messages.error(request, str(e))
             return redirect('login')
-
-        # Create user profile
-        UserProfile.objects.create(
-            user=user,
-            organization=invitation.organization,
-            can_create_cycles_for_others=invitation.organization.default_users_can_create_cycles
-        )
+        except PlanFull:
+            messages.error(request, no_seat_text(invitation.organization))
+            return redirect('login')
 
         # Assign organization member permissions (Django permission system)
         from accounts.permissions import assign_organization_member

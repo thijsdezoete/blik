@@ -501,7 +501,7 @@ def creatable_reviewees(user, org):
     create cycles for others: an organization admin for everyone, another user
     for themselves and their direct reports. Without it: only themselves.
     """
-    reviewees = Reviewee.objects.for_organization(org).filter(is_active=True)
+    reviewees = Reviewee.objects.reviewees(org)
     if may_create_for_others(user) and user.has_perm('accounts.can_manage_organization'):
         return reviewees
     scope = ({(user.email or '').lower()} | run_team_emails(user, org)) - {''}

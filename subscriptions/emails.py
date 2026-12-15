@@ -87,7 +87,7 @@ def _usage(organization):
         'cycle_count': cycles.count(),
         'open_cycle_count': open_cycles.count(),
         'pending_report_count': open_cycles.filter(report__isnull=True).count(),
-        'reviewee_count': Reviewee.objects.filter(organization=organization, is_active=True).count(),
+        'reviewee_count': Reviewee.objects.reviewees(organization).count(),
         'reviewed_people_count': completed.values('cycle__reviewee').distinct().count(),
         'completed_review_count': completed.count(),
         'member_count': UserProfile.objects.filter(organization=organization).count(),

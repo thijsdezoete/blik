@@ -127,7 +127,7 @@ def packs_for(reviews):
 
 def reviewees_over_limit(organization, plan):
     """How many active reviewees must be deactivated before moving to this plan; 0 when they fit."""
-    active = Reviewee.objects.filter(organization=organization, is_active=True).count()
+    active = Reviewee.objects.reviewees(organization).count()
     return max(0, active - plan.max_employees)
 
 
@@ -192,16 +192,11 @@ def consume_cycle_credits(organization, n=1):
                 break
 
 
-def check_user_limit(request):
-    """Team members are unlimited on every plan."""
-    return True, None
-
-
 def employee_headroom(organization):
     """How many more reviewees the plan allows; None when no cap applies (credits, self-hosted)."""
     if not organization or entitlement(organization) != 'subscription':
         return None
-    active = Reviewee.objects.filter(organization=organization, is_active=True).count()
+    active = Reviewee.objects.reviewees(organization).count()
     return max(0, organization.subscription.plan.max_employees - active)
 
 
@@ -214,7 +209,7 @@ def check_employee_limit(organization):
         return False, _('Your subscription is not active. Please update your payment information.')
     if mode == 'subscription':
         max_employees = organization.subscription.plan.max_employees
-        active = Reviewee.objects.filter(organization=organization, is_active=True).count()
+        active = Reviewee.objects.reviewees(organization).count()
         if active >= max_employees:
             return False, (
                 _("You've reached your plan limit of %(max_employees)s reviewees. "
@@ -240,7 +235,7 @@ def get_subscription_status(organization):
         return status
 
     subscription = Subscription.objects.select_related('plan').get(organization=organization)
-    active_reviewees = Reviewee.objects.filter(organization=organization, is_active=True).count()
+    active_reviewees = Reviewee.objects.reviewees(organization).count()
     status.update({
         'is_past_due': subscription.is_past_due,
         'plan_name': subscription.plan.name,

@@ -24,8 +24,8 @@ from django.db.models.functions import Lower
 from django.utils.translation import gettext as _, gettext_lazy
 
 from accounts.models import OrgUnit, OrgUnitMembership, Reviewee, UserProfile
+from accounts.people import PlanFull, make_reviewee
 from accounts.permissions import can_manage_organization, is_organization_admin
-from subscriptions.utils import check_employee_limit
 
 FIELDS = [
     ('name', gettext_lazy('Name')),
@@ -175,10 +175,9 @@ def check_rows(rows):
 
 
 def count_new_people(organization, rows):
-    """How many people in `rows` are not yet reviewees of the organization."""
+    """How many people in `rows` need a seat: they are not active reviewees of the organization yet."""
     emails = {row['email'].lower() for row in rows}
-    known = set(Reviewee.objects.filter(organization=organization, email__in=emails).values_list('email', flat=True))
-    return len(emails - {e.lower() for e in known})
+    return len(emails - set(Reviewee.objects.reviewees(organization).values_list('email', flat=True)))
 
 
 def _placements(organization):
@@ -243,20 +242,18 @@ def import_org_chart(organization, rows, deactivate_missing=False, dry_run=False
         people, new = {}, set()
         for row in rows:
             email = row['email'].lower()
-            reviewee = Reviewee.objects.filter(organization=organization, email=email).first()
-            if reviewee is None:
-                allowed, message = check_employee_limit(organization)
-                if not allowed:
-                    transaction.set_rollback(True)
-                    return None, [message]
-                reviewee = Reviewee(organization=organization, email=email)
+            try:
+                reviewee, outcome = make_reviewee(organization, email=email, name=row['name'])
+            except PlanFull as e:
+                transaction.set_rollback(True)
+                return None, [str(e)]
+            if outcome == 'created':
                 stats['created'].append(row['name'])
                 new.add(email)
             else:
                 stats['updated'] += 1
             reviewee.name = row['name']
             reviewee.department = row.get('department', '')
-            reviewee.is_active = True
             reviewee.save()
             people[email] = reviewee
 
@@ -271,9 +268,10 @@ def import_org_chart(organization, rows, deactivate_missing=False, dry_run=False
             for profile in UserProfile.objects.filter(organization=organization).select_related('user')
             if is_organization_admin(profile.user) or can_manage_organization(profile.user)
         }
-        missing = (Reviewee.objects.filter(organization=organization, is_active=True)
+        # Nor does it deactivate people who only review others: a file of the company does not
+        # have an outside reviewer.
+        missing = (Reviewee.objects.reviewees(organization)
                    .exclude(pk__in=[p.pk for p in people.values()])
-                   .exclude(email__icontains='@deleted.invalid')
                    .annotate(email_lower=Lower('email')).exclude(email_lower__in=admins).order_by('name'))
         missing_people = list(missing)
         if deactivate_missing:
@@ -413,6 +411,10 @@ def import_org_chart(organization, rows, deactivate_missing=False, dry_run=False
                         details = True
                         row['before'].append(text % {'value': old_value or '–'})
                         row['after'].append(text % {'value': new_value or '–'})
+                if old.is_active and not old.is_reviewee:
+                    details = True
+                    row['before'].append(_('Only a reviewer'))
+                    row['after'].append(_('Reviewee'))
             moved = [key for key, _text in before] != [key for key, _text in after]
             if old is None:
                 row['kind'], row['before'] = 'new', []
@@ -435,7 +437,7 @@ def import_org_chart(organization, rows, deactivate_missing=False, dry_run=False
             {'name': r.name, 'email': r.email, 'before': texts(places_before.get(r.pk, nowhere)),
              'after': texts(places_after.get(r.pk, nowhere))}
             for r in missing_people]
-        stats['active'] = Reviewee.objects.filter(organization=organization, is_active=True).count()
+        stats['active'] = Reviewee.objects.reviewees(organization).count()
 
         if dry_run:
             if preview:

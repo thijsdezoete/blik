@@ -20,26 +20,13 @@ User = get_user_model()
 @receiver(post_save, sender=UserProfile)
 def create_reviewee_from_user(sender, instance, created, **kwargs):
     """
-    Auto-create a reviewee when a user profile is created.
-    This ensures team members show up in the reviewee list automatically.
+    A user who is nobody in the organization yet becomes a reviewee, so that team members are in the list.
+    Somebody who is there stays what they are: an accepted invitation makes them a reviewee itself.
     """
-    if created:
-        from accounts.models import Reviewee
+    if not created:
+        return
+    from accounts.people import find_person, make_reviewee
 
-        # Check if reviewee already exists with this email
-        existing = Reviewee.objects.filter(
-            organization=instance.organization,
-            email=instance.user.email
-        ).first()
-
-        if not existing:
-            # Create reviewee from user
-            name = instance.user.get_full_name() or instance.user.username
-            Reviewee.objects.create(
-                organization=instance.organization,
-                name=name,
-                email=instance.user.email,
-                is_active=True
-            )
-
-
+    user = instance.user
+    if find_person(instance.organization, user.email) is None:
+        make_reviewee(instance.organization, email=user.email, name=user.get_full_name() or user.username)

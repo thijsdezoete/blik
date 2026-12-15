@@ -75,6 +75,17 @@ def make_reviewee(organization, *, email, name='', department='', language=''):
     return person, outcome
 
 
+def seat_refusal(organization, email):
+    """Why `make_reviewee` would refuse this email now, for the user; None when it would not."""
+    from subscriptions.utils import check_employee_limit
+
+    person = find_person(organization, email)
+    if person and person.is_active and person.is_reviewee:
+        return None
+    _allowed, message = check_employee_limit(organization)
+    return message
+
+
 @transaction.atomic
 def make_reviewer_only(person):
     """Take the person out of the reviewees. Their past reviews and reports stay."""
@@ -83,3 +94,18 @@ def make_reviewer_only(person):
         raise ReviewRunning
     person.is_reviewee = False
     person.save(update_fields=['is_reviewee', 'updated_at'])
+
+
+@transaction.atomic
+def import_person(organization, *, email, name, department='', is_active=True, is_reviewee=True):
+    """The person as a data export has them, also when they are deactivated. Raises PlanFull and ReviewRunning."""
+    if is_active and is_reviewee:
+        person, _outcome = make_reviewee(organization, email=email, name=name)
+    else:
+        person = add_reviewer(organization, email=email, name=name)
+        if person.is_reviewee and not is_reviewee:
+            make_reviewer_only(person)
+    person.name, person.department = name, department
+    person.is_active, person.is_reviewee = is_active, is_reviewee
+    person.save()
+    return person

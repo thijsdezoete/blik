@@ -49,6 +49,7 @@
                     <th>{% trans "Participant" %}</th>
                     <th>{% trans "Email" %}</th>
                     <th>{% trans "Status" %}</th>
+<th>{% trans "Actions" %}</th>
                 </tr>
             </thead>
             <tbody>
@@ -68,9 +69,24 @@
                         {% else %}
                             {{ person.status }}
                         {% endif %}
-                    </td>
-                </tr>
-                {% endfor %}
+</td>
+<td>
+    <form method="post"
+          action="{% url 'campaign_remove_participant' campaign.id %}">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="remove">
+        <input type="hidden" name="index"
+               value="{{ forloop.counter0 }}">
+        <input type="hidden" name="return_to" value="review">
+        <input type="hidden" name="questionnaire"
+               value="{{ questionnaire.id }}">
+        <button type="submit" class="btn btn-sm btn-secondary">
+            {% trans "Remove" %}
+        </button>
+    </form>
+</td>
+</tr>
+{% endfor %}
             </tbody>
         </table>
 
@@ -93,9 +109,9 @@
 
     <div class="card-footer"
          style="display:flex;gap:0.75rem;flex-wrap:wrap;">
-        <a href="{% url 'campaign_detail' campaign.id %}"
-           class="btn btn-secondary">
-            {% trans "Back" %}
+        <a href="{% url 'campaign_detail' campaign.id %}?participants=1"
+class="btn btn-secondary">
+{% trans "Back to participants" %}
         </a>
 
         <form method="post">

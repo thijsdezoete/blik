@@ -97,6 +97,11 @@ urlpatterns = [
         campaign_views.campaign_add_participants,
         name='campaign_add_participants',
     ),
+    path(
+        'dashboard/campaigns/<int:campaign_id>/participants/remove/',
+        campaign_views.campaign_remove_participant,
+        name='campaign_remove_participant',
+    ),
 
     path(
         'dashboard/campaigns/<int:campaign_id>/',

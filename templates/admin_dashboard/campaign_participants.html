@@ -1,8 +1,78 @@
 {% load i18n %}
+<style>
+.campaign-participants-dialog {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: calc(100% - 2rem);
+    max-width: 60rem;
+    max-height: calc(100dvh - 3rem);
+    padding: 0;
+    overflow: hidden;
+    background: var(--bg-card);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+.campaign-participants-dialog[open] {
+    display: flex;
+    flex-direction: column;
+}
+.campaign-participants-dialog::backdrop {
+    background: rgba(0,0,0,.6);
+    backdrop-filter: blur(4px);
+}
+.campaign-participants-dialog > .card-header,
+.campaign-participants-dialog > .card-footer {
+    flex-shrink: 0;
+}
+.campaign-participants-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+.campaign-selected-section { margin-top: 1.5rem; }
+.campaign-selected-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+.campaign-selected-heading h3 { margin: 0; }
+.campaign-selected-list {
+    list-style: none;
+    padding: 0;
+    margin: .75rem 0 0;
+}
+.campaign-selected-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: .65rem 0;
+    border-bottom: 1px solid var(--border);
+}
+.campaign-selected-row > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+@media (max-width:600px) {
+    .campaign-participants-dialog {
+        width: calc(100% - 1rem);
+        max-height: calc(100dvh - 1rem);
+    }
+    .campaign-selected-row {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+</style>
+
 
 <dialog id="campaignParticipantsDialog"
-        class="modal-content reviewee-dialog"
-        style="max-width:56rem;width:95%;">
+        class="modal-content reviewee-dialog reviewee-dialog-wide campaign-participants-dialog">
 
     <div class="card-header">
         <h2 class="card-title">{% trans "Add Participants" %}</h2>
@@ -13,7 +83,7 @@
         </button>
     </div>
 
-    <div class="card-body">
+    <div class="card-body campaign-participants-body">
 
         <p class="help-text">
             {% trans "Select existing employees, add someone manually, or upload a CSV file." %}
@@ -145,32 +215,59 @@ cursor:pointer;">
         </section>
 
         {% if pending_participants %}
-        <div style="margin-top:1.5rem;">
-            <a class="btn btn-primary"
-               href="{% url 'campaign_review_participants' campaign.id %}">
-                {% trans "Review and Create" %}
-            </a>
-
-            <h3 class="form-label">
-                {% trans "Selected participants" %}
-                ({{ pending_participants|length }})
-            </h3>
-            <ul>
-                {% for person in pending_participants %}
-                <li>{{ person.name }} ({{ person.email }})</li>
-                {% endfor %}
-            </ul>
-        </div>
-        {% endif %}
-
+<section class="campaign-selected-section">
+    <div class="campaign-selected-heading">
+        <h3 class="form-label">
+            {% trans "Selected participants" %}
+            ({{ pending_participants|length }})
+        </h3>
+        <form method="post"
+              action="{% url 'campaign_remove_participant' campaign.id %}">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="clear">
+            <button type="submit" class="btn btn-sm btn-secondary">
+                {% trans "Clear all" %}
+            </button>
+        </form>
     </div>
 
-    <div class="card-footer">
-        <button type="button" class="btn btn-secondary"
-                id="campaign-done-participants">
-            {% trans "Done" %}
-        </button>
-    </div>
+    <ul class="campaign-selected-list">
+        {% for person in pending_participants %}
+        <li class="campaign-selected-row">
+            <span>
+                <strong>{{ person.name }}</strong><br>
+                <span class="help-text">{{ person.email }}</span>
+            </span>
+            <form method="post"
+                  action="{% url 'campaign_remove_participant' campaign.id %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="remove">
+                <input type="hidden" name="index"
+                       value="{{ forloop.counter0 }}">
+                <button type="submit" class="btn btn-sm btn-secondary">
+                    {% trans "Remove" %}
+                </button>
+            </form>
+        </li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
+</div>
+
+<div class="card-footer">
+    <button type="button" class="btn btn-secondary"
+            id="campaign-done-participants">
+        {% trans "Cancel" %}
+    </button>
+    {% if pending_participants %}
+    <a class="btn btn-primary"
+       href="{% url 'campaign_review_participants' campaign.id %}">
+        {% trans "Review and Create" %}
+        ({{ pending_participants|length }})
+    </a>
+    {% endif %}
+</div>
 </dialog>
 
 
@@ -241,6 +338,11 @@ cursor:pointer;">
         });
 
         activateTab("existing");
+
+        if (new URLSearchParams(window.location.search)
+                .get("participants") === "1") {
+            if (!dialog.open) dialog.showModal();
+        }
 
         const search = document.getElementById(
             "participant-search"

@@ -9,6 +9,12 @@
         <p>{{ campaign.description }}</p>
     </div>
 
+    {% if not campaign.is_archived and cycles %}
+    <a class="btn btn-secondary"
+       href="{% url 'campaign_launch' campaign.id %}">
+        {% trans "Launch Campaign" %}
+    </a>
+    {% endif %}
     <a class="btn btn-secondary" href="{% url 'campaign_list' %}">
         {% trans "Back to Campaigns" %}
     </a>

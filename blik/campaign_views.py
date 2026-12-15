@@ -14,6 +14,7 @@ from questionnaires.models import Questionnaire
 from subscriptions.utils import cycle_credits, employee_headroom
 
 from reviews.models import Campaign, ReviewCycle
+from reviews.campaign_launch import campaign_readiness, launch_campaign
 from accounts.models import Reviewee, OrgUnit, OrgUnitMembership
 from django.core.exceptions import ValidationError
 from reviews.campaign_participants import (
@@ -622,5 +623,71 @@ def campaign_review_participants(request, campaign_id):
             'enough_credits': enough_credits,
             'enough_employees': enough_employees,
             'can_confirm': can_confirm,
+        },
+    )
+
+
+@login_required
+def campaign_launch_view(request, campaign_id):
+    """Preview and confirm campaign invitation queueing."""
+    org = campaign_admin(request)
+
+    campaign = get_object_or_404(
+        Campaign,
+        pk=campaign_id,
+        organization=org,
+        is_archived=False,
+    )
+
+    if request.method == 'POST':
+        result = launch_campaign(campaign)
+
+        messages.success(
+            request,
+            _(
+                '%(reviewers)s reviewer invitations and '
+                '%(self)s self-assessments queued across '
+                '%(cycles)s review cycles.'
+            ) % {
+                'reviewers': result['reviewer_invitations'],
+                'self': result['self_assessments'],
+                'cycles': result['cycles'],
+            },
+        )
+
+        return redirect(
+            'campaign_detail',
+            campaign_id=campaign.pk,
+        )
+
+    summaries = campaign_readiness(campaign)
+
+    ready = [
+        item for item in summaries
+        if item['status'] == 'ready'
+    ]
+
+    incomplete = [
+        item for item in summaries
+        if item['status'] == 'incomplete'
+    ]
+
+    return render(
+        request,
+        'admin_dashboard/campaign_launch.html',
+        {
+            'campaign': campaign,
+            'summaries': summaries,
+            'ready_count': len(ready),
+            'incomplete_count': len(incomplete),
+            'pending_reviewers': sum(
+                item['pending_reviewers']
+                for item in ready
+            ),
+            'pending_self': sum(
+                item['self_pending']
+                for item in ready
+            ),
+            'can_launch': bool(ready),
         },
     )

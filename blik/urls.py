@@ -81,6 +81,12 @@ urlpatterns = [
     path('dashboard/campaigns/', campaign_views.campaign_list, name='campaign_list'),
     path('dashboard/campaigns/create/', campaign_views.campaign_create, name='campaign_create'),
     path(
+        'dashboard/campaigns/<int:campaign_id>/launch/',
+        campaign_views.campaign_launch_view,
+        name='campaign_launch',
+    ),
+
+    path(
         'dashboard/campaigns/<int:campaign_id>/participants/review/',
         campaign_views.campaign_review_participants,
         name='campaign_review_participants',

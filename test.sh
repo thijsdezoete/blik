@@ -159,7 +159,7 @@ print_info "Waiting for database..."
 sleep 3
 
 # Build test command
-TEST_CMD="python manage.py test"
+TEST_CMD="python manage.py test --parallel auto"
 
 if [ -n "$KEEP_DB" ]; then
     TEST_CMD="$TEST_CMD $KEEP_DB"

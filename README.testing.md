@@ -5,7 +5,7 @@ Zero-configuration Docker-based testing for Blik360.
 ## Quick Start
 
 ```bash
-# Run all tests
+# Run all tests, in parallel on all CPU cores
 ./test.sh
 
 # Run specific app tests

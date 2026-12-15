@@ -8,6 +8,10 @@ from reviews.models import CycleGroup
 
 
 class CycleGroupMigrationTests(TransactionTestCase):
+    # Every TransactionTestCase needs this: without it the flush after the test fills the content types
+    # again, and the next class that restores the saved rows finds them taken.
+    serialized_rollback = True
+
     def setUp(self):
         self.latest_targets = MigrationExecutor(connection).loader.graph.leaf_nodes()
 

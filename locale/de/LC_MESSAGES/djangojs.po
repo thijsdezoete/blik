@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 11:46+0000\n"
+"POT-Creation-Date: 2026-12-15 23:29+0000\n"
 "Language: de\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -46,6 +46,12 @@ msgstr "Durchschnitt der anderen"
 msgid "Nobody is named."
 msgstr "Niemand ist benannt."
 
+msgid "Make %(name)s a reviewee"
+msgstr "%(name)s als feedbacknehmende Person aufnehmen"
+
+msgid "%(name)s already gives feedback as a reviewer. Earlier answers stay as they are."
+msgstr "%(name)s gibt bereits Feedback. Frühere Antworten bleiben unverändert."
+
 msgid "Type an email address"
 msgstr "E-Mail-Adresse eingeben"
 
@@ -63,6 +69,9 @@ msgstr "Eine Person aus der Liste wählen oder eine E-Mail-Adresse eingeben."
 
 msgid "Add “%(email)s” as an email address"
 msgstr "„%(email)s“ als E-Mail-Adresse hinzufügen"
+
+msgid "Reviewer"
+msgstr "Feedbackgebende Person"
 
 msgid "Create new reviewer “%(name)s”"
 msgstr "Neue feedbackgebende Person „%(name)s“ anlegen"

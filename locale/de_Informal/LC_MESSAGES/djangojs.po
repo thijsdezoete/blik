@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 11:46+0000\n"
+"POT-Creation-Date: 2026-12-15 23:29+0000\n"
 "Language: de_Informal\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -46,6 +46,12 @@ msgstr ""
 msgid "Nobody is named."
 msgstr ""
 
+msgid "Make %(name)s a reviewee"
+msgstr ""
+
+msgid "%(name)s already gives feedback as a reviewer. Earlier answers stay as they are."
+msgstr ""
+
 msgid "Type an email address"
 msgstr ""
 
@@ -62,6 +68,9 @@ msgid "Choose a person from the list, or type an email address."
 msgstr ""
 
 msgid "Add “%(email)s” as an email address"
+msgstr ""
+
+msgid "Reviewer"
 msgstr ""
 
 msgid "Create new reviewer “%(name)s”"

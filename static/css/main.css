@@ -2619,6 +2619,8 @@ body {
     box-shadow: var(--shadow-md);
 }
 .rp-dropdown[hidden] { display: none; }
+/* A card cuts off what hangs out of it: not an open list. */
+.card:has(.rp-dropdown:not([hidden])) { overflow: visible; }
 
 .rp-option {
     display: flex;

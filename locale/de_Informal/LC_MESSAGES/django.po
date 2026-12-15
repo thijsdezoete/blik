@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 22:29+0000\n"
+"POT-Creation-Date: 2026-12-15 23:29+0000\n"
 "Language: de_Informal\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -435,6 +435,10 @@ msgstr ""
 msgid "Failed to send invitation: %(error)s"
 msgstr ""
 
+#, python-format
+msgid "The plan of %(organization)s has no room for another person at the moment. Please ask the person who invited you. The invitation stays open."
+msgstr ""
+
 msgid "This invitation has expired or been used."
 msgstr ""
 
@@ -551,6 +555,9 @@ msgstr "aktiv"
 msgid "reviewee"
 msgstr ""
 
+msgid "Gets reviews. Without it the person only reviews others."
+msgstr ""
+
 msgid "reviewees"
 msgstr ""
 
@@ -626,6 +633,12 @@ msgstr ""
 
 #, python-format
 msgid "Department: %(value)s"
+msgstr ""
+
+msgid "Only a reviewer"
+msgstr ""
+
+msgid "Reviewee"
 msgstr ""
 
 msgid "Authentication required"
@@ -1016,7 +1029,26 @@ msgstr ""
 msgid "Largest self/others difference"
 msgstr ""
 
+msgid "Reviewer"
+msgstr ""
+
 msgid "Another person in your organization already has this email address."
+msgstr ""
+
+#, python-format
+msgid "%(name)s is already a reviewee. Nothing was changed."
+msgstr ""
+
+#, python-format
+msgid "Reviewee \"%(name)s\" created successfully."
+msgstr ""
+
+#, python-format
+msgid "%(name)s already gives feedback as a reviewer, and is now a reviewee too."
+msgstr ""
+
+#, python-format
+msgid "%(name)s was deactivated and is now active again, with the earlier reviews."
 msgstr ""
 
 msgid "No organization found. Please run setup first."
@@ -1026,19 +1058,7 @@ msgid "You can only create a reviewee profile for yourself."
 msgstr "Du kannst nur für dich selbst ein Profil als feedbacknehmende Person anlegen."
 
 #, python-format
-msgid "%(email)s is already in the list. Nothing was changed."
-msgstr ""
-
-#, python-format
 msgid "%(email)s is deactivated. Only an organization administrator can reactivate this person."
-msgstr ""
-
-#, python-format
-msgid "%(name)s was deactivated and is now active again, with the earlier details and reviews."
-msgstr ""
-
-#, python-format
-msgid "Reviewee \"%(name)s\" created successfully."
 msgstr ""
 
 #, python-format
@@ -1046,6 +1066,14 @@ msgid "Error creating reviewee: %(error)s"
 msgstr ""
 
 msgid "Name and email are required."
+msgstr ""
+
+#, python-format
+msgid "%(name)s is only a reviewer now. Earlier reviews and reports stay."
+msgstr ""
+
+#, python-format
+msgid "%(name)s has a running review. Close it first."
 msgstr ""
 
 msgid "You do not have permission to edit reviewees. Only organization administrators can access this feature."
@@ -4641,9 +4669,6 @@ msgstr "Prüfe die Liste unten und klicke auf <em>Einladungen senden</em>, um di
 msgid "You can also skip for now and send individual invitations later from the cycles list."
 msgstr "Du kannst diesen Schritt auch überspringen und Einladungen später einzeln aus der Liste der Feedbackrunden senden."
 
-msgid "Reviewee"
-msgstr ""
-
 msgid "Created"
 msgstr "Angelegt"
 
@@ -6222,9 +6247,6 @@ msgid "Privacy Notice"
 msgstr ""
 
 msgid "Email addresses are never displayed to protect reviewer anonymity. Only response status is shown."
-msgstr ""
-
-msgid "Reviewer"
 msgstr ""
 
 msgid "Response Status"
@@ -8232,7 +8254,13 @@ msgstr ""
 msgid "View latest report"
 msgstr ""
 
+msgid "Make reviewee"
+msgstr ""
+
 msgid "Start review (preview first)"
+msgstr ""
+
+msgid "Change to only a reviewer"
 msgstr ""
 
 msgid "Name, email and department are set."
@@ -8253,6 +8281,10 @@ msgstr ""
 msgid "Read the combined results when the review is closed."
 msgstr ""
 
+#, python-format
+msgid "%(name)s gives feedback to others and gets no reviews. Make this person a reviewee to start a review."
+msgstr ""
+
 msgid "The questionnaire of the next review."
 msgstr ""
 
@@ -8265,11 +8297,14 @@ msgstr ""
 msgid "Edit Reviewee"
 msgstr ""
 
-msgid "Create Reviewee"
+msgid "Add Reviewee"
 msgstr ""
 
 #, python-format
 msgid "Update information for %(name)s"
+msgstr ""
+
+msgid "Add a person who will receive 360-degree feedback: somebody new, or a reviewer you already have."
 msgstr ""
 
 msgid "Add a new person who will receive 360-degree feedback"
@@ -8299,6 +8334,10 @@ msgstr ""
 msgid "Update Reviewee"
 msgstr ""
 
+#, python-format
+msgid "A new department, managed by %(name)s."
+msgstr ""
+
 msgid "The new person manages this department"
 msgstr ""
 
@@ -8306,10 +8345,6 @@ msgid "Manager (optional)"
 msgstr ""
 
 msgid "A new department, managed by this person."
-msgstr ""
-
-#, python-format
-msgid "A new department, managed by %(name)s."
 msgstr ""
 
 msgid "A new department, without a manager yet."
@@ -8323,9 +8358,6 @@ msgstr "Finde Personen, verfolge ihr Feedback und plane die nächste Feedbackrun
 msgid "%(current)s / %(max)s reviewees (%(remaining)s remaining)"
 msgstr ""
 
-msgid "Add Reviewee"
-msgstr ""
-
 msgid "Add Myself"
 msgstr ""
 
@@ -8333,6 +8365,9 @@ msgid "Filter by review status"
 msgstr ""
 
 msgid "All people"
+msgstr ""
+
+msgid "Only reviewers"
 msgstr ""
 
 msgid "Name, email or department"
@@ -8361,6 +8396,12 @@ msgstr ""
 
 msgid "A difference is shown only when there is enough feedback to protect anonymity. Use it as a conversation starter, not a performance score."
 msgstr "Eine Differenz wird nur angezeigt, wenn genug Feedback vorliegt, um die Anonymität zu wahren. Nutze sie als Gesprächsanlass, nicht als Leistungsbewertung."
+
+msgid "These people give feedback and get no reviews themselves."
+msgstr ""
+
+msgid "They do not count for your plan."
+msgstr ""
 
 msgid "Review status"
 msgstr ""

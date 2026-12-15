@@ -495,6 +495,9 @@ def reviewee_list(request):
     """Find people and understand their feedback status before taking action."""
     org = request.organization
     people = Reviewee.objects.for_organization(org).filter(is_active=True)
+    can_manage = request.user.has_perm('accounts.can_manage_organization')
+    if not can_manage:
+        people = people.filter(is_reviewee=True)
     sees_all_reports = can_view_all_reports(request.user)
     if not sees_all_reports:
         # Everyone else sees themselves and, as a manager, their direct reports.
@@ -541,11 +544,16 @@ def reviewee_list(request):
                 Questionnaire.objects.for_organization(org).filter(uuid=questionnaire_uuid).values('id'))
 
     # Counts describe what each stage will show with the other filters applied.
+    # The people who only review others have a tab of their own, and are in no other.
+    only_reviewers = reviewees_qs.filter(is_reviewee=False)
+    reviewees_qs = reviewees_qs.filter(is_reviewee=True)
     stage_counts = {key: reviewees_qs.filter(condition).count()
                     for key, (_label, condition) in REVIEWEE_STAGES.items()}
     stage = request.GET.get('stage', '')
     if stage in REVIEWEE_STAGES:
         reviewees_qs = reviewees_qs.filter(REVIEWEE_STAGES[stage][1])
+    elif stage == 'reviewers' and can_manage:
+        reviewees_qs = only_reviewers
     else:
         stage = ''
     sort = request.GET.get('sort', 'name')
@@ -601,7 +609,7 @@ def reviewee_list(request):
     }
     # Where a review of the person would get its reviewers, with the number per category.
     # For users who can start a review from this list. Four queries for the page.
-    shows_reviewers = request.user.has_perm('accounts.can_manage_organization')
+    shows_reviewers = can_manage
     groups = groups_for(org)
     counts_by_source = ()
     prepared_by_person, reviewers_left_out = {}, set()
@@ -665,6 +673,7 @@ def reviewee_list(request):
         'stage': stage,
         'stages': [(key, label, stage_counts[key]) for key, (label, _cond) in REVIEWEE_STAGES.items()],
         'stage_counts': stage_counts,
+        'reviewer_count': only_reviewers.count(),
         'total_count': sum(stage_counts.values()),
         'has_reviewees': has_reviewees,
         'is_filtered': bool(q or department or questionnaire_filter or stage),
@@ -695,6 +704,24 @@ def department_choices(request):
         return {'department_units': None}
     units = list(OrgUnit.objects.filter(organization=request.organization).order_by('name').values_list('name', flat=True))
     return {'department_units': units, 'department_units_json': json.dumps(units)}
+
+
+def reviewer_choices(request):
+    """The people who only review others, for the fields of the form that makes a reviewee."""
+    if not request.user.has_perm('accounts.can_manage_organization'):
+        return {}
+    badge = _('Reviewer')
+    reviewers = [
+        {'name': p.name, 'email': p.email, 'department': p.department, 'language': p.language, 'badge': badge}
+        for p in Reviewee.objects.for_organization(request.organization).filter(
+            is_active=True, is_reviewee=False).order_by('name', 'pk')
+    ]
+    if not reviewers:
+        return {}
+    return {
+        'reviewers_by_name': json.dumps([{**r, 'text': r['name'], 'note': r['email']} for r in reviewers]),
+        'reviewers_by_email': json.dumps([{**r, 'text': r['email'], 'note': r['name']} for r in reviewers]),
+    }
 
 
 def to_person_page(request, organization, reviewee):
@@ -745,6 +772,8 @@ def reviewee_create(request):
             # Reactivating gives the person their account access back: as for
             # deactivating, only for one who manages the organization.
             person = find_person(organization, email)
+            # Their place in the chart stays when the department stays.
+            has_place = bool(person and person.department == department and person.unit_memberships.exists())
             if person and not person.is_active and not can_manage:
                 messages.error(request, _('%(email)s is deactivated. Only an organization administrator can '
                                           'reactivate this person.') % {'email': person.email})
@@ -756,7 +785,7 @@ def reviewee_create(request):
                         organization, name=name, email=email, department=department,
                         language=language if is_language(language) else '')
                     # The department is a unit in the org chart, for those who may edit the chart.
-                    if outcome != 'unchanged' and department and can_manage:
+                    if outcome != 'unchanged' and department and can_manage and not has_place:
                         manager = Reviewee.objects.for_organization(organization).filter(
                             uuid=request.POST.get('department_manager') or None).first()
                         place_in_department(organization, reviewee, department, manager,
@@ -775,6 +804,7 @@ def reviewee_create(request):
         'action': 'Create',
         'default_language_name': language_name(default_language(request.organization)),
         **department_choices(request),
+        **reviewer_choices(request),
     })
 
 
@@ -1085,7 +1115,7 @@ def reviewee_detail(request, reviewee_uuid):
         'results_first': latest_review is not None and not current_reviews,
         'has_cycles': bool(cycles),
         'categories': categories,
-        'shows_reviewers': access['setup'] or access['reader'] == 'all',
+        'shows_reviewers': reviewee.is_reviewee and (access['setup'] or access['reader'] == 'all'),
         'is_own_page': bool(request.user.email) and reviewee.email.lower() == request.user.email.lower(),
         'differs_from_chart': differs_from_chart(setup),
         'threshold': threshold,

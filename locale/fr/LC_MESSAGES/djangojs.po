@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 11:46+0000\n"
+"POT-Creation-Date: 2026-12-15 23:29+0000\n"
 "PO-Revision-Date: 2026-11-14 12:03:00+0000\n"
 "Last-Translator: Chris Maugino <maugino@gmail.com>\n"
 "Language-Team: French\n"
@@ -57,6 +57,12 @@ msgstr "Moyenne des autres"
 msgid "Nobody is named."
 msgstr "Personne n’est nommé."
 
+msgid "Make %(name)s a reviewee"
+msgstr "Ajouter %(name)s aux personnes évaluées"
+
+msgid "%(name)s already gives feedback as a reviewer. Earlier answers stay as they are."
+msgstr "%(name)s donne déjà du feedback comme évaluateur. Les réponses précédentes restent inchangées."
+
 msgid "Type an email address"
 msgstr "Saisir une adresse e-mail"
 
@@ -74,6 +80,9 @@ msgstr "Choisir une personne dans la liste ou saisir une adresse e-mail."
 
 msgid "Add “%(email)s” as an email address"
 msgstr "Ajouter « %(email)s » comme adresse e-mail"
+
+msgid "Reviewer"
+msgstr "Évaluateur"
 
 msgid "Create new reviewer “%(name)s”"
 msgstr "Créer un nouvel évaluateur « %(name)s »"

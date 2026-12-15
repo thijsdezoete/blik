@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Blik\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 11:46+0000\n"
+"POT-Creation-Date: 2026-12-15 23:29+0000\n"
 "Language-Team: Italian\n"
 "Language: it\n"
 "MIME-Version: 1.0\n"
@@ -52,6 +52,12 @@ msgstr "Media degli altri"
 msgid "Nobody is named."
 msgstr "Non è indicato nessuno."
 
+msgid "Make %(name)s a reviewee"
+msgstr "Aggiungi %(name)s alle persone valutate"
+
+msgid "%(name)s already gives feedback as a reviewer. Earlier answers stay as they are."
+msgstr "%(name)s dà già feedback come valutatore. Le risposte precedenti restano invariate."
+
 msgid "Type an email address"
 msgstr "Digita un indirizzo email"
 
@@ -69,6 +75,9 @@ msgstr "Scegli una persona dall’elenco o digita un indirizzo email."
 
 msgid "Add “%(email)s” as an email address"
 msgstr "Aggiungi «%(email)s» come indirizzo email"
+
+msgid "Reviewer"
+msgstr "Valutatore"
 
 msgid "Create new reviewer “%(name)s”"
 msgstr "Crea nuovo valutatore «%(name)s»"

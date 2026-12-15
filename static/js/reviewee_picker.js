@@ -19,7 +19,8 @@
  *       addresses, makes an address chip.
  *   data-search="off"  no request to the people search and no "Create new reviewee".
  *   data-creates="reviewer"  the picker chooses the people who give feedback: the dropdown says
- *       "Create new reviewer". The person it makes is the same.
+ *       "Create new reviewer", and the person it makes only reviews others. Any other picker makes a
+ *       reviewee, and marks the people it finds who are only reviewers.
  *
  * Requires a single CSRF token available on the page (any element with
  * name=csrfmiddlewaretoken, e.g. from {% csrf_token %}).
@@ -264,7 +265,7 @@
             }
             let results = [];
             try {
-                const resp = await fetch(`${API_SEARCH_URL}?is_active=true&search=${encodeURIComponent(q)}`, {
+                const resp = await fetch(`${API_SEARCH_URL}?is_active=true&include_reviewers=true&search=${encodeURIComponent(q)}`, {
                     headers: { 'Accept': 'application/json' },
                     credentials: 'same-origin',
                 });
@@ -346,6 +347,7 @@
                 opt.dataset.uuid = r.uuid;
                 opt.innerHTML = `
                     <span class="rp-opt-name">${escapeHtml(r.name)}</span>
+                    ${r.is_reviewee || this.createsReviewer ? '' : `<span class="badge badge-secondary">${escapeHtml(gettext('Reviewer'))}</span>`}
                     <span class="rp-opt-email">${escapeHtml(r.email)}</span>
                 `;
                 opt.addEventListener('click', () => {
@@ -419,6 +421,7 @@
                     name: $name.value.trim(),
                     email: $email.value.trim(),
                 });
+                if (this.createsReviewer) body.set('as', 'reviewer');
                 try {
                     const resp = await fetch(QUICK_CREATE_URL, {
                         method: 'POST',
@@ -552,11 +555,16 @@
      *        data-options='["Engineering","Sales"]' data-placeholder="…"></div>
      *
      * The text itself is the value: the field submits as `data-field-name`.
+     * An option can be an object too: {"text": "Dana Doe", "badge": "Reviewer", "note": "dana@acme.example", …}.
+     * Choosing one fires `suggest-field:choose` with the option in `detail`.
+     * `data-type` and `data-required` set those attributes of the input.
      */
     class SuggestField extends RevieweePicker {
         _buildDom() {
             super._buildDom();
-            this.options = JSON.parse(this.root.dataset.options || '[]');
+            this.options = JSON.parse(this.root.dataset.options || '[]').map(o => typeof o === 'string' ? { text: o } : o);
+            if (this.root.dataset.type) this.$input.type = this.root.dataset.type;
+            this.$input.required = 'required' in this.root.dataset;
             this.$input.name = this.fieldName;
             if (this.root.dataset.inputId) this.$input.id = this.root.dataset.inputId;
             this.$input.removeAttribute('aria-label');  // the form label names it
@@ -567,16 +575,20 @@
         _search() {
             this._renderedFor = this.$input.value.trim();
             const q = this._renderedFor.toLowerCase();
-            const hits = this.options.filter(o => o.toLowerCase().includes(q) && o.toLowerCase() !== q);
+            const hits = this.options.filter(o => `${o.text} ${o.note || ''}`.toLowerCase().includes(q) && o.text.toLowerCase() !== q);
             if (!hits.length) { this._closeDropdown(); return; }
             this.$dropdown.innerHTML = '';
             hits.forEach(o => {
                 const opt = document.createElement('div');
                 opt.className = 'rp-option';
-                opt.innerHTML = `<span class="rp-opt-name">${escapeHtml(o)}</span>`;
+                opt.innerHTML = `<span class="rp-opt-name">${escapeHtml(o.text)}</span>`
+                    + (o.badge ? `<span class="badge badge-secondary">${escapeHtml(o.badge)}</span>` : '')
+                    + (o.note ? `<span class="rp-opt-email">${escapeHtml(o.note)}</span>` : '');
                 opt.addEventListener('click', () => {
-                    this.$input.value = o;
+                    this.$input.value = o.text;
                     this.$input.dispatchEvent(new Event('input', { bubbles: true }));
+                    this.root.dispatchEvent(new CustomEvent('suggest-field:choose', { bubbles: true, detail: o }));
+                    this._stopSearch();
                     this._closeDropdown();
                 });
                 this.$dropdown.appendChild(opt);

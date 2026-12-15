@@ -8,13 +8,7 @@
         <h1>{{ campaign.name }}</h1>
         <p>{{ campaign.description }}</p>
     </div>
-    {% if not campaign.is_archived %}
-    <button type="button"
-            class="btn btn-primary"
-            id="campaign-open-participants">
-        {% trans "Add Participants" %}
-    </button>
-    {% endif %}
+
     <a class="btn btn-secondary" href="{% url 'campaign_list' %}">
         {% trans "Back to Campaigns" %}
     </a>
@@ -36,9 +30,16 @@
 </div>
 
 <div class="card" style="margin-top:1rem;">
-    <div class="card-header">
-        <h2 class="card-title">{% trans "Review cycles" %}</h2>
-    </div>
+    <div class="card-header"
+style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;">
+<h2 class="card-title">{% trans "Review cycles" %}</h2>
+{% if cycles and not campaign.is_archived %}
+<button type="button" class="btn btn-primary"
+id="campaign-open-participants">
+{% trans "Add Participants" %}
+</button>
+{% endif %}
+</div>
 
     <div class="card-body">
 
@@ -86,19 +87,29 @@
             </tbody>
         </table>
         {% else %}
-        <p>{% trans "No review cycles assigned yet." %}</p>
+        <div class="empty-state" style="padding:2rem 1rem;text-align:center;">
+<h3 class="card-title">{% trans "No participants added yet" %}</h3>
+<p class="help-text" style="max-width:34rem;margin:0.75rem auto 1.25rem;">
+{% trans "Select existing employees, add them manually, or import a CSV to create their review cycles." %}
+</p>
+{% if not campaign.is_archived %}
+<button type="button" class="btn btn-primary"
+id="campaign-open-participants">
+{% trans "Add Participants" %}
+</button>
+{% endif %}
+</div>
         {% endif %}
 
     </div>
 </div>
 
 {% if not campaign.is_archived %}
-<div class="card" style="margin-top:1rem;">
-    <div class="card-header">
-        <h2 class="card-title">
-            {% trans "Add existing review cycle" %}
-        </h2>
-    </div>
+<details class="card" style="margin-top:1rem;">
+<summary class="card-header"
+style="cursor:pointer;padding:1rem 1.25rem;">
+<strong>{% trans "Assign existing review cycles" %}</strong>
+</summary>
 
     <div class="card-body">
         <form method="post"
@@ -124,8 +135,19 @@
         </span>
     </div>
 
-    <input type="search"
-           id="campaign-cycle-search"
+    <div class="form-group">
+<label class="form-label" for="campaign-questionnaire-filter">
+{% trans "Questionnaire" %}
+</label>
+<select id="campaign-questionnaire-filter" class="form-control">
+<option value="">{% trans "All questionnaires" %}</option>
+{% for questionnaire in available_questionnaires %}
+<option value="{{ questionnaire.id }}">{{ questionnaire.name }}</option>
+{% endfor %}
+</select>
+</div>
+
+<input type="search" id="campaign-cycle-search"
            class="form-control"
            placeholder="{% trans 'Search review cycles' %}"
            aria-label="{% trans 'Search review cycles' %}"
@@ -133,7 +155,7 @@
 
     <div style="max-height:20rem; overflow-y:auto; border:1px solid var(--border); border-radius:0.5rem; padding:0.75rem;">
         {% for cycle in available_cycles %}
-        <label data-campaign-cycle-row
+        <label data-campaign-cycle-row data-questionnaire="{{ cycle.questionnaire_id }}"
                style="display:flex; gap:0.75rem; align-items:center; padding:0.5rem; cursor:pointer;">
             <input type="checkbox"
                    name="cycle_ids"
@@ -157,7 +179,7 @@
             </button>
         </form>
     </div>
-</div>
+</details>
 {% endif %}
 
 
@@ -174,6 +196,7 @@
     );
     const count = document.getElementById('campaign-selected-count');
     const search = document.getElementById('campaign-cycle-search');
+const questionnaireFilter = document.getElementById('campaign-questionnaire-filter');
     const selectAll = document.getElementById('campaign-select-all');
     const clear = document.getElementById('campaign-clear-selection');
 
@@ -196,12 +219,21 @@
         updateCount();
     });
 
-    search.addEventListener('input', function () {
-        const query = search.value.trim().toLowerCase();
-        rows.forEach(row => {
-            row.hidden = !row.textContent.toLowerCase().includes(query);
-        });
+    function filterCycles() {
+    const query = search.value.trim().toLowerCase();
+    const questionnaire = questionnaireFilter.value;
+
+    rows.forEach(row => {
+        const matchesText = row.textContent.toLowerCase().includes(query);
+        const matchesQuestionnaire = !questionnaire ||
+            row.dataset.questionnaire === questionnaire;
+
+        row.hidden = !(matchesText && matchesQuestionnaire);
     });
+}
+
+search.addEventListener('input', filterCycles);
+questionnaireFilter.addEventListener('change', filterCycles);
 
     boxes.forEach(box => {
         box.addEventListener('change', updateCount);

@@ -20,16 +20,16 @@
         </p>
 
         <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1rem;">
-            <button type="button" class="btn btn-sm btn-secondary"
-                    data-participant-tab="existing">
+            <button type="button" class="btn btn-sm btn-primary"
+data-participant-tab="existing" aria-pressed="true">
                 {% trans "Existing employees" %}
             </button>
             <button type="button" class="btn btn-sm btn-secondary"
-                    data-participant-tab="manual">
+                    data-participant-tab="manual" aria-pressed="false">
                 {% trans "Add manually" %}
             </button>
             <button type="button" class="btn btn-sm btn-secondary"
-                    data-participant-tab="csv">
+                    data-participant-tab="csv" aria-pressed="false">
                 {% trans "Import CSV" %}
             </button>
         </div>
@@ -177,11 +177,26 @@
 
     const panels = Array.from(dialog.querySelectorAll('[data-participant-panel]'));
 
-    dialog.querySelectorAll('[data-participant-tab]').forEach(button => {
+    const tabs = Array.from(
+        dialog.querySelectorAll('[data-participant-tab]')
+    );
+
+    tabs.forEach(button => {
         button.addEventListener('click', () => {
+            const selected = button.dataset.participantTab;
+
             panels.forEach(panel => {
-                panel.hidden = panel.dataset.participantPanel !== button.dataset.participantTab;
+                panel.hidden = panel.dataset.participantPanel !== selected;
             });
+
+            tabs.forEach(tab => {
+                const active = tab.dataset.participantTab === selected;
+                tab.setAttribute('aria-pressed', String(active));
+                tab.classList.toggle('btn-primary', active);
+                tab.classList.toggle('btn-secondary', !active);
+            });
+        });
+    });
         });
     });
 

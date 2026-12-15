@@ -235,6 +235,17 @@ def campaign_detail(request, campaign_id):
         request, campaign
     )
 
+    from questionnaires.models import Questionnaire
+
+    available_questionnaires = (
+        Questionnaire.objects.filter(
+            review_cycles__in=available_cycles,
+            organization=org,
+        )
+        .distinct()
+        .order_by('name')
+    )
+
     return render(
         request,
         'admin_dashboard/campaign_detail.html',
@@ -245,6 +256,7 @@ def campaign_detail(request, campaign_id):
             'pending_participants': pending_participants,
             'cycles': cycles,
             'available_cycles': available_cycles,
+            'available_questionnaires': available_questionnaires,
             'total_cycles': len(cycles),
             'active_cycles': sum(
                 cycle.status == 'active'

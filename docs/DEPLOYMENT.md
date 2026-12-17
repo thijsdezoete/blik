@@ -25,7 +25,7 @@ In Dokploy's environment variables section, set the following (use `.env.product
 
 #### Required Security Settings
 ```env
-# SECRET_KEY is auto-generated if not set (recommended to set for production persistence)
+# Generated on first start if not set (recommended to set your own for production)
 SECRET_KEY=<your-secret-key-here>
 
 # CRITICAL: Disable debug mode in production
@@ -47,9 +47,11 @@ ENCRYPTION_KEY=<your-encryption-key-here>
 ```
 
 **Note on SECRET_KEY:**
-- If not set, a secure random key is **auto-generated on first startup**
-- For production, it's recommended to set a persistent value so sessions remain valid across restarts
-- The auto-generated key will be displayed in the logs on first startup
+- If not set, the container generates a random key on first start and keeps it in the `app_data` volume
+  (`/var/lib/blik/secret_key`), so it stays the same after a restart or an upgrade
+- For production, set your own value. A new key logs everyone out and stops the overview links that are out there
+- Older versions of `docker-compose.yml` had a fixed, public key that won over the key in `.env`. After the upgrade
+  the key changes once
 
 **Generate keys manually:**
 ```bash
@@ -561,7 +563,7 @@ This release changes the definition of "others" (direct reports count in every o
 The entrypoint now also installs a cron line that finalises reports every 5 minutes:
 
 ```cron
-*/5 * * * * . /app/.env.cron && cd /app && flock -n /tmp/finalize_reports.lock python manage.py finalize_reports >> /var/log/cron.log 2>&1
+*/5 * * * * . /root/blik-cron.env && cd /app && flock -n /tmp/finalize_reports.lock python manage.py finalize_reports >> /var/log/cron.log 2>&1
 ```
 
 Do not add it to your own crontab when the entrypoint runs. Without the entrypoint, add it to the crontab.
@@ -574,7 +576,7 @@ them in a queue (timestamps on the reviewer tokens, see migration `reviews.0011_
 The entrypoint installs its cron line next to `finalize_reports`:
 
 ```cron
-*/5 * * * * . /app/.env.cron && cd /app && flock -n /tmp/send_queued_invitations.lock python manage.py send_queued_invitations >> /var/log/cron.log 2>&1
+*/5 * * * * . /root/blik-cron.env && cd /app && flock -n /tmp/send_queued_invitations.lock python manage.py send_queued_invitations >> /var/log/cron.log 2>&1
 ```
 
 Without the entrypoint, add it to the crontab. **Without this job no invitation or reminder is
@@ -769,7 +771,6 @@ docker compose exec web chown -R www-data:www-data /app/mediafiles
    - Alert on errors and security events
 
 9. **Review docker-compose.yml**
-   - Remove the hardcoded `SECRET_KEY` line if present
    - Ensure all secrets come from environment variables
 
 ---

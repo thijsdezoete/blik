@@ -21,7 +21,9 @@ env = environ.Env(
 environ.Env.read_env(BASE_DIR / '.env')
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = env('SECRET_KEY', default='django-insecure-)32-g7%2_@jy@ycdh1lh2*)2pg8y$ftwd88j*vuc%ev%%t(@-f')
+GENERATED_SECRET_KEY = Path('/var/lib/blik/secret_key')
+SECRET_KEY = env('SECRET_KEY', default=GENERATED_SECRET_KEY.read_text().strip() if GENERATED_SECRET_KEY.exists()
+                 else 'django-insecure-)32-g7%2_@jy@ycdh1lh2*)2pg8y$ftwd88j*vuc%ev%%t(@-f')
 
 # Encryption key for sensitive data (SMTP passwords, etc.)
 DEFAULT_ENCRYPTION_KEY = 'si1qWsaNKwavcargvESNiAZVdNmFt-ZieXiaziK-xnA='
@@ -382,7 +384,7 @@ REST_FRAMEWORK = {
     # Rendering
     'DEFAULT_RENDERER_CLASSES': [
         'rest_framework.renderers.JSONRenderer',
-        'rest_framework.renderers.BrowsableAPIRenderer',  # Dev only
+        *(['rest_framework.renderers.BrowsableAPIRenderer'] if DEBUG else []),
     ],
 
     # Schema generation

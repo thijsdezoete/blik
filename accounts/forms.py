@@ -5,7 +5,7 @@ from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _, gettext
-from accounts.models import UserProfile
+from accounts.models import Reviewee, UserProfile
 
 
 class ProfileEditForm(forms.ModelForm):
@@ -67,8 +67,12 @@ class ProfileEditForm(forms.ModelForm):
 
     def clean_email(self):
         email = self.cleaned_data.get('email')
-        # Check if email is already taken by another user
-        if User.objects.filter(email=email).exclude(pk=self.instance.pk).exists():
+        if email.lower() == self.instance.email.lower():
+            return email
+        profile = getattr(self.instance, 'profile', None)
+        if (User.objects.filter(email__iexact=email).exclude(pk=self.instance.pk).exists()
+                or profile and Reviewee.objects.filter(
+                    organization=profile.organization, email__iexact=email).exists()):
             raise forms.ValidationError(gettext('This email address is already in use.'))
         return email
 

@@ -25,6 +25,7 @@ services:
     volumes:
       - ./:/app
       - static_volume:/app/staticfiles
+      - app_data:/var/lib/blik
     ports:
       - "${PORT:-8000}:${PORT:-8000}"
     environment:
@@ -34,9 +35,9 @@ services:
       - DATABASE_NAME=${DATABASE_NAME:-blik}
       - DATABASE_USER=${DATABASE_USER:-blik}
       - DATABASE_PASSWORD=${DATABASE_PASSWORD:-changeme}
-      - ALLOWED_HOSTS=${ALLOWED_HOSTS}
+      - ALLOWED_HOSTS=${ALLOWED_HOSTS:-*}
       - PORT=${PORT:-8000}
-      - SECRET_KEY=_^%5)g9u-ruti=ukblm3osv=2v7d*iiqe0fn-f%5hdsfsldf
+      - SECRET_KEY
     depends_on:
       db:
         condition: service_healthy
@@ -45,3 +46,4 @@ services:
 volumes:
   postgres_data:
   static_volume:
+  app_data:

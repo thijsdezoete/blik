@@ -136,6 +136,11 @@ def limit_error(request, error):
         messages.error(request, str(error))
 
 
+def may_build_report(request, cycle):
+    return (cycle.status == 'completed' or can_view_all_reports(request.user)
+            or cycle.reviewee.email.lower() in run_team_emails(request.user, request.organization))
+
+
 def runnable_cycles(request):
     """
     The ReviewCycles the current user may open and run: those of their organization
@@ -2800,6 +2805,7 @@ def review_cycle_detail(request, cycle_uuid):
         'completed_tokens': completed_tokens,
         'completion_rate': completion_rate,
         'report_exists': report_exists,
+        'may_build_report': may_build_report(request, cycle),
         'shows_reviewer_status': sees_reviewer_status(request.user),
         'progress': labelled_progress(cycle),
         'threshold': cycle.organization.min_responses_for_anonymity,
@@ -2871,6 +2877,8 @@ def labelled_progress(cycle):
 def generate_report_view(request, cycle_uuid):
     """Generate or regenerate report for a review cycle"""
     cycle = get_cycle_or_404(request, cycle_uuid)
+    if not may_build_report(request, cycle):
+        raise PermissionDenied
 
     try:
         with transaction.atomic():
@@ -3289,6 +3297,8 @@ def set_report_email(request, cycle_uuid):
 def send_report_email(request, cycle_uuid):
     """Send report notification email to reviewee"""
     cycle = get_cycle_or_404(request, cycle_uuid)
+    if not may_build_report(request, cycle):
+        raise PermissionDenied
 
     # Check if report exists
     try:

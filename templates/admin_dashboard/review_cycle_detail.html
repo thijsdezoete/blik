@@ -368,7 +368,8 @@ document.addEventListener('DOMContentLoaded', function() {
             if (!hasSent) {
                 // Show masked email for pending invitations
                 const maskedEmail = maskEmail(email);
-                span.innerHTML = `<span style="color: var(--text-secondary); font-family: monospace; font-size: 0.875rem;">${maskedEmail}</span>`;
+                span.textContent = maskedEmail;
+                span.style.cssText = 'color: var(--text-secondary); font-family: monospace; font-size: 0.875rem;';
             }
         }
     });

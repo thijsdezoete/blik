@@ -300,7 +300,9 @@ class CostTests(TestCase):
 
     def test_no_code_creates_cycles_past_the_credit_check(self):
         found = [
-            str(path) for path in Path(settings.BASE_DIR).glob('*/**/*.py')
+            str(path) for folder in Path(settings.BASE_DIR).iterdir()
+            if folder.is_dir() and not folder.name.startswith('.')
+            for path in folder.rglob('*.py')
             if 'migrations' not in path.parts and not path.name.startswith('test')
             and re.search(r'\b(ReviewCycle\.objects|review_cycles)\.bulk_create\(', path.read_text())
         ]

@@ -13,6 +13,31 @@
                 <span class="help-text">{% trans 'Reviewers do not see this text.' %}</span>
             </div>
             <div class="form-group">
+    <label for="editor-advice-mode" class="form-label">
+        {% trans 'Advice mode' %}
+    </label>
+
+    <select
+        id="editor-advice-mode"
+        name="advice_mode"
+        class="form-control"
+        style="max-width: 25rem;"
+    >
+        <option value="standard"{% if questionnaire.advice_mode != 'balanced' %} selected{% endif %}>
+            {% trans 'Standard: 5 development suggestions' %}
+        </option>
+        <option value="balanced"{% if questionnaire.advice_mode == 'balanced' %} selected{% endif %}>
+            {% trans 'Balanced: 3 development + 2 strength suggestions' %}
+        </option>
+    </select>
+
+    <div class="form-text">
+        {% trans 'Standard prioritises development opportunities.' %}
+        {% trans 'Balanced combines development opportunities with suggestions for building on strengths.' %}
+    </div>
+</div>
+
+<div class="form-group">
                 <label class="form-label" for="editor-source-language">{% trans 'Original language' %}</label>
                 <select id="editor-source-language" name="source_language" class="form-control" style="max-width: 20rem;">
                     {% for code, name in LANGUAGES %}

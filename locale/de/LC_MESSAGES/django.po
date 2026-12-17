@@ -11118,3 +11118,51 @@ msgstr "Aktiv"
 msgctxt "organization status"
 msgid "Inactive"
 msgstr "Inaktiv"
+
+msgid "Advice mode"
+msgstr "Empfehlungsmodus"
+
+msgid "Standard: 5 development suggestions"
+msgstr "Standard: 5 Entwicklungsempfehlungen"
+
+msgid "Balanced: 3 development + 2 strength suggestions"
+msgstr "Ausgewogen: 3 Entwicklungs- + 2 Stärkenempfehlungen"
+
+msgid "Development advice"
+msgstr "Entwicklungsempfehlungen"
+
+msgid "Development opportunities"
+msgstr "Entwicklungsmöglichkeiten"
+
+msgid "Build on your strengths"
+msgstr "Bauen Sie auf Ihren Stärken auf"
+
+msgid "Build on strengths"
+msgstr "Stärken weiterentwickeln"
+
+msgid "Add strength advice"
+msgstr "Stärkenempfehlung hinzufügen"
+
+msgid "Show strength advice when the score is at least"
+msgstr "Stärkenempfehlungen anzeigen ab einem Wert von"
+
+msgid "With 4, strength advice appears for a score of 4 or above."
+msgstr "Bei einem Schwellenwert von 4 erscheinen Empfehlungen ab einem Wert von 4."
+
+msgid "No strength advice applies at this score and stage."
+msgstr "Für diesen Wert und diese Entwicklungsstufe gilt keine Stärkenempfehlung."
+
+msgid "Strength-based advice requires Balanced mode."
+msgstr "Stärkenempfehlungen erfordern den ausgewogenen Modus."
+
+msgid "Strength advice requires Balanced mode."
+msgstr "Stärkenempfehlungen erfordern den ausgewogenen Modus."
+
+msgid "These suggestions are based on your questionnaire feedback."
+msgstr "Diese Empfehlungen basieren auf den Rückmeldungen aus Ihrem Fragebogen."
+
+msgid "Standard prioritises development opportunities."
+msgstr "Der Standardmodus konzentriert sich auf Entwicklungsmöglichkeiten."
+
+msgid "Balanced combines development opportunities with suggestions for building on strengths."
+msgstr "Der ausgewogene Modus verbindet Entwicklungsmöglichkeiten mit Empfehlungen zur Nutzung von Stärken."

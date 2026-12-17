@@ -656,14 +656,24 @@ def _item_stages(item):
     return [stage for stage in DREYFUS_STAGES if stage in stages]
 
 
-def advice_threshold(question):
+def advice_threshold(question, advice_type='development'):
     """The one number of the advice dialog: the highest threshold of the stored advice, so no advice that showed
     before stops showing; 3 without advice. A threshold that is not a number counts as 3."""
 
-    return max((advice_threshold_of(item) for item in _advice_items(question)), default=DEFAULT_ADVICE_THRESHOLD)
+    return max(
+        (
+            advice_threshold_of(item)
+            for item in _advice_items(question)
+            if item.get('type', 'development') == advice_type
+        ),
+        default=(
+            4.0 if advice_type == 'strength'
+            else DEFAULT_ADVICE_THRESHOLD
+        ),
+    )
 
 
-def advice_rows(question):
+def advice_rows(question, advice_type='development'):
     """The six rows of the advice dialog: "Every stage", then the five skill stages, each with its lines.
 
     An older item for several stages shows in the row of each of them, with its key; the next save stores one line
@@ -677,6 +687,9 @@ def advice_rows(question):
     ]
 
     for item in _advice_items(question):
+        if item.get('type', 'development') != advice_type:
+            continue
+
         stages = _item_stages(item)
 
         if advice_stages_of(item) and not stages:
@@ -745,8 +758,11 @@ def _posted_threshold(post):
 
 
 def save_advice(question, post):
-    """Store the advice the dialog posted: one line per stage row, each with the one number of the question as its
-    threshold. Refused for a question without a score; nothing is stored then."""
+    """Save one advice type without deleting the other type."""
+    advice_type = post.get('advice_type', 'development')
+
+    if advice_type not in ('development', 'strength'):
+        raise EditorError(_('Choose a valid advice type.'))
 
     threshold = _posted_threshold(post)
 
@@ -754,27 +770,69 @@ def save_advice(question, post):
         stored = _locked(question)
 
         if not question_scoring(stored).has_score:
-            raise EditorError(_('Only a question with a score can have advice.'))
+            raise EditorError(
+                _('Only a question with a score can have advice.')
+            )
 
-        known_keys = {item['key'] for item in _stored_items(stored) if isinstance(item.get('key'), str) and item['key']}
+        if (
+            advice_type == 'strength'
+            and stored.section.questionnaire.advice_mode != 'balanced'
+        ):
+            raise EditorError(
+                _('Strength-based advice requires Balanced mode.')
+            )
+
+        existing = _stored_items(stored)
+
+        def item_type(item):
+            return item.get('type', 'development')
+
+        preserved = [
+            item for item in existing
+            if item_type(item) != advice_type
+        ]
+
+        current = [
+            item for item in existing
+            if item_type(item) == advice_type
+        ]
+
+        known_keys = {
+            item['key']
+            for item in current
+            if isinstance(item.get('key'), str) and item['key']
+        }
+
         items = _posted_advice(post, known_keys)
 
         for item in items:
             item['threshold'] = threshold
 
-        stored.action_items = add_action_item_keys(items)
-        stored.save(update_fields=['action_items', 'updated_at'])
+            if advice_type == 'strength':
+                item['type'] = 'strength'
 
-    question.action_items = stored.action_items
+        items = add_action_item_keys(items)
 
-    return stored
+        stored.action_items = preserved + items
+        stored.save(
+            update_fields=['action_items', 'updated_at']
+        )
+
+        question.action_items = stored.action_items
+
+        return stored
 
 
 def advice_for(question, stage, score):
     """The advice texts a person at this stage with this score on the 1 to 5 scale gets for the question, in the
     stored order, by the rule of the report."""
 
-    return [item['text'] for item in _advice_items(question) if advice_applies(item, score, stage)]
+    return [
+        item['text']
+        for item in _advice_items(question)
+        if item.get('type', 'development') == 'development'
+        and advice_applies(item, score, stage)
+    ]
 
 
 def example_score(question):
@@ -919,6 +977,13 @@ def save_info(questionnaire, post):
     questionnaire.description = post.get('description', '').strip()
     questionnaire.source_language = source_language
     questionnaire.is_default = bool(post.get('is_default'))
+
+    advice_mode = post.get('advice_mode', questionnaire.advice_mode)
+
+    if advice_mode not in ('standard', 'balanced'):
+        raise EditorError(_('Choose a valid advice mode.'))
+
+    questionnaire.advice_mode = advice_mode
     questionnaire.save()
 
 

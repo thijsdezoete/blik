@@ -1674,6 +1674,73 @@ def _advice_try_context(question, try_stage, try_score):
     }
 
 
+_original_advice_try_context = _advice_try_context
+
+
+def _advice_try_context(question, *args, **kwargs):
+    """Add strength advice to the existing Try it preview."""
+    from math import isfinite
+    from reports.dreyfus_service import advice_stages_of
+
+    context = _original_advice_try_context(
+        question, *args, **kwargs
+    )
+
+    context['try_strength_texts'] = []
+    context['try_has_strength_advice'] = False
+
+    if (
+        question.section.questionnaire.advice_mode
+        != 'balanced'
+    ):
+        return context
+
+    items = [
+        item
+        for item in (question.action_items or [])
+        if isinstance(item, dict)
+        and item.get('type') == 'strength'
+        and isinstance(item.get('text'), str)
+        and item['text']
+    ]
+
+    context['try_has_strength_advice'] = bool(items)
+
+    try:
+        score = float(context['try_score'])
+        stage = int(context['try_stage'])
+    except (KeyError, TypeError, ValueError):
+        return context
+
+    if not isfinite(score) or not 1 <= score <= 5:
+        return context
+
+    for item in items:
+        stages = advice_stages_of(item)
+
+        if stages and stage not in stages:
+            continue
+
+        threshold = item.get('threshold', 4.0)
+
+        if (
+            not isinstance(threshold, (int, float))
+            or isinstance(threshold, bool)
+            or not isfinite(threshold)
+            or not 1 <= threshold <= 5
+        ):
+            threshold = 4.0
+
+        if score >= threshold:
+            context['try_strength_texts'].append(
+                item['text']
+            )
+
+    return context
+
+
+
+
 def _render_advice_try(request, context):
     """The slot advice-try of the posted question, for the posted "Try it" values."""
 
@@ -1698,6 +1765,13 @@ def _advice_dialog(request, questionnaire):
         **_advice_try_context(question, **ADVICE_TRY_START),
         'rows': advice_rows(question),
         'threshold': advice_threshold(question),
+        'strength_rows': advice_rows(question, 'strength'),
+        'strength_threshold': advice_threshold(
+            question, 'strength'
+        ),
+        'balanced_mode': (
+            questionnaire.advice_mode == 'balanced'
+        ),
     }, request=request)
 
     return JsonResponse({'ok': True, 'html': html})

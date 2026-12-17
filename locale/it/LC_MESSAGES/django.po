@@ -11689,3 +11689,51 @@ msgstr "Attivo"
 msgctxt "organization status"
 msgid "Inactive"
 msgstr "Inattivi"
+
+msgid "Advice mode"
+msgstr "Modalità dei consigli"
+
+msgid "Standard: 5 development suggestions"
+msgstr "Standard: 5 suggerimenti di sviluppo"
+
+msgid "Balanced: 3 development + 2 strength suggestions"
+msgstr "Bilanciato: 3 suggerimenti di sviluppo + 2 sui punti di forza"
+
+msgid "Development advice"
+msgstr "Consigli di sviluppo"
+
+msgid "Development opportunities"
+msgstr "Opportunità di sviluppo"
+
+msgid "Build on your strengths"
+msgstr "Valorizza i tuoi punti di forza"
+
+msgid "Build on strengths"
+msgstr "Valorizzare i punti di forza"
+
+msgid "Add strength advice"
+msgstr "Aggiungi un consiglio sui punti di forza"
+
+msgid "Show strength advice when the score is at least"
+msgstr "Mostra i consigli sui punti di forza quando il punteggio è almeno"
+
+msgid "With 4, strength advice appears for a score of 4 or above."
+msgstr "Con una soglia di 4, i consigli appaiono per un punteggio pari o superiore a 4."
+
+msgid "No strength advice applies at this score and stage."
+msgstr "Nessun consiglio sui punti di forza si applica a questo punteggio e livello."
+
+msgid "Strength-based advice requires Balanced mode."
+msgstr "I consigli sui punti di forza richiedono la modalità Bilanciata."
+
+msgid "Strength advice requires Balanced mode."
+msgstr "I consigli sui punti di forza richiedono la modalità Bilanciata."
+
+msgid "These suggestions are based on your questionnaire feedback."
+msgstr "Questi suggerimenti si basano sui feedback del questionario."
+
+msgid "Standard prioritises development opportunities."
+msgstr "La modalità Standard privilegia le opportunità di sviluppo."
+
+msgid "Balanced combines development opportunities with suggestions for building on strengths."
+msgstr "La modalità Bilanciata combina opportunità di sviluppo e suggerimenti per valorizzare i punti di forza."

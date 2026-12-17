@@ -51,14 +51,33 @@
 {% if levels.matrix %}
 <p class="rv-note"><strong>{% trans 'Performance matrix' %}: {{ levels.matrix.name }}.</strong> {{ levels.matrix.description }} · <a href="{% landing_url 'performance_matrix' %}" class="rv-link" target="_blank" rel="noopener">{% trans 'Learn more about the Performance Matrix' %}</a></p>
 {% endif %}
-{% if levels.advice %}
+{% if levels.advice or levels.strength_advice %}
 <section class="card" aria-labelledby="questionnaire-advice-title">
-    <div class="card-header"><h2 class="card-title" id="questionnaire-advice-title">{% trans 'Advice from the questionnaire' %}</h2></div>
+    <div class="card-header">
+        <h2 class="card-title" id="questionnaire-advice-title">
+            {% trans 'Advice from the questionnaire' %}
+        </h2>
+    </div>
     <div class="card-body">
+        {% if levels.advice %}
+        <h3 class="form-label">{% trans 'Development opportunities' %}</h3>
         <ul class="rv-tips">
-            {% for line in levels.advice %}<li>{{ line }}</li>{% endfor %}
+            {% for line in levels.advice %}
+            <li>{{ line }}</li>
+            {% endfor %}
         </ul>
-        <p class="help-text">{% trans 'The questionnaire gives this advice for the questions with a low score.' %}</p>
+        {% endif %}
+
+        {% if levels.strength_advice %}
+        <h3 class="form-label" style="margin-top: 1.5rem;">
+            {% trans 'Build on your strengths' %}
+        </h3>
+        <ul class="rv-tips">
+            {% for line in levels.strength_advice %}
+            <li>{{ line }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
     </div>
 </section>
 {% endif %}

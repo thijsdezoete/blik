@@ -1,7 +1,6 @@
 """The report as a PDF: the reviewee's web report, condensed onto A4 pages."""
 from datetime import date
 
-import weasyprint
 from django.conf import settings
 from django.core.files.base import ContentFile
 from django.http import HttpResponse
@@ -9,7 +8,6 @@ from django.template.loader import render_to_string
 from django.utils import timezone, translation
 from django.utils.text import slugify
 from django.utils.translation import gettext
-from weasyprint.urls import URLFetcher
 
 from core.languages import recipient_language
 from reviews.groups import by_code, exempt_codes, groups_for, label_of
@@ -54,6 +52,9 @@ def report_pdf_html(report, language):
 
 
 def report_pdf_document(report, language):
+    import weasyprint
+    from weasyprint.urls import URLFetcher
+
     html = report_pdf_html(report, language)
     # Fonts and everything else come from local files: a render never touches the network.
     fetcher = URLFetcher(allowed_protocols={'file', 'data'})

@@ -22,12 +22,6 @@ class SetupMiddleware:
         self.get_response = get_response
 
     def __call__(self, request):
-        # Check if setup is complete
-        from accounts.models import UserProfile
-        has_user_with_profile = UserProfile.objects.exists()
-        has_organization = Organization.objects.exists()
-        setup_complete = has_user_with_profile and has_organization
-
         # Paths that should be accessible even without setup
         allowed_paths = [
             reverse('setup_welcome'),
@@ -44,8 +38,17 @@ class SetupMiddleware:
         # Check if current path is allowed
         path_allowed = any(request.path.startswith(path) for path in allowed_paths)
 
-        # Redirect to setup if not complete and path not allowed
-        if not setup_complete and not path_allowed:
+        if path_allowed:
+            return self.get_response(request)
+
+        # Check if setup is complete
+        from accounts.models import UserProfile
+        has_user_with_profile = UserProfile.objects.exists()
+        has_organization = Organization.objects.exists()
+        setup_complete = has_user_with_profile and has_organization
+
+        # Redirect to setup if not complete
+        if not setup_complete:
             return redirect('setup_welcome')
 
         response = self.get_response(request)

@@ -2777,8 +2777,9 @@ def review_cycle_detail(request, cycle_uuid):
         tokens_by_category.setdefault(category_tokens[0].category_label, []).extend(category_tokens)
 
     # Calculate completion stats
-    total_tokens = tokens.count()
-    completed_tokens = tokens.filter(completed_at__isnull=False).count()
+    totals = tokens.aggregate(total=Count('id'), completed=Count('id', filter=Q(completed_at__isnull=False)))
+    total_tokens = totals['total']
+    completed_tokens = totals['completed']
     groups = collected(cycle)
     completion_rate = (completed_tokens / total_tokens * 100) if total_tokens > 0 else 0
 
@@ -2814,15 +2815,19 @@ def review_cycle_detail(request, cycle_uuid):
     # and not in the context at all for anyone else, so no template can show them by mistake
     if context['shows_reviewer_status']:
         # An invitation in the outbox is on its way; it is pending again once it failed
-        unsent = tokens.filter(reviewer_email__isnull=False, invitation_sent_at__isnull=True, completed_at__isnull=True)
-        queued_invites = unsent.filter(invitation_queued_at__isnull=False, email_error='').count()
-        invites_total = tokens.filter(reviewer_email__isnull=False).count()
+        unsent = Q(reviewer_email__isnull=False, invitation_sent_at__isnull=True, completed_at__isnull=True)
+        counts = tokens.aggregate(
+            unsent=Count('id', filter=unsent),
+            queued=Count('id', filter=unsent & Q(invitation_queued_at__isnull=False, email_error='')),
+            total=Count('id', filter=Q(reviewer_email__isnull=False)),
+            reminders=Count('id', filter=Q(invitation_sent_at__isnull=False, completed_at__isnull=True)),
+        )
         context.update({
-            'pending_invites': unsent.count() - queued_invites,
-            'queued_invites': queued_invites,
-            'pending_reminders': tokens.filter(invitation_sent_at__isnull=False, completed_at__isnull=True).count(),
-            'invites_total': invites_total,
-            'invites_sent': invites_total - unsent.count(),
+            'pending_invites': counts['unsent'] - counts['queued'],
+            'queued_invites': counts['queued'],
+            'pending_reminders': counts['reminders'],
+            'invites_total': counts['total'],
+            'invites_sent': counts['total'] - counts['unsent'],
         })
 
     return render(request, 'admin_dashboard/review_cycle_detail.html', context)

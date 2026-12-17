@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 23:46+0000\n"
+"POT-Creation-Date: 2026-12-17 14:21+0000\n"
 "Language: de_Informal\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -8656,7 +8656,7 @@ msgstr ""
 msgid "API Access"
 msgstr ""
 
-msgid "Generate tokens for plugin integrations"
+msgid "A token gives an integration full access to all data of your organization"
 msgstr ""
 
 msgid "API Docs"
@@ -8862,6 +8862,9 @@ msgid "Copied!"
 msgstr ""
 
 msgid "Failed to copy to clipboard. Please select and copy manually."
+msgstr ""
+
+msgid "An API token has full access to all data of your organization: every person, review and report, including the results of groups below the anonymity threshold. Give it only to a system or a person who may see and change all of this."
 msgstr ""
 
 msgid "Token Name"

@@ -99,10 +99,10 @@
             <div class="content-narrow">
                 <div class="feature-card mb-8">
                     <h3>1. Create an API Token</h3>
-                    <p>Navigate to <strong>Settings → API Tokens</strong> in your dashboard and create a new token with the required permissions.</p>
+                    <p>Navigate to <strong>Settings → API Tokens</strong> in your dashboard and create a new token. A token has full access to all data of your organization: every person, review and report. Keep it on your server, and never put it in a web page or an app.</p>
                     <div class="code-block developer-code-block mt-4">
 Name: "My Integration"<br>
-Expires: Optional (recommended: 90 days)
+Rate limit: 1000 requests per hour
                     </div>
                     <p class="api-token-note">Save the token value immediately—it's only shown once.</p>
                 </div>
@@ -414,6 +414,35 @@ fetch(`${BASE_URL}/cycles/`, {
                     </table>
                     <p class="mt-6">List the reports of one cycle with <code>?cycle__uuid=</code>. A report carries <code>pdf_url</code> (the download above), <code>pdf_generated_at</code> and <code>pdf_expires_at</code>: the stored PDF is deleted after the retention period, and the download builds it again.</p>
                     <p>A report is built by a job that runs up to about 5 minutes after the last submission completes a cycle. Right after <code>cycle.completed</code>, <code>GET /api/v1/reports/{uuid}/</code> can return 404: poll <code>report_uuid</code> on the cycle, or wait for the <code>report.generated</code> webhook.</p>
+
+                    <h4 class="mt-6 mb-2">Build your own report</h4>
+                    <p>Use <code>report_data</code> for a report that the website does not have, for example one score card from three reviews that each have their own questionnaire. <code>by_section</code> holds every question with its scores and answers per reviewer group.</p>
+                    <p><code>anonymity_threshold</code> is the number of answers a group needs before Blik's own reports show its results. It is the current setting of your organization. Groups of the kind <code>self</code> and <code>manager</code> are exempt: <code>GET /api/v1/groups/</code> gives the <code>kind</code> of each group.</p>
+                    <pre class="code-block developer-code-block mt-4">{
+  "anonymity_threshold": 3,
+  "report_data": {
+    "by_section": {
+      "12": {
+        "title": "Working together",
+        "questions": {
+          "48": {
+            "question_text": "Robin communicates clearly",
+            "by_category": {
+              "manager": {"avg": 4.0, "count": 1, "responses": [4]},
+              "direct_report": {"avg": 3.5, "count": 2, "insufficient": true}
+            }
+          }
+        }
+      }
+    }
+  }
+}</pre>
+                    <p>A group with too few answers to a question has <code>"insufficient": true</code>. The API leaves out its single answers and keeps <code>avg</code> and <code>count</code>, so you can calculate with them. <strong>Your report decides what it shows.</strong> To protect the reviewers as Blik does:</p>
+                    <ul class="webhook-events">
+                        <li>Do not show the <code>avg</code> or the <code>count</code> of an <code>insufficient</code> group. With one reviewer, the average is the answer of that person.</li>
+                        <li>Leave the group out of totals that you show next to the scores of the other groups. Otherwise a reader can calculate the hidden score.</li>
+                        <li>When you add up the answers of one group from several reviews, compare the total <code>count</code> with <code>anonymity_threshold</code>. Count different people only: one person who answers in three reviews is still one reviewer.</li>
+                    </ul>
                 </div>
             </div>
         </div>

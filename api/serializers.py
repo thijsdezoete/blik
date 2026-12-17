@@ -22,6 +22,7 @@ from questionnaires.placeholders import personalize
 from reports.models import Report
 from reports.context import display_report_data
 from .models import APIToken, WebhookEndpoint, WebhookDelivery
+from .permissions import may_read_hidden_groups, token_has_full_access
 
 
 class TranslatedSerializerMixin:
@@ -443,8 +444,11 @@ class ReviewCycleCreateSerializer(serializers.ModelSerializer):
         super().__init__(*args, **kwargs)
         if "request" in self.context:
             org = self.context["request"].organization
-            # The same people as on the web: an admin everyone, a manager the own team
-            self.fields["reviewee"].queryset = creatable_reviewees(self.context["request"].user, org)
+            # A token everyone; a user the same people as on the web: an admin everyone, a manager the own team
+            self.fields["reviewee"].queryset = (
+                Reviewee.objects.reviewees(org) if token_has_full_access(self.context["request"])
+                else creatable_reviewees(self.context["request"].user, org)
+            )
             # Questionnaires can be org-specific or shared templates (org=None)
             from django.db.models import Q
             self.fields["questionnaire"].queryset = Questionnaire.objects.filter(
@@ -596,6 +600,15 @@ class ReviewCycleListSerializer(serializers.ModelSerializer):
 # =============================================================================
 
 
+def leave_out_hidden_numbers(report_data):
+    for section in report_data.get("by_section", {}).values():
+        for question in section.get("questions", {}).values():
+            for group in question.get("by_category", {}).values():
+                if group.get("insufficient"):
+                    for number in group.keys() - {"insufficient", "message"}:
+                        del group[number]
+
+
 class ReportSerializer(serializers.ModelSerializer):
     """
     Report serializer with anonymity safeguards.
@@ -604,6 +617,12 @@ class ReportSerializer(serializers.ModelSerializer):
 
     cycle_uuid = serializers.UUIDField(source="cycle.uuid", read_only=True)
     reviewee_name = serializers.CharField(source="cycle.reviewee.name", read_only=True)
+    anonymity_threshold = serializers.IntegerField(
+        source="cycle.organization.min_responses_for_anonymity",
+        read_only=True,
+        help_text="The answers a reviewer group needs before Blik's own reports show its results: the organization's "
+        "current setting. Groups of the kind self and manager are exempt.",
+    )
     pdf_url = serializers.SerializerMethodField()
     pdf_expires_at = serializers.DateTimeField(read_only=True)
 
@@ -613,6 +632,7 @@ class ReportSerializer(serializers.ModelSerializer):
             "uuid",
             "cycle_uuid",
             "reviewee_name",
+            "anonymity_threshold",
             "generated_at",
             "available",
             "access_token",
@@ -647,6 +667,8 @@ class ReportSerializer(serializers.ModelSerializer):
         # The same anonymized data as the web report, with texts instead of codes
         if "report_data" in data:
             data["report_data"] = display_report_data(instance)
+            if not may_read_hidden_groups(self.context["request"]):
+                leave_out_hidden_numbers(data["report_data"])
 
         return data
 

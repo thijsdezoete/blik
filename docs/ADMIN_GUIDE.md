@@ -148,9 +148,20 @@ A member's own report reaches them through a private link containing an access
 token. That link needs no login — treat it as a secret. It is shown to admins on
 the cycle page and emailed to the reviewee when a cycle closes.
 
-The same rules apply to the REST API (`/api/v1/cycles/`, `/api/v1/reports/`):
-a token authenticates as the user who created it and sees exactly what that user
-would see in the dashboard.
+**An API token has full access to all data of the organization**: every person,
+review and report, whoever created the token. Only an admin with API access can
+create one. A token keeps this access when its creator is no longer an admin, so
+revoke the tokens you no longer use in the settings.
+
+With a token you get more detail inside a report, so that you can build your own. A group
+below the anonymity threshold has `"insufficient": true`, but its average and its
+number of answers stay in the data. Each report also has `anonymity_threshold`, the
+current setting. Blik's own reports hide such a group; a report that you build with
+the API has to do that itself. The [developer documentation](https://blik360.com/developers/)
+describes how. Give a token only to a system or a person who may see these numbers.
+
+A user who opens the API with their login, without a token, has the same rights as in
+the dashboard, and a reviewee does not get the numbers of these groups.
 
 ---
 

@@ -84,7 +84,8 @@ class QuestionnaireEditingTest(TestCase):
         self.assertEqual(self.reorder([], questionnaire=template).status_code, 404)
 
     def test_changing_takes_the_permission_to_manage_questionnaires(self):
-        client = self.client_for(self.create_user('member'))
+        client = APIClient()
+        client.force_login(self.create_user('member'))
 
         self.assertEqual(self.reorder([], client=client).status_code, 403)
 

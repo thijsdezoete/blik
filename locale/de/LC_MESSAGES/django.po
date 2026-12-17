@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 23:46+0000\n"
+"POT-Creation-Date: 2026-12-17 14:21+0000\n"
 "Language: de\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -8656,8 +8656,8 @@ msgstr "Webhooks"
 msgid "API Access"
 msgstr "API-Zugriff"
 
-msgid "Generate tokens for plugin integrations"
-msgstr "Tokens für Plugin-Integrationen erstellen"
+msgid "A token gives an integration full access to all data of your organization"
+msgstr "Ein Token gibt einer Integration vollen Zugriff auf alle Daten der Organisation"
 
 msgid "API Docs"
 msgstr "API-Dokumentation"
@@ -8863,6 +8863,9 @@ msgstr "Kopiert!"
 
 msgid "Failed to copy to clipboard. Please select and copy manually."
 msgstr "Kopieren in die Zwischenablage fehlgeschlagen. Bitte manuell markieren und kopieren."
+
+msgid "An API token has full access to all data of your organization: every person, review and report, including the results of groups below the anonymity threshold. Give it only to a system or a person who may see and change all of this."
+msgstr "Ein API-Token hat vollen Zugriff auf alle Daten der Organisation: auf jede Person, jede Feedbackrunde und jeden Bericht, auch auf die Ergebnisse von Gruppen unter dem Anonymitäts-Schwellenwert. Nur an Systeme oder Personen weitergeben, die das alles sehen und ändern dürfen."
 
 msgid "Token Name"
 msgstr "Name des Tokens"

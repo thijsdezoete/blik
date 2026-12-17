@@ -126,9 +126,11 @@ def _reviewee_report_or_response(request, access_token):
     cycle = report.cycle
 
     # Check if report is available (cycle should be completed)
-    # Org admins can bypass this check
-    can_bypass = (request.user.is_authenticated and
-                  request.user.has_perm('accounts.can_manage_organization'))
+    # Admins of the same organization can bypass this check
+    can_bypass = (request.user.is_authenticated
+                  and request.organization is not None
+                  and cycle.reviewee.organization_id == request.organization.id
+                  and request.user.has_perm('accounts.can_manage_organization'))
     if cycle.status != 'completed' and not can_bypass:
         return None, render(request, 'reports/report_not_ready.html', {
             'cycle': cycle,

@@ -9,6 +9,7 @@ from accounts.models import Reviewee
 from blik import dashboard
 from core.factories import OrganizationFactory, UserFactory
 from questionnaires.factories import QuestionnaireFactory
+from reports.services import generate_report
 from reviews.factories import ReviewCycleFactory, ReviewerTokenFactory
 from reviews.models import ReviewCycle
 
@@ -107,6 +108,22 @@ class DashboardStateTests(TestCase):
         self.assertEqual([(row['cycle'], row['invited_answered'], row['invited']) for row in state['team']],
                          [(team_cycle, 1, 3)])
         self.assertEqual(state['own'], [])
+
+    def test_a_manager_sees_the_finished_reports_of_their_team_only(self):
+        manager = RevieweeFactory(organization=self.org, name='Mia', email='mia@acme.example')
+        user = UserFactory(username='mia', email='mia@acme.example')
+        finished, other = self.cycle('Tom', peer=(3, 3)), self.cycle('Zoe', peer=(3, 3))
+        for cycle in (finished, other):
+            cycle.status = 'completed'
+            cycle.save()
+            generate_report(cycle)
+        unit = OrgUnitFactory(organization=self.org)
+        OrgUnitMembershipFactory(unit=unit, reviewee=manager, row=0, col=0)
+        OrgUnitMembershipFactory(unit=unit, reviewee=finished.reviewee, row=1, col=0)
+
+        state = dashboard.personal_state(user, self.org, 3, runs_team=False)
+
+        self.assertEqual([row['cycle'] for row in state['team_reports']], [finished])
 
     def test_the_cycles_of_a_deactivated_person_do_not_count(self):
         manager = RevieweeFactory(organization=self.org, name='Mia', email='mia@acme.example')

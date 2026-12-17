@@ -10,6 +10,7 @@ reached the organization's anonymity threshold.
 from datetime import timedelta
 
 from django.db.models import Count, Exists, Max, OuterRef, Q
+from django.db.models.functions import Lower
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext_lazy
@@ -240,8 +241,9 @@ def personal_state(user, org, threshold, runs_team):
     team, team_reports = [], []
     if below:
         people = {r.email.lower(): r for r in Reviewee.objects.reviewees(org)}
-        team_cycles = [c for c in in_org.prefetch_related('tokens').order_by('reviewee__name', '-created_at')
-                       if c.reviewee.email.lower() in below]
+        team_cycles = list(
+            in_org.annotate(reviewee_email_lower=Lower('reviewee__email')).filter(reviewee_email_lower__in=below)
+            .prefetch_related('tokens').order_by('reviewee__name', '-created_at'))
         seen = set()
         for cycle in team_cycles:
             if cycle.status != 'active' or cycle.reviewee_id in seen:

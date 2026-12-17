@@ -3,7 +3,9 @@ from django.http import FileResponse, Http404, HttpResponse
 from django.conf import settings
 from django.urls import reverse
 from django.contrib import messages
+from django.core.exceptions import ValidationError
 from django.core.mail import send_mail
+from django.core.validators import EmailValidator
 from django.template.loader import render_to_string
 from django_ratelimit.decorators import ratelimit
 import uuid
@@ -545,7 +547,9 @@ def dreyfus_capture_email(request):
         subscribe_newsletter = request.POST.get('subscribe_newsletter') == 'on'
 
         # Validate email
-        if not email or '@' not in email:
+        try:
+            EmailValidator(allowlist=[])(email)
+        except ValidationError:
             messages.error(request, "Please provide a valid email address.")
             return redirect(_get_view_name('dreyfus_assessment_start'))
 

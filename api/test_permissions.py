@@ -131,12 +131,6 @@ class CanManageOrganizationPermissionTest(TestCase):
             name='Admin Token'
         )
 
-        self.user_token = APIToken.objects.create(
-            organization=self.org,
-            created_by=self.user,
-            name='User Token'
-        )
-
         self.client = APIClient()
 
     def test_admin_can_create_reviewee(self):
@@ -153,7 +147,7 @@ class CanManageOrganizationPermissionTest(TestCase):
 
     def test_regular_user_cannot_create_reviewee(self):
         """Regular user without permission cannot create reviewees."""
-        self.client.credentials(HTTP_AUTHORIZATION=f'Bearer {self.user_token.raw_token}')
+        self.client.force_login(self.user)
 
         response = self.client.post('/api/v1/reviewees/', {
             'name': 'New Reviewee',
@@ -191,19 +185,6 @@ class CanCreateCyclesPermissionTest(TestCase):
         self.user.profile.can_create_cycles_for_others = False
         self.user.profile.save()
 
-        # Create tokens
-        self.creator_token = APIToken.objects.create(
-            organization=self.org,
-            created_by=self.creator,
-            name='Creator Token'
-        )
-
-        self.user_token = APIToken.objects.create(
-            organization=self.org,
-            created_by=self.user,
-            name='User Token'
-        )
-
         # Create test data
         self.reviewee = Reviewee.objects.create(
             organization=self.org,
@@ -228,7 +209,7 @@ class CanCreateCyclesPermissionTest(TestCase):
 
     def test_creator_can_create_cycle(self):
         """User with can_create_cycles_for_others can create cycles for a direct report."""
-        self.client.credentials(HTTP_AUTHORIZATION=f'Bearer {self.creator_token.raw_token}')
+        self.client.force_login(self.creator)
 
         response = self.client.post('/api/v1/cycles/', {
             'reviewee': str(self.reviewee.uuid),
@@ -239,7 +220,7 @@ class CanCreateCyclesPermissionTest(TestCase):
 
     def test_creator_cannot_create_cycle_outside_their_team(self):
         """As on the web: without the admin role, only for themselves and their direct reports."""
-        self.client.credentials(HTTP_AUTHORIZATION=f'Bearer {self.creator_token.raw_token}')
+        self.client.force_login(self.creator)
 
         response = self.client.post('/api/v1/cycles/', {
             'reviewee': str(self.colleague.uuid),
@@ -253,7 +234,7 @@ class CanCreateCyclesPermissionTest(TestCase):
     def test_admin_creator_can_create_cycle_for_anyone(self):
         """An organization admin with can_create_cycles_for_others is not limited to a team."""
         assign_organization_admin(self.creator)
-        self.client.credentials(HTTP_AUTHORIZATION=f'Bearer {self.creator_token.raw_token}')
+        self.client.force_login(self.creator)
 
         response = self.client.post('/api/v1/cycles/', {
             'reviewee': str(self.colleague.uuid),
@@ -264,7 +245,7 @@ class CanCreateCyclesPermissionTest(TestCase):
 
     def test_regular_user_cannot_create_cycle(self):
         """User without permission cannot create cycles."""
-        self.client.credentials(HTTP_AUTHORIZATION=f'Bearer {self.user_token.raw_token}')
+        self.client.force_login(self.user)
 
         response = self.client.post('/api/v1/cycles/', {
             'reviewee': str(self.reviewee.uuid),

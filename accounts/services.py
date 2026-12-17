@@ -229,8 +229,10 @@ def create_user_with_email_as_username(email, password=None, **extra_fields):
     if not email:
         raise ValueError(_('Email is required'))
 
+    email = email.strip().lower()
+
     # Check if user with this email already exists
-    if User.objects.filter(email=email).exists():
+    if User.objects.filter(email__iexact=email).exists():
         raise ValueError(_('User with email %(email)s already exists') % {'email': email})
 
     # Use email as username

@@ -222,23 +222,15 @@ def forgot_password_view(request):
     if request.method == 'POST':
         form = ForgotPasswordForm(request.POST)
         if form.is_valid():
-            email = form.cleaned_data['email'].lower()
+            email = form.cleaned_data['email']
 
-            # Try to find user by email
-            try:
-                user = User.objects.get(email=email)
-                # Create password reset token
+            for user in User.objects.filter(email__iexact=email):
                 token = PasswordResetToken.objects.create(user=user)
-
-                # Send reset email
                 try:
                     from core.email import send_password_reset_email
                     send_password_reset_email(user, token)
-                except Exception as e:
+                except Exception:
                     logger.exception("Failed to send password reset email to %s", email)
-            except User.DoesNotExist:
-                # Don't reveal if email exists - security best practice
-                pass
 
             # Always show success message to prevent email enumeration
             messages.success(

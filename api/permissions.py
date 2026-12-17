@@ -5,7 +5,19 @@ These permissions maintain organization isolation and enforce role-based access.
 """
 from rest_framework.permissions import BasePermission
 
-from accounts.permissions import can_use_api
+from accounts.permissions import can_use_api, can_view_all_reports, visible_cycles
+
+
+def token_has_full_access(request):
+    return getattr(request, "api_token", None) is not None and request.user is not None
+
+
+def visible_to(request, queryset, **kwargs):
+    return queryset if token_has_full_access(request) else visible_cycles(request.user, queryset, **kwargs)
+
+
+def may_read_hidden_groups(request):
+    return token_has_full_access(request) or can_view_all_reports(request.user)
 
 
 class IsOrganizationMember(BasePermission):
@@ -85,17 +97,20 @@ class CanManageOrganization(BasePermission):
         if not request.user or not request.user.is_authenticated:
             return False
 
-        return request.user.has_perm("accounts.can_manage_organization")
+        return token_has_full_access(request) or request.user.has_perm("accounts.can_manage_organization")
 
 
-class CanManageAPITokens(CanManageOrganization):
+class CanManageAPITokens(BasePermission):
     """
     Requires 'can_manage_organization' and 'can_use_api', as the token views
     of the web do. Used for the token endpoints only.
     """
 
     def has_permission(self, request, view):
-        return super().has_permission(request, view) and can_use_api(request.user)
+        if not request.user or not request.user.is_authenticated:
+            return False
+
+        return request.user.has_perm("accounts.can_manage_organization") and can_use_api(request.user)
 
 
 class CanManageQuestionnaires(BasePermission):
@@ -108,7 +123,7 @@ class CanManageQuestionnaires(BasePermission):
         if not request.user or not request.user.is_authenticated:
             return False
 
-        return request.user.has_perm("accounts.can_manage_questionnaires")
+        return token_has_full_access(request) or request.user.has_perm("accounts.can_manage_questionnaires")
 
 
 class CanCreateCycles(BasePermission):
@@ -137,6 +152,9 @@ class CanCreateCycles(BasePermission):
         if not request.user or not request.user.is_authenticated:
             return False
 
+        if token_has_full_access(request):
+            return True
+
         # Check profile flag
         try:
             return request.user.profile.can_create_cycles_for_others
@@ -150,8 +168,9 @@ class HasAPIPermission(BasePermission):
     "read:<resource>" for safe methods and "write:<resource>" for the others,
     where the viewset names its resource in `api_resource`.
 
-    A token with empty permissions keeps every right of its creator: that is how
-    the settings page creates tokens. Session auth is not affected.
+    A token with empty permissions has full access to the data of its organization,
+    whoever made it: that is how the settings page creates tokens. Session auth is
+    not affected.
     """
 
     message = "This API token does not have the scope for this request."

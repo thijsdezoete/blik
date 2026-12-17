@@ -11,6 +11,7 @@ from uuid import UUID
 
 from django.conf import settings
 from django.contrib import messages
+from django.contrib.auth.models import User
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
 from django.core.validators import validate_email
@@ -134,6 +135,11 @@ def limit_error(request, error):
         messages.error(request, format_html('{} <a href="{}">{}</a>', str(error), reverse('billing'), _('Go to Billing')))
     else:
         messages.error(request, str(error))
+
+
+def may_build_report(request, cycle):
+    return (cycle.status == 'completed' or can_view_all_reports(request.user)
+            or cycle.reviewee.email.lower() in run_team_emails(request.user, request.organization))
 
 
 def runnable_cycles(request):
@@ -338,10 +344,14 @@ def team_list(request):
         users = paginator.page(paginator.num_pages)
 
     # Add permission data as dynamic attribute
+    admins, report_readers, api_users = (
+        set(User.objects.with_perm(permission, backend='django.contrib.auth.backends.ModelBackend')
+            .filter(profile__in=list(users)).values_list('pk', flat=True))
+        for permission in ('accounts.can_manage_organization', 'accounts.can_view_all_reports', 'accounts.can_use_api'))
     for user_profile in users:
-        user_profile.is_org_admin = user_profile.user.has_perm('accounts.can_manage_organization')
-        user_profile.can_read_all_reports = can_view_all_reports(user_profile.user)
-        user_profile.has_api_access = can_use_api(user_profile.user)
+        user_profile.is_org_admin = user_profile.user_id in admins
+        user_profile.can_read_all_reports = user_profile.user_id in report_readers | admins
+        user_profile.has_api_access = user_profile.user_id in api_users
 
     # Get pending invitations
     invitations = OrganizationInvitation.objects.filter(
@@ -2772,8 +2782,9 @@ def review_cycle_detail(request, cycle_uuid):
         tokens_by_category.setdefault(category_tokens[0].category_label, []).extend(category_tokens)
 
     # Calculate completion stats
-    total_tokens = tokens.count()
-    completed_tokens = tokens.filter(completed_at__isnull=False).count()
+    totals = tokens.aggregate(total=Count('id'), completed=Count('id', filter=Q(completed_at__isnull=False)))
+    total_tokens = totals['total']
+    completed_tokens = totals['completed']
     groups = collected(cycle)
     completion_rate = (completed_tokens / total_tokens * 100) if total_tokens > 0 else 0
 
@@ -2800,6 +2811,7 @@ def review_cycle_detail(request, cycle_uuid):
         'completed_tokens': completed_tokens,
         'completion_rate': completion_rate,
         'report_exists': report_exists,
+        'may_build_report': may_build_report(request, cycle),
         'shows_reviewer_status': sees_reviewer_status(request.user),
         'progress': labelled_progress(cycle),
         'threshold': cycle.organization.min_responses_for_anonymity,
@@ -2808,15 +2820,19 @@ def review_cycle_detail(request, cycle_uuid):
     # and not in the context at all for anyone else, so no template can show them by mistake
     if context['shows_reviewer_status']:
         # An invitation in the outbox is on its way; it is pending again once it failed
-        unsent = tokens.filter(reviewer_email__isnull=False, invitation_sent_at__isnull=True, completed_at__isnull=True)
-        queued_invites = unsent.filter(invitation_queued_at__isnull=False, email_error='').count()
-        invites_total = tokens.filter(reviewer_email__isnull=False).count()
+        unsent = Q(reviewer_email__isnull=False, invitation_sent_at__isnull=True, completed_at__isnull=True)
+        counts = tokens.aggregate(
+            unsent=Count('id', filter=unsent),
+            queued=Count('id', filter=unsent & Q(invitation_queued_at__isnull=False, email_error='')),
+            total=Count('id', filter=Q(reviewer_email__isnull=False)),
+            reminders=Count('id', filter=Q(invitation_sent_at__isnull=False, completed_at__isnull=True)),
+        )
         context.update({
-            'pending_invites': unsent.count() - queued_invites,
-            'queued_invites': queued_invites,
-            'pending_reminders': tokens.filter(invitation_sent_at__isnull=False, completed_at__isnull=True).count(),
-            'invites_total': invites_total,
-            'invites_sent': invites_total - unsent.count(),
+            'pending_invites': counts['unsent'] - counts['queued'],
+            'queued_invites': counts['queued'],
+            'pending_reminders': counts['reminders'],
+            'invites_total': counts['total'],
+            'invites_sent': counts['total'] - counts['unsent'],
         })
 
     return render(request, 'admin_dashboard/review_cycle_detail.html', context)
@@ -2871,6 +2887,8 @@ def labelled_progress(cycle):
 def generate_report_view(request, cycle_uuid):
     """Generate or regenerate report for a review cycle"""
     cycle = get_cycle_or_404(request, cycle_uuid)
+    if not may_build_report(request, cycle):
+        raise PermissionDenied
 
     try:
         with transaction.atomic():
@@ -3289,6 +3307,8 @@ def set_report_email(request, cycle_uuid):
 def send_report_email(request, cycle_uuid):
     """Send report notification email to reviewee"""
     cycle = get_cycle_or_404(request, cycle_uuid)
+    if not may_build_report(request, cycle):
+        raise PermissionDenied
 
     # Check if report exists
     try:

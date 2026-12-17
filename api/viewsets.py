@@ -12,12 +12,11 @@ from rest_framework.response import Response
 from django.db.models import Count, Q
 from django.utils import timezone, translation
 from django.utils.translation import gettext as _
-from django_filters.rest_framework import DjangoFilterBackend
+from django_filters.rest_framework import DjangoFilterBackend, FilterSet, UUIDFilter
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema, extend_schema_view, OpenApiParameter, OpenApiExample
 
 from accounts.models import Reviewee
-from accounts.permissions import visible_cycles
 from core.languages import request_language
 from reviews.groups import BUILT_IN, built_in_rows, collected, group_from_row
 from reviews.models import ReviewCycle, ReviewerGroup, ReviewerToken
@@ -52,6 +51,7 @@ from .permissions import (
     CanManageQuestionnaires,
     CanCreateCycles,
     CanViewAllReports,
+    visible_to,
 )
 
 LANGUAGE_PARAMETER = OpenApiParameter(
@@ -296,6 +296,14 @@ class RevieweeViewSet(TokenScopeMixin, viewsets.ModelViewSet):
 # =============================================================================
 
 
+class ReviewCycleFilter(FilterSet):
+    reviewee = UUIDFilter(field_name="reviewee__uuid")
+
+    class Meta:
+        model = ReviewCycle
+        fields = ["status", "reviewee"]
+
+
 @extend_schema_view(
     list=extend_schema(
         tags=["cycles"],
@@ -357,7 +365,7 @@ class ReviewCycleViewSet(TokenScopeMixin, viewsets.ModelViewSet):
     api_resource = "cycles"
     permission_classes = [IsOrganizationMember]
     filter_backends = [DjangoFilterBackend, filters.OrderingFilter]
-    filterset_fields = ["status", "reviewee"]
+    filterset_class = ReviewCycleFilter
     ordering_fields = ["created_at", "updated_at"]
     ordering = ["-created_at"]
     lookup_field = "uuid"
@@ -376,8 +384,8 @@ class ReviewCycleViewSet(TokenScopeMixin, viewsets.ModelViewSet):
         user may see: non-admins only get cycles where they are the reviewee.
         """
         org = self.request.organization
-        return visible_cycles(
-            self.request.user,
+        return visible_to(
+            self.request,
             ReviewCycle.objects.for_organization(org)
             .select_related("reviewee", "questionnaire", "created_by", "report")
             .prefetch_related("tokens", "groups"),
@@ -860,6 +868,9 @@ REPORT_TIMING = (
         tags=["reports"],
         description="Get the full report with its data, access token and PDF fields. pdf_url is where to download "
         "the PDF, pdf_expires_at when the stored file is deleted (the download endpoint builds it again). "
+        "A reviewer group with fewer answers to a question than anonymity_threshold has insufficient: true in "
+        "by_section. Its avg and count stay in the data, its single answers do not. Blik's own reports hide such a "
+        "group; a report that you build yourself has to do that itself. "
         + REPORT_TIMING,
         parameters=[LANGUAGE_PARAMETER],
     ),
@@ -886,10 +897,10 @@ class ReportViewSet(TokenScopeMixin, RequestLanguageMixin, viewsets.ReadOnlyMode
         detail view hands out access_token, which is an unauthenticated URL.
         """
         org = self.request.organization
-        return visible_cycles(
-            self.request.user,
+        return visible_to(
+            self.request,
             Report.objects.for_organization(org).select_related(
-                "cycle__reviewee", "cycle__questionnaire"
+                "cycle__reviewee__organization", "cycle__questionnaire"
             ),
             email_field="cycle__reviewee__email",
         )

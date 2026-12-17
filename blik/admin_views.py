@@ -11,6 +11,7 @@ from uuid import UUID
 
 from django.conf import settings
 from django.contrib import messages
+from django.contrib.auth.models import User
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
 from django.core.validators import validate_email
@@ -343,10 +344,14 @@ def team_list(request):
         users = paginator.page(paginator.num_pages)
 
     # Add permission data as dynamic attribute
+    admins, report_readers, api_users = (
+        set(User.objects.with_perm(permission, backend='django.contrib.auth.backends.ModelBackend')
+            .filter(profile__in=list(users)).values_list('pk', flat=True))
+        for permission in ('accounts.can_manage_organization', 'accounts.can_view_all_reports', 'accounts.can_use_api'))
     for user_profile in users:
-        user_profile.is_org_admin = user_profile.user.has_perm('accounts.can_manage_organization')
-        user_profile.can_read_all_reports = can_view_all_reports(user_profile.user)
-        user_profile.has_api_access = can_use_api(user_profile.user)
+        user_profile.is_org_admin = user_profile.user_id in admins
+        user_profile.can_read_all_reports = user_profile.user_id in report_readers | admins
+        user_profile.has_api_access = user_profile.user_id in api_users
 
     # Get pending invitations
     invitations = OrganizationInvitation.objects.filter(

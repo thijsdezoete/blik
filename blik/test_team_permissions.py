@@ -5,14 +5,19 @@ Organization Admin group. These tests cover the per-user grant: the team view
 writes it, and reports/views.py honours it.
 """
 from django.contrib.auth.models import User
+from django.db import connection
 from django.test import TestCase
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 
 from accounts.models import Reviewee, UserProfile
 from accounts.permissions import (
     assign_organization_admin,
     assign_organization_member,
+    can_use_api,
+    can_view_all_reports,
     ensure_permission_groups,
+    set_user_permission,
 )
 from core.models import Organization
 from questionnaires.models import Questionnaire
@@ -266,3 +271,45 @@ class TeamListDisplayTests(TeamPermissionTestCase):
         after = self.client.get(reverse('team_list')).content.count(b'All reports')
 
         self.assertEqual(after, before + 2)
+
+
+class TeamListTests(TeamPermissionTestCase):
+    def add_member(self, name, **fields):
+        user = User.objects.create_user(username=name, email=f'{name}@acme.example', **fields)
+        UserProfile.objects.create(user=user, organization=self.org)
+        assign_organization_member(user)
+        return user
+
+    def open_team(self):
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse('team_list'))
+        self.assertEqual(response.status_code, 200)
+        return response
+
+    def test_the_rows_show_what_each_person_may_do(self):
+        set_user_permission(self.add_member('reader'), 'can_view_all_reports', True)
+        set_user_permission(self.add_member('api'), 'can_use_api', True)
+        set_user_permission(self.add_member('direct_admin'), 'can_manage_organization', True)
+        self.add_member('root', is_superuser=True)
+        set_user_permission(self.add_member('inactive', is_active=False), 'can_view_all_reports', True)
+
+        rows = self.open_team().context['users']
+
+        self.assertEqual(len(rows), 8)
+        for row in rows:
+            with self.subTest(user=row.user.username):
+                user = self._reload(row.user)
+                self.assertEqual(
+                    (row.is_org_admin, row.can_read_all_reports, row.has_api_access),
+                    (user.has_perm('accounts.can_manage_organization'), can_view_all_reports(user), can_use_api(user)))
+
+    def test_a_larger_team_needs_no_more_queries(self):
+        self.open_team()
+        with CaptureQueriesContext(connection) as small:
+            self.open_team()
+        for number in range(10):
+            self.add_member(f'member{number}')
+        with CaptureQueriesContext(connection) as large:
+            self.open_team()
+
+        self.assertEqual(len(large), len(small))

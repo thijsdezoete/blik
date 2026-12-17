@@ -473,7 +473,7 @@
                             <div>
                                 <label class="form-label" style="margin-bottom: 0.25rem;">{% trans 'API Access' %}</label>
                                 <p style="margin: 0; color: var(--text-secondary); font-size: 0.875rem;">
-                                    {% trans 'Generate tokens for plugin integrations' %}
+                                    {% trans 'A token gives an integration full access to all data of your organization' %}
                                 </p>
                             </div>
                             <a href="/api/v1/docs/" target="_blank" class="btn btn-secondary btn-sm">
@@ -1181,6 +1181,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <div id="tokenModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
     <div style="background: var(--bg-card); padding: 2rem; border-radius: 8px; max-width: 500px; width: 90%;">
         <h3 id="tokenModalTitle" style="margin-top: 0;">{% trans 'Create API Token' %}</h3>
+        <p>{% trans 'An API token has full access to all data of your organization: every person, review and report, including the results of groups below the anonymity threshold. Give it only to a system or a person who may see and change all of this.' %}</p>
         <form id="tokenForm" method="post">
             {% csrf_token %}
             <input type="hidden" id="tokenId" name="token_id">

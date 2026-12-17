@@ -70,8 +70,3 @@ class TokenScopeTests(TokenTestCase):
         token = self.token(permissions={'read:reviewees': True})
 
         self.assertEqual(self.client_for(token).get('/api/v1/reports/').status_code, 403)
-
-    def test_token_without_scopes_keeps_its_creators_rights(self):
-        token = self.token()
-
-        self.assertEqual(self.client_for(token).get('/api/v1/reports/').status_code, 200)

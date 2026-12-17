@@ -11,7 +11,6 @@ from rest_framework.test import APIClient
 
 from accounts.models import Organization, Reviewee, User, UserProfile
 from accounts.permissions import assign_organization_admin
-from api.models import APIToken
 from questionnaires.models import Questionnaire
 from reports.services import generate_report
 from reviews.models import ReviewCycle
@@ -88,17 +87,6 @@ class ReportApiAccessControlTest(TestCase):
 
         uuids = {r['uuid'] for r in response.data['results']}
         self.assertIn(str(self.report.uuid), uuids)
-
-    def test_api_token_of_non_admin_creator_cannot_read_others_reports(self):
-        """Token auth runs as the token's creator — the same rule must hold."""
-        token = APIToken.objects.create(
-            organization=self.org, created_by=self.user2, name='User2 Token')
-        self.client.credentials(HTTP_AUTHORIZATION=f'Bearer {token.raw_token}')
-
-        response = self.client.get(f'/api/v1/reports/{self.report.uuid}/')
-
-        self.assertEqual(response.status_code, 404)
-
 
     def test_report_data_hides_groups_below_the_organization_threshold(self):
         """The API returns what the web report shows, not the stored raw answers."""

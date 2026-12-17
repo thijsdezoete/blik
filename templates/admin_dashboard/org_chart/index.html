@@ -218,6 +218,14 @@
         {% csrf_token %}
         <div class="card-body">
             <p>{% trans 'A CSV file with one row per person: name, email, and optionally department and manager. Any column names work: in the next step you choose which column is which.' %}</p>
+<p>
+    <a href="{% url 'org_chart_csv_template' %}"
+       class="rv-link"
+       download="blik-org-chart-template.csv">
+        {% trans 'Download CSV template' %}
+    </a>
+</p>
+
             {% if nodes %}<p class="reviewee-start-note">{% trans 'Blik shows what the import changes before anything is saved.' %}</p>{% endif %}
             <div class="form-group">
                 <label class="form-label" for="ocImportFile">{% trans 'File' %}</label>

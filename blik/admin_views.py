@@ -19,7 +19,7 @@ from django.db import IntegrityError, transaction
 from django.db.models import ProtectedError
 from django.db.models import Avg, Count, Exists, F, Max, OuterRef, Q, Subquery
 from django.db.models.functions import Lower
-from django.http import Http404, HttpResponseRedirect, JsonResponse
+from django.http import Http404, HttpResponse, HttpResponseRedirect, JsonResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from django.template.loader import render_to_string
 from django.urls import reverse
@@ -4541,6 +4541,38 @@ def org_chart_place(request):
         messages.warning(request, _('Some people were not placed: the org chart or a reviewer list changed '
                                     'since the page was loaded.'))
     return redirect('org_chart')
+
+
+@login_required
+def org_chart_csv_template(request):
+    """Download a blank UTF-8 CSV template for the org chart."""
+    import csv
+    import io
+
+    if not request.user.has_perm('accounts.can_manage_organization'):
+        raise PermissionDenied
+
+    output = io.StringIO()
+    writer = csv.writer(output)
+
+    writer.writerow([
+        'First Name',
+        'Last Name',
+        'Email',
+        'Department',
+        'Manager',
+    ])
+
+    response = HttpResponse(
+        '\ufeff' + output.getvalue(),
+        content_type='text/csv; charset=utf-8',
+    )
+
+    response['Content-Disposition'] = (
+        'attachment; filename="blik-org-chart-template.csv"'
+    )
+
+    return response
 
 
 @login_required

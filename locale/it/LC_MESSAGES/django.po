@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 14:21+0000\n"
+"POT-Creation-Date: 2026-12-17 23:13+0000\n"
 "PO-Revision-Date: 2026-11-09 17:08+0000\n"
 "Last-Translator: Chris Maugino <maugino@gmail.com>\n"
 "Language-Team: Italian\n"
@@ -1455,7 +1455,7 @@ msgstr "Non inviato l'email: %(error)s"
 
 #, python-format
 msgid "Report email sent to %(name)s at %(email)s."
-msgstr "Segnala l'email inviata a %(name)s al %(email)s."
+msgstr "Email del report inviata a %(name)s (%(email)s)."
 
 msgid "Failed to send email."
 msgstr "Impossibile inviare l'email."
@@ -7222,6 +7222,40 @@ msgstr ""
 msgid "The email as it goes out"
 msgstr ""
 
+msgid "Invitations"
+msgstr "Inviti"
+
+msgid "Sent"
+msgstr "Inviato"
+
+msgid "Latest"
+msgstr "Ultimo invio"
+
+#, python-format
+msgid "%(sent)s of %(total)s"
+msgstr "%(sent)s di %(total)s"
+
+msgid "Reminders"
+msgstr "Promemoria"
+
+msgid "Summary"
+msgstr "Riepilogo"
+
+#, python-format
+msgid "Admins · %(date)s"
+msgstr "Amministratori · %(date)s"
+
+#, python-format
+msgid "%(name)s · emailed on %(date)s"
+msgstr "%(name)s · inviato via email il %(date)s"
+
+#, python-format
+msgid "%(name)s · not emailed yet"
+msgstr "%(name)s · non ancora inviato via email"
+
+msgid "No email sent yet."
+msgstr "Nessuna email inviata finora."
+
 #, fuzzy
 #| msgid "Send Invitation"
 msgid "Send again"
@@ -7264,12 +7298,19 @@ msgid "Chosen for this review."
 msgstr "Scelto per questo ciclo."
 
 #, python-format
-msgid "%(name)s gets the report by email when this review closes."
-msgstr "%(name)s riceve il report via email alla chiusura di questo ciclo."
+msgid "%(name)s gets the report at %(email)s, with the PDF attached."
+msgstr "%(name)s riceve il report all’indirizzo %(email)s, con il PDF in allegato."
 
 #, python-format
-msgid "%(name)s does not get the report by email. An admin or HR can send it after the review closes."
-msgstr "%(name)s non riceve il report via email. Un amministratore o l’HR possono inviarlo dopo la chiusura del ciclo."
+msgid "%(name)s gets the report at %(email)s, as a link. The PDF attachment is off in the settings of your organization."
+msgstr "%(name)s riceve il report all’indirizzo %(email)s, come link. L’allegato PDF è disattivato nelle impostazioni dell’organizzazione."
+
+#, python-format
+msgid "%(name)s has no email address. No email can go out."
+msgstr "%(name)s non ha un indirizzo email. Non è possibile inviare alcuna email."
+
+msgid "No email goes out. An admin or HR can send the report after the review closes."
+msgstr "Non viene inviata alcuna email. Un amministratore o l’HR possono inviare il report dopo la chiusura del ciclo."
 
 #, python-format
 msgid "Delete the group \"%(name)s\"? The reviews that exist keep it."
@@ -7422,9 +7463,6 @@ msgstr "Invita i valutatori"
 msgid "Manage this review"
 msgstr "Gestisci questo ciclo"
 
-msgid "Invitations"
-msgstr "Inviti"
-
 #, python-format
 msgid "%(sent)s of %(total)s invitations are sent."
 msgstr "%(sent)s inviti su %(total)s sono stati inviati."
@@ -7449,9 +7487,6 @@ msgstr "Invia tutti gli inviti in sospeso"
 
 msgid "Manage Invitations"
 msgstr "Gestire gli inviti"
-
-msgid "Reminders"
-msgstr "Promemoria"
 
 #, python-format
 msgid "%(counter)s invited reviewer did not answer yet."
@@ -7495,6 +7530,9 @@ msgstr "Invia nuovamente i link alla persona valutata"
 #| msgid "Resend the links to the reviewee"
 msgid "Send the links to the reviewee"
 msgstr "Invia nuovamente i link alla persona valutata"
+
+msgid "Emails sent"
+msgstr "Email inviate"
 
 msgid "When this review closes"
 msgstr "Alla chiusura del ciclo"
@@ -8510,6 +8548,18 @@ msgstr "Visualizza report (vista della persona valutata)"
 #, python-format
 msgid "Send Report to %(name)s"
 msgstr "Invia il rapporto a %(name)s"
+
+#, python-format
+msgid "%(name)s has no email address. The button cannot send the report."
+msgstr "%(name)s non ha un indirizzo email. Il pulsante non può inviare il report."
+
+#, python-format
+msgid "The button sends the report to %(email)s, with the PDF attached."
+msgstr "Il pulsante invia il report a %(email)s, con il PDF in allegato."
+
+#, python-format
+msgid "The button sends the report to %(email)s, as a link."
+msgstr "Il pulsante invia il report a %(email)s, come link."
 
 msgid "Review Completion Details"
 msgstr "Dettagli sul completamento della valutazione"
@@ -9591,9 +9641,6 @@ msgstr "Inviti in attesa (%(count)s)"
 
 msgid "Invited By"
 msgstr "Invitato da"
-
-msgid "Sent"
-msgstr "Inviato"
 
 msgid "Expires"
 msgstr "Scadenza"
@@ -11316,9 +11363,6 @@ msgstr "punto di forza"
 
 msgid "area to grow"
 msgstr "area di crescita"
-
-msgid "Summary"
-msgstr "Riepilogo"
 
 msgid "Overall Rating"
 msgstr "Valutazione complessiva"

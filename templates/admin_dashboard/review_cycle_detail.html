@@ -85,6 +85,12 @@
             </div>
         </div>
         {% endif %}
+        {% if shows_reviewer_status %}
+        <div class="rv-emails-sent">
+            <h3 class="dash-subhead">{% trans 'Emails sent' %}</h3>
+            {% include 'admin_dashboard/partials/_emails_sent.html' %}
+        </div>
+        {% endif %}
         <div style="display: grid; gap: 1rem;">
             <a href="{% url 'reports:view_report' cycle.uuid %}" class="btn btn-primary" style="justify-content: center;">
                 <svg style="width: 20px; height: 20px; margin-right: 8px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
@@ -97,10 +103,11 @@
             </a>
             <form method="post" action="{% url 'send_report_email' cycle.uuid %}" style="margin: 0;">
                 {% csrf_token %}
-                <button type="submit" class="btn btn-success" style="width: 100%; justify-content: center;">
+                <button type="submit" class="btn btn-secondary rv-card-action">
                     <svg style="width: 20px; height: 20px; margin-right: 8px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
                     {% blocktrans trimmed with name=cycle.reviewee.name %}Send Report to {{ name }}{% endblocktrans %}
                 </button>
+                {% if shows_reviewer_status %}<p class="help-text rv-address rv-send-note">{% if not cycle.reviewee.email %}{% blocktrans trimmed with name=cycle.reviewee.name %}{{ name }} has no email address. The button cannot send the report.{% endblocktrans %}{% elif cycle.organization.attach_report_pdf %}{% blocktrans trimmed with email=cycle.reviewee.email %}The button sends the report to {{ email }}, with the PDF attached.{% endblocktrans %}{% else %}{% blocktrans trimmed with email=cycle.reviewee.email %}The button sends the report to {{ email }}, as a link.{% endblocktrans %}{% endif %}</p>{% endif %}
             </form>
             {% endif %}
             <a href="{% url 'generate_report' cycle.uuid %}" class="btn btn-secondary" style="justify-content: center;">

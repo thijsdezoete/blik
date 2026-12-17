@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 14:21+0000\n"
+"POT-Creation-Date: 2026-12-17 23:13+0000\n"
 "Language: de_Informal\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -6750,6 +6750,40 @@ msgstr ""
 msgid "The email as it goes out"
 msgstr ""
 
+msgid "Invitations"
+msgstr ""
+
+msgid "Sent"
+msgstr ""
+
+msgid "Latest"
+msgstr ""
+
+#, python-format
+msgid "%(sent)s of %(total)s"
+msgstr ""
+
+msgid "Reminders"
+msgstr ""
+
+msgid "Summary"
+msgstr ""
+
+#, python-format
+msgid "Admins · %(date)s"
+msgstr ""
+
+#, python-format
+msgid "%(name)s · emailed on %(date)s"
+msgstr ""
+
+#, python-format
+msgid "%(name)s · not emailed yet"
+msgstr ""
+
+msgid "No email sent yet."
+msgstr ""
+
 msgid "Send again"
 msgstr ""
 
@@ -6786,11 +6820,18 @@ msgid "Chosen for this review."
 msgstr ""
 
 #, python-format
-msgid "%(name)s gets the report by email when this review closes."
+msgid "%(name)s gets the report at %(email)s, with the PDF attached."
 msgstr ""
 
 #, python-format
-msgid "%(name)s does not get the report by email. An admin or HR can send it after the review closes."
+msgid "%(name)s gets the report at %(email)s, as a link. The PDF attachment is off in the settings of your organization."
+msgstr ""
+
+#, python-format
+msgid "%(name)s has no email address. No email can go out."
+msgstr ""
+
+msgid "No email goes out. An admin or HR can send the report after the review closes."
 msgstr ""
 
 #, python-format
@@ -6928,9 +6969,6 @@ msgstr ""
 msgid "Manage this review"
 msgstr ""
 
-msgid "Invitations"
-msgstr ""
-
 #, python-format
 msgid "%(sent)s of %(total)s invitations are sent."
 msgstr ""
@@ -6954,9 +6992,6 @@ msgid "Send All Pending Invites"
 msgstr ""
 
 msgid "Manage Invitations"
-msgstr ""
-
-msgid "Reminders"
 msgstr ""
 
 #, python-format
@@ -6998,6 +7033,9 @@ msgid "Resend the links to the reviewee"
 msgstr ""
 
 msgid "Send the links to the reviewee"
+msgstr ""
+
+msgid "Emails sent"
 msgstr ""
 
 msgid "When this review closes"
@@ -7980,6 +8018,18 @@ msgstr ""
 
 #, python-format
 msgid "Send Report to %(name)s"
+msgstr ""
+
+#, python-format
+msgid "%(name)s has no email address. The button cannot send the report."
+msgstr ""
+
+#, python-format
+msgid "The button sends the report to %(email)s, with the PDF attached."
+msgstr ""
+
+#, python-format
+msgid "The button sends the report to %(email)s, as a link."
 msgstr ""
 
 msgid "Review Completion Details"
@@ -9026,9 +9076,6 @@ msgid "Pending Invitations (%(count)s)"
 msgstr ""
 
 msgid "Invited By"
-msgstr ""
-
-msgid "Sent"
 msgstr ""
 
 msgid "Expires"
@@ -10744,9 +10791,6 @@ msgid "strength"
 msgstr ""
 
 msgid "area to grow"
-msgstr ""
-
-msgid "Summary"
 msgstr ""
 
 msgid "Overall Rating"

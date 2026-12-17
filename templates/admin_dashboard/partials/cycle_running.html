@@ -226,6 +226,13 @@ context for that user, and the actions look the same whatever was sent.
                 {% endif %}
                 {% endif %}
 
+                {% if shows_reviewer_status %}
+                <details class="rv-fold">
+                    <summary class="dash-subhead">{% trans 'Emails sent' %}</summary>
+                    {% include 'admin_dashboard/partials/_emails_sent.html' %}
+                </details>
+                {% endif %}
+
                 <h3 class="dash-subhead">{% trans 'When this review closes' %}</h3>
                 {% include 'admin_dashboard/partials/_review_close_email.html' with cycle=cycle %}
                 {% if cycle.closes_by_itself %}<p>{% trans 'The review also closes by itself after the last answer.' %}</p>{% endif %}

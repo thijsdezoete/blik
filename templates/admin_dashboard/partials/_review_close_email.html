@@ -1,7 +1,7 @@
 {% load i18n %}{% comment %}
 For a running review: does the reviewee get the report by email when the review closes?
 Admins and HR get the choice as a checkbox that saves by itself (blik.admin_views.set_report_email).
-Every other user gets one sentence.
+Every user gets one sentence that says what goes out, to which address, and if the PDF is attached.
 Parameter: cycle, a running ReviewCycle. cycle.reviewee is the person who gets the report.
 {% endcomment %}
 {% if perms.accounts.can_view_all_reports or perms.accounts.can_manage_organization %}
@@ -12,8 +12,15 @@ Parameter: cycle, a running ReviewCycle. cycle.reviewee is the person who gets t
     <noscript><button type="submit" class="btn btn-sm btn-secondary">{% trans 'Save' %}</button></noscript>
     <p class="help-text">{% if cycle.send_report_email is None %}{% trans 'This is the setting of your organization. A change here is for this review only.' %}{% else %}{% trans 'Chosen for this review.' %}{% endif %}</p>
 </form>
-{% elif cycle.sends_report_email %}
-<p>{% blocktrans trimmed with name=cycle.reviewee.name %}{{ name }} gets the report by email when this review closes.{% endblocktrans %}</p>
-{% else %}
-<p>{% blocktrans trimmed with name=cycle.reviewee.name %}{{ name }} does not get the report by email. An admin or HR can send it after the review closes.{% endblocktrans %}</p>
 {% endif %}
+{% with outcome=cycle.report_email_outcome %}
+{% if outcome == 'pdf' %}
+<p class="rv-address">{% blocktrans trimmed with name=cycle.reviewee.name email=cycle.reviewee.email %}{{ name }} gets the report at {{ email }}, with the PDF attached.{% endblocktrans %}</p>
+{% elif outcome == 'link' %}
+<p class="rv-address">{% blocktrans trimmed with name=cycle.reviewee.name email=cycle.reviewee.email %}{{ name }} gets the report at {{ email }}, as a link. The PDF attachment is off in the settings of your organization.{% endblocktrans %}</p>
+{% elif outcome == 'no_address' %}
+<p>{% blocktrans trimmed with name=cycle.reviewee.name %}{{ name }} has no email address. No email can go out.{% endblocktrans %}</p>
+{% else %}
+<p>{% trans 'No email goes out. An admin or HR can send the report after the review closes.' %}</p>
+{% endif %}
+{% endwith %}

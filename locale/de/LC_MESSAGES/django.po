@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 14:21+0000\n"
+"POT-Creation-Date: 2026-12-17 23:13+0000\n"
 "Language: de\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -6749,6 +6749,40 @@ msgstr "Nur Text"
 msgid "The email as it goes out"
 msgstr "Die E-Mail, wie sie verschickt wird"
 
+msgid "Invitations"
+msgstr "Einladungen"
+
+msgid "Sent"
+msgstr "Gesendet"
+
+msgid "Latest"
+msgstr "Zuletzt"
+
+#, python-format
+msgid "%(sent)s of %(total)s"
+msgstr "%(sent)s von %(total)s"
+
+msgid "Reminders"
+msgstr "Erinnerungen"
+
+msgid "Summary"
+msgstr "Zusammenfassung"
+
+#, python-format
+msgid "Admins · %(date)s"
+msgstr "Admins · %(date)s"
+
+#, python-format
+msgid "%(name)s · emailed on %(date)s"
+msgstr "%(name)s · per E-Mail gesendet am %(date)s"
+
+#, python-format
+msgid "%(name)s · not emailed yet"
+msgstr "%(name)s · noch nicht per E-Mail gesendet"
+
+msgid "No email sent yet."
+msgstr "Noch keine E-Mail versendet."
+
 msgid "Send again"
 msgstr "Erneut senden"
 
@@ -6785,12 +6819,19 @@ msgid "Chosen for this review."
 msgstr "Für diese Feedbackrunde gewählt."
 
 #, python-format
-msgid "%(name)s gets the report by email when this review closes."
-msgstr "%(name)s erhält den Bericht per E-Mail, wenn die Feedbackrunde abgeschlossen wird."
+msgid "%(name)s gets the report at %(email)s, with the PDF attached."
+msgstr "%(name)s erhält den Bericht an die Adresse %(email)s, mit dem PDF im Anhang."
 
 #, python-format
-msgid "%(name)s does not get the report by email. An admin or HR can send it after the review closes."
-msgstr "%(name)s erhält den Bericht nicht per E-Mail. Admins oder HR können ihn nach dem Abschluss der Feedbackrunde senden."
+msgid "%(name)s gets the report at %(email)s, as a link. The PDF attachment is off in the settings of your organization."
+msgstr "%(name)s erhält den Bericht an die Adresse %(email)s, als Link. Der PDF-Anhang ist in den Einstellungen der Organisation ausgeschaltet."
+
+#, python-format
+msgid "%(name)s has no email address. No email can go out."
+msgstr "%(name)s hat keine E-Mail-Adresse. Es kann keine E-Mail versendet werden."
+
+msgid "No email goes out. An admin or HR can send the report after the review closes."
+msgstr "Es wird keine E-Mail versendet. Admins oder HR können den Bericht nach dem Abschluss der Feedbackrunde senden."
 
 #, python-format
 msgid "Delete the group \"%(name)s\"? The reviews that exist keep it."
@@ -6927,9 +6968,6 @@ msgstr "Feedbackgebende einladen"
 msgid "Manage this review"
 msgstr "Feedbackrunde verwalten"
 
-msgid "Invitations"
-msgstr "Einladungen"
-
 #, python-format
 msgid "%(sent)s of %(total)s invitations are sent."
 msgstr "%(sent)s von %(total)s Einladungen sind versendet."
@@ -6954,9 +6992,6 @@ msgstr "Alle ausstehenden Einladungen senden"
 
 msgid "Manage Invitations"
 msgstr "Einladungen verwalten"
-
-msgid "Reminders"
-msgstr "Erinnerungen"
 
 #, python-format
 msgid "%(counter)s invited reviewer did not answer yet."
@@ -6998,6 +7033,9 @@ msgstr "Links erneut an die feedbacknehmende Person senden"
 
 msgid "Send the links to the reviewee"
 msgstr "Links an die feedbacknehmende Person senden"
+
+msgid "Emails sent"
+msgstr "Versendete E-Mails"
 
 msgid "When this review closes"
 msgstr "Beim Abschluss der Feedbackrunde"
@@ -7980,6 +8018,18 @@ msgstr "Bericht ansehen (Sicht der feedbacknehmenden Person)"
 #, python-format
 msgid "Send Report to %(name)s"
 msgstr "Bericht an %(name)s senden"
+
+#, python-format
+msgid "%(name)s has no email address. The button cannot send the report."
+msgstr "%(name)s hat keine E-Mail-Adresse. Die Schaltfläche kann den Bericht nicht senden."
+
+#, python-format
+msgid "The button sends the report to %(email)s, with the PDF attached."
+msgstr "Die Schaltfläche sendet den Bericht an %(email)s, mit dem PDF im Anhang."
+
+#, python-format
+msgid "The button sends the report to %(email)s, as a link."
+msgstr "Die Schaltfläche sendet den Bericht an %(email)s, als Link."
 
 msgid "Review Completion Details"
 msgstr "Details zum Abschluss der Feedbacks"
@@ -9027,9 +9077,6 @@ msgstr "Offene Einladungen (%(count)s)"
 
 msgid "Invited By"
 msgstr "Eingeladen von"
-
-msgid "Sent"
-msgstr "Gesendet"
 
 msgid "Expires"
 msgstr "Läuft ab"
@@ -10745,9 +10792,6 @@ msgstr "Stärke"
 
 msgid "area to grow"
 msgstr "Entwicklungsfeld"
-
-msgid "Summary"
-msgstr "Zusammenfassung"
 
 msgid "Overall Rating"
 msgstr "Gesamtbewertung"

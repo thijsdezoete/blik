@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 14:21+0000\n"
+"POT-Creation-Date: 2026-12-17 23:13+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -6758,6 +6758,40 @@ msgstr "Platte tekst"
 msgid "The email as it goes out"
 msgstr "De e-mail zoals die wordt verzonden"
 
+msgid "Invitations"
+msgstr "Uitnodigingen"
+
+msgid "Sent"
+msgstr "Verzonden"
+
+msgid "Latest"
+msgstr "Laatste"
+
+#, python-format
+msgid "%(sent)s of %(total)s"
+msgstr "%(sent)s van %(total)s"
+
+msgid "Reminders"
+msgstr "Herinneringen"
+
+msgid "Summary"
+msgstr "Samenvatting"
+
+#, python-format
+msgid "Admins · %(date)s"
+msgstr "Beheerders · %(date)s"
+
+#, python-format
+msgid "%(name)s · emailed on %(date)s"
+msgstr "%(name)s · per e-mail verzonden op %(date)s"
+
+#, python-format
+msgid "%(name)s · not emailed yet"
+msgstr "%(name)s · nog niet per e-mail verzonden"
+
+msgid "No email sent yet."
+msgstr "Nog geen e-mail verzonden."
+
 msgid "Send again"
 msgstr "Opnieuw verzenden"
 
@@ -6794,12 +6828,19 @@ msgid "Chosen for this review."
 msgstr "Gekozen voor deze feedbackronde."
 
 #, python-format
-msgid "%(name)s gets the report by email when this review closes."
-msgstr "%(name)s krijgt het rapport per e-mail wanneer deze feedbackronde wordt afgesloten."
+msgid "%(name)s gets the report at %(email)s, with the PDF attached."
+msgstr "%(name)s krijgt het rapport op %(email)s, met het PDF-bestand als bijlage."
 
 #, python-format
-msgid "%(name)s does not get the report by email. An admin or HR can send it after the review closes."
-msgstr "%(name)s krijgt het rapport niet per e-mail. Een beheerder of HR kan het verzenden nadat de feedbackronde is afgesloten."
+msgid "%(name)s gets the report at %(email)s, as a link. The PDF attachment is off in the settings of your organization."
+msgstr "%(name)s krijgt het rapport op %(email)s, als link. De PDF-bijlage staat uit in de instellingen van je organisatie."
+
+#, python-format
+msgid "%(name)s has no email address. No email can go out."
+msgstr "%(name)s heeft geen e-mailadres. Er kan geen e-mail worden verzonden."
+
+msgid "No email goes out. An admin or HR can send the report after the review closes."
+msgstr "Er wordt geen e-mail verzonden. Een beheerder of HR kan het rapport verzenden nadat de feedbackronde is afgesloten."
 
 #, python-format
 msgid "Delete the group \"%(name)s\"? The reviews that exist keep it."
@@ -6936,9 +6977,6 @@ msgstr "Feedbackgevers uitnodigen"
 msgid "Manage this review"
 msgstr "Feedbackronde beheren"
 
-msgid "Invitations"
-msgstr "Uitnodigingen"
-
 #, python-format
 msgid "%(sent)s of %(total)s invitations are sent."
 msgstr "%(sent)s van %(total)s uitnodigingen zijn verzonden."
@@ -6963,9 +7001,6 @@ msgstr "Alle openstaande uitnodigingen verzenden"
 
 msgid "Manage Invitations"
 msgstr "Uitnodigingen beheren"
-
-msgid "Reminders"
-msgstr "Herinneringen"
 
 #, python-format
 msgid "%(counter)s invited reviewer did not answer yet."
@@ -7007,6 +7042,9 @@ msgstr "Links opnieuw naar de feedbackontvanger verzenden"
 
 msgid "Send the links to the reviewee"
 msgstr "Links naar de feedbackontvanger verzenden"
+
+msgid "Emails sent"
+msgstr "Verzonden e-mails"
 
 msgid "When this review closes"
 msgstr "Bij het afsluiten van de feedbackronde"
@@ -7988,6 +8026,18 @@ msgstr "Rapport bekijken (als feedbackontvanger)"
 #, python-format
 msgid "Send Report to %(name)s"
 msgstr "Rapport naar %(name)s verzenden"
+
+#, python-format
+msgid "%(name)s has no email address. The button cannot send the report."
+msgstr "%(name)s heeft geen e-mailadres. De knop kan het rapport niet verzenden."
+
+#, python-format
+msgid "The button sends the report to %(email)s, with the PDF attached."
+msgstr "De knop verzendt het rapport naar %(email)s, met het PDF-bestand als bijlage."
+
+#, python-format
+msgid "The button sends the report to %(email)s, as a link."
+msgstr "De knop verzendt het rapport naar %(email)s, als link."
 
 msgid "Review Completion Details"
 msgstr "Afronding van de feedback"
@@ -9033,9 +9083,6 @@ msgstr "Openstaande uitnodigingen (%(count)s)"
 
 msgid "Invited By"
 msgstr "Uitgenodigd door"
-
-msgid "Sent"
-msgstr "Verzonden"
 
 msgid "Expires"
 msgstr "Verloopt"
@@ -10750,9 +10797,6 @@ msgstr "sterk punt"
 
 msgid "area to grow"
 msgstr "ontwikkelpunt"
-
-msgid "Summary"
-msgstr "Samenvatting"
 
 msgid "Overall Rating"
 msgstr "Totaalscore"

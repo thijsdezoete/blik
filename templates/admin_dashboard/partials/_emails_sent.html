@@ -1,0 +1,29 @@
+{% load i18n %}{% if emails_sent.invitations %}
+<table class="rv-emails">
+    <tbody>
+        <tr><th scope="col">{% trans 'Invitations' %}</th><th scope="col">{% trans 'Sent' %}</th><th scope="col">{% trans 'Latest' %}</th></tr>
+        {% for row in emails_sent.invitations %}
+        <tr><td>{{ row.group }}</td><td>{% blocktrans trimmed with sent=row.sent total=row.total %}{{ sent }} of {{ total }}{% endblocktrans %}</td><td>{{ row.at|date:'SHORT_DATE_FORMAT'|default:'–' }}</td></tr>
+        {% endfor %}
+    </tbody>
+    {% if emails_sent.reminders %}
+    <tbody>
+        <tr><th scope="col">{% trans 'Reminders' %}</th><th scope="col">{% trans 'Sent' %}</th><th scope="col">{% trans 'Latest' %}</th></tr>
+        {% for row in emails_sent.reminders %}
+        <tr><td>{{ row.group }}</td><td>{{ row.sent }}</td><td>{{ row.at|date:'SHORT_DATE_FORMAT' }}</td></tr>
+        {% endfor %}
+    </tbody>
+    {% endif %}
+</table>
+{% elif cycle.status == 'completed' %}
+<dl class="rv-dl">
+    {% if emails_sent.summary_at %}
+    <dt>{% trans 'Summary' %}</dt>
+    <dd>{% blocktrans trimmed with date=emails_sent.summary_at|date:'SHORT_DATE_FORMAT' %}Admins · {{ date }}{% endblocktrans %}</dd>
+    {% endif %}
+    <dt>{% trans 'Report' %}</dt>
+    <dd>{% if emails_sent.report_at %}{% blocktrans trimmed with name=cycle.reviewee.name date=emails_sent.report_at|date:'SHORT_DATE_FORMAT' %}{{ name }} · emailed on {{ date }}{% endblocktrans %}{% else %}{% blocktrans trimmed with name=cycle.reviewee.name %}{{ name }} · not emailed yet{% endblocktrans %}{% endif %}</dd>
+</dl>
+{% else %}
+<p class="help-text">{% trans 'No email sent yet.' %}</p>
+{% endif %}

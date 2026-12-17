@@ -147,6 +147,14 @@ class ReviewCycle(TimeStampedModel):
             return self.organization.auto_send_report_email
         return self.send_report_email
 
+    @property
+    def report_email_outcome(self):
+        if not self.sends_report_email:
+            return 'off'
+        if not self.reviewee.email:
+            return 'no_address'
+        return 'pdf' if self.organization.attach_report_pdf else 'link'
+
     include_self = property(lambda self: self.collects('self'),
                             lambda self, value: self.collect({'include_self': value}))
     include_peer = property(lambda self: self.collects('peer'),

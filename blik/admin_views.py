@@ -103,6 +103,7 @@ from reports.levels import level_cards
 from reports.over_time import groups_over_time, results_over_time, scores_per_group
 from reports.services import generate_report, self_vs_others_gap
 from reports.summary import list_scores, reviewee_summary
+from reviews.emails_sent import emails_sent
 from reviews.groups import (
     MANAGER, PEER, by_code, chart_group, chart_places, collected, collected_codes, exempt_codes, groups_for,
     others, sorted_codes)
@@ -2833,6 +2834,7 @@ def review_cycle_detail(request, cycle_uuid):
             'pending_reminders': counts['reminders'],
             'invites_total': counts['total'],
             'invites_sent': counts['total'] - counts['unsent'],
+            'emails_sent': emails_sent(cycle, report),
         })
 
     return render(request, 'admin_dashboard/review_cycle_detail.html', context)

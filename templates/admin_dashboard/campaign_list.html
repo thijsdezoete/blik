@@ -1,5 +1,10 @@
 {% extends "admin_dashboard/base.html" %}
+{% load static %}
 {% load i18n %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/reviewees.css' %}">
+{% endblock %}
 
 {% block content %}
 <div class="page-header">
@@ -29,7 +34,7 @@
                 {% for campaign in campaigns %}
                 <tr>
                     <td>
-                        <a href="{% url 'campaign_detail' campaign.id %}">
+                        <a href="{% url 'campaign_detail' campaign.id %}" class="reviewee-name-link">
                             <strong>{{ campaign.name }}</strong>
                         </a>
                         {% if campaign.description %}

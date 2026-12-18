@@ -147,7 +147,7 @@ padding:0.4rem;
 color:inherit;
 cursor:pointer;">
                         <input type="checkbox" name="reviewee_ids"
-                               value="{{ employee.id }}">
+                               value="{{ employee.id }}" {% if employee.campaign_selected %}checked{% endif %}>
                         <span>{{ employee.name }} ({{ employee.email }})</span>
                     </label>
                     {% endfor %}
@@ -214,45 +214,7 @@ cursor:pointer;">
             </form>
         </section>
 
-        {% if pending_participants %}
-<section class="campaign-selected-section">
-    <div class="campaign-selected-heading">
-        <h3 class="form-label">
-            {% trans "Selected participants" %}
-            ({{ pending_participants|length }})
-        </h3>
-        <form method="post"
-              action="{% url 'campaign_remove_participant' campaign.id %}">
-            {% csrf_token %}
-            <input type="hidden" name="action" value="clear">
-            <button type="submit" class="btn btn-sm btn-secondary">
-                {% trans "Clear all" %}
-            </button>
-        </form>
-    </div>
 
-    <ul class="campaign-selected-list">
-        {% for person in pending_participants %}
-        <li class="campaign-selected-row">
-            <span>
-                <strong>{{ person.name }}</strong><br>
-                <span class="help-text">{{ person.email }}</span>
-            </span>
-            <form method="post"
-                  action="{% url 'campaign_remove_participant' campaign.id %}">
-                {% csrf_token %}
-                <input type="hidden" name="action" value="remove">
-                <input type="hidden" name="index"
-                       value="{{ forloop.counter0 }}">
-                <button type="submit" class="btn btn-sm btn-secondary">
-                    {% trans "Remove" %}
-                </button>
-            </form>
-        </li>
-        {% endfor %}
-    </ul>
-</section>
-{% endif %}
 </div>
 
 <div class="card-footer">
@@ -260,13 +222,6 @@ cursor:pointer;">
             id="campaign-done-participants">
         {% trans "Cancel" %}
     </button>
-    {% if pending_participants %}
-    <a class="btn btn-primary"
-       href="{% url 'campaign_review_participants' campaign.id %}">
-        {% trans "Review and Create" %}
-        ({{ pending_participants|length }})
-    </a>
-    {% endif %}
 </div>
 </dialog>
 

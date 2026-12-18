@@ -237,6 +237,14 @@ def campaign_detail(request, campaign_id):
         request, campaign
     )
 
+    selected_emails = {
+        person['email'].lower()
+        for person in pending_participants
+    }
+
+    for employee in employees:
+        employee.campaign_selected = employee.email.lower() in selected_emails
+
     from questionnaires.models import Questionnaire
 
     available_questionnaires = (
@@ -380,6 +388,8 @@ def campaign_add_participants(request, campaign_id):
 
     method = request.POST.get('entry_method')
 
+    error_occurred = False
+
     try:
         if method == 'existing':
             additions = participants_from_existing(
@@ -412,15 +422,38 @@ def campaign_add_participants(request, campaign_id):
         else:
             raise ValidationError(_('Choose how to add participants.'))
 
-        if not additions:
+        selected = load_participant_selection(request, campaign)
+
+        if method == 'existing':
+            from accounts.models import Reviewee
+
+            employee_emails = {
+                email.lower()
+                for email in Reviewee.objects.filter(
+                    organization=org,
+                    is_active=True,
+                ).values_list('email', flat=True)
+            }
+
+            selected = [
+                person for person in selected
+                if person['email'].lower() not in employee_emails
+            ]
+
+        elif not additions:
             raise ValidationError(_('Select at least one participant.'))
 
-        selected = load_participant_selection(request, campaign)
+        combined = merge_participant_selection(selected, additions)
+
+        # Keep one selection per email.
+        unique = {}
+        for person in combined:
+            unique[person['email'].lower()] = person
 
         save_participant_selection(
             request,
             campaign,
-            merge_participant_selection(selected, additions),
+            list(unique.values()),
         )
 
         messages.success(
@@ -429,12 +462,18 @@ def campaign_add_participants(request, campaign_id):
         )
 
     except (ValidationError, UnicodeDecodeError, ValueError) as error:
+        error_occurred = True
         if isinstance(error, ValidationError):
             message = '; '.join(error.messages)
         else:
             message = _('The CSV file could not be read.')
 
         messages.error(request, message)
+
+    if request.session.get('campaign_participant_selection'):
+        selected = load_participant_selection(request, campaign)
+        if selected and not error_occurred:
+            return redirect('campaign_review_participants', campaign_id=campaign.pk)
 
     return redirect('campaign_detail', campaign_id=campaign.pk)
 

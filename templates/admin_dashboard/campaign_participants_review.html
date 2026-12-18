@@ -111,8 +111,17 @@
          style="display:flex;gap:0.75rem;flex-wrap:wrap;">
         <a href="{% url 'campaign_detail' campaign.id %}?participants=1"
 class="btn btn-secondary">
-{% trans "Back to participants" %}
+{% trans "Edit participants" %}
         </a>
+
+        <form method="post"
+              action="{% url 'campaign_remove_participant' campaign.id %}">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="clear">
+            <button type="submit" class="btn btn-secondary">
+                {% trans "Cancel" %}
+            </button>
+        </form>
 
         <form method="post">
             {% csrf_token %}

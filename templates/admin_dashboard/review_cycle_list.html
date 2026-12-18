@@ -32,13 +32,34 @@
                 <option value="{{ q_option.uuid }}" {% if questionnaire_filter == q_option.uuid|stringformat:'s' %}selected{% endif %}>{{ q_option.name }}</option>
                 {% endfor %}
             </select>
-            <select name="sort" class="form-control" aria-label="{% trans 'Sort' %}" onchange="this.form.requestSubmit()">
+            {% if perms.accounts.can_invite_members %}
+<select name="campaign"
+        class="form-control"
+        aria-label="{% trans 'Campaign' %}"
+        onchange="this.form.requestSubmit()">
+
+    <option value="">{% trans 'All campaigns' %}</option>
+
+    <option value="unassigned"
+        {% if campaign_filter == 'unassigned' %}selected{% endif %}>
+        {% trans 'Unassigned cycles' %}
+    </option>
+
+    {% for campaign in campaign_options %}
+    <option value="{{ campaign.id }}"
+        {% if campaign_filter == campaign.id|stringformat:'s' %}selected{% endif %}>
+        {{ campaign.name }}
+    </option>
+    {% endfor %}
+</select>
+{% endif %}
+<select name="sort" class="form-control" aria-label="{% trans 'Sort' %}" onchange="this.form.requestSubmit()">
                 {% for key, label in sorts %}
                 <option value="{{ key }}" {% if sort == key %}selected{% endif %}>{{ label }}</option>
                 {% endfor %}
             </select>
             {% if has_deactivated %}<label style="display: flex; align-items: center; gap: 0.4rem; cursor: pointer; font-size: 0.875rem; color: var(--text-secondary); white-space: nowrap;"><input type="checkbox" name="deactivated" value="1"{% if show_deactivated %} checked{% endif %} onchange="this.form.requestSubmit()"> {% trans 'Show deactivated people' %}</label>{% endif %}
-            <span id="cycle-clear">{% if is_filtered %}<a href="{% querystring stage=None needs=None q=None questionnaire=None page=None %}" class="btn btn-sm btn-secondary">{% if needs %}{% blocktrans trimmed with label=needs_label %}{{ label }}: clear filters{% endblocktrans %}{% else %}{% trans 'Clear filters' %}{% endif %}</a>{% endif %}</span>
+            <span id="cycle-clear">{% if is_filtered %}<a href="{% querystring stage=None needs=None q=None questionnaire=None campaign=None page=None %}" class="btn btn-sm btn-secondary">{% if needs %}{% blocktrans trimmed with label=needs_label %}{{ label }}: clear filters{% endblocktrans %}{% else %}{% trans 'Clear filters' %}{% endif %}</a>{% endif %}</span>
         </div>
     </form>
     <div id="cycle-results">

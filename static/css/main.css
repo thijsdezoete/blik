@@ -2759,3 +2759,13 @@ body {
 .new-cycle-details .form-label { margin-bottom: 0.25rem; }
 .new-cycle-links { margin-bottom: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); }
 .new-cycle-actions { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+
+/* Campaign links match Reviewees links */
+.campaign-name-link {
+    color: var(--primary-color, #6366f1);
+    text-decoration: none;
+    font-weight: 500;
+}
+.campaign-name-link:hover {
+    text-decoration: underline;
+}

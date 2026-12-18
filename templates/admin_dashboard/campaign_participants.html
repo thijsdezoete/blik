@@ -1,0 +1,351 @@
+{% load i18n %}
+<style>
+.campaign-participants-dialog {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: calc(100% - 2rem);
+    max-width: 60rem;
+    max-height: calc(100dvh - 3rem);
+    padding: 0;
+    overflow: hidden;
+    background: var(--bg-card);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+.campaign-participants-dialog[open] {
+    display: flex;
+    flex-direction: column;
+}
+.campaign-participants-dialog::backdrop {
+    background: rgba(0,0,0,.6);
+    backdrop-filter: blur(4px);
+}
+.campaign-participants-dialog > .card-header,
+.campaign-participants-dialog > .card-footer {
+    flex-shrink: 0;
+}
+.campaign-participants-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+.campaign-selected-section { margin-top: 1.5rem; }
+.campaign-selected-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+.campaign-selected-heading h3 { margin: 0; }
+.campaign-selected-list {
+    list-style: none;
+    padding: 0;
+    margin: .75rem 0 0;
+}
+.campaign-selected-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: .65rem 0;
+    border-bottom: 1px solid var(--border);
+}
+.campaign-selected-row > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+@media (max-width:600px) {
+    .campaign-participants-dialog {
+        width: calc(100% - 1rem);
+        max-height: calc(100dvh - 1rem);
+    }
+    .campaign-selected-row {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+</style>
+
+
+<dialog id="campaignParticipantsDialog"
+        class="modal-content reviewee-dialog reviewee-dialog-wide campaign-participants-dialog">
+
+    <div class="card-header">
+        <h2 class="card-title">{% trans "Add Participants" %}</h2>
+        <button type="button"
+                class="btn btn-sm btn-secondary"
+                id="campaign-close-participants">
+            &times;
+        </button>
+    </div>
+
+    <div class="card-body campaign-participants-body">
+
+        <p class="help-text">
+            {% trans "Select existing employees, add someone manually, or upload a CSV file." %}
+        </p>
+
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1rem;">
+            <button type="button" class="btn btn-sm btn-primary"
+data-participant-tab="existing" aria-pressed="true">
+                {% trans "Existing employees" %}
+            </button>
+            <button type="button" class="btn btn-sm btn-secondary"
+                    data-participant-tab="manual" aria-pressed="false">
+                {% trans "Add manually" %}
+            </button>
+            <button type="button" class="btn btn-sm btn-secondary"
+                    data-participant-tab="csv" aria-pressed="false">
+                {% trans "Import CSV" %}
+            </button>
+        </div>
+
+        <section data-participant-panel="existing">
+            <form method="post"
+                  action="{% url 'campaign_add_participants' campaign.id %}">
+                {% csrf_token %}
+                <input type="hidden" name="entry_method" value="existing">
+
+                <div class="form-group">
+                    <label class="form-label" for="participant-search">
+                        {% trans "Search employees" %}
+                    </label>
+                    <input id="participant-search" type="search"
+                           class="form-control"
+                           placeholder="{% trans 'Name or email' %}">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="participant-unit">
+                        {% trans "Organisational unit" %}
+                    </label>
+                    <select id="participant-unit" class="form-control">
+                        <option value="">{% trans "All units" %}</option>
+                        {% for unit in units %}
+                        <option value="{{ unit.id }}">{{ unit.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div style="max-height:18rem;
+overflow-y:auto;
+border:1px solid var(--border-color);
+border-radius:0.375rem;
+background:var(--bg-secondary);
+color:var(--text-primary);
+padding:0.75rem;">
+                    {% for employee in employees %}
+                    <label data-participant-employee
+                           data-unit-ids="{{ employee.campaign_unit_ids }}"
+                           style="display:flex;
+gap:0.5rem;
+padding:0.4rem;
+color:inherit;
+cursor:pointer;">
+                        <input type="checkbox" name="reviewee_ids"
+                               value="{{ employee.id }}" {% if employee.campaign_selected %}checked{% endif %}>
+                        <span>{{ employee.name }} ({{ employee.email }})</span>
+                    </label>
+                    {% endfor %}
+                </div>
+
+                <button type="submit" class="btn btn-primary"
+                        style="margin-top:1rem;">
+                    {% trans "Add selected employees" %}
+                </button>
+            </form>
+        </section>
+
+        <section data-participant-panel="manual" hidden>
+            <form method="post"
+                  action="{% url 'campaign_add_participants' campaign.id %}">
+                {% csrf_token %}
+                <input type="hidden" name="entry_method" value="manual">
+
+                <div class="form-group">
+                    <label class="form-label">{% trans "First name" %}</label>
+                    <input name="first_name" class="form-control" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">{% trans "Last name" %}</label>
+                    <input name="last_name" class="form-control" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">{% trans "Email" %}</label>
+                    <input name="email" type="email"
+                           class="form-control" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    {% trans "Add person" %}
+                </button>
+            </form>
+        </section>
+
+        <section data-participant-panel="csv" hidden>
+            <form method="post"
+                  enctype="multipart/form-data"
+                  action="{% url 'campaign_add_participants' campaign.id %}">
+                {% csrf_token %}
+                <input type="hidden" name="entry_method" value="csv">
+
+                <p class="help-text">
+                    {% trans "Use the existing Org Chart CSV format." %}
+                </p>
+
+                <div class="form-group">
+                    <label class="form-label" for="participant-csv">
+                        {% trans "CSV file" %}
+                    </label>
+                    <input id="participant-csv" name="file" type="file"
+                           accept=".csv,text/csv"
+                           class="form-control" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    {% trans "Import participants" %}
+                </button>
+            </form>
+        </section>
+
+
+</div>
+
+<div class="card-footer">
+    <button type="button" class="btn btn-secondary"
+            id="campaign-done-participants">
+        {% trans "Cancel" %}
+    </button>
+</div>
+</dialog>
+
+
+<script>
+(function () {
+    "use strict";
+
+    function initialiseCampaignParticipants() {
+        const dialog = document.getElementById(
+            "campaignParticipantsDialog"
+        );
+
+        if (!dialog) return;
+
+        const openButtons = document.querySelectorAll(
+            "[data-campaign-open-participants]"
+        );
+
+        const closeButton = document.getElementById(
+            "campaign-close-participants"
+        );
+
+        const doneButton = document.getElementById(
+            "campaign-done-participants"
+        );
+
+        openButtons.forEach(function (button) {
+            button.addEventListener("click", function () {
+                if (!dialog.open) dialog.showModal();
+            });
+        });
+
+        [closeButton, doneButton].forEach(function (button) {
+            if (button) {
+                button.addEventListener("click", function () {
+                    dialog.close();
+                });
+            }
+        });
+
+        const tabs = Array.from(
+            dialog.querySelectorAll("[data-participant-tab]")
+        );
+
+        const panels = Array.from(
+            dialog.querySelectorAll("[data-participant-panel]")
+        );
+
+        function activateTab(name) {
+            tabs.forEach(function (tab) {
+                const active = tab.dataset.participantTab === name;
+
+                tab.setAttribute("aria-pressed", String(active));
+                tab.classList.toggle("btn-primary", active);
+                tab.classList.toggle("btn-secondary", !active);
+            });
+
+            panels.forEach(function (panel) {
+                panel.hidden =
+                    panel.dataset.participantPanel !== name;
+            });
+        }
+
+        tabs.forEach(function (tab) {
+            tab.addEventListener("click", function () {
+                activateTab(tab.dataset.participantTab);
+            });
+        });
+
+        activateTab("existing");
+
+        if (new URLSearchParams(window.location.search)
+                .get("participants") === "1") {
+            if (!dialog.open) dialog.showModal();
+        }
+
+        const search = document.getElementById(
+            "participant-search"
+        );
+
+        const unit = document.getElementById(
+            "participant-unit"
+        );
+
+        const employees = Array.from(
+            dialog.querySelectorAll("[data-participant-employee]")
+        );
+
+        function filterEmployees() {
+            const query = search ? search.value.trim().toLowerCase() : "";
+            const unitId = unit ? unit.value : "";
+
+            employees.forEach(function (row) {
+                const matchesText =
+                    row.textContent.toLowerCase().includes(query);
+
+                const matchesUnit =
+                    !unitId ||
+                    (row.dataset.unitIds || "")
+                        .split(",")
+                        .includes(unitId);
+
+                row.hidden = !(matchesText && matchesUnit);
+            });
+        }
+
+        if (search) {
+            search.addEventListener("input", filterEmployees);
+        }
+
+        if (unit) {
+            unit.addEventListener("change", filterEmployees);
+        }
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener(
+            "DOMContentLoaded",
+            initialiseCampaignParticipants,
+            { once: true }
+        );
+    } else {
+        initialiseCampaignParticipants();
+    }
+})();
+</script>

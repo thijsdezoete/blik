@@ -206,6 +206,18 @@ def campaign_detail(request, campaign_id):
         .order_by('reviewee__name', 'id')
     )
 
+    # Check whether each reviewee has a cycle in any campaign.
+    from django.db.models import Exists, OuterRef
+
+    campaign_history = ReviewCycle.objects.filter(
+        reviewee_id=OuterRef('reviewee_id'),
+        campaign__isnull=False,
+    )
+
+    available_cycles = available_cycles.annotate(
+        participant_has_campaign=Exists(campaign_history)
+    )
+
     employees = list(
         Reviewee.objects.filter(
             organization=org,

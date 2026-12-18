@@ -154,6 +154,30 @@ style="cursor:pointer;padding:1rem 1.25rem;">
 </select>
 </div>
 
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:0.75rem;">
+    <div class="form-group">
+        <label class="form-label" for="campaign-status-filter">
+            {% trans "Cycle status" %}
+        </label>
+        <select id="campaign-status-filter" class="form-control">
+            <option value="">{% trans "All statuses" %}</option>
+            <option value="active">{% trans "Active" %}</option>
+            <option value="completed">{% trans "Completed" %}</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label class="form-label" for="campaign-history-filter">
+            {% trans "Participant campaign history" %}
+        </label>
+        <select id="campaign-history-filter" class="form-control">
+            <option value="">{% trans "All participants" %}</option>
+            <option value="never">{% trans "Never in a campaign" %}</option>
+            <option value="previous">{% trans "Has cycles in other campaigns" %}</option>
+        </select>
+    </div>
+</div>
+
 <input type="search" id="campaign-cycle-search"
            class="form-control"
            placeholder="{% trans 'Search review cycles' %}"
@@ -163,6 +187,8 @@ style="cursor:pointer;padding:1rem 1.25rem;">
     <div style="max-height:20rem; overflow-y:auto; border:1px solid var(--border); border-radius:0.5rem; padding:0.75rem;">
         {% for cycle in available_cycles %}
         <label data-campaign-cycle-row data-questionnaire="{{ cycle.questionnaire_id }}"
+               data-status="{{ cycle.status }}"
+               data-history="{% if cycle.participant_has_campaign %}previous{% else %}never{% endif %}"
                style="display:flex; gap:0.75rem; align-items:center; padding:0.5rem; cursor:pointer;">
             <input type="checkbox"
                    name="cycle_ids"
@@ -204,6 +230,8 @@ style="cursor:pointer;padding:1rem 1.25rem;">
     const count = document.getElementById('campaign-selected-count');
     const search = document.getElementById('campaign-cycle-search');
 const questionnaireFilter = document.getElementById('campaign-questionnaire-filter');
+    const statusFilter = document.getElementById('campaign-status-filter');
+    const historyFilter = document.getElementById('campaign-history-filter');
     const selectAll = document.getElementById('campaign-select-all');
     const clear = document.getElementById('campaign-clear-selection');
 
@@ -235,12 +263,25 @@ const questionnaireFilter = document.getElementById('campaign-questionnaire-filt
         const matchesQuestionnaire = !questionnaire ||
             row.dataset.questionnaire === questionnaire;
 
-        row.hidden = !(matchesText && matchesQuestionnaire);
+        const matchesStatus = !statusFilter.value ||
+            row.dataset.status === statusFilter.value;
+
+        const matchesHistory = !historyFilter.value ||
+            row.dataset.history === historyFilter.value;
+
+        row.hidden = !(
+            matchesText &&
+            matchesQuestionnaire &&
+            matchesStatus &&
+            matchesHistory
+        );
     });
 }
 
 search.addEventListener('input', filterCycles);
 questionnaireFilter.addEventListener('change', filterCycles);
+statusFilter.addEventListener('change', filterCycles);
+historyFilter.addEventListener('change', filterCycles);
 
     boxes.forEach(box => {
         box.addEventListener('change', updateCount);

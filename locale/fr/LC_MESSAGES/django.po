@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 23:13+0000\n"
+"POT-Creation-Date: 2026-12-22 10:43+0000\n"
 "PO-Revision-Date: 2026-11-14 12:05+0000\n"
 "Last-Translator: Chris Maugino <maugino@gmail.com>\n"
 "Language-Team: French\n"
@@ -7310,6 +7310,9 @@ msgstr "Pas encore sélectionné"
 msgid "A CSV file with one row per person: name, email, and optionally department and manager. Any column names work: in the next step you choose which column is which."
 msgstr ""
 
+msgid "Download CSV template"
+msgstr "Télécharger le modèle CSV"
+
 msgid "File"
 msgstr ""
 
@@ -7341,6 +7344,12 @@ msgstr[1] ""
 #| msgid "Written feedback"
 msgid "Give feedback"
 msgstr "Retour écrit"
+
+msgid "Group"
+msgstr "Groupe"
+
+msgid "Change the text of this email"
+msgstr "Modifier le texte de cet e-mail"
 
 msgid "Subject:"
 msgstr ""
@@ -7918,9 +7927,6 @@ msgstr "Create Review"
 
 msgid "Scores per group"
 msgstr "Scores par groupe"
-
-msgid "Group"
-msgstr "Groupe"
 
 msgid "All others"
 msgstr "Tous les autres"

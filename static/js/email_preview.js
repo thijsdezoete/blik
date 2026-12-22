@@ -7,10 +7,15 @@
         return box.closest('form, dialog') || document;
     }
 
+    const running = new WeakMap();
+
     function refresh(box) {
+        running.get(box)?.abort();
+        const request = new AbortController();
+        running.set(box, request);
         const url = new URL(box.dataset.emailPreview, location.href);
         const scope = scopeOf(box);
-        const options = {headers: {'Accept': 'application/json'}};
+        const options = {headers: {'Accept': 'application/json'}, signal: request.signal};
         // Texts that do not fit in a URL go as a POST, with the CSRF token of their form.
         const data = box.hasAttribute('data-email-preview-post') ? new FormData() : url.searchParams;
         scope.querySelectorAll('[data-preview-field]').forEach(function (field) {
@@ -76,7 +81,21 @@
         });
     }
 
+    // The preview offers only the groups that get the email; all groups when nobody is named yet.
+    function offerGroups(root, codes) {
+        const select = root.querySelector('[data-email-group] select');
+        if (!select) return;
+        const options = Array.from(select.options);
+        const named = options.filter(function (option) { return codes.includes(option.value); });
+        const offered = named.length ? named : options;
+        options.forEach(function (option) { option.hidden = option.disabled = !offered.includes(option); });
+        if (!offered.length || offered.includes(select.selectedOptions[0])) return;
+        select.value = offered[0].value;
+        select.dispatchEvent(new Event('change', {bubbles: true}));
+    }
+
     window.bindEmailPreviews = bindPreviews;
+    window.offerEmailGroups = offerGroups;
     bindPreviews(document);
 
     const dialog = document.getElementById('senderIdentityDialog');
@@ -98,6 +117,15 @@
         const url = new URL(box.dataset.emailPreview, location.href);
         url.searchParams.set('kind', kind);
         box.dataset.emailPreview = url.pathname + url.search;
+        box.querySelector('[data-email-group]').hidden = kind !== 'reviewer';
+        const edit = box.querySelector('[data-email-edit]');
+        if (edit) edit.hidden = kind !== 'reviewer';
+        const started = document.querySelector('dialog[open] [data-email-group] select');
+        if (started) {
+            offerGroups(box, Array.from(started.options).filter(function (option) { return !option.disabled; })
+                .map(function (option) { return option.value; }));
+            box.querySelector('[data-email-group] select').value = started.value;
+        }
         refresh(box);
         dialog.showModal();
     }, true);

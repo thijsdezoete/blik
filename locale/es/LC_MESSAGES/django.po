@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 23:13+0000\n"
+"POT-Creation-Date: 2026-12-22 10:43+0000\n"
 "PO-Revision-Date: 2026-11-14 12:08+0000\n"
 "Last-Translator: Chris Maugino <maugino@gmail.com>\n"
 "Language-Team: Spanish\n"
@@ -6963,6 +6963,9 @@ msgstr "Invitar a los responsables seleccionados"
 msgid "A CSV file with one row per person: name, email, and optionally department and manager. Any column names work: in the next step you choose which column is which."
 msgstr "Un archivo CSV con una fila por persona: nombre, correo electrónico y, opcionalmente, departamento y responsable. Los nombres de las columnas pueden ser cualesquiera: en el siguiente paso eliges qué columna es cuál."
 
+msgid "Download CSV template"
+msgstr "Descargar plantilla CSV"
+
 msgid "File"
 msgstr "Archivo"
 
@@ -6987,6 +6990,12 @@ msgstr[1] "oculto por tener menos de %(counter)s respuestas: %(groups)s"
 
 msgid "Give feedback"
 msgstr "Dar feedback"
+
+msgid "Group"
+msgstr "Grupo"
+
+msgid "Change the text of this email"
+msgstr "Cambiar el texto de este correo"
 
 msgid "Subject:"
 msgstr ""
@@ -7564,9 +7573,6 @@ msgstr "Create Review"
 
 msgid "Scores per group"
 msgstr "Puntuaciones por grupo"
-
-msgid "Group"
-msgstr "Grupo"
 
 msgid "All others"
 msgstr "Todos los demás"

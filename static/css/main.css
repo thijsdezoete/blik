@@ -2700,6 +2700,9 @@ body {
 }
 
 /* The email preview next to a form that sends email, and the names that an invitation shows */
+.email-preview-group { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem; }
+.email-preview-group[hidden] { display: none; }
+.email-preview-group > span { flex: none; }
 .email-preview-subject { margin: 0 0 0.5rem; overflow-wrap: anywhere; }
 .email-preview-subject .help-text { display: inline; }
 .invite-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; align-items: start; }

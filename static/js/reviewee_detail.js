@@ -157,25 +157,27 @@
         return chosen ? chosen.getSelected().map(item => item.name || item.email) : [row.dataset.selfName];
     };
     const listGroups = () => {
-        groups.replaceChildren(...[...form.querySelectorAll('.rv-cat[data-category]')]
-            .filter(source => source.querySelector('input[name^="include_"]')?.checked)
-            .map(source => {
-                const names = namesIn(source);
-                const label = source.querySelector('.rv-cat-label span').firstChild.textContent;
-                const people = Object.assign(document.createElement('div'), {className: 'rv-people'});
-                if (names.length) people.append(...names.map(chip));
-                else people.append(Object.assign(document.createElement('span'), {
-                    className: 'help-text', textContent: gettext('Nobody is named.')}));
-                const cell = document.createElement('div');
-                cell.append(people);
-                const line = source.querySelector('[data-threshold-line]');
-                if (line && !line.hidden) {
-                    cell.append(Object.assign(document.createElement('span'), {className: 'help-text', textContent: line.textContent}));
-                }
-                const group = Object.assign(document.createElement('div'), {className: 'rv-cat'});
-                group.append(Object.assign(document.createElement('div'), {className: 'rv-cat-label', textContent: label}), cell);
-                return group;
-            }));
+        const included = [...form.querySelectorAll('.rv-cat[data-category]')]
+            .filter(source => source.querySelector('input[name^="include_"]')?.checked);
+        window.offerEmailGroups?.(email, included.filter(source => namesIn(source).length)
+            .map(source => source.dataset.category));
+        groups.replaceChildren(...included.map(source => {
+            const names = namesIn(source);
+            const label = source.querySelector('.rv-cat-label span').firstChild.textContent;
+            const people = Object.assign(document.createElement('div'), {className: 'rv-people'});
+            if (names.length) people.append(...names.map(chip));
+            else people.append(Object.assign(document.createElement('span'), {
+                className: 'help-text', textContent: gettext('Nobody is named.')}));
+            const cell = document.createElement('div');
+            cell.append(people);
+            const line = source.querySelector('[data-threshold-line]');
+            if (line && !line.hidden) {
+                cell.append(Object.assign(document.createElement('span'), {className: 'help-text', textContent: line.textContent}));
+            }
+            const group = Object.assign(document.createElement('div'), {className: 'rv-cat'});
+            group.append(Object.assign(document.createElement('div'), {className: 'rv-cat-label', textContent: label}), cell);
+            return group;
+        }));
     };
     // The email goes out only when the invitations go at once.
     const sendNow = document.querySelector('[data-send-now]');

@@ -112,6 +112,15 @@
     // The start dialog shows who the review will invite before it can be submitted: the names come from
     // the same answer as the person's page. Loaded the first time the dialog opens, and again after a failure.
     // The texts are in the dialog (data attributes), as the pages do not load the JavaScript catalog.
+    const offerNamedGroups = dialog => {
+        window.offerEmailGroups?.(dialog, [...dialog.querySelectorAll('[data-names-for]')]
+            .filter(box => box.querySelector('.rv-chip')
+                && dialog.querySelector('[name="include_' + box.dataset.namesFor + '"]')?.checked)
+            .map(box => box.dataset.namesFor));
+    };
+    document.addEventListener('change', event => {
+        if (event.target.closest('[data-names-groups]')) offerNamedGroups(event.target.closest('dialog'));
+    });
     const loadNames = async dialog => {
         if (!dialog.dataset.namesUrl || dialog.dataset.namesState) return;
         dialog.dataset.namesState = 'loading';
@@ -148,6 +157,7 @@
                     box.append(chip);
                 });
             });
+            offerNamedGroups(dialog);
             note.querySelector('[data-names-text]').textContent =
                 data.source === 'empty' ? note.dataset.empty : note.dataset[data.source] || '';
             note.hidden = false;

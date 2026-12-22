@@ -426,7 +426,7 @@ def example_questionnaire_name(organization):
     return questionnaire.translated().name if questionnaire else ''
 
 
-def email_example(email, organization, language, texts):
+def email_example(email, organization, language, texts, group_code=None):
     """
     Subject, text and HTML of a review email with example values, in the active language.
 
@@ -469,22 +469,25 @@ def email_example(email, organization, language, texts):
 
     return review_email(
         email, language, texts,
-        reviewee_values(organization, EXAMPLE_NAME, questionnaire_name, groups[0].review_phrase), context)
+        reviewee_values(
+            organization, EXAMPLE_NAME, questionnaire_name,
+            by_code(groups).get(group_code, groups[0]).review_phrase), context)
 
 
-def reviewer_invitation_example(organization, user, name=None):
+def reviewer_invitation_example(organization, user, name=None, group_code=None):
     """Subject and HTML of a reviewer invitation with example values, in the active language.
 
     For the preview that shows a user what the reviewers get, with the organization's own texts
-    when it has them. send_token_email sends the real one.
+    when it has them. send_token_email sends the real one. group_code is the group of the reader.
     """
     # Without a name the example is about the user: their first cycle is often a test on themselves.
     name = name or user.get_full_name() or EXAMPLE_NAME
     language = translation.get_language()
     questionnaire_name = example_questionnaire_name(organization)
-    groups = groups_for(organization)
+    groups = others(groups_for(organization))
     # The peers when the organization has them, else its first group, else the built-in peers
-    group = by_code(groups).get(PEER) or next(iter(others(groups)), by_code(groups_for())[PEER])
+    group = (by_code(groups).get(group_code) or by_code(groups).get(PEER)
+             or next(iter(groups), by_code(groups_for())[PEER]))
     subject, _text, html = review_email(
         'invitation', language, email_texts(organization, 'invitation', language),
         reviewee_values(organization, name, questionnaire_name, group.review_phrase),

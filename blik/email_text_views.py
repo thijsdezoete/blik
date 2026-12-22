@@ -92,6 +92,7 @@ def email_texts_page(request):
             for passage in PASSAGES
         ],
         'placeholders': [('{%s}' % name, PLACEHOLDER_HELP[name]) for name in EMAILS[email].placeholders],
+        'has_group': 'group' in EMAILS[email].placeholders,
         'has_custom': language in custom,
         'unsaved': bool(errors),
         'draft_key': f'blik-email-draft:{organization.pk}:{email}:{language}',
@@ -110,6 +111,7 @@ def email_text_preview(request):
     texts = {passage: text[:LIMITS[passage]] for passage, text in clean(request.POST).items()}
 
     with translation.override(language):
-        subject, text, html = email_example(email, request.organization, language, texts)
+        subject, text, html = email_example(
+            email, request.organization, language, texts, group_code=request.POST.get('preview_group'))
 
     return JsonResponse({'subject': subject, 'text': text, 'html': html})

@@ -382,6 +382,15 @@ class PreviewTests(CycleCategoryTestCase):
     def post(self, **fields):
         return self.client.post(reverse('email_text_preview'), {'email': 'links', 'language': 'en', **fields})
 
+    def test_shows_the_text_for_the_chosen_group(self):
+        for email in ('invitation', 'reminder'):
+            for code, name in (('manager', 'Manager Review'), ('direct_report', 'Direct Report Review'),
+                               ('unknown', 'Peer Review')):
+                with self.subTest(email=email, code=code):
+                    text = self.post(email=email, opening='For a {group}', preview_group=code).json()['text']
+
+                    self.assertIn(f'For a {name}', text)
+
     def member(self):
         member = User.objects.create_user(username='m', email='member@acme.example', password='pw')
         UserProfile.objects.create(user=member, organization=self.org)

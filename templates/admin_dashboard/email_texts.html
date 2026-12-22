@@ -83,7 +83,7 @@
     <div class="card editor-preview">
         <div class="card-body">
             {% url 'email_text_preview' as preview_url %}
-            {% include 'admin_dashboard/partials/_email_preview.html' with url=preview_url with_text=True %}
+            {% include 'admin_dashboard/partials/_email_preview.html' with url=preview_url with_text=True with_groups=has_group %}
         </div>
     </div>
 </form>

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 23:13+0000\n"
+"POT-Creation-Date: 2026-12-22 10:43+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -6718,6 +6718,9 @@ msgstr "Geselecteerde leidinggevenden uitnodigen"
 msgid "A CSV file with one row per person: name, email, and optionally department and manager. Any column names work: in the next step you choose which column is which."
 msgstr "Een CSV-bestand met één rij per persoon: naam, e-mailadres en optioneel afdeling en leidinggevende. De kolomnamen maken niet uit: in de volgende stap kies je welke kolom wat is."
 
+msgid "Download CSV template"
+msgstr "CSV-sjabloon downloaden"
+
 msgid "File"
 msgstr "Bestand"
 
@@ -6742,6 +6745,12 @@ msgstr[1] "verborgen bij minder dan %(counter)s antwoorden: %(groups)s"
 
 msgid "Give feedback"
 msgstr "Feedback geven"
+
+msgid "Group"
+msgstr "Groep"
+
+msgid "Change the text of this email"
+msgstr "Tekst van deze e-mail wijzigen"
 
 msgid "Subject:"
 msgstr "Onderwerp:"
@@ -7286,9 +7295,6 @@ msgstr "Huidige feedbackronde"
 
 msgid "Scores per group"
 msgstr "Scores per groep"
-
-msgid "Group"
-msgstr "Groep"
 
 msgid "All others"
 msgstr "Alle anderen"

@@ -161,6 +161,15 @@ class PreviewTests(TestCase):
         self.assertEqual(preview['subject'], 'Your feedback for Anna')
         self.assertIn('Acme asks for your honest feedback', preview['html'])
 
+    def test_reviewer_invitation_names_the_chosen_group(self):
+        for code, phrase in (('manager', 'Manager Review'), ('direct_report', 'Direct Report Review'),
+                             ('peer', 'Peer Review'), ('self', 'Peer Review'), ('unknown', 'Peer Review')):
+            with self.subTest(code=code):
+                preview = self.client.get(
+                    reverse('invitation_preview'), {'kind': 'reviewer', 'preview_group': code, **self.typed}).json()
+
+                self.assertIn(f'This is a <strong>{phrase}</strong>.', preview['html'])
+
     def test_reviewer_invitation_example_uses_first_enabled_group_without_peers(self):
         change_group(self.organization, 'peer', is_on=False)
         reorder_groups(self.organization, ['direct_report', 'manager', 'peer'])

@@ -252,7 +252,8 @@ def invitation_preview(request):
 
     with translation.override(recipient_language(request.GET.get('language'), organization=org)):
         if request.GET.get('kind') == 'reviewer':
-            subject, html = reviewer_invitation_example(preview_org, user, name=reviewee_name(request, org))
+            subject, html = reviewer_invitation_example(
+                preview_org, user, name=reviewee_name(request, org), group_code=request.GET.get('preview_group'))
         else:
             subject, _text, html = invitation_email(
                 preview_org, user, '#', message=request.GET.get('message', '')[:2000])

@@ -1,3 +1,4 @@
+from django import forms
 from django.contrib import admin
 from django.utils.formats import date_format
 from django.utils.html import format_html, format_html_join
@@ -112,10 +113,28 @@ class OneTimeLoginTokenAdmin(admin.ModelAdmin):
         return False
 
 
+class RoundPurchaseInlineForm(forms.ModelForm):
+    class Meta:
+        model = RoundPurchase
+        fields = ['cycles_remaining', 'cycles_given', 'note']
+
+    def has_changed(self):
+        return self.instance.pk is None or super().has_changed()
+
+
+class RoundPurchaseInline(admin.TabularInline):
+    model = RoundPurchase
+    form = RoundPurchaseInlineForm
+    fields = ['cycles_remaining', 'cycles_given', 'note', 'fulfilment', 'created_at']
+    readonly_fields = ['fulfilment', 'created_at']
+    extra = 0
+    can_delete = False
+
+
 @admin.register(RoundPurchase)
 class RoundPurchaseAdmin(admin.ModelAdmin):
-    list_display = ['organization', 'cycles_remaining', 'free_signup_inbox', 'fulfilment', 'created_at']
-    search_fields = ['organization__name', 'fulfilment__stripe_session_id', 'free_signup_inbox']
+    list_display = ['organization', 'cycles_given', 'cycles_remaining', 'note', 'free_signup_inbox', 'fulfilment', 'created_at']
+    search_fields = ['organization__name', 'fulfilment__stripe_session_id', 'free_signup_inbox', 'note']
     readonly_fields = ['fulfilment', 'created_at', 'updated_at']
 
     def has_delete_permission(self, request, obj=None):
@@ -128,8 +147,9 @@ class RoundPurchaseAdmin(admin.ModelAdmin):
 class CheckoutFulfilmentAdmin(admin.ModelAdmin):
     list_display = ['stripe_session_id', 'outcome', 'organization', 'user', 'user_created', 'created_at']
     list_filter = ['outcome', 'user_created']
-    search_fields = ['stripe_session_id', 'organization__name', 'user__email']
-    readonly_fields = ['stripe_session_id', 'outcome', 'organization', 'user', 'user_created', 'created_at', 'updated_at']
+    search_fields = ['stripe_session_id', 'stripe_customer_id', 'organization__name', 'user__email']
+    readonly_fields = ['stripe_session_id', 'stripe_customer_id', 'outcome', 'organization', 'user', 'user_created',
+                       'created_at', 'updated_at']
 
     # The row is the idempotency key: deleting one makes its paid session fulfillable again.
     def has_add_permission(self, request):

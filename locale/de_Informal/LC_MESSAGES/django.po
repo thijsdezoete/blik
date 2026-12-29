@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 10:43+0000\n"
+"POT-Creation-Date: 2026-12-29 15:46+0000\n"
 "Language: de_Informal\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -3992,6 +3992,18 @@ msgstr ""
 msgid "review cycles remaining"
 msgstr ""
 
+msgid "review cycles given"
+msgstr ""
+
+msgid "Empty: the same as the review cycles remaining."
+msgstr ""
+
+msgid "note"
+msgstr ""
+
+msgid "The customer sees this note on the Billing page."
+msgstr ""
+
 msgid "free signup inbox"
 msgstr ""
 
@@ -4527,13 +4539,29 @@ msgstr ""
 msgid "Credits come in packs of %(per_pack)s. One credit is one reviewee with one questionnaire. Credits do not expire."
 msgstr ""
 
+msgid "Credits received"
+msgstr ""
+
+msgid "Date"
+msgstr ""
+
+msgctxt "number of credits"
+msgid "Credits"
+msgstr ""
+
+msgid "Purchase"
+msgstr ""
+
+msgid "Free credit at signup"
+msgstr ""
+
+msgid "Added by Blik360"
+msgstr ""
+
 msgid "Invoices"
 msgstr ""
 
 msgid "Edit billing details"
-msgstr ""
-
-msgid "Date"
 msgstr ""
 
 msgid "Number"

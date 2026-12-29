@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 10:43+0000\n"
+"POT-Creation-Date: 2026-12-29 15:46+0000\n"
 "PO-Revision-Date: 2026-11-09 17:08+0000\n"
 "Last-Translator: Chris Maugino <maugino@gmail.com>\n"
 "Language-Team: Italian\n"
@@ -4097,6 +4097,18 @@ msgstr "Evasioni di pagamento"
 msgid "review cycles remaining"
 msgstr "cicli di valutazione rimanenti"
 
+msgid "review cycles given"
+msgstr "cicli di valutazione assegnati"
+
+msgid "Empty: the same as the review cycles remaining."
+msgstr "Vuoto: uguale ai cicli di valutazione rimanenti."
+
+msgid "note"
+msgstr "nota"
+
+msgid "The customer sees this note on the Billing page."
+msgstr "Il cliente vede questa nota nella pagina Fatturazione."
+
 msgid "free signup inbox"
 msgstr "casella della registrazione gratuita"
 
@@ -4638,14 +4650,30 @@ msgstr "Di quante revisioni hai bisogno?"
 msgid "Credits come in packs of %(per_pack)s. One credit is one reviewee with one questionnaire. Credits do not expire."
 msgstr "I crediti sono venduti in pacchetti da %(per_pack)s. Un credito è un valutato con un questionario. I crediti non scadono."
 
+msgid "Credits received"
+msgstr "Crediti ricevuti"
+
+msgid "Date"
+msgstr "Data"
+
+msgctxt "number of credits"
+msgid "Credits"
+msgstr "Crediti"
+
+msgid "Purchase"
+msgstr "Acquisto"
+
+msgid "Free credit at signup"
+msgstr "Credito gratuito alla registrazione"
+
+msgid "Added by Blik360"
+msgstr "Aggiunto da Blik360"
+
 msgid "Invoices"
 msgstr "Fatture"
 
 msgid "Edit billing details"
 msgstr "Modifica i dati di fatturazione"
-
-msgid "Date"
-msgstr "Data"
 
 msgid "Number"
 msgstr "Numero"

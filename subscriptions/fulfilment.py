@@ -160,6 +160,7 @@ def _fulfil(session, plan_type, stripe_subscription):
         # Already processed. A concurrent caller waits on the unique index
         # until the first one commits, then lands here.
         return fulfilment, False, None
+    fulfilment.stripe_customer_id = session.get('customer') or ''
 
     # A subscription session fulfilled before CheckoutFulfilment existed has no
     # row, but its Subscription is on file. Replaying it must not look like a

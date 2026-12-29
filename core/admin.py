@@ -1,6 +1,8 @@
 from django.contrib import admin
 from django import forms
 from django.utils.translation import gettext_lazy as _
+from subscriptions.admin import RoundPurchaseInline
+from subscriptions.utils import billing_enabled
 from .models import Organization, UpgradeStep, WelcomeEmailFact
 
 
@@ -49,6 +51,9 @@ class OrganizationAdmin(admin.ModelAdmin):
             'classes': ['collapse']
         }),
     ]
+
+    def get_inlines(self, request, obj):
+        return [RoundPurchaseInline] if billing_enabled() else []
 
 
 @admin.register(WelcomeEmailFact)

@@ -115,6 +115,7 @@ class CheckoutFulfilment(TimeStampedModel):
         verbose_name=_('user'),
     )
     user_created = models.BooleanField(_('user created'), default=False)
+    stripe_customer_id = models.CharField(_('Stripe customer ID'), max_length=255, blank=True)
 
     class Meta:
         verbose_name = _('checkout fulfilment')
@@ -139,6 +140,14 @@ class RoundPurchase(TimeStampedModel):
         verbose_name=_('checkout fulfilment'),
     )
     cycles_remaining = models.PositiveIntegerField(_('review cycles remaining'), default=10)
+    cycles_given = models.PositiveIntegerField(
+        _('review cycles given'), blank=True,
+        help_text=_('Empty: the same as the review cycles remaining.'),
+    )
+    note = models.CharField(
+        _('note'), max_length=255, blank=True,
+        help_text=_('The customer sees this note on the Billing page.'),
+    )
     # The unique constraint is what stops a second free credit for the same inbox, also under a race.
     free_signup_inbox = models.CharField(
         _('free signup inbox'), max_length=254, null=True, blank=True, unique=True,
@@ -153,6 +162,17 @@ class RoundPurchase(TimeStampedModel):
 
     def __str__(self):
         return gettext('%(organization)s: %(count)s credit(s) left') % {'organization': self.organization.name, 'count': self.cycles_remaining}
+
+    def save(self, *args, **kwargs):
+        if self.cycles_given is None:
+            self.cycles_given = self.cycles_remaining
+        super().save(*args, **kwargs)
+
+    @property
+    def source(self):
+        if self.fulfilment_id:
+            return 'purchase'
+        return 'free_signup' if self.free_signup_inbox else 'grant'
 
 
 class OneTimeLoginToken(TimeStampedModel):

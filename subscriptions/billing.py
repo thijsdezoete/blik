@@ -7,7 +7,7 @@ from decimal import Decimal
 import stripe
 
 from .fulfilment import _ts
-from .utils import payment_error_text, stripe_customer_id
+from .utils import payment_error_text, stripe_customer_ids
 
 logger = logging.getLogger(__name__)
 
@@ -24,19 +24,27 @@ def card_expires_before(card, moment):
     return expires < moment
 
 
-def _invoices(customer_id):
-    return [
-        {
-            'number': invoice['number'],
-            'date': _ts(invoice['created']),
-            'total': money(invoice['total'], invoice['currency']),
-            'status': invoice['status'],
-            'pdf_url': invoice['invoice_pdf'],
-            'url': invoice['hosted_invoice_url'],
-        }
-        for invoice in stripe.Invoice.list(customer=customer_id, limit=24)['data']
-        if invoice['status'] != 'draft'
-    ]
+def _invoices(customer_ids):
+    invoices = []
+    for customer_id in customer_ids:
+        try:
+            listed = stripe.Invoice.list(customer=customer_id, limit=24)['data']
+        except stripe.InvalidRequestError:
+            logger.warning('Stripe could not list the invoices of customer %s', customer_id)
+            continue
+        invoices += [
+            {
+                'number': invoice['number'],
+                'date': _ts(invoice['created']),
+                'total': money(invoice['total'], invoice['currency']),
+                'status': invoice['status'],
+                'pdf_url': invoice['invoice_pdf'],
+                'url': invoice['hosted_invoice_url'],
+            }
+            for invoice in listed
+            if invoice['status'] != 'draft'
+        ]
+    return sorted(invoices, key=lambda invoice: invoice['date'], reverse=True)
 
 
 def _payment_error(invoice):
@@ -50,12 +58,12 @@ def _payment_error(invoice):
 
 def live_details(organization, subscription):
     """Card, payment failure, next invoice and invoice list, or None when Stripe cannot be reached."""
-    customer_id = stripe_customer_id(organization)
+    customer_ids = stripe_customer_ids(organization)
     details = {'invoices': [], 'card': None, 'payment_error': None, 'next_attempt': None, 'upcoming': None}
-    if not customer_id:
+    if not customer_ids:
         return details
     try:
-        details['invoices'] = _invoices(customer_id)
+        details['invoices'] = _invoices(customer_ids)
         if subscription is None or subscription.status == 'canceled':
             return details
 

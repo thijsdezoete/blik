@@ -4,7 +4,7 @@ from django.db.models import Q, Sum
 from django.utils.translation import gettext as _, gettext_lazy
 
 from accounts.models import Reviewee, UserProfile
-from .models import RoundPurchase, Subscription
+from .models import CheckoutFulfilment, RoundPurchase, Subscription
 
 
 def canonical_inbox(email):
@@ -112,6 +112,12 @@ def stripe_customer_id(organization):
     return organization.stripe_customer_id or (
         Subscription.objects.filter(organization=organization).exclude(status='canceled')
         .values_list('stripe_customer_id', flat=True).first() or '')
+
+
+def stripe_customer_ids(organization):
+    checkouts = (CheckoutFulfilment.objects.filter(organization=organization, outcome='fulfilled')
+                 .order_by('created_at').values_list('stripe_customer_id', flat=True))
+    return list(dict.fromkeys(filter(None, [stripe_customer_id(organization), *checkouts])))
 
 
 # One round purchase (€19) grants this many review-cycle credits.

@@ -188,6 +188,11 @@ class FulfilRoundTests(FulfilmentTestCase):
         fulfilment.organization.refresh_from_db()
         self.assertEqual(fulfilment.organization.stripe_customer_id, 'cus_first')
 
+    def test_every_checkout_remembers_its_own_stripe_customer(self):
+        fulfil_checkout(checkout_session(customer='cus_first'))
+        second = fulfil_checkout(checkout_session(id='cs_2', customer='cus_other'))
+        self.assertEqual(second.stripe_customer_id, 'cus_other')
+
     def test_unpaid_session_writes_nothing(self):
         self.assertIsNone(fulfil_checkout(checkout_session(payment_status='unpaid')))
         self.assertFalse(CheckoutFulfilment.objects.exists())

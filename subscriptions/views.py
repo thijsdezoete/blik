@@ -16,7 +16,7 @@ from django.contrib.auth.decorators import login_required
 from django.utils.translation import gettext as _
 from django_ratelimit.decorators import ratelimit
 from . import emails
-from .models import OneTimeLoginToken, Plan, Subscription
+from .models import OneTimeLoginToken, Plan, RoundPurchase, Subscription
 from .billing import live_details, money
 from .emails import DATA_RETENTION_DAYS
 from .fulfilment import _period, _ts, fulfil_checkout
@@ -389,6 +389,7 @@ def billing(request):
         'can_start_subscription': subscription is None or subscription.status == 'canceled',
         'round_credits': purchased_credits(organization),
         'cycle_credits': cycle_credits(organization),
+        'credit_history': RoundPurchase.objects.filter(organization=organization).order_by('-created_at'),
         'reviews': max(1, min(reviews, MAX_PACKS * CREDITS_PER_PACK)),
         'credits_per_pack': CREDITS_PER_PACK,
         'max_reviews': MAX_PACKS * CREDITS_PER_PACK,

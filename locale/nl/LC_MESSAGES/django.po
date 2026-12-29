@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 10:43+0000\n"
+"POT-Creation-Date: 2026-12-29 15:46+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -4003,6 +4003,18 @@ msgstr "checkout-afhandelingen"
 msgid "review cycles remaining"
 msgstr "resterende feedbackrondes"
 
+msgid "review cycles given"
+msgstr "gegeven feedbackrondes"
+
+msgid "Empty: the same as the review cycles remaining."
+msgstr "Leeg: gelijk aan de resterende feedbackrondes."
+
+msgid "note"
+msgstr "notitie"
+
+msgid "The customer sees this note on the Billing page."
+msgstr "De klant ziet deze notitie op de pagina Facturering."
+
 msgid "free signup inbox"
 msgstr "inbox van gratis registratie"
 
@@ -4537,14 +4549,30 @@ msgstr "Hoeveel feedbackrondes heb je nodig?"
 msgid "Credits come in packs of %(per_pack)s. One credit is one reviewee with one questionnaire. Credits do not expire."
 msgstr "Credits koop je in pakketten van %(per_pack)s. Eén credit is één feedbackontvanger met één vragenlijst. Credits verlopen niet."
 
+msgid "Credits received"
+msgstr "Ontvangen credits"
+
+msgid "Date"
+msgstr "Datum"
+
+msgctxt "number of credits"
+msgid "Credits"
+msgstr "Credits"
+
+msgid "Purchase"
+msgstr "Aankoop"
+
+msgid "Free credit at signup"
+msgstr "Gratis credit bij aanmelding"
+
+msgid "Added by Blik360"
+msgstr "Toegevoegd door Blik360"
+
 msgid "Invoices"
 msgstr "Facturen"
 
 msgid "Edit billing details"
 msgstr "Factuurgegevens bewerken"
-
-msgid "Date"
-msgstr "Datum"
 
 msgid "Number"
 msgstr "Nummer"

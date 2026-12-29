@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 10:43+0000\n"
+"POT-Creation-Date: 2026-12-29 15:46+0000\n"
 "Language: de\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -3992,6 +3992,18 @@ msgstr "Checkout-Abwicklungen"
 msgid "review cycles remaining"
 msgstr "verbleibende Feedbackrunden"
 
+msgid "review cycles given"
+msgstr "erhaltene Feedbackrunden"
+
+msgid "Empty: the same as the review cycles remaining."
+msgstr "Leer: wie die verbleibenden Feedbackrunden."
+
+msgid "note"
+msgstr "Notiz"
+
+msgid "The customer sees this note on the Billing page."
+msgstr "Diese Notiz ist für Kund:innen auf der Seite Abrechnung sichtbar."
+
 msgid "free signup inbox"
 msgstr "Postfach der kostenlosen Anmeldung"
 
@@ -4527,14 +4539,30 @@ msgstr "Wie viele Feedbackrunden werden benötigt?"
 msgid "Credits come in packs of %(per_pack)s. One credit is one reviewee with one questionnaire. Credits do not expire."
 msgstr "Feedbackrunden gibt es in Paketen zu %(per_pack)s. Eine Feedbackrunde ist eine feedbacknehmende Person mit einem Fragebogen. Sie verfallen nicht."
 
+msgid "Credits received"
+msgstr "Erhaltene Feedbackrunden"
+
+msgid "Date"
+msgstr "Datum"
+
+msgctxt "number of credits"
+msgid "Credits"
+msgstr "Feedbackrunden"
+
+msgid "Purchase"
+msgstr "Kauf"
+
+msgid "Free credit at signup"
+msgstr "Kostenlose Feedbackrunde bei der Registrierung"
+
+msgid "Added by Blik360"
+msgstr "Von Blik360 hinzugefügt"
+
 msgid "Invoices"
 msgstr "Rechnungen"
 
 msgid "Edit billing details"
 msgstr "Rechnungsdaten bearbeiten"
-
-msgid "Date"
-msgstr "Datum"
 
 msgid "Number"
 msgstr "Nummer"

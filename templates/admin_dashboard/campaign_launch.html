@@ -1,0 +1,137 @@
+{% extends "admin_dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1>{% trans "Launch Campaign" %}</h1>
+        <p>{{ campaign.name }}</p>
+    </div>
+    <a class="btn btn-secondary"
+       href="{% url 'campaign_detail' campaign.id %}">
+        {% trans "Back to Campaign" %}
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">
+            {% trans "Invitation readiness" %}
+        </h2>
+    </div>
+
+    <div class="card-body">
+
+        <p>
+            <strong>{{ ready_count }}</strong>
+            {% trans "cycles ready" %} ·
+            <strong>{{ incomplete_count }}</strong>
+            {% trans "cycles incomplete" %}
+        </p>
+
+        <p class="help-text">
+            {% trans "Only pending invitations will be queued. Previously sent invitations will not be resent." %}
+        </p>
+
+        <div class="table-wrapper">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>{% trans "Participant" %}</th>
+                        <th>{% trans "Questionnaire" %}</th>
+                        <th>{% trans "Reviewer invitations" %}</th>
+                        <th>{% trans "Self-assessment" %}</th>
+                        <th>{% trans "Status" %}</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in summaries %}
+                    <tr>
+                        <td>{{ item.cycle.reviewee.name }}</td>
+                        <td>{{ item.cycle.questionnaire.name }}</td>
+                        <td>
+                            {{ item.pending_reviewers }}
+                            {% trans "pending" %}
+                            {% if item.unaddressed %}
+                            <div class="help-text">
+                                {{ item.unaddressed }}
+                                {% trans "without addresses" %}
+                            </div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if item.self_pending %}
+                                {% trans "Ready" %}
+                            {% else %}
+                                {% trans "Not pending" %}
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if item.status == 'ready' %}
+                                {% trans "Ready" %}
+                            {% elif item.status == 'incomplete' %}
+                                {% trans "Incomplete" %}
+                            {% elif item.status == 'queued' %}
+                                {% trans "Already queued" %}
+                            {% elif item.status == 'already_invited' %}
+                                {% trans "Already invited" %}
+                            {% elif item.status == 'completed' %}
+                                {% trans "Completed" %}
+                            {% else %}
+                                {{ item.status }}
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if incomplete_count %}
+        <div class="alert alert-warning"
+             style="margin-top:1rem;">
+            {% trans "Some cycles are incomplete and will not receive invitations. Review their reviewer assignments before launching." %}
+        </div>
+        {% endif %}
+
+        <div class="alert alert-info"
+             style="margin-top:1rem;">
+            <strong>{% trans "Invitations to queue" %}</strong>
+            <p>
+                {{ pending_reviewers }}
+                {% trans "reviewer invitations" %}<br>
+                {{ pending_self }}
+                {% trans "self-assessments" %}
+            </p>
+            <p class="help-text">
+                {% trans "Separate reviewee links-to-share emails are not included in this launch." %}
+            </p>
+        </div>
+
+        <p class="help-text">
+            {% trans "Emails are queued for delivery by Blik's existing invitation service. No reminders or cycle status changes are made." %}
+        </p>
+    </div>
+
+    <div class="card-footer"
+         style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+
+        <a class="btn btn-secondary"
+           href="{% url 'campaign_detail' campaign.id %}">
+            {% trans "Cancel" %}
+        </a>
+
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit"
+                    class="btn btn-primary"
+                    {% if not can_launch %}disabled{% endif %}>
+                {% trans "Confirm and Queue Invitations" %}
+            </button>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,334 @@
+{% extends "admin_dashboard/base.html" %}
+{% load i18n %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1>{{ campaign.name }}</h1>
+        <p>{{ campaign.description }}</p>
+    </div>
+
+    {% if not campaign.is_archived and cycles %}
+    <a class="btn btn-secondary"
+       href="{% url 'campaign_launch' campaign.id %}">
+        {% trans "Launch Campaign" %}
+    </a>
+    {% endif %}
+    <a class="btn btn-secondary" href="{% url 'campaign_list' %}">
+        {% trans "Back to Campaigns" %}
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <p>
+            <strong>{% trans "Total cycles" %}:</strong>
+            {{ total_cycles }}
+            &nbsp; | &nbsp;
+            <strong>{% trans "Active" %}:</strong>
+            {{ active_cycles }}
+            &nbsp; | &nbsp;
+            <strong>{% trans "Completed" %}:</strong>
+            {{ completed_cycles }}
+        </p>
+    </div>
+</div>
+
+<div class="card" style="margin-top:1rem;">
+    <div class="card-header"
+style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;">
+<h2 class="card-title">{% trans "Review cycles" %}</h2>
+{% if cycles and not campaign.is_archived %}
+<button type="button" class="btn btn-primary"
+data-campaign-open-participants>
+{% trans "Add Participants" %}
+</button>
+{% endif %}
+</div>
+
+    <div class="card-body">
+
+        {% if cycles %}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>{% trans "Participant" %}</th>
+                    <th>{% trans "Questionnaire" %}</th>
+                    <th>{% trans "Status" %}</th>
+                    <th>{% trans "Progress" %}</th>
+                    <th>{% trans "Actions" %}</th>
+                </tr>
+            </thead>
+
+            <tbody>
+            {% for cycle in cycles %}
+                <tr>
+                    <td>{{ cycle.reviewee.name }}</td>
+                    <td>{{ cycle.questionnaire.name }}</td>
+                    <td>{{ cycle.get_status_display }}</td>
+                    <td>
+                        {% blocktrans trimmed with completed=cycle.completed_count total=cycle.token_count %}
+                        {{ completed }} / {{ total }} responses
+                        {% endblocktrans %}
+                    </td>
+                    <td>
+                        <a class="btn btn-sm btn-secondary"
+                           href="{% url 'review_cycle_detail' cycle.uuid %}">
+                            {% trans "Open" %}
+                        </a>
+
+                        <form method="post"
+                              action="{% url 'campaign_remove_cycle' campaign.id cycle.id %}"
+                              style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit"
+                                    class="btn btn-sm btn-secondary">
+                                {% trans "Remove" %}
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state" style="padding:2rem 1rem;text-align:center;">
+<h3 class="card-title">{% trans "No participants added yet" %}</h3>
+<p class="help-text" style="max-width:34rem;margin:0.75rem auto 1.25rem;">
+{% trans "Select existing employees, add them manually, or import a CSV to create their review cycles." %}
+</p>
+{% if not campaign.is_archived %}
+<button type="button" class="btn btn-primary"
+data-campaign-open-participants>
+{% trans "Add Participants" %}
+</button>
+{% endif %}
+</div>
+        {% endif %}
+
+    </div>
+</div>
+
+{% if not campaign.is_archived %}
+<details class="card campaign-assignment" style="margin-top:1rem;">
+<summary class="card-header"
+style="cursor:pointer;padding:1rem 1.25rem;">
+<strong>{% trans "Assign existing review cycles" %}</strong>
+<span class="campaign-expand-icon" aria-hidden="true">⌄</span>
+</summary>
+
+    <div class="card-body">
+        <form method="post"
+              action="{% url 'campaign_assign_cycle' campaign.id %}">
+            {% csrf_token %}
+
+            <label class="form-label" for="campaign-cycle">
+                {% trans "Review cycle" %}
+            </label>
+
+            <div id="campaign-cycle-picker">
+    <div style="display:flex; gap:0.75rem; align-items:center; flex-wrap:wrap; margin-bottom:0.75rem;">
+        <button type="button" class="btn btn-sm btn-secondary"
+                id="campaign-select-all">
+            {% trans "Select all" %}
+        </button>
+        <button type="button" class="btn btn-sm btn-secondary"
+                id="campaign-clear-selection">
+            {% trans "Clear selection" %}
+        </button>
+        <span id="campaign-selected-count" aria-live="polite">
+            0 selected
+        </span>
+    </div>
+
+    <div class="form-group">
+<label class="form-label" for="campaign-questionnaire-filter">
+{% trans "Questionnaire" %}
+</label>
+<select id="campaign-questionnaire-filter" class="form-control">
+<option value="">{% trans "All questionnaires" %}</option>
+{% for questionnaire in available_questionnaires %}
+<option value="{{ questionnaire.id }}">{{ questionnaire.name }}</option>
+{% endfor %}
+</select>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:0.75rem;">
+    <div class="form-group">
+        <label class="form-label" for="campaign-status-filter">
+            {% trans "Cycle status" %}
+        </label>
+        <select id="campaign-status-filter" class="form-control">
+            <option value="">{% trans "All statuses" %}</option>
+            <option value="active">{% trans "Active" %}</option>
+            <option value="completed">{% trans "Completed" %}</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label class="form-label" for="campaign-history-filter">
+            {% trans "Participant campaign history" %}
+        </label>
+        <select id="campaign-history-filter" class="form-control">
+            <option value="">{% trans "All participants" %}</option>
+            <option value="never">{% trans "Never in a campaign" %}</option>
+            <option value="previous">{% trans "Has cycles in other campaigns" %}</option>
+        </select>
+    </div>
+</div>
+
+<input type="search" id="campaign-cycle-search"
+           class="form-control"
+           placeholder="{% trans 'Search review cycles' %}"
+           aria-label="{% trans 'Search review cycles' %}"
+           style="margin-bottom:0.75rem;">
+
+    <div style="max-height:20rem; overflow-y:auto; border:1px solid var(--border); border-radius:0.5rem; padding:0.75rem;">
+        {% for cycle in available_cycles %}
+        <label data-campaign-cycle-row data-questionnaire="{{ cycle.questionnaire_id }}"
+               data-status="{{ cycle.status }}"
+               data-history="{% if cycle.participant_has_campaign %}previous{% else %}never{% endif %}"
+               style="display:flex; gap:0.75rem; align-items:center; padding:0.5rem; cursor:pointer;">
+            <input type="checkbox"
+                   name="cycle_ids"
+                   value="{{ cycle.id }}"
+                   data-campaign-cycle-checkbox>
+            <span>
+                {{ cycle.reviewee.name }}
+                ({{ cycle.questionnaire.name }})
+            </span>
+        </label>
+        {% empty %}
+        <p class="help-text">{% trans "No unassigned review cycles available." %}</p>
+        {% endfor %}
+    </div>
+</div>
+
+            <button type="submit"
+                    class="btn btn-primary"
+                    style="margin-top:1rem;">
+                {% trans "Add to Campaign" %}
+            </button>
+        </form>
+    </div>
+</details>
+{% endif %}
+
+
+<script>
+(function () {
+    const picker = document.getElementById('campaign-cycle-picker');
+    if (!picker) return;
+
+    const boxes = Array.from(
+        picker.querySelectorAll('[data-campaign-cycle-checkbox]')
+    );
+    const rows = Array.from(
+        picker.querySelectorAll('[data-campaign-cycle-row]')
+    );
+    const count = document.getElementById('campaign-selected-count');
+    const search = document.getElementById('campaign-cycle-search');
+const questionnaireFilter = document.getElementById('campaign-questionnaire-filter');
+    const statusFilter = document.getElementById('campaign-status-filter');
+    const historyFilter = document.getElementById('campaign-history-filter');
+    const selectAll = document.getElementById('campaign-select-all');
+    const clear = document.getElementById('campaign-clear-selection');
+
+    function updateCount() {
+        const selected = boxes.filter(box => box.checked).length;
+        count.textContent = selected + ' selected';
+    }
+
+    selectAll.addEventListener('click', function () {
+        rows.forEach(row => {
+            if (!row.hidden) {
+                row.querySelector('input').checked = true;
+            }
+        });
+        updateCount();
+    });
+
+    clear.addEventListener('click', function () {
+        boxes.forEach(box => box.checked = false);
+        updateCount();
+    });
+
+    function filterCycles() {
+    const query = search.value.trim().toLowerCase();
+    const questionnaire = questionnaireFilter.value;
+
+    rows.forEach(row => {
+        const matchesText = row.textContent.toLowerCase().includes(query);
+        const matchesQuestionnaire = !questionnaire ||
+            row.dataset.questionnaire === questionnaire;
+
+        const matchesStatus = !statusFilter.value ||
+            row.dataset.status === statusFilter.value;
+
+        const matchesHistory = !historyFilter.value ||
+            row.dataset.history === historyFilter.value;
+
+        row.hidden = !(
+            matchesText &&
+            matchesQuestionnaire &&
+            matchesStatus &&
+            matchesHistory
+        );
+    });
+}
+
+search.addEventListener('input', filterCycles);
+questionnaireFilter.addEventListener('change', filterCycles);
+statusFilter.addEventListener('change', filterCycles);
+historyFilter.addEventListener('change', filterCycles);
+
+    boxes.forEach(box => {
+        box.addEventListener('change', updateCount);
+    });
+
+    updateCount();
+})();
+</script>
+
+{% if not campaign.is_archived %}
+{% include "admin_dashboard/campaign_participants.html" %}
+{% endif %}
+
+
+<style>
+/* Ensure filtered review cycles are actually hidden. */
+[data-campaign-cycle-row][hidden] {
+    display: none !important;
+}
+
+.campaign-assignment > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    list-style: none;
+}
+
+.campaign-assignment > summary::-webkit-details-marker {
+    display: none;
+}
+
+.campaign-expand-icon {
+    font-size: 1.5rem;
+    line-height: 1;
+    transition: transform 0.2s ease;
+    color: var(--text-secondary, #64748b);
+}
+
+.campaign-assignment[open] .campaign-expand-icon {
+    transform: rotate(180deg);
+}
+
+.campaign-assignment > summary:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -3px;
+}
+</style>
+
+{% endblock %}

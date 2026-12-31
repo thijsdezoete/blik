@@ -107,7 +107,7 @@ from reviews.emails_sent import emails_sent
 from reviews.groups import (
     MANAGER, PEER, by_code, chart_group, chart_places, collected, collected_codes, exempt_codes, groups_for,
     others, sorted_codes)
-from reviews.models import CATEGORY_ORDER, ReviewCycle, ReviewerToken
+from reviews.models import CATEGORY_ORDER, Campaign, ReviewCycle, ReviewerToken
 from reviews.outbox import addressed, queue_invitations, queue_reminders, queue_reviewee_notifications
 from blik import dashboard as dashboard_state
 from reviews.services import (
@@ -2149,6 +2149,36 @@ def review_cycle_list(request):
     show_deactivated = has_deactivated and request.GET.get('deactivated') == '1'
     if not show_deactivated:
         cycles_qs = cycles_qs.filter(reviewee__is_active=True)
+    # Campaign filtering is available only to organisation administrators.
+    campaign_options = []
+    campaign_filter = ''
+
+    if org and is_organization_admin(request.user):
+        campaign_options = list(
+            Campaign.objects.filter(
+                organization=org
+            ).order_by('name', 'id')
+        )
+
+        requested_campaign = request.GET.get('campaign', '')
+
+        if requested_campaign == 'unassigned':
+            cycles_qs = cycles_qs.filter(campaign__isnull=True)
+            campaign_filter = 'unassigned'
+
+        elif requested_campaign:
+            if not requested_campaign.isascii() or not requested_campaign.isdecimal():
+                raise Http404
+
+            campaign = get_object_or_404(
+                Campaign,
+                pk=int(requested_campaign),
+                organization=org,
+            )
+
+            cycles_qs = cycles_qs.filter(campaign=campaign)
+            campaign_filter = str(campaign.pk)
+
     # Questionnaires that occur in this user's cycles, archived ones included.
     used_questionnaires = Questionnaire.objects.filter(
         review_cycles__in=cycles_qs).distinct().order_by('name')
@@ -2236,6 +2266,8 @@ def review_cycle_list(request):
         'per_page': per_page,
         'q': q,
         'questionnaire_filter': questionnaire_filter,
+        'campaign_filter': campaign_filter,
+        'campaign_options': campaign_options,
         'used_questionnaires': used_questionnaires,
         'stage': stage,
         'stages': [(key, label, stage_counts[key]) for key, (label, _cond) in stages.items()],
@@ -2244,7 +2276,7 @@ def review_cycle_list(request):
         'total_count': sum(stage_counts.values()),
         'sort': sort,
         'sorts': [(key, label) for key, (label, _fields) in CYCLE_SORTS.items()],
-        'is_filtered': bool(q or questionnaire_filter or stage or needs),
+        'is_filtered': bool(q or questionnaire_filter or campaign_filter or stage or needs),
         'has_deactivated': has_deactivated,
         'show_deactivated': show_deactivated,
     }

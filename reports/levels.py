@@ -54,4 +54,7 @@ def level_cards(display_data):
         'matrix': {'name': quadrant['name'], 'description': quadrant.get('description', '')}
                   if quadrant.get('name') else None,
         'advice': [item['text'] for item in plan.get('action_items') or []],
+        'strength_advice': [
+            item['text'] for item in plan.get('strength_items') or []
+        ],
     }

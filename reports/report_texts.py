@@ -161,9 +161,10 @@ def translate_questionnaire_texts(data, questionnaire):
     for area in [*insights.get('strengths', []), *insights.get('development_areas', [])]:
         area['area'] = titles.get(area['area'], area['area'])
 
-    for item in (insights.get('development_plan') or {}).get('action_items', []):
-        action_items = get_texts(questions, item['question_id'], language).get('action_items', {})
-        item['text'] = action_items.get(item['key'], item['text'])
+    for advice_type in ('action_items', 'strength_items'):
+        for item in (insights.get('development_plan') or {}).get(advice_type, []):
+            action_items = get_texts(questions, item['question_id'], language).get('action_items', {})
+            item['text'] = action_items.get(item['key'], item['text'])
 
 
 def personalize_texts(data, name):
@@ -175,8 +176,9 @@ def personalize_texts(data, name):
 
     insights = data.get('insights') or {}
 
-    for item in (insights.get('development_plan') or {}).get('action_items', []):
-        item['text'] = personalize(item['text'], name)
+    for advice_type in ('action_items', 'strength_items'):
+        for item in (insights.get('development_plan') or {}).get(advice_type, []):
+            item['text'] = personalize(item['text'], name)
 
 
 def with_texts(report_data, questionnaire, reviewee_name=None):

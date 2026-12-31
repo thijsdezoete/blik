@@ -1733,9 +1733,11 @@
     let adviceOpener = null;
     let adviceClosing = false;
 
-    function adviceGroup() {
-        return adviceDialog.querySelector('[data-save-action="save_advice"]');
-    }
+    function adviceGroup(type = 'development') {
+    return adviceDialog.querySelector(
+        `[data-save-action="save_advice"][data-advice-type="${type}"]`
+    );
+}
 
     // The stage and score of "Try it"; a score that is not a number from 1 to 5 sends the last one that was
     function tryValues() {
@@ -1760,7 +1762,11 @@
 
     groupHooks.save_advice = {
         fields: function(group) {
-            const fields = {question_id: group.dataset.questionId, threshold: field(group, 'threshold').value};
+            const fields = {
+        question_id: group.dataset.questionId,
+        advice_type: group.dataset.adviceType,
+        threshold: field(group, 'threshold').value
+    };
 
             adviceLines(group).forEach(function([line, stage], index) {
                 fields[`advice[${index}][text]`] = field(line, 'text').value;
@@ -1785,14 +1791,14 @@
 
     function sortAdvice(list) {
         Sortable.create(list, {
-            group: 'advice',
+            group: list.closest('[data-advice-type]').dataset.adviceType,
             handle: '.advice-handle',
             animation: 150,
             // An empty row takes a line dropped near it
             emptyInsertThreshold: 24,
             onEnd: function(event) {
                 if (event.from !== event.to || event.oldIndex !== event.newIndex) {
-                    saveGroup(adviceGroup().dataset.saveKey);
+                    saveGroup(list.closest('[data-save-action]').dataset.saveKey);
                 }
             },
         });
@@ -1828,9 +1834,10 @@
         Editor.flush().then(function() {
             adviceClosing = false;
 
-            const group = adviceGroup();
-
-            if (group && refusals.has(group.dataset.saveKey)) {
+            const group = Array.from(
+        adviceDialog.querySelectorAll('[data-save-action="save_advice"]')
+    ).find(g => refusals.has(g.dataset.saveKey));
+    if (group) {
                 (group.querySelector('[data-dirty]') || field(group, 'threshold')).focus();
                 return;
             }
@@ -1842,7 +1849,11 @@
     function addAdviceLine(button) {
         const lines = button.parentElement.querySelector('[data-advice-lines]');
 
-        lines.append(adviceDialog.querySelector('template[data-new-advice-line]').content.cloneNode(true));
+        lines.append(
+        button.closest('[data-save-action]')
+            .querySelector('template[data-new-advice-line]')
+            .content.cloneNode(true)
+    );
         field(lines.lastElementChild, 'text').focus();
     }
 
@@ -1851,14 +1862,16 @@
         const line = button.closest('[data-advice-line]');
 
         line.closest('[data-advice-stage]').querySelector('[data-act="add-advice-line"]').focus();
-        line.remove();
-        saveGroup(adviceGroup().dataset.saveKey);
+        const group = line.closest('[data-save-action]');
+    line.remove();
+    saveGroup(group.dataset.saveKey);
     }
 
     // "Move to...": the way for the keyboard to drag a line to another row; its value is the number of the row
     function moveAdviceLine(select) {
         const line = select.closest('[data-advice-line]');
-        const row = adviceGroup().querySelectorAll('[data-advice-stage]')[Number(select.value)];
+        const row = line.closest('[data-save-action]')
+        .querySelectorAll('[data-advice-stage]')[Number(select.value)];
 
         select.value = '';
 

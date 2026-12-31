@@ -11,3 +11,23 @@
     {% endfor %}
 </ul>
 {% endif %}
+
+{% if try_has_strength_advice %}
+<div style="margin-top: 1rem;">
+    <h4 class="form-label">
+        {% trans 'Build on your strengths' %}
+    </h4>
+
+    {% if try_strength_texts %}
+    <ul style="margin: 0.25rem 0 0 1.25rem;">
+        {% for text in try_strength_texts %}
+        <li>{{ text|personalize:'Alex' }}</li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <span class="help-text">
+        {% trans 'No strength advice applies at this score and stage.' %}
+    </span>
+    {% endif %}
+</div>
+{% endif %}

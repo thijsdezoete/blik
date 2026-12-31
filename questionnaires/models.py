@@ -42,6 +42,18 @@ class Questionnaire(Translatable, TimeStampedModel):
     # The shipped template the questionnaire was made from, see questionnaires/shipped.py
     template_key = models.CharField(_('template key'), max_length=50, blank=True)
 
+    ADVICE_MODES = [
+        ('standard', _('Standard: 5 development suggestions')),
+        ('balanced', _('Balanced: 3 development + 2 strengths')),
+    ]
+
+    advice_mode = models.CharField(
+        _('advice mode'),
+        max_length=20,
+        choices=ADVICE_MODES,
+        default='standard',
+    )
+
     objects = QuestionnaireManager()
 
     class Meta:

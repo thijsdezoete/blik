@@ -9,7 +9,8 @@
     </button>
 </div>
 <div class="card-body" style="overflow-y: auto; min-height: 0;">
-    <div data-save-action="save_advice" data-save-key="advice-{{ question.id }}" data-question-id="{{ question.id }}">
+    <h3 class="form-label">{% trans "Development advice" %}</h3>
+<div data-save-action="save_advice" data-save-key="advice-{{ question.id }}" data-question-id="{{ question.id }}" data-advice-type="development">
         <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem;">
             <label class="form-label" style="margin: 0;" for="advice-threshold">{% trans 'Show advice when the score is below' %}</label>
             <input id="advice-threshold" type="number" class="form-control" style="width: 6rem;" min="1" max="5" step="0.1" name="threshold" value="{{ threshold|stringformat:'g' }}">
@@ -37,7 +38,40 @@
         <template data-new-advice-line>{% include 'admin_dashboard/editor/_advice_line.html' with line=None %}</template>
     </div>
 
-    {# Not part of the save: the script sends these values with each save, and alone with try_advice #}
+
+{% if balanced_mode %}
+<h3 class="form-label" style="margin-top: 1.5rem;">{% trans "Build on strengths" %}</h3>
+<div data-save-action="save_advice" data-save-key="strength-{{ question.id }}" data-question-id="{{ question.id }}" data-advice-type="strength">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem;">
+            <label class="form-label" style="margin: 0;" for="strength-threshold">{% trans 'Show strength advice when the score is at least' %}</label>
+            <input id="strength-threshold" type="number" class="form-control" style="width: 6rem;" min="1" max="5" step="0.1" name="threshold" value="{{ strength_threshold|stringformat:'g' }}">
+            <span class="help-text" style="margin: 0;">{% trans '(scale of 1 to 5)' %}</span>
+        </div>
+        <span class="help-text" style="margin: 0.25rem 0 1rem;">{% trans 'With 4, strength advice appears for a score of 4 or above.' %}</span>
+
+        {# The two parts of a row (the stage, the advice) stand next to each other in a wide dialog and under each other in a narrow one (at 900 px and below): a flex-basis of (51.5rem - the row's width) x 999 is 0 or very large. The heads show only when the parts stand next to each other: the bottom padding, a percentage of the width, holds them. #}
+        <div aria-hidden="true" style="display: flex; gap: 1rem; height: 0; overflow: hidden; padding-bottom: clamp(0px, calc((100% - 51.5rem) * 999), 1.75rem);">
+            <span class="help-text" style="margin: 0; flex: 12 1 0; font-weight: 700;">{% trans 'Stage' %}</span>
+            <span class="help-text" style="margin: 0; flex: 38 1 0; font-weight: 700;">{% trans 'Advice the report gives' %}</span>
+        </div>
+        {% for row in strength_rows %}
+        <div data-advice-stage="{{ row.stage|default_if_none:'' }}" style="display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; padding: 0.75rem 0; border-top: 1px solid var(--border);">
+            <div style="flex: 12 1 calc((51.5rem - 100%) * 999);">
+                <span style="font-weight: 500;">{% if row.stage %}{{ row.stage }} {% endif %}{{ row.name }}</span>
+                {% if row.description %}<span class="help-text" style="margin: 0.125rem 0 0;">{{ row.description }}</span>{% endif %}
+            </div>
+            <div style="flex: 38 1 calc((51.5rem - 100%) * 999); min-width: 0;">
+                <div data-advice-lines>{% for line in row.lines %}{% include 'admin_dashboard/editor/_advice_line.html' with rows=strength_rows %}{% endfor %}</div>
+                <button type="button" class="btn btn-sm btn-secondary" data-act="add-advice-line">{% trans 'Add strength advice' %}</button>
+            </div>
+        </div>
+        {% endfor %}
+        <template data-new-advice-line>{% include 'admin_dashboard/editor/_advice_line.html' with line=None rows=strength_rows %}</template>
+    </div>
+
+
+{% endif %}
+{# Not part of the save: the script sends these values with each save, and alone with try_advice #}
     <div style="margin-top: 1rem; padding: 1rem; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 0.5rem;">
         <span class="form-label">{% trans 'Try it' %}</span>
         <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem;">
